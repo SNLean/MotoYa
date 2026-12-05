@@ -2,6 +2,10 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-05 — Revisión automática en GitHub (CI)
+
+- Cada pull request y cada cambio en `main` corre en GitHub Actions la revisión de estilo (`npm run lint`), de tipos (`npm run typecheck`) y las pruebas (`npm test`). El archivo es `.github/workflows/ci.yml`.
+
 ## 2026-12-05 — Cuentas reales: registro, ingreso con mail y con Google
 
 - Se conecta **Supabase Auth**. Se puede crear una cuenta con mail y contraseña, ingresar con mail y contraseña, o **continuar con Google**.
