@@ -1,7 +1,10 @@
+---
+tipo: decision
+# Propuesta | Aceptada | Reemplazada por 00XX
+estado: Propuesta
+fecha: AAAA-MM-DD
+---
 # 0000 — Título corto de la decisión
-
-- **Fecha:** AAAA-MM-DD
-- **Estado:** Propuesta | Aceptada | Reemplazada por 00XX
 
 ## Contexto
 

@@ -18,7 +18,16 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 ## Cómo mantener esta carpeta
 
 - **Cada cambio que se entrega** suma una entrada en [registro-de-cambios.md](registro-de-cambios.md), arriba de todo.
-- **Cada decisión técnica importante** (elegir una librería, cambiar cómo se guardan los datos, una regla de privacidad) se escribe como un documento nuevo en [decisiones/](decisiones/README.md), copiando la plantilla.
+- **Cada decisión técnica importante** (elegir una librería, cambiar cómo se guardan los datos, una regla de privacidad) se escribe como un documento nuevo en [decisiones/](decisiones/README.md), copiando la plantilla. La fecha y el estado van en las propiedades del principio del archivo (`tipo`, `estado`, `fecha`).
 - **Si un cambio vuelve viejo un documento** (una pantalla nueva, un campo nuevo en el modelo, una validación distinta), se actualiza ese documento en el mismo cambio.
 - Todo se escribe en español, en Markdown, y con enlaces relativos entre documentos.
 - El `README.md` de la raíz queda como presentación corta y guía para probar la app; el detalle vive acá.
+
+## Leerla en Obsidian
+
+La carpeta se lee igual en GitHub y en [Obsidian](https://obsidian.md):
+
+- Abrir **`docs/`** como bóveda (no la raíz del repo, que trae miles de notas de `node_modules`). La configuración de Obsidian (`.obsidian/`) no se sube a GitHub.
+- En **Configuración → Archivos y enlaces**: desactivar **Usar [[Wikilinks]]**, elegir **Ruta relativa al archivo** como formato de enlaces y activar **Actualizar enlaces internos automáticamente**.
+- Usar solo sintaxis que también se vea en GitHub: enlaces `[texto](archivo.md)`, tablas, diagramas `mermaid` y avisos `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` o `[!CAUTION]`. Nada de `[[wikilinks]]`, `![[notas incrustadas]]`, `==resaltado==` ni `%%comentarios%%`.
+- [decisiones/decisiones.base](decisiones/decisiones.base) muestra en Obsidian la tabla de decisiones a partir de sus propiedades, filtrable y agrupada por estado.

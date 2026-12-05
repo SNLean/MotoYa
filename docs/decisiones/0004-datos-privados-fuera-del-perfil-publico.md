@@ -1,7 +1,9 @@
+---
+tipo: decision
+estado: Aceptada
+fecha: 2026-12-05
+---
 # 0004 — DNI y patente fuera del perfil público
-
-- **Fecha:** 2026-12-05
-- **Estado:** Aceptada
 
 ## Contexto
 

@@ -1,7 +1,9 @@
+---
+tipo: decision
+estado: Aceptada
+fecha: 2026-12-05
+---
 # 0002 — Estado local con Zustand y AsyncStorage hasta tener servidor
-
-- **Fecha:** 2026-12-05
-- **Estado:** Aceptada
 
 ## Contexto
 

@@ -1,7 +1,9 @@
+---
+tipo: decision
+estado: Aceptada
+fecha: 2026-12-05
+---
 # 0006 — Cuentas con Supabase Auth, Google por el navegador y modo de prueba
-
-- **Fecha:** 2026-12-05
-- **Estado:** Aceptada
 
 ## Contexto
 

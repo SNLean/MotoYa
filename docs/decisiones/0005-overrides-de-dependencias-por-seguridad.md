@@ -1,7 +1,9 @@
+---
+tipo: decision
+estado: Aceptada
+fecha: 2026-12-05
+---
 # 0005 — Forzar versiones parcheadas de `glob` y `minimatch` con `overrides`
-
-- **Fecha:** 2026-12-05
-- **Estado:** Aceptada
 
 ## Contexto
 

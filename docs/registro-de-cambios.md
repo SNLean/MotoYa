@@ -2,6 +2,13 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-05 — Documentación lista para Obsidian
+
+- Las decisiones (y la plantilla) llevan la fecha y el estado como propiedades al principio del archivo (`tipo`, `estado`, `fecha`) en lugar de viñetas. GitHub las muestra como tabla.
+- Nueva [decisiones/decisiones.base](decisiones/decisiones.base): tabla de decisiones en Obsidian, con una vista agrupada por estado.
+- `.obsidian/` queda fuera de git.
+- Documentos: [README.md](README.md) suma cómo leer la carpeta en Obsidian y qué sintaxis usar; actualizado [decisiones/README.md](decisiones/README.md).
+
 ## 2026-12-05 — Revisión automática en GitHub (CI)
 
 - Cada pull request y cada cambio en `main` corre en GitHub Actions la revisión de estilo (`npm run lint`), de tipos (`npm run typecheck`) y las pruebas (`npm test`). El archivo es `.github/workflows/ci.yml`.

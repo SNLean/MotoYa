@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-MotoYa is a community app for motorcycle riders in Argentina (Android, iOS and web from one codebase), built with **Expo SDK 58**, Expo Router, React Native 0.88, React 19 and TypeScript (strict). Current stage: Supabase is being wired in. Accounts are real (Supabase Auth: email + password or Google) and the private profile lives in the `perfiles` table; everything else (feed, market, pedidos, chats) is still **seed data persisted on the device**. Without the `EXPO_PUBLIC_SUPABASE_*` env vars the app runs fully in local "modo de prueba". Next: move the rest of the data to Supabase and realtime chat, followed by photos, maps/location, push notifications and store publishing via EAS.
+MotoYa is a community app for motorcycle riders in Argentina (Android, iOS and web from one codebase), built with **Expo SDK 58**, Expo Router, React Native 0.88, React 19 and TypeScript (strict). Current stage: Supabase is being wired in. Accounts are real (Supabase Auth: email + password or Google) and the private profile lives in the `perfiles` table; everything else (feed, market, pedidos, chats) is still **seed data persisted on the device**. Supabase is enabled by `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in a gitignored `.env.local` (there is no `.env.example` in the repo, despite the comment in `supabase.ts`); without them the app runs fully in local "modo de prueba". Next: move the rest of the data to Supabase and realtime chat, followed by photos, maps/location, push notifications and store publishing via EAS.
 
 The codebase is written in **Spanish**: identifiers, types, store actions, comments and UI copy (Argentine Spanish, voseo: "publicás", "tenés"). Keep new code consistent with that — e.g. `publicarArticulo`, `useRelacion`, `MiPerfil`, not English equivalents.
 
@@ -24,7 +24,11 @@ npx expo install <pkg>    # ALWAYS use this to add dependencies (SDK-compatible 
 npx expo-doctor           # diagnose dependency/config issues
 ```
 
-Run lint and typecheck before declaring a task done.
+Run lint and typecheck before declaring a task done. CI (`.github/workflows/ci.yml`, on PRs and pushes to `main`) runs `npm ci`, `npm run lint`, `npm run typecheck` and `npx jest --ci` on Node 24.
+
+`npm run web` serves on `http://localhost:8081`, which is also the redirect URL registered in Supabase for web sign-in.
+
+**Dependencies:** regenerate `package-lock.json` only with npm 11 (Node 24) — npm 10 resolves the `overrides` in `package.json` differently. Those overrides force patched `glob`/`minimatch` (decision `docs/decisiones/0005`); don't remove them or run `npm audit fix --force`, and re-check whether they're still needed when upgrading the Expo SDK or Jest.
 
 ## Expo-specific rules (from AGENTS.md)
 
@@ -38,7 +42,9 @@ Run lint and typecheck before declaring a task done.
 
 **Routing (Expo Router, `src/app/`)** — every file is a screen; keep non-route code outside `src/app/`. The root `src/app/_layout.tsx` waits for store hydration (keeps the splash screen up until `useHidratado()` is true), and, with Supabase, for the session state in `src/lib/sesion.ts` (`useSesion`), then uses `Stack.Protected` guards to switch between the `(auth)` group (welcome, 4-step registration, `ingresar`, `confirmar-mail`), the root `completar-perfil` screen (account without profile, e.g. first Google sign-in) and the `(app)` group; in modo de prueba the guard is just `yo !== null`. `auth-callback` receives the PKCE `code` from Google or the confirmation mail. Account operations live in `src/lib/cuenta.ts` (sign up, sign in, Google via `expo-web-browser`, sign out, perfil load/save; Supabase errors translated to Spanish); the client is `src/lib/supabase.ts` (`null` without env vars). Setup steps are in `docs/cuentas-y-login.md`; the table is `supabase/schemas/perfiles.sql`. `(app)/_layout.tsx` is a Stack wrapping `(tabs)` (Inicio, Market, Viajes, Chats, Perfil) plus detail routes (`usuario/[id]`, `publicacion/[id]`, `articulo/[id]`, `chat/[id]`) and modal forms (`vender`, `nuevo-grupo`, `editar-moto`). Logging out (`cerrarSesion` in `src/lib/cuenta.ts`) signs out of Supabase and resets the store, which flips the guard back to `(auth)`.
 
-**State (`src/store/app-store.ts`)** — a single Zustand store persisted to AsyncStorage (key `motoya`, `version: 2`; bump the version / add a migration if the persisted shape changes). It holds the logged-in profile `yo` plus all community data (`usuarios`, `publicaciones`, `articulos`, `chats`, `amigos`, `solicitudes`, `pedidos`) and *all* mutations as actions. `registrar()` (modo de prueba) and `iniciarSesion(perfil)` (Supabase; keeps data if it is the same account) populate the store with seed data from `crearSemilla(id)` in `src/data/semilla.ts` (dates relative to signup). Actions are no-ops (or throw, for ones that must return an id) without a session. The file also exports derived hooks: `usePerfil(id)` (resolves own profile via `perfilPublicoDe`), `useRelacion(personaId)` (friendship state), `useHidratado()`.
+**Session (`src/lib/sesion.ts`)** — a second, *non-persisted* Zustand store (`useSesion`) holding `estado`: `cargando | sin-sesion | completar-perfil | error | lista`. The root layout calls `seguirSesion()` only after the app store hydrates; it subscribes to `onAuthStateChange` (ignoring `TOKEN_REFRESHED`) and runs `procesar()`, which loads the `perfiles` row, or creates it from the sign-up data stashed in `user_metadata.registro` (that's how the profile gets created after mail confirmation), then calls the app store's `iniciarSesion(perfil)`. A version counter drops stale results. If loading fails but the persisted `yo` is the same user, it stays `lista` (offline); a duplicate DNI routes to `completar-perfil` with the error; anything else shows the root `ErrorDeSesion` screen. Supabase errors become `ErrorCuenta` (with a `motivo`) in `cuenta.ts`.
+
+**State (`src/store/app-store.ts`)** — a single Zustand store persisted to AsyncStorage (key `motoya`, `version: 2`; bump the version if the persisted shape changes — the current `migrate` just resets older versions to `ESTADO_INICIAL`, wiping all local data (in modo de prueba that also means back to the welcome screen), so write a real migration if local data must survive). It holds the logged-in profile `yo` plus all community data (`usuarios`, `publicaciones`, `articulos`, `chats`, `amigos`, `solicitudes`, `pedidos`) and *all* mutations as actions. `registrar()` (modo de prueba) and `iniciarSesion(perfil)` (Supabase; keeps data if it is the same account) populate the store with seed data from `crearSemilla(id)` in `src/data/semilla.ts` (dates relative to signup). Actions are no-ops (or throw, for ones that must return an id) without a session. The file also exports derived hooks: `usePerfil(id)` (resolves own profile via `perfilPublicoDe`), `useRelacion(personaId)` (friendship state), `useHidratado()`.
 
 **Data model (`src/types/models.ts`)** — field names are designed to map 1:1 onto future Supabase tables. Names are a single `nombreCompleto` field (use `primerNombre()` / `iniciales()` from `formato.ts`). Privacy invariant: `MiPerfil` holds DNI, `telefono`, `email` and the moto's `patente`; `PerfilPublico` never does. Anything shown to other users must go through `PerfilPublico` / `perfilPublicoDe` — there's a test asserting this. Domain rules enforced in the store: reposts always point to the original post (`repostDe`); only users with a moto can accept a `Pedido` (ride/delivery request), and not their own; only the requester can cancel a pedido while it's `buscando`.
 
@@ -50,7 +56,7 @@ Run lint and typecheck before declaring a task done.
 
 ## Tests
 
-Tests live in `__tests__/` folders next to the code (`src/lib`, `src/store`). `jest.setup.js` mocks AsyncStorage. Store tests drive the store directly via `useAppStore.getState()` and call `cerrarSesion()` in `beforeEach` to reset.
+Tests live in `__tests__/` folders next to the code (`src/lib`, `src/store`). `jest.setup.js` mocks AsyncStorage. Store tests drive the store directly via `useAppStore.getState()` and call the store's synchronous `cerrarSesion()` action in `beforeEach` to reset (not the async one in `cuenta.ts`). There is no Supabase mock: tests cover only pure functions of `cuenta.ts` (`datosDeRegistro`, `nombreDeLaCuenta`), so keep Supabase-independent logic in pure, exported functions.
 
 ## Formatting
 
@@ -61,4 +67,5 @@ Prettier: single quotes, print width 100, trailing commas, `bracketSameLine: tru
 `docs/` is the project's documentation record, written in Spanish; `docs/README.md` is the index. Keep it current as part of every change:
 - Add an entry at the top of `docs/registro-de-cambios.md` for each delivered change.
 - Update the doc a change makes stale (`producto.md`, `arquitectura.md`, `modelo-de-datos.md`, `validaciones.md`, `roadmap.md`).
-- Record significant technical decisions as a new numbered file in `docs/decisiones/` (copy `0000-plantilla.md`, add it to `docs/decisiones/README.md`). Never delete a decision; mark it "Reemplazada por 00XX".
+- Record significant technical decisions as a new numbered file in `docs/decisiones/` (copy `0000-plantilla.md`, add it to `docs/decisiones/README.md`). Date and status live in YAML frontmatter (`tipo: decision`, `estado`, `fecha`), which `docs/decisiones/decisiones.base` (Obsidian Bases) reads. Never delete a decision; set `estado: Reemplazada por 00XX`.
+- `docs/` is also read as an Obsidian vault: use relative Markdown links (`[texto](archivo.md)`), never `[[wikilinks]]`, embeds or other Obsidian-only syntax, so it still renders on GitHub.
