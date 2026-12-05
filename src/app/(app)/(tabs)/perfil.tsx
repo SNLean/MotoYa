@@ -10,7 +10,9 @@ import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { formatearDni, formatearPatente } from '@/lib/formato';
+import { cerrarSesion } from '@/lib/cuenta';
+import { formatearDni, formatearPatente, formatearTelefono } from '@/lib/formato';
+import { supabaseConfigurado } from '@/lib/supabase';
 import { perfilPublicoDe, useAppStore } from '@/store/app-store';
 
 export default function PerfilScreen() {
@@ -19,7 +21,6 @@ export default function PerfilScreen() {
   const yo = useAppStore((s) => s.yo);
   const amigos = useAppStore((s) => s.amigos);
   const publicaciones = useAppStore((s) => s.publicaciones);
-  const cerrarSesion = useAppStore((s) => s.cerrarSesion);
   if (!yo) return null;
 
   const mias = publicaciones.filter((p) => p.autorId === yo.id);
@@ -47,6 +48,8 @@ export default function PerfilScreen() {
           </ThemedText>
         </View>
         <Dato etiqueta="DNI" valor={formatearDni(yo.dni)} />
+        <Dato etiqueta="Teléfono" valor={formatearTelefono(yo.telefono)} />
+        <Dato etiqueta="Mail" valor={yo.email} />
         {yo.moto ? <Dato etiqueta="Patente" valor={formatearPatente(yo.moto.patente)} /> : null}
       </Card>
 
@@ -63,11 +66,13 @@ export default function PerfilScreen() {
         titulo="Cerrar sesión"
         icono="salir"
         variante="peligro"
-        onPress={cerrarSesion}
+        onPress={() => void cerrarSesion()}
         style={styles.salir}
       />
       <ThemedText type="caption" themeColor="textSecondary" style={styles.centrado}>
-        Por ahora tus datos se guardan solo en este dispositivo. Al cerrar sesión se borran.
+        {supabaseConfigurado
+          ? 'Tu cuenta y tu perfil quedan guardados. Las publicaciones, el market, los viajes y los chats todavía son datos de prueba de este teléfono.'
+          : 'Modo de prueba: tus datos se guardan solo en este dispositivo. Al cerrar sesión se borran.'}
       </ThemedText>
     </FormScreen>
   );

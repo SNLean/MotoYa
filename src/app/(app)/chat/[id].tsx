@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { nombreCompleto, tiempoRelativo } from '@/lib/formato';
+import { primerNombre, tiempoRelativo } from '@/lib/formato';
 import { useAppStore, usePerfil } from '@/store/app-store';
 import type { Mensaje } from '@/types/models';
 
@@ -25,7 +25,7 @@ export default function ChatScreen() {
   if (!chat) return <EmptyState icono="chats" titulo="Este chat no existe" />;
 
   const titulo =
-    chat.tipo === 'grupo' ? (chat.nombre ?? 'Grupo') : otro ? nombreCompleto(otro) : 'Chat';
+    chat.tipo === 'grupo' ? (chat.nombre ?? 'Grupo') : otro ? otro.nombreCompleto : 'Chat';
 
   return (
     <KeyboardAvoidingView
@@ -97,7 +97,7 @@ function Burbuja({
         ]}>
         {mostrarAutor && !esMio && autor ? (
           <ThemedText type="caption" themeColor="primary">
-            {autor.nombre}
+            {primerNombre(autor)}
           </ThemedText>
         ) : null}
         <ThemedText style={esMio ? { color: c.onPrimary } : undefined}>{mensaje.texto}</ThemedText>

@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { describirMoto, nombreCompleto } from '@/lib/formato';
+import { describirMoto } from '@/lib/formato';
 import type { PerfilPublico } from '@/types/models';
 
 type Props = {
@@ -24,7 +24,7 @@ export function ProfileHeader({ perfil, amigos, publicaciones, children }: Props
       <View style={styles.identidad}>
         <Avatar persona={perfil} size={72} />
         <View style={styles.textos}>
-          <ThemedText type="subtitle">{nombreCompleto(perfil)}</ThemedText>
+          <ThemedText type="subtitle">{perfil.nombreCompleto}</ThemedText>
           {perfil.ciudad ? (
             <ThemedText type="small" themeColor="textSecondary">
               {perfil.ciudad}

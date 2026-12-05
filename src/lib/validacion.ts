@@ -23,12 +23,70 @@ export function normalizarPatente(valor: string): string {
   return valor.toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
-export function validarNombre(valor: string, campo: 'nombre' | 'apellido'): string | null {
-  const texto = valor.trim();
-  if (!texto) return campo === 'nombre' ? 'Ingresá tu nombre.' : 'Ingresá tu apellido.';
-  if (texto.length < 2) return 'Tiene que tener al menos 2 letras.';
-  if (texto.length > 40) return 'Tiene que tener como máximo 40 caracteres.';
+/** Saca espacios de más: "  Lucía   Fernández " → "Lucía Fernández". */
+export function normalizarNombreCompleto(valor: string): string {
+  return valor.trim().replace(/\s+/g, ' ');
+}
+
+export function validarNombreCompleto(valor: string): string | null {
+  const texto = normalizarNombreCompleto(valor);
+  if (!texto) return 'Ingresá tu nombre y apellido.';
+  if (texto.length > 80) return 'Tiene que tener como máximo 80 caracteres.';
   if (!LETRAS.test(texto)) return 'Usá solo letras.';
+  const palabras = texto.split(' ');
+  if (palabras.length < 2 || palabras.some((p) => p.length < 2)) {
+    return 'Ingresá nombre y apellido. Ej.: Lucía Fernández.';
+  }
+  return null;
+}
+
+export function normalizarEmail(valor: string): string {
+  return valor.trim().toLowerCase();
+}
+
+export function validarEmail(valor: string): string | null {
+  const email = normalizarEmail(valor);
+  if (!email) return 'Ingresá tu mail.';
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return 'Revisá el mail. Ej.: lucia@gmail.com.';
+  }
+  return null;
+}
+
+/**
+ * Teléfono argentino a 10 números (código de área + número), sin +54, sin 9,
+ * sin 0 y sin 15: "+54 9 11 2345-6789", "011 2345-6789" → "1123456789".
+ * El 15 solo se puede sacar con seguridad cuando viene después del 0 del
+ * código de área de Buenos Aires (011 15…); en otros casos se valida el largo.
+ */
+export function normalizarTelefono(valor: string): string {
+  let numero = soloDigitos(valor);
+  if (numero.startsWith('54')) numero = numero.slice(2);
+  if (numero.length === 11 && numero.startsWith('9')) numero = numero.slice(1);
+  if (numero.startsWith('0')) numero = numero.slice(1);
+  if (numero.length === 12 && numero.startsWith('1115')) numero = `11${numero.slice(4)}`;
+  return numero;
+}
+
+export function validarTelefono(valor: string): string | null {
+  const texto = valor.trim();
+  if (!texto) return 'Ingresá tu teléfono.';
+  if (/[^\d\s()+-]/.test(texto)) return 'Usá solo números.';
+  if (normalizarTelefono(texto).length !== 10) {
+    return 'Ingresá código de área y número, sin 0 ni 15. Ej.: 11 2345 6789.';
+  }
+  return null;
+}
+
+export const LARGO_MINIMO_CONTRASENA = 8;
+
+export function validarContrasena(valor: string): string | null {
+  if (!valor) return 'Ingresá una contraseña.';
+  if (valor.length < LARGO_MINIMO_CONTRASENA) {
+    return `Tiene que tener al menos ${LARGO_MINIMO_CONTRASENA} caracteres.`;
+  }
+  if (valor.length > 72) return 'Tiene que tener como máximo 72 caracteres.';
+  if (!/[A-Za-z]/.test(valor) || !/\d/.test(valor)) return 'Usá letras y números.';
   return null;
 }
 
@@ -80,15 +138,40 @@ export function validarPrecio(valor: string): string | null {
 
 export type Errores<T extends string> = Partial<Record<T, string>>;
 
-export type DatosPersonalesForm = { nombre: string; apellido: string; dni: string };
+export type DatosPersonalesForm = { nombreCompleto: string; dni: string; telefono: string };
 
 export function validarDatosPersonales(
   datos: DatosPersonalesForm,
 ): Errores<keyof DatosPersonalesForm> {
   return limpiar({
-    nombre: validarNombre(datos.nombre, 'nombre'),
-    apellido: validarNombre(datos.apellido, 'apellido'),
+    nombreCompleto: validarNombreCompleto(datos.nombreCompleto),
     dni: validarDni(datos.dni),
+    telefono: validarTelefono(datos.telefono),
+  });
+}
+
+export type CuentaForm = { email: string; contrasena: string; repetir: string };
+
+export function validarCuenta(datos: CuentaForm): Errores<keyof CuentaForm> {
+  return limpiar({
+    email: validarEmail(datos.email),
+    contrasena: validarContrasena(datos.contrasena),
+    repetir:
+      datos.repetir !== datos.contrasena
+        ? datos.repetir
+          ? 'Las contraseñas no coinciden.'
+          : 'Repetí la contraseña.'
+        : null,
+  });
+}
+
+export type IngresoForm = { email: string; contrasena: string };
+
+/** Al ingresar solo se pide que estén los datos; la cuenta la valida Supabase. */
+export function validarIngreso(datos: IngresoForm): Errores<keyof IngresoForm> {
+  return limpiar({
+    email: validarEmail(datos.email),
+    contrasena: datos.contrasena ? null : 'Ingresá tu contraseña.',
   });
 }
 

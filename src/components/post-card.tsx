@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card';
 import { Icon, type NombreIcono } from '@/components/ui/icon';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { nombreCompleto, tiempoRelativo } from '@/lib/formato';
+import { tiempoRelativo } from '@/lib/formato';
 import { useAppStore, usePerfil } from '@/store/app-store';
 import type { Publicacion } from '@/types/models';
 
@@ -111,7 +111,7 @@ function Encabezado({
         <Avatar persona={autor} size={compacto ? 28 : 40} />
         <View style={styles.encabezadoTexto}>
           <ThemedText type={compacto ? 'smallBold' : 'defaultBold'} numberOfLines={1}>
-            {nombreCompleto(autor)}
+            {autor.nombreCompleto}
             {esRepost ? (
               <ThemedText type="small" themeColor="textSecondary">
                 {' '}

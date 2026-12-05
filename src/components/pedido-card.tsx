@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { formatearPrecio, nombreCompleto, tiempoRelativo } from '@/lib/formato';
+import { formatearPrecio, primerNombre, tiempoRelativo } from '@/lib/formato';
 import { usePerfil } from '@/store/app-store';
 import type { Pedido } from '@/types/models';
 
@@ -28,7 +28,7 @@ export function PedidoCard({ pedido, mostrarSolicitante = false, children }: Pro
       ? { texto: 'Buscando moto', fondo: c.primarySoft, color: c.onPrimarySoft }
       : pedido.estado === 'aceptado'
         ? {
-            texto: conductor ? `Lo lleva ${conductor.nombre}` : 'Aceptado',
+            texto: conductor ? `Lo lleva ${primerNombre(conductor)}` : 'Aceptado',
             fondo: c.backgroundElement,
             color: c.success,
           }
@@ -52,7 +52,7 @@ export function PedidoCard({ pedido, mostrarSolicitante = false, children }: Pro
         <View style={styles.persona}>
           <Avatar persona={solicitante} size={28} />
           <ThemedText type="small">
-            {nombreCompleto(solicitante)} · {tiempoRelativo(pedido.creadoEn)}
+            {solicitante.nombreCompleto} · {tiempoRelativo(pedido.creadoEn)}
           </ThemedText>
         </View>
       ) : null}

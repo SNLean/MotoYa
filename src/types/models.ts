@@ -20,8 +20,8 @@ export type Moto = {
 /** Lo que cualquier persona de la comunidad puede ver de un perfil. */
 export type PerfilPublico = {
   id: Id;
-  nombre: string;
-  apellido: string;
+  /** Nombre y apellido, como la persona lo escribió. */
+  nombreCompleto: string;
   ciudad?: string;
   bio?: string;
   /** La patente nunca se muestra a otras personas. */
@@ -30,11 +30,15 @@ export type PerfilPublico = {
 
 /** El perfil completo de la persona que usa la app (incluye datos privados). */
 export type MiPerfil = {
+  /** El mismo id que la cuenta de Supabase Auth. */
   id: Id;
-  nombre: string;
-  apellido: string;
+  nombreCompleto: string;
   /** Solo números, sin puntos. */
   dni: string;
+  /** 10 números: código de área + número, sin 0 ni 15. Ej.: "1123456789". */
+  telefono: string;
+  /** Mail de la cuenta: es también el usuario para ingresar. */
+  email: string;
   ciudad?: string;
   bio?: string;
   moto: Moto | null;

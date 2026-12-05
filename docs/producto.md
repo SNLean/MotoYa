@@ -4,13 +4,13 @@ MotoYa es una app comunitaria para Android, iOS y web, para quienes andan en mot
 
 ## Etapa actual
 
-**Base + pantallas.** La app funciona de punta a punta con **datos de prueba guardados en el teléfono**. Todavía no hay servidor: lo que se publica o se chatea solo lo ve quien usa ese teléfono. Ver [roadmap.md](roadmap.md).
+**Etapa 1 en curso: Supabase.** Las cuentas ya son reales (mail y contraseña o Google) y el perfil se guarda en Supabase. El resto de la app (muro, market, viajes y chats) sigue con **datos de prueba guardados en el teléfono**: lo que se publica o se chatea solo lo ve quien usa ese teléfono. Sin Supabase configurado, la app funciona entera en modo de prueba. Ver [roadmap.md](roadmap.md).
 
 ## Secciones
 
 | Sección | Qué se puede hacer |
 | --- | --- |
-| **Registro** | En 3 pasos: nombre, apellido, DNI y si tenés moto (marca, modelo, año y patente). El DNI y la patente son privados. |
+| **Registro e ingreso** | Crear cuenta en 4 pasos: nombre completo, DNI y teléfono; mail y contraseña; si tenés moto (marca, modelo, año y patente); y revisar. Ingresar con mail y contraseña o con Google (la primera vez con Google se completan DNI, teléfono y moto). DNI, teléfono, mail y patente son privados. Ver [cuentas-y-login.md](cuentas-y-login.md). |
 | **Inicio** | Muro estilo red social: publicar, me gusta, comentarios y compartir (repost). |
 | **Perfiles** | Ver el perfil de cualquier persona, sus publicaciones y su moto. Agregar amigos o mandarle un mensaje. |
 | **Market** | Compra y venta entre personas: búsqueda, categorías, detalle del artículo, publicar un artículo y contactar al vendedor por chat. |
@@ -22,4 +22,4 @@ La app usa modo claro u oscuro según la configuración del teléfono.
 
 ## Privacidad
 
-El DNI y la patente de la moto se piden en el registro pero **nunca se muestran a otras personas**. De la moto, el resto de la comunidad ve solo marca, modelo y año. El detalle está en [modelo-de-datos.md](modelo-de-datos.md#privacidad).
+El DNI, el teléfono, el mail y la patente de la moto se piden en el registro pero **nunca se muestran a otras personas**. De la moto, el resto de la comunidad ve solo marca, modelo y año. El detalle está en [modelo-de-datos.md](modelo-de-datos.md#privacidad).

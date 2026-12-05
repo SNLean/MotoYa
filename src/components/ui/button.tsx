@@ -1,4 +1,12 @@
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -13,6 +21,8 @@ type Props = {
   variante?: Variante;
   icono?: NombreIcono;
   deshabilitado?: boolean;
+  /** Muestra una ruedita y no deja tocar el botón mientras espera. */
+  cargando?: boolean;
   compacto?: boolean;
   style?: StyleProp<ViewStyle>;
 };
@@ -23,6 +33,7 @@ export function Button({
   variante = 'primario',
   icono,
   deshabilitado = false,
+  cargando = false,
   compacto = false,
   style,
 }: Props) {
@@ -38,8 +49,8 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: deshabilitado }}
-      disabled={deshabilitado}
+      accessibilityState={{ disabled: deshabilitado || cargando, busy: cargando }}
+      disabled={deshabilitado || cargando}
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
@@ -50,7 +61,11 @@ export function Button({
         style,
       ]}>
       <View style={styles.contenido}>
-        {icono ? <Icon nombre={icono} color={texto} size={compacto ? 16 : 20} /> : null}
+        {cargando ? (
+          <ActivityIndicator color={texto} size="small" />
+        ) : icono ? (
+          <Icon nombre={icono} color={texto} size={compacto ? 16 : 20} />
+        ) : null}
         <Text style={[styles.texto, compacto && styles.textoCompacto, { color: texto }]}>
           {titulo}
         </Text>

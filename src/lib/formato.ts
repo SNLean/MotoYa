@@ -28,12 +28,26 @@ export function describirMoto(moto: { marca: string; modelo: string; anio: numbe
   return `${moto.marca} ${moto.modelo} (${moto.anio})`;
 }
 
-export function nombreCompleto(persona: { nombre: string; apellido: string }): string {
-  return `${persona.nombre} ${persona.apellido}`;
+/** "Lucía Fernández" → "Lucía" */
+export function primerNombre(persona: { nombreCompleto: string }): string {
+  return persona.nombreCompleto.trim().split(/\s+/)[0] ?? '';
 }
 
-export function iniciales(persona: { nombre: string; apellido: string }): string {
-  return `${persona.nombre.trim().charAt(0)}${persona.apellido.trim().charAt(0)}`.toUpperCase();
+/** Primera letra de la primera y la última palabra: "lucía fernández" → "LF". */
+export function iniciales(persona: { nombreCompleto: string }): string {
+  const palabras = persona.nombreCompleto.trim().split(/\s+/).filter(Boolean);
+  if (!palabras.length) return '';
+  const primera = palabras[0].charAt(0);
+  const ultima = palabras.length > 1 ? palabras[palabras.length - 1].charAt(0) : '';
+  return `${primera}${ultima}`.toUpperCase();
+}
+
+/** "1123456789" → "11 2345-6789"; otros códigos de área: "3511234567" → "351 123-4567". */
+export function formatearTelefono(telefono: string): string {
+  if (!/^\d{10}$/.test(telefono)) return telefono;
+  const area = telefono.startsWith('11') ? 2 : 3;
+  const resto = telefono.slice(area);
+  return `${telefono.slice(0, area)} ${resto.slice(0, resto.length - 4)}-${resto.slice(-4)}`;
 }
 
 /** "recién", "hace 5 min", "hace 3 h", "hace 2 d" o "4 dic". */

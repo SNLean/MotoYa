@@ -21,7 +21,7 @@ function colorPara(id: string): string {
 }
 
 type Props = {
-  persona: { id: string; nombre: string; apellido: string };
+  persona: { id: string; nombreCompleto: string };
   size?: number;
 };
 

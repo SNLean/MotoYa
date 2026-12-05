@@ -4,7 +4,9 @@ import {
   formatearDni,
   formatearPatente,
   formatearPrecio,
+  formatearTelefono,
   iniciales,
+  primerNombre,
   tiempoRelativo,
 } from '@/lib/formato';
 
@@ -25,7 +27,15 @@ describe('formato', () => {
   });
 
   it('arma las iniciales', () => {
-    expect(iniciales({ nombre: 'lucía', apellido: 'fernández' })).toBe('LF');
+    expect(iniciales({ nombreCompleto: 'lucía fernández' })).toBe('LF');
+    expect(iniciales({ nombreCompleto: 'María José Pérez' })).toBe('MP');
+    expect(iniciales({ nombreCompleto: 'Cher' })).toBe('C');
+  });
+
+  it('toma el primer nombre y formatea el teléfono', () => {
+    expect(primerNombre({ nombreCompleto: 'Lucía Fernández' })).toBe('Lucía');
+    expect(formatearTelefono('1123456789')).toBe('11 2345-6789');
+    expect(formatearTelefono('3511234567')).toBe('351 123-4567');
   });
 
   describe('tiempoRelativo', () => {
