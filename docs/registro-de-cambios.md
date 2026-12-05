@@ -2,9 +2,22 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-05 — Documentación completa y lista para Obsidian
+
+- **Regla nueva:** todo cambio en el proyecto se documenta en `docs/`, sin excepciones (código, configuración, dependencias, CI, herramientas, archivos para agentes de IA y la propia documentación). Está en [README.md](README.md) y en `CLAUDE.md`.
+- Nuevo [desarrollo.md](desarrollo.md): versiones de Node y npm, cómo agregar dependencias, variables de entorno, revisión automática, pruebas, archivos de configuración, editor y archivos para agentes de IA. Documenta cosas que ya existían y no estaban escritas (`AGENTS.md`, `.claude/settings.json`, `.vscode/`, el uso de npm 11 para el `package-lock.json`).
+- [cuentas-y-login.md](cuentas-y-login.md) suma *Qué pasa al entrar*: cómo se decide qué pantalla ver, de dónde sale el perfil y qué pasa sin conexión o con un DNI repetido.
+- Las decisiones (y la plantilla) llevan la fecha y el estado como propiedades al principio del archivo (`tipo`, `estado`, `fecha`) en lugar de viñetas. GitHub las muestra como tabla.
+- Nueva [decisiones/decisiones.base](decisiones/decisiones.base): tabla de decisiones en Obsidian, con una vista agrupada por estado.
+- `.obsidian/` queda fuera de git.
+- Nuevo `.claude/launch.json`: le dice a Claude (app de escritorio) cómo levantar la versión web (`npm run web`, puerto 8081).
+- `CLAUDE.md` suma las variables de Supabase, la revisión automática, los `overrides` de dependencias, cómo funciona la sesión (`src/lib/sesion.ts`), qué pasa al subir la versión de los datos guardados, detalles de las pruebas y las reglas de la documentación.
+- Documentos: [README.md](README.md) suma *Leerla en Obsidian*, `desarrollo.md` en el índice y la regla de documentar todo; actualizados [decisiones/README.md](decisiones/README.md) y [cuentas-y-login.md](cuentas-y-login.md).
+
 ## 2026-12-05 — Revisión automática en GitHub (CI)
 
-- Cada pull request y cada cambio en `main` corre en GitHub Actions la revisión de estilo (`npm run lint`), de tipos (`npm run typecheck`) y las pruebas (`npm test`). El archivo es `.github/workflows/ci.yml`.
+- Cada pull request y cada cambio en `main` corre en GitHub Actions la revisión de estilo (`npm run lint`), de tipos (`npm run typecheck`) y las pruebas (`npx jest --ci`). El archivo es `.github/workflows/ci.yml`.
+- Corre con Node 24 (npm 11), la misma versión con la que se genera el `package-lock.json`: npm 10 interpreta distinto los `overrides` de `package.json`. *(Detalle agregado después: no había quedado anotado.)*
 
 ## 2026-12-05 — Cuentas reales: registro, ingreso con mail y con Google
 

@@ -1,7 +1,9 @@
+---
+tipo: decision
+estado: Aceptada
+fecha: 2026-12-05
+---
 # 0003 — Código y textos en español
-
-- **Fecha:** 2026-12-05
-- **Estado:** Aceptada
 
 ## Contexto
 

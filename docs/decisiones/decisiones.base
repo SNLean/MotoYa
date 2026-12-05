@@ -1,0 +1,37 @@
+# Tabla de decisiones para Obsidian (complemento Bases).
+# Toma las notas con la propiedad `tipo: decision`, menos la plantilla.
+filters:
+  and:
+    - 'tipo == "decision"'
+    - 'file.basename != "0000-plantilla"'
+
+properties:
+  file.name:
+    displayName: Decisión
+  estado:
+    displayName: Estado
+  fecha:
+    displayName: Fecha
+
+views:
+  - type: table
+    name: Todas
+    order:
+      - file.name
+      - estado
+      - fecha
+    sort:
+      - property: file.name
+        direction: ASC
+
+  - type: table
+    name: Por estado
+    groupBy:
+      property: estado
+      direction: ASC
+    order:
+      - file.name
+      - fecha
+    sort:
+      - property: file.name
+        direction: ASC

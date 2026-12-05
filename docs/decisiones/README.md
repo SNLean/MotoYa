@@ -5,8 +5,10 @@ Cada decisión técnica importante queda escrita acá: qué se decidió, por qu�
 ## Cómo agregar una decisión
 
 1. Copiar [0000-plantilla.md](0000-plantilla.md) con el número siguiente y un nombre corto: `0004-nombre-corto.md`.
-2. Completarla y sumarla a la tabla de abajo.
-3. Una decisión no se borra: si se cambia, se escribe una nueva y la vieja pasa a estado **Reemplazada por 00XX**.
+2. Completarla, con la fecha y el estado en las propiedades del principio (`estado` y `fecha`; `tipo: decision` se deja como está), y sumarla a la tabla de abajo.
+3. Una decisión no se borra: si se cambia, se escribe una nueva y la vieja pasa a `estado: Reemplazada por 00XX`.
+
+En Obsidian, [decisiones.base](decisiones.base) arma esta misma tabla sola a partir de las propiedades.
 
 ## Decisiones
 
