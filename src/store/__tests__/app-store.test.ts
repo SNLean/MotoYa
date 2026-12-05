@@ -1,0 +1,149 @@
+import { beforeEach, describe, expect, it } from '@jest/globals';
+
+import { perfilPublicoDe, useAppStore } from '@/store/app-store';
+
+const estado = () => useAppStore.getState();
+
+function registrar(conMoto = true) {
+  estado().registrar({
+    nombre: 'Ana',
+    apellido: 'López',
+    dni: '35123456',
+    moto: conMoto ? { marca: 'Honda', modelo: 'Wave 110', anio: 2020, patente: 'A123BCD' } : null,
+  });
+  const yo = estado().yo;
+  if (!yo) throw new Error('El registro no creó el perfil');
+  return yo;
+}
+
+beforeEach(() => {
+  estado().cerrarSesion();
+});
+
+describe('registro y sesión', () => {
+  it('crea el perfil y carga la comunidad de prueba', () => {
+    const yo = registrar();
+    expect(yo.nombre).toBe('Ana');
+    expect(estado().publicaciones.length).toBeGreaterThan(0);
+    expect(estado().chats.every((c) => c.miembros.includes(yo.id))).toBe(true);
+  });
+
+  it('el perfil público no expone DNI ni patente', () => {
+    const publico = perfilPublicoDe(registrar());
+    expect(publico).not.toHaveProperty('dni');
+    expect(publico.moto).toEqual({ marca: 'Honda', modelo: 'Wave 110', anio: 2020 });
+  });
+
+  it('cerrar sesión borra todo', () => {
+    registrar();
+    estado().cerrarSesion();
+    expect(estado().yo).toBeNull();
+    expect(estado().publicaciones).toEqual([]);
+  });
+});
+
+describe('muro', () => {
+  it('publica, da me gusta y lo quita', () => {
+    const yo = registrar();
+    estado().publicar('  Hola comunidad  ');
+    const [nueva] = estado().publicaciones;
+    expect(nueva).toMatchObject({ autorId: yo.id, texto: 'Hola comunidad' });
+
+    estado().alternarMeGusta(nueva.id);
+    expect(estado().publicaciones[0].meGusta).toEqual([yo.id]);
+    estado().alternarMeGusta(nueva.id);
+    expect(estado().publicaciones[0].meGusta).toEqual([]);
+  });
+
+  it('ignora publicaciones vacías', () => {
+    registrar();
+    const antes = estado().publicaciones.length;
+    estado().publicar('   ');
+    expect(estado().publicaciones).toHaveLength(antes);
+  });
+
+  it('comenta una publicación', () => {
+    registrar();
+    estado().comentar('p-2', 'Una 110 para arrancar');
+    const p2 = estado().publicaciones.find((p) => p.id === 'p-2');
+    expect(p2?.comentarios.at(-1)?.texto).toBe('Una 110 para arrancar');
+  });
+
+  it('compartir un repost comparte la publicación original', () => {
+    registrar();
+    // p-4 es un repost de p-3 en los datos de prueba.
+    estado().compartir('p-4');
+    expect(estado().publicaciones[0].repostDe).toBe('p-3');
+  });
+});
+
+describe('amistades', () => {
+  it('acepta una solicitud recibida', () => {
+    const yo = registrar();
+    const recibida = estado().solicitudes.find((s) => s.paraId === yo.id);
+    expect(recibida).toBeDefined();
+    estado().aceptarSolicitud(recibida!.id);
+    expect(estado().amigos).toContain(recibida!.deId);
+    expect(estado().solicitudes.find((s) => s.id === recibida!.id)).toBeUndefined();
+  });
+
+  it('no duplica solicitudes ni se la manda a amigos', () => {
+    registrar();
+    estado().enviarSolicitud('u-martin');
+    estado().enviarSolicitud('u-martin');
+    estado().enviarSolicitud('u-lucia'); // ya es amiga
+    expect(estado().solicitudes.filter((s) => s.paraId === 'u-martin')).toHaveLength(1);
+    expect(estado().solicitudes.some((s) => s.paraId === 'u-lucia')).toBe(false);
+  });
+});
+
+describe('chats y grupos', () => {
+  it('reutiliza el chat directo existente', () => {
+    registrar();
+    expect(estado().abrirChatDirecto('u-lucia')).toBe('ch-lucia');
+    const nuevo = estado().abrirChatDirecto('u-martin');
+    expect(estado().abrirChatDirecto('u-martin')).toBe(nuevo);
+  });
+
+  it('crea un grupo con la persona registrada incluida', () => {
+    const yo = registrar();
+    const id = estado().crearGrupo(' Salida del sábado ', ['u-lucia', 'u-diego']);
+    const grupo = estado().chats.find((c) => c.id === id);
+    expect(grupo).toMatchObject({ tipo: 'grupo', nombre: 'Salida del sábado' });
+    expect(grupo?.miembros).toEqual([yo.id, 'u-lucia', 'u-diego']);
+  });
+
+  it('envía mensajes', () => {
+    registrar();
+    estado().enviarMensaje('ch-lucia', '¡Sí, voy!');
+    const chat = estado().chats.find((c) => c.id === 'ch-lucia');
+    expect(chat?.mensajes.at(-1)?.texto).toBe('¡Sí, voy!');
+  });
+});
+
+describe('viajes y envíos', () => {
+  it('crea y cancela un pedido propio', () => {
+    registrar(false);
+    const id = estado().crearPedido({
+      tipo: 'paquete',
+      origen: 'Centro',
+      destino: 'Nueva Córdoba',
+      detalle: 'Sobre',
+      precioOfrecido: 3000,
+    });
+    expect(estado().pedidos[0]).toMatchObject({ id, estado: 'buscando' });
+    estado().cancelarPedido(id);
+    expect(estado().pedidos[0].estado).toBe('cancelado');
+  });
+
+  it('solo quien tiene moto puede aceptar un pedido', () => {
+    registrar(false);
+    estado().aceptarPedido('pd-1');
+    expect(estado().pedidos.find((p) => p.id === 'pd-1')?.estado).toBe('buscando');
+
+    estado().actualizarMoto({ marca: 'Honda', modelo: 'Wave 110', anio: 2020, patente: '123ABC' });
+    estado().aceptarPedido('pd-1');
+    const pedido = estado().pedidos.find((p) => p.id === 'pd-1');
+    expect(pedido).toMatchObject({ estado: 'aceptado', conductorId: estado().yo?.id });
+  });
+});

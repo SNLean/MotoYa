@@ -1,0 +1,128 @@
+/**
+ * Modelo de datos de MotoYa.
+ * Hoy se alimenta con datos de prueba locales; los nombres de campos están
+ * pensados para mapear 1 a 1 con las tablas de Supabase en la próxima etapa.
+ */
+
+export type Id = string;
+
+/** Fecha en formato ISO 8601. */
+export type FechaIso = string;
+
+export type Moto = {
+  marca: string;
+  modelo: string;
+  anio: number;
+  /** Patente normalizada, sin espacios: "A123BCD" o "123ABC". */
+  patente: string;
+};
+
+/** Lo que cualquier persona de la comunidad puede ver de un perfil. */
+export type PerfilPublico = {
+  id: Id;
+  nombre: string;
+  apellido: string;
+  ciudad?: string;
+  bio?: string;
+  /** La patente nunca se muestra a otras personas. */
+  moto: Omit<Moto, 'patente'> | null;
+};
+
+/** El perfil completo de la persona que usa la app (incluye datos privados). */
+export type MiPerfil = {
+  id: Id;
+  nombre: string;
+  apellido: string;
+  /** Solo números, sin puntos. */
+  dni: string;
+  ciudad?: string;
+  bio?: string;
+  moto: Moto | null;
+  creadoEn: FechaIso;
+};
+
+export type Comentario = {
+  id: Id;
+  autorId: Id;
+  texto: string;
+  creadoEn: FechaIso;
+};
+
+export type Publicacion = {
+  id: Id;
+  autorId: Id;
+  texto: string;
+  creadaEn: FechaIso;
+  /** Ids de quienes pusieron "me gusta". */
+  meGusta: Id[];
+  comentarios: Comentario[];
+  /** Si es un repost, el id de la publicación original. */
+  repostDe?: Id;
+};
+
+export const CATEGORIAS_ARTICULO = [
+  'Motos',
+  'Repuestos',
+  'Indumentaria',
+  'Accesorios',
+  'Otros',
+] as const;
+export type CategoriaArticulo = (typeof CATEGORIAS_ARTICULO)[number];
+
+export type EstadoArticulo = 'Nuevo' | 'Usado';
+
+/** Publicación del marketplace entre personas. */
+export type Articulo = {
+  id: Id;
+  vendedorId: Id;
+  titulo: string;
+  /** Precio en pesos argentinos. */
+  precio: number;
+  categoria: CategoriaArticulo;
+  estado: EstadoArticulo;
+  descripcion: string;
+  ubicacion: string;
+  creadoEn: FechaIso;
+};
+
+export type Mensaje = {
+  id: Id;
+  autorId: Id;
+  texto: string;
+  enviadoEn: FechaIso;
+};
+
+export type Chat = {
+  id: Id;
+  tipo: 'directo' | 'grupo';
+  /** Solo para grupos. */
+  nombre?: string;
+  miembros: Id[];
+  mensajes: Mensaje[];
+};
+
+export type SolicitudAmistad = {
+  id: Id;
+  deId: Id;
+  paraId: Id;
+  creadaEn: FechaIso;
+};
+
+export type TipoPedido = 'viaje' | 'paquete';
+export type EstadoPedido = 'buscando' | 'aceptado' | 'cancelado';
+
+/** Pedido de viaje o de envío de un paquete. */
+export type Pedido = {
+  id: Id;
+  tipo: TipoPedido;
+  solicitanteId: Id;
+  origen: string;
+  destino: string;
+  /** Para paquetes: qué se envía. Para viajes: alguna aclaración. */
+  detalle: string;
+  /** Precio que ofrece quien pide, en pesos argentinos. */
+  precioOfrecido: number;
+  estado: EstadoPedido;
+  conductorId?: Id;
+  creadoEn: FechaIso;
+};

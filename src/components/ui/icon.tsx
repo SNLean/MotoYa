@@ -1,0 +1,54 @@
+import { type AndroidSymbol, type SFSymbol, SymbolView } from 'expo-symbols';
+import type { ColorValue, StyleProp, ViewStyle } from 'react-native';
+
+type ParIcono = { ios: SFSymbol; android: AndroidSymbol };
+
+/** Íconos de la app: SF Symbols en iOS y Material Symbols en Android y web. */
+const ICONOS = {
+  inicio: { ios: 'house.fill', android: 'home' },
+  market: { ios: 'storefront.fill', android: 'storefront' },
+  moto: { ios: 'motorcycle', android: 'two_wheeler' },
+  chats: { ios: 'bubble.left.and.bubble.right.fill', android: 'forum' },
+  perfil: { ios: 'person.crop.circle.fill', android: 'account_circle' },
+  meGusta: { ios: 'heart', android: 'favorite_border' },
+  meGustaActivo: { ios: 'heart.fill', android: 'favorite' },
+  comentar: { ios: 'bubble.left', android: 'chat_bubble_outline' },
+  compartir: { ios: 'arrow.2.squarepath', android: 'repeat' },
+  enviar: { ios: 'paperplane.fill', android: 'send' },
+  agregar: { ios: 'plus', android: 'add' },
+  siguiente: { ios: 'chevron.right', android: 'chevron_right' },
+  agregarAmigo: { ios: 'person.badge.plus', android: 'person_add' },
+  amigos: { ios: 'person.2.fill', android: 'group' },
+  grupo: { ios: 'person.3.fill', android: 'groups' },
+  check: { ios: 'checkmark', android: 'check' },
+  checkCirculo: { ios: 'checkmark.circle.fill', android: 'check_circle' },
+  cerrar: { ios: 'xmark', android: 'close' },
+  editar: { ios: 'pencil', android: 'edit' },
+  paquete: { ios: 'shippingbox.fill', android: 'inventory_2' },
+  origen: { ios: 'mappin.and.ellipse', android: 'location_on' },
+  destino: { ios: 'flag.checkered', android: 'flag' },
+  buscar: { ios: 'magnifyingglass', android: 'search' },
+  salir: { ios: 'rectangle.portrait.and.arrow.right', android: 'logout' },
+  candado: { ios: 'lock.fill', android: 'lock' },
+  etiqueta: { ios: 'tag.fill', android: 'sell' },
+  repuestos: { ios: 'wrench.and.screwdriver.fill', android: 'build' },
+  indumentaria: { ios: 'tshirt.fill', android: 'checkroom' },
+  accesorios: { ios: 'bag.fill', android: 'shopping_bag' },
+  dni: { ios: 'person.text.rectangle', android: 'badge' },
+} as const satisfies Record<string, ParIcono>;
+
+export type NombreIcono = keyof typeof ICONOS;
+
+type Props = {
+  nombre: NombreIcono;
+  color: ColorValue;
+  size?: number;
+  style?: StyleProp<ViewStyle>;
+};
+
+export function Icon({ nombre, color, size = 22, style }: Props) {
+  const { ios, android } = ICONOS[nombre];
+  return (
+    <SymbolView name={{ ios, android, web: android }} tintColor={color} size={size} style={style} />
+  );
+}

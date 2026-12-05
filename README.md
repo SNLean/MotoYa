@@ -1,2 +1,88 @@
 # MotoYa
-App en desarrollo 
+
+App comunitaria para Android e iOS, para quienes andan en moto y para quienes todavía no.
+
+> **Etapa actual: base + pantallas.** La app funciona de punta a punta con **datos de prueba guardados en el teléfono**. Todavía no hay servidor: lo que publicás o chateás solo lo ves vos. La conexión con Supabase es la próxima etapa.
+
+## Qué incluye
+
+| Sección | Qué se puede hacer |
+| --- | --- |
+| **Registro** | Nombre, apellido, DNI y si tenés moto (marca, modelo, año y patente). El DNI y la patente son privados. |
+| **Inicio** | Muro estilo red social: publicar, me gusta, comentarios y compartir (repost). |
+| **Perfiles** | Ver el perfil de cualquier persona, sus publicaciones y su moto. Agregar amigos o mandarle un mensaje. |
+| **Market** | Compra y venta entre personas: búsqueda, categorías, detalle del artículo, publicar un artículo y contactar al vendedor por chat. |
+| **Viajes y envíos** | Pedir un viaje o mandar un paquete ofreciendo un precio. Quien tiene moto puede aceptar pedidos de otros. |
+| **Chats** | Chats directos, grupos (crear grupo con amigos) y solicitudes de amistad. |
+| **Mi perfil** | Datos privados, editar o sumar la moto, mis publicaciones y cerrar sesión. |
+
+La app usa modo claro u oscuro según la configuración del teléfono.
+
+## Cómo probarla en tu celular
+
+Necesitás [Node.js](https://nodejs.org) 20 o superior y la app **Expo Go** en el teléfono ([Android](https://play.google.com/store/apps/details?id=host.exp.exponent) / [iOS](https://apps.apple.com/app/expo-go/id982107779)).
+
+```bash
+npm install
+```
+
+```bash
+npm start
+```
+
+Escaneá el código QR que aparece en la terminal: en Android con Expo Go, en iPhone con la cámara. La computadora y el teléfono tienen que estar en la misma red wifi.
+
+También podés verla en el navegador con `npm run web`.
+
+## Comandos
+
+| Comando | Para qué |
+| --- | --- |
+| `npm start` | Levanta el servidor de desarrollo (Expo). |
+| `npm run android` / `npm run ios` / `npm run web` | Abre la app en esa plataforma. |
+| `npm test` | Corre las pruebas automáticas (validaciones, formatos y lógica de la app). |
+| `npm run typecheck` | Revisa los tipos de TypeScript. |
+| `npm run lint` | Revisa el estilo y errores comunes del código. |
+| `npm run format` | Formatea el código con Prettier. |
+
+## Tecnología
+
+- [Expo](https://expo.dev) SDK 58 con React Native y TypeScript: un solo código para Android, iOS y web.
+- [Expo Router](https://docs.expo.dev/router/introduction/) para la navegación (cada archivo de `src/app` es una pantalla).
+- [Zustand](https://zustand.docs.pmnd.rs) para el estado, guardado en el teléfono con AsyncStorage.
+- Íconos nativos con `expo-symbols` (SF Symbols en iOS, Material Symbols en Android).
+
+## Estructura
+
+```
+src/
+  app/                    Pantallas (rutas de Expo Router)
+    (auth)/               Bienvenida y registro (sin sesión)
+    (app)/(tabs)/         Pestañas: Inicio, Market, Viajes, Chats, Perfil
+    (app)/usuario/[id]    Perfil de otra persona
+    (app)/publicacion/[id] Publicación con comentarios
+    (app)/articulo/[id]   Artículo del market
+    (app)/chat/[id]       Conversación (directa o grupo)
+    (app)/vender, nuevo-grupo, editar-moto   Formularios en ventana modal
+  components/             Componentes de pantalla (tarjetas, formularios)
+    ui/                   Piezas base: botón, campo de texto, chip, avatar, íconos
+  constants/theme.ts      Colores (claro y oscuro) y espaciados
+  data/semilla.ts         Datos de prueba de la comunidad
+  lib/                    Validaciones (DNI, patente, año…) y formatos ($, fechas)
+  store/app-store.ts      Estado de la app y todas las acciones
+  types/models.ts         Modelo de datos (pensado para las tablas de Supabase)
+```
+
+## Validaciones del registro
+
+- **DNI:** 7 u 8 números (acepta puntos, se guardan solo los números).
+- **Patente de moto:** formato Mercosur `A123BCD` (desde 2016) o anterior `123ABC`.
+- **Año:** entre 1950 y el año próximo.
+
+## Próximas etapas
+
+1. **Supabase:** cuentas reales (inicio de sesión), base de datos y chats en tiempo real.
+2. **Fotos:** perfil, publicaciones y artículos del market.
+3. **Mapa y ubicación** para viajes y envíos.
+4. **Notificaciones push** (mensajes, solicitudes y pedidos aceptados).
+5. **Publicación en las tiendas** con EAS Build (Google Play y App Store).

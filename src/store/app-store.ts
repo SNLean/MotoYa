@@ -1,0 +1,335 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useMemo, useSyncExternalStore } from 'react';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+import { crearSemilla, type DatosComunidad } from '@/data/semilla';
+import { nuevoId } from '@/lib/ids';
+import type {
+  Articulo,
+  Chat,
+  Id,
+  MiPerfil,
+  Moto,
+  Pedido,
+  PerfilPublico,
+  Publicacion,
+} from '@/types/models';
+
+export type EstadoApp = DatosComunidad & { yo: MiPerfil | null };
+
+export type DatosRegistro = Pick<MiPerfil, 'nombre' | 'apellido' | 'dni' | 'moto'>;
+export type DatosArticulo = Omit<Articulo, 'id' | 'vendedorId' | 'creadoEn'>;
+export type DatosPedido = Pick<
+  Pedido,
+  'tipo' | 'origen' | 'destino' | 'detalle' | 'precioOfrecido'
+>;
+
+type Acciones = {
+  registrar: (datos: DatosRegistro) => void;
+  cerrarSesion: () => void;
+  actualizarMoto: (moto: Moto | null) => void;
+
+  publicar: (texto: string) => void;
+  alternarMeGusta: (publicacionId: Id) => void;
+  comentar: (publicacionId: Id, texto: string) => void;
+  compartir: (publicacionId: Id) => void;
+
+  enviarSolicitud: (paraId: Id) => void;
+  aceptarSolicitud: (solicitudId: Id) => void;
+  /** Rechaza una solicitud recibida o cancela una enviada. */
+  eliminarSolicitud: (solicitudId: Id) => void;
+  eliminarAmigo: (personaId: Id) => void;
+
+  /** Devuelve el chat directo con esa persona, creándolo si no existe. */
+  abrirChatDirecto: (personaId: Id) => Id;
+  enviarMensaje: (chatId: Id, texto: string) => void;
+  crearGrupo: (nombre: string, miembros: Id[]) => Id;
+
+  publicarArticulo: (datos: DatosArticulo) => Id;
+
+  crearPedido: (datos: DatosPedido) => Id;
+  cancelarPedido: (pedidoId: Id) => void;
+  aceptarPedido: (pedidoId: Id) => void;
+};
+
+export type AppStore = EstadoApp & Acciones;
+
+const ESTADO_INICIAL: EstadoApp = {
+  yo: null,
+  usuarios: {},
+  publicaciones: [],
+  articulos: [],
+  chats: [],
+  amigos: [],
+  solicitudes: [],
+  pedidos: [],
+};
+
+const ahoraIso = () => new Date().toISOString();
+
+export const useAppStore = create<AppStore>()(
+  persist(
+    (set, get) => {
+      /** Id de la persona registrada; las acciones no hacen nada sin sesión. */
+      const miId = () => get().yo?.id;
+
+      return {
+        ...ESTADO_INICIAL,
+
+        registrar: (datos) => {
+          const id = nuevoId('u');
+          set({
+            ...crearSemilla(id),
+            yo: { ...datos, id, creadoEn: ahoraIso() },
+          });
+        },
+
+        cerrarSesion: () => set(ESTADO_INICIAL),
+
+        actualizarMoto: (moto) => {
+          const yo = get().yo;
+          if (yo) set({ yo: { ...yo, moto } });
+        },
+
+        publicar: (texto) => {
+          const autorId = miId();
+          const limpio = texto.trim();
+          if (!autorId || !limpio) return;
+          const publicacion: Publicacion = {
+            id: nuevoId('p'),
+            autorId,
+            texto: limpio,
+            creadaEn: ahoraIso(),
+            meGusta: [],
+            comentarios: [],
+          };
+          set((s) => ({ publicaciones: [publicacion, ...s.publicaciones] }));
+        },
+
+        alternarMeGusta: (publicacionId) => {
+          const yo = miId();
+          if (!yo) return;
+          set((s) => ({
+            publicaciones: s.publicaciones.map((p) =>
+              p.id !== publicacionId
+                ? p
+                : {
+                    ...p,
+                    meGusta: p.meGusta.includes(yo)
+                      ? p.meGusta.filter((id) => id !== yo)
+                      : [...p.meGusta, yo],
+                  },
+            ),
+          }));
+        },
+
+        comentar: (publicacionId, texto) => {
+          const autorId = miId();
+          const limpio = texto.trim();
+          if (!autorId || !limpio) return;
+          const comentario = { id: nuevoId('c'), autorId, texto: limpio, creadoEn: ahoraIso() };
+          set((s) => ({
+            publicaciones: s.publicaciones.map((p) =>
+              p.id === publicacionId ? { ...p, comentarios: [...p.comentarios, comentario] } : p,
+            ),
+          }));
+        },
+
+        compartir: (publicacionId) => {
+          const autorId = miId();
+          const original = get().publicaciones.find((p) => p.id === publicacionId);
+          if (!autorId || !original) return;
+          const repost: Publicacion = {
+            id: nuevoId('p'),
+            autorId,
+            texto: '',
+            creadaEn: ahoraIso(),
+            meGusta: [],
+            comentarios: [],
+            // Compartir un repost comparte la publicación original.
+            repostDe: original.repostDe ?? original.id,
+          };
+          set((s) => ({ publicaciones: [repost, ...s.publicaciones] }));
+        },
+
+        enviarSolicitud: (paraId) => {
+          const deId = miId();
+          if (!deId || deId === paraId) return;
+          const { amigos, solicitudes } = get();
+          const yaExiste = solicitudes.some(
+            (s) =>
+              (s.deId === deId && s.paraId === paraId) || (s.deId === paraId && s.paraId === deId),
+          );
+          if (amigos.includes(paraId) || yaExiste) return;
+          set({
+            solicitudes: [...solicitudes, { id: nuevoId('s'), deId, paraId, creadaEn: ahoraIso() }],
+          });
+        },
+
+        aceptarSolicitud: (solicitudId) => {
+          const yo = miId();
+          const solicitud = get().solicitudes.find((s) => s.id === solicitudId);
+          if (!yo || !solicitud || solicitud.paraId !== yo) return;
+          set((s) => ({
+            solicitudes: s.solicitudes.filter((x) => x.id !== solicitudId),
+            amigos: s.amigos.includes(solicitud.deId) ? s.amigos : [...s.amigos, solicitud.deId],
+          }));
+        },
+
+        eliminarSolicitud: (solicitudId) =>
+          set((s) => ({ solicitudes: s.solicitudes.filter((x) => x.id !== solicitudId) })),
+
+        eliminarAmigo: (personaId) =>
+          set((s) => ({ amigos: s.amigos.filter((id) => id !== personaId) })),
+
+        abrirChatDirecto: (personaId) => {
+          const yo = miId();
+          if (!yo) throw new Error('Se necesita una sesión para abrir un chat.');
+          const existente = get().chats.find(
+            (c) =>
+              c.tipo === 'directo' && c.miembros.includes(yo) && c.miembros.includes(personaId),
+          );
+          if (existente) return existente.id;
+          const chat: Chat = {
+            id: nuevoId('ch'),
+            tipo: 'directo',
+            miembros: [yo, personaId],
+            mensajes: [],
+          };
+          set((s) => ({ chats: [chat, ...s.chats] }));
+          return chat.id;
+        },
+
+        enviarMensaje: (chatId, texto) => {
+          const autorId = miId();
+          const limpio = texto.trim();
+          if (!autorId || !limpio) return;
+          const mensaje = { id: nuevoId('m'), autorId, texto: limpio, enviadoEn: ahoraIso() };
+          set((s) => ({
+            chats: s.chats.map((c) =>
+              c.id === chatId ? { ...c, mensajes: [...c.mensajes, mensaje] } : c,
+            ),
+          }));
+        },
+
+        crearGrupo: (nombre, miembros) => {
+          const yo = miId();
+          if (!yo) throw new Error('Se necesita una sesión para crear un grupo.');
+          const chat: Chat = {
+            id: nuevoId('ch'),
+            tipo: 'grupo',
+            nombre: nombre.trim(),
+            miembros: [yo, ...miembros.filter((id) => id !== yo)],
+            mensajes: [],
+          };
+          set((s) => ({ chats: [chat, ...s.chats] }));
+          return chat.id;
+        },
+
+        publicarArticulo: (datos) => {
+          const vendedorId = miId();
+          if (!vendedorId) throw new Error('Se necesita una sesión para publicar.');
+          const articulo: Articulo = {
+            ...datos,
+            id: nuevoId('a'),
+            vendedorId,
+            creadoEn: ahoraIso(),
+          };
+          set((s) => ({ articulos: [articulo, ...s.articulos] }));
+          return articulo.id;
+        },
+
+        crearPedido: (datos) => {
+          const solicitanteId = miId();
+          if (!solicitanteId) throw new Error('Se necesita una sesión para pedir.');
+          const pedido: Pedido = {
+            ...datos,
+            id: nuevoId('pd'),
+            solicitanteId,
+            estado: 'buscando',
+            creadoEn: ahoraIso(),
+          };
+          set((s) => ({ pedidos: [pedido, ...s.pedidos] }));
+          return pedido.id;
+        },
+
+        cancelarPedido: (pedidoId) => {
+          const yo = miId();
+          set((s) => ({
+            pedidos: s.pedidos.map((p) =>
+              p.id === pedidoId && p.solicitanteId === yo && p.estado === 'buscando'
+                ? { ...p, estado: 'cancelado' }
+                : p,
+            ),
+          }));
+        },
+
+        aceptarPedido: (pedidoId) => {
+          const yo = get().yo;
+          // Solo quien tiene moto puede llevar viajes o paquetes.
+          if (!yo?.moto) return;
+          set((s) => ({
+            pedidos: s.pedidos.map((p) =>
+              p.id === pedidoId && p.estado === 'buscando' && p.solicitanteId !== yo.id
+                ? { ...p, estado: 'aceptado', conductorId: yo.id }
+                : p,
+            ),
+          }));
+        },
+      };
+    },
+    {
+      name: 'motoya',
+      version: 1,
+      storage: createJSONStorage(() => AsyncStorage),
+    },
+  ),
+);
+
+/** Versión pública del perfil propio (sin DNI ni patente). */
+export function perfilPublicoDe(yo: MiPerfil): PerfilPublico {
+  const { dni: _dni, creadoEn: _creadoEn, moto, ...resto } = yo;
+  return {
+    ...resto,
+    moto: moto ? { marca: moto.marca, modelo: moto.modelo, anio: moto.anio } : null,
+  };
+}
+
+/** Perfil público de cualquier persona, incluida la propia. */
+export function usePerfil(id: Id | undefined): PerfilPublico | undefined {
+  const yo = useAppStore((s) => s.yo);
+  const otro = useAppStore((s) => (id ? s.usuarios[id] : undefined));
+  return useMemo(() => (yo && id === yo.id ? perfilPublicoDe(yo) : otro), [yo, id, otro]);
+}
+
+export type Relacion =
+  | { tipo: 'yo' }
+  | { tipo: 'amigo' }
+  | { tipo: 'enviada'; solicitudId: Id }
+  | { tipo: 'recibida'; solicitudId: Id }
+  | { tipo: 'ninguna' };
+
+/** Relación de amistad entre la persona registrada y otra persona. */
+export function useRelacion(personaId: Id): Relacion {
+  const yo = useAppStore((s) => s.yo?.id);
+  const amigos = useAppStore((s) => s.amigos);
+  const solicitudes = useAppStore((s) => s.solicitudes);
+  return useMemo(() => {
+    if (personaId === yo) return { tipo: 'yo' };
+    if (amigos.includes(personaId)) return { tipo: 'amigo' };
+    const enviada = solicitudes.find((s) => s.deId === yo && s.paraId === personaId);
+    if (enviada) return { tipo: 'enviada', solicitudId: enviada.id };
+    const recibida = solicitudes.find((s) => s.deId === personaId && s.paraId === yo);
+    if (recibida) return { tipo: 'recibida', solicitudId: recibida.id };
+    return { tipo: 'ninguna' };
+  }, [personaId, yo, amigos, solicitudes]);
+}
+
+/** `true` cuando el estado guardado en el dispositivo ya se cargó. */
+export function useHidratado(): boolean {
+  return useSyncExternalStore(
+    (avisar) => useAppStore.persist.onFinishHydration(avisar),
+    () => useAppStore.persist.hasHydrated(),
+  );
+}

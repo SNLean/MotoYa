@@ -1,0 +1,25 @@
+import { Stack } from 'expo-router';
+
+import { useTheme } from '@/hooks/use-theme';
+
+export default function AppLayout() {
+  const c = useTheme();
+  return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: c.card },
+        headerTintColor: c.text,
+        headerBackTitle: 'Volver',
+        contentStyle: { backgroundColor: c.background },
+      }}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="publicacion/[id]" options={{ title: 'Publicación' }} />
+      <Stack.Screen name="usuario/[id]" options={{ title: 'Perfil' }} />
+      <Stack.Screen name="articulo/[id]" options={{ title: 'Artículo' }} />
+      <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
+      <Stack.Screen name="vender" options={{ title: 'Vender algo', presentation: 'modal' }} />
+      <Stack.Screen name="nuevo-grupo" options={{ title: 'Nuevo grupo', presentation: 'modal' }} />
+      <Stack.Screen name="editar-moto" options={{ title: 'Mi moto', presentation: 'modal' }} />
+    </Stack>
+  );
+}
