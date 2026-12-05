@@ -1,7 +1,7 @@
 /**
  * Cuenta de la persona: crear cuenta, ingresar (mail y contraseña o Google),
- * cerrar sesión y guardar el perfil en Supabase. Sin Supabase configurado
- * (modo de prueba) el perfil se guarda solo en el teléfono.
+ * recuperar la contraseña, cerrar sesión y guardar el perfil en Supabase. Sin
+ * Supabase configurado (modo de prueba) el perfil se guarda solo en el teléfono.
  */
 import type { AuthError, User } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
@@ -42,9 +42,15 @@ type FilaPerfil = {
 
 const CODIGO_DNI_REPETIDO = '23505';
 
-/** Dirección a la que vuelve la app después de Google o del mail de confirmación. */
-export function direccionDeRegreso(): string {
-  return Linking.createURL('auth-callback');
+/**
+ * Para qué vuelve la app desde un enlace. El de recuperar la contraseña lo
+ * marca, así la pantalla de regreso sabe qué explicar si el enlace no sirve.
+ */
+export type TipoDeRegreso = 'recuperar';
+
+/** Dirección a la que vuelve la app después de Google o de un enlace del mail. */
+export function direccionDeRegreso(tipo?: TipoDeRegreso): string {
+  return Linking.createURL('auth-callback', tipo ? { queryParams: { tipo } } : undefined);
 }
 
 function requerirSupabase() {
@@ -132,6 +138,36 @@ export function canjearCodigo(codigo: string): Promise<void> {
   })();
   canjesEnCurso.set(codigo, canje);
   return canje;
+}
+
+/**
+ * Manda el mail con el enlace para elegir una contraseña nueva. Responde
+ * igual exista o no una cuenta con ese mail (ver `errorDeRecuperacion`).
+ */
+export async function pedirRecuperacion(email: string): Promise<void> {
+  const { error } = await requerirSupabase().auth.resetPasswordForEmail(email, {
+    redirectTo: direccionDeRegreso('recuperar'),
+  });
+  const errorCuenta = errorDeRecuperacion(error);
+  if (errorCuenta) throw errorCuenta;
+}
+
+/**
+ * Qué error mostrar al pedir el mail de recuperación. Supabase contesta lo
+ * mismo a un mail sin cuenta, pero frena los pedidos repetidos solo a las
+ * cuentas que existen (`over_email_send_rate_limit`, el mismo código que usa
+ * cuando el proyecto llega a su tope de mails). Avisarlo revelaría la cuenta,
+ * así que se responde como un envío.
+ */
+export function errorDeRecuperacion(error: AuthError | null): ErrorCuenta | null {
+  if (!error || error.code === 'over_email_send_rate_limit') return null;
+  return traducir(error);
+}
+
+/** Guarda la contraseña nueva de la sesión que abrió el enlace de recuperación. */
+export async function cambiarContrasena(contrasena: string): Promise<void> {
+  const { error } = await requerirSupabase().auth.updateUser({ password: contrasena });
+  if (error) throw traducir(error);
 }
 
 export async function cerrarSesion(): Promise<void> {
@@ -247,7 +283,8 @@ function motoAColumnas(moto: Moto | null) {
   };
 }
 
-function traducir(error: AuthError): ErrorCuenta {
+/** Pasa un error de Supabase a un mensaje en español para la pantalla. */
+export function traducir(error: AuthError): ErrorCuenta {
   switch (error.code) {
     case 'invalid_credentials':
       return new ErrorCuenta('El mail o la contraseña no son correctos.');
@@ -258,6 +295,13 @@ function traducir(error: AuthError): ErrorCuenta {
       return new ErrorCuenta('Ya hay una cuenta con ese mail. Probá ingresar.');
     case 'weak_password':
       return new ErrorCuenta('La contraseña es muy fácil de adivinar. Probá con otra.');
+    case 'same_password':
+      return new ErrorCuenta('La contraseña nueva tiene que ser distinta de la anterior.');
+    case 'reauthentication_needed':
+      return new ErrorCuenta('Por seguridad, pedí un enlace nuevo para cambiar la contraseña.');
+    case 'session_not_found':
+    case 'session_expired':
+      return new ErrorCuenta('Se cerró la sesión. Pedí un enlace nuevo.');
     case 'email_address_invalid':
       return new ErrorCuenta('Revisá el mail: no parece válido.');
     case 'over_email_send_rate_limit':
@@ -271,6 +315,7 @@ function traducir(error: AuthError): ErrorCuenta {
     case 'flow_state_expired':
     case 'flow_state_not_found':
     case 'bad_code_verifier':
+    case 'pkce_code_verifier_not_found':
       return new ErrorCuenta('El enlace venció o se abrió en otro dispositivo. Ingresá de nuevo.');
     default:
       return new ErrorCuenta('No pudimos conectarnos. Revisá tu conexión y probá de nuevo.');

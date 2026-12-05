@@ -8,7 +8,7 @@ App comunitaria para Android e iOS, para quienes andan en moto y para quienes to
 
 | Sección | Qué se puede hacer |
 | --- | --- |
-| **Registro e ingreso** | Crear cuenta con nombre completo, DNI, teléfono, mail, contraseña y si tenés moto (marca, modelo, año y patente), o entrar con Google. DNI, teléfono, mail y patente son privados. |
+| **Registro e ingreso** | Crear cuenta con nombre completo, DNI, teléfono, mail, contraseña y si tenés moto (marca, modelo, año y patente), o entrar con Google. Recuperar la contraseña por mail. DNI, teléfono, mail y patente son privados. |
 | **Inicio** | Muro estilo red social: publicar, me gusta, comentarios y compartir (repost). |
 | **Perfiles** | Ver el perfil de cualquier persona, sus publicaciones y su moto. Agregar amigos o mandarle un mensaje. |
 | **Market** | Compra y venta entre personas: búsqueda, categorías, detalle del artículo, publicar un artículo y contactar al vendedor por chat. |
@@ -84,7 +84,7 @@ src/
 
 ## Próximas etapas
 
-1. **Supabase:** ✅ cuentas reales (mail y contraseña o Google). Falta: base de datos para el resto de la app y chats en tiempo real.
+1. **Supabase:** ✅ cuentas reales (mail y contraseña o Google, con recuperación de contraseña). Falta: base de datos para el resto de la app y chats en tiempo real.
 2. **Fotos:** perfil, publicaciones y artículos del market.
 3. **Mapa y ubicación** para viajes y envíos.
 4. **Notificaciones push** (mensajes, solicitudes y pedidos aceptados).

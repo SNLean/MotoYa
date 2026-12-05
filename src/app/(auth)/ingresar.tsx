@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet } from 'react-native';
 
 import { BotonGoogle, SeparadorO } from '@/components/boton-google';
 import { FormScreen } from '@/components/form-screen';
@@ -7,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { ErrorCuenta, ingresar } from '@/lib/cuenta';
+import { supabaseConfigurado } from '@/lib/supabase';
 import {
   hayErrores,
   normalizarEmail,
@@ -64,6 +66,16 @@ export default function IngresarScreen() {
         onSubmitEditing={entrar}
         returnKeyType="go"
       />
+      {/* En modo de prueba no hay contraseñas que recuperar. */}
+      {supabaseConfigurado ? (
+        <Button
+          titulo="¿Olvidaste tu contraseña?"
+          variante="texto"
+          compacto
+          style={styles.olvide}
+          onPress={() => router.push('/recuperar-contrasena')}
+        />
+      ) : null}
       {errorEnvio ? (
         <ThemedText themeColor="danger" accessibilityLiveRegion="polite">
           {errorEnvio}
@@ -82,3 +94,9 @@ export default function IngresarScreen() {
     </FormScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  olvide: {
+    alignSelf: 'flex-end',
+  },
+});

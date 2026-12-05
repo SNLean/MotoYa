@@ -1,13 +1,15 @@
 /**
  * Estado de la sesión de Supabase y su perfil. Decide qué parte de la app se
  * ve: la bienvenida, "completá tu perfil" (por ejemplo después de entrar con
- * Google por primera vez) o la app. No se guarda en el teléfono: Supabase ya
- * recuerda la sesión por su cuenta.
+ * Google por primera vez), "elegí una contraseña nueva" (después del enlace de
+ * "¿Olvidaste tu contraseña?") o la app. No se guarda en el teléfono: Supabase
+ * ya recuerda la sesión por su cuenta.
  */
 import type { Session } from '@supabase/supabase-js';
 import { create } from 'zustand';
 
 import {
+  cambiarContrasena,
   cargarPerfil,
   crearPerfil,
   datosDeRegistro,
@@ -27,6 +29,8 @@ export type EstadoSesion =
       nombreSugerido: string;
       error?: string;
     }
+  /** Se entró con el enlace para recuperar la contraseña: falta elegir la nueva. */
+  | { tipo: 'nueva-contrasena' }
   | { tipo: 'error'; mensaje: string }
   | { tipo: 'lista' };
 
@@ -35,6 +39,17 @@ export const useSesion = create<{ estado: EstadoSesion }>(() => ({
 }));
 
 const fijar = (estado: EstadoSesion) => useSesion.setState({ estado });
+
+/** La sesión viene del enlace para recuperar la contraseña y todavía no se eligió la nueva. */
+let recuperando = false;
+
+// Supabase avisa `PASSWORD_RECOVERY` cuando canjea el código de ese enlace. En
+// la web lo canjea apenas arranca, antes de que `seguirSesion` empiece (espera
+// a que se lean los datos del teléfono), así que el aviso se escucha desde que
+// se carga este archivo para no perderlo.
+supabase?.auth.onAuthStateChange((evento) => {
+  if (evento === 'PASSWORD_RECOVERY') recuperando = true;
+});
 
 /** Empieza a seguir la sesión de Supabase. Devuelve la función para dejar de seguirla. */
 export function seguirSesion(): () => void {
@@ -64,8 +79,15 @@ async function procesar(sesion: Session | null): Promise<void> {
   const tienda = useAppStore.getState();
 
   if (!sesion) {
+    recuperando = false;
     tienda.cerrarSesion();
     fijar({ tipo: 'sin-sesion' });
+    return;
+  }
+
+  // Con la sesión del enlace no se entra a la app hasta elegir la contraseña nueva.
+  if (recuperando) {
+    fijar({ tipo: 'nueva-contrasena' });
     return;
   }
 
@@ -117,4 +139,16 @@ export async function completarPerfil(datos: Parameters<typeof crearPerfil>[1]):
   const perfil = await crearPerfil(data.user, datos);
   useAppStore.getState().iniciarSesion(perfil);
   fijar({ tipo: 'lista' });
+}
+
+/**
+ * Guarda la contraseña nueva después del enlace de recuperación y entra a la
+ * app (o a "completá tu perfil", si a la cuenta todavía le falta).
+ */
+export async function elegirContrasenaNueva(contrasena: string): Promise<void> {
+  if (!supabase) return;
+  await cambiarContrasena(contrasena);
+  recuperando = false;
+  const { data } = await supabase.auth.getSession();
+  await procesar(data.session);
 }

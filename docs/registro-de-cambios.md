@@ -2,6 +2,22 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-05 — ¿Olvidaste tu contraseña?
+
+- *Ingresar* suma el enlace **¿Olvidaste tu contraseña?** (solo con Supabase configurado: en modo de prueba no hay contraseñas).
+- Pantalla nueva `src/app/(auth)/recuperar-contrasena.tsx`: se escribe el mail y Supabase manda un enlace. Responde siempre *"si hay una cuenta con ese mail, te mandamos un enlace"*, exista o no la cuenta; el límite de Supabase por pedidos repetidos a una misma cuenta también se responde así, porque avisarlo revelaría que la cuenta existe. Los demás errores (demasiados pedidos, mail inválido, sin conexión) se muestran en español.
+- Pantalla nueva `src/app/nueva-contrasena.tsx` (*Elegí una contraseña nueva*): aparece al volver desde el enlace y no deja entrar a la app hasta guardar la contraseña (8 a 72 caracteres, con letras y números, repetida). *Cancelar* cierra la sesión del enlace y deja la contraseña de antes.
+- `src/app/auth-callback.tsx` reconoce el enlace de recuperación (`tipo=recuperar`) y, si no sirve (venció, ya se usó o se abrió en otro dispositivo), muestra *No pudimos abrir el enlace* con *Pedir otro enlace*. Los regresos desde Google y desde el mail de confirmación siguen igual.
+- `src/lib/sesion.ts`: estado nuevo `nueva-contrasena`. El aviso `PASSWORD_RECOVERY` de Supabase se escucha desde que se carga el archivo (en la web llega antes de que la app empiece a seguir la sesión) y, hasta elegir la contraseña, la sesión del enlace no carga el perfil ni entra a la app. Nueva `elegirContrasenaNueva`.
+- `src/lib/cuenta.ts`: nuevas `pedirRecuperacion`, `errorDeRecuperacion` y `cambiarContrasena`; `direccionDeRegreso` acepta el tipo de regreso; `traducir` se exporta (para las pruebas) y traduce errores nuevos: contraseña igual a la anterior, sesión cerrada, pedido de volver a identificarse y enlace abierto en otro dispositivo (`pkce_code_verifier_not_found`).
+- `src/lib/validacion.ts`: nueva `validarContrasenaNueva`; comparte con `validarCuenta` la regla de repetir la contraseña.
+- `src/app/_layout.tsx`: guarda nueva para `nueva-contrasena` y **arreglo**: cada `Stack.Protected` lleva `redirectTo` cuando toca *Completá tu perfil* o *Elegí una contraseña nueva*. Sin eso, Expo Router mandaba a `auth-callback` y la navegación se repetía sin fin ("Maximum update depth exceeded"). Apareció al probar la recuperación; por el mismo motivo (Expo Router elige la pantalla libre de nombre más corto, y `auth-callback` es más corto que `completar-perfil`) también afectaba a *Completá tu perfil* (primera vez con Google), que nunca se había probado con Supabase. Con el arreglo, las dos se probaron en la web.
+- `src/app/(auth)/_layout.tsx`: título *Recuperar contraseña*.
+- Pruebas nuevas: `validarContrasenaNueva`, la respuesta al pedir el mail y las traducciones nuevas.
+- **Qué se probó:** lint, tipos y pruebas; en la versión web, en modo de prueba (el enlace no aparece) y contra un servidor que imita a Supabase (armado solo para la prueba, no queda en el proyecto): pedir el mail (mail inválido, límite por cuenta respondido como envío, límite por pedidos mostrado), abrir el enlace hasta *Elegí una contraseña nueva*, contraseñas que no coinciden, contraseña igual a la anterior, guardar y entrar a la app, cuenta sin perfil que sigue a *Completá tu perfil*, *Cancelar*, y enlaces que no sirven (rechazado, vencido y abierto en otro navegador).
+- **Qué no se probó:** con un proyecto real de Supabase (el mail de verdad, la plantilla y las direcciones de regreso con `?tipo=recuperar`) ni en el teléfono (Android, iOS ni Expo Go), donde el código se canjea en `auth-callback` y el aviso llega en ese momento.
+- Documentos: [cuentas-y-login.md](cuentas-y-login.md) (cómo funciona, piezas del código, qué pasa al entrar, configuración y pendientes), [roadmap.md](roadmap.md), [arquitectura.md](arquitectura.md), [producto.md](producto.md), [validaciones.md](validaciones.md), el `README.md` del proyecto y `CLAUDE.md`. Decisión nueva: [0007](decisiones/0007-recuperar-la-contrasena.md).
+
 ## 2026-12-05 — Plantilla de variables de entorno (`.env.example`)
 
 - Nuevo `.env.example` en la raíz: plantilla con `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` vacías y los pasos para usarla. Se copia como `.env.local` y se completa. Con los valores vacíos la app sigue en modo de prueba.

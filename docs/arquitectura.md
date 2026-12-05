@@ -17,9 +17,10 @@ Las carpetas `ios/` y `android/` no se escriben a mano: Expo las genera. Lo nati
 ```
 src/
   app/                    Pantallas (rutas de Expo Router)
-    (auth)/               Bienvenida, registro, ingresar y "revisá tu mail" (sin sesión)
+    (auth)/               Bienvenida, registro, ingresar, "revisá tu mail" y recuperar la contraseña (sin sesión)
     completar-perfil      Datos que faltan después de entrar con Google
-    auth-callback         Regreso desde Google o desde el mail de confirmación
+    nueva-contrasena      Elegir la contraseña nueva después del enlace de recuperación
+    auth-callback         Regreso desde Google o desde un enlace del mail (confirmación o recuperación)
     (app)/(tabs)/         Pestañas: Inicio, Market, Viajes, Chats, Perfil
     (app)/usuario/[id]    Perfil de otra persona
     (app)/publicacion/[id] Publicación con comentarios
@@ -44,7 +45,8 @@ _layout.tsx (raíz)
  └─ con sesión  → (app)   pestañas + pantallas de detalle + formularios modales
 ```
 
-- La raíz usa `Stack.Protected`. Con Supabase, la condición sale del estado de la sesión (`useSesion` en `src/lib/sesion.ts`): sin sesión, cuenta sin perfil o lista. En modo de prueba alcanza con que haya un perfil en el teléfono (`yo !== null`). Ingresar o cerrar sesión cambia esa condición y la app salta sola al grupo que corresponde.
+- La raíz usa `Stack.Protected`. Con Supabase, la condición sale del estado de la sesión (`useSesion` en `src/lib/sesion.ts`): sin sesión, cuenta sin perfil, esperando la contraseña nueva (después del enlace de recuperación) o lista. En modo de prueba alcanza con que haya un perfil en el teléfono (`yo !== null`). Ingresar o cerrar sesión cambia esa condición y la app salta sola al grupo que corresponde.
+- Cada `Stack.Protected` lleva `redirectTo` hacia `completar-perfil` o `nueva-contrasena` cuando toca alguna de esas pantallas. Sin eso, Expo Router manda a la primera pantalla libre ordenada por largo del nombre, que es `auth-callback`; esa vuelve a mandar a `/` y la navegación se repite sin fin. Para entrar a la app o volver a la bienvenida no hace falta: el grupo que queda libre va primero.
 - `(app)` es una pila que contiene las pestañas y, encima, las pantallas de detalle (`usuario`, `publicacion`, `articulo`, `chat`) y los formularios modales (`vender`, `nuevo-grupo`, `editar-moto`).
 
 ## Estado de la app

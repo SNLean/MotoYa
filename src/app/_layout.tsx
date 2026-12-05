@@ -39,6 +39,17 @@ export default function RootLayout() {
   // Sin Supabase (modo de prueba) alcanza con tener el perfil en el teléfono.
   const enApp = registrado && (!supabaseConfigurado || sesion.tipo === 'lista');
   const completarPerfil = supabaseConfigurado && sesion.tipo === 'completar-perfil';
+  // Después del enlace de "¿Olvidaste tu contraseña?" solo se puede elegir la nueva.
+  const nuevaContrasena = supabaseConfigurado && sesion.tipo === 'nueva-contrasena';
+  // Adónde va quien queda en una pantalla que ya no le toca. Sin esto, Expo
+  // Router elige la primera pantalla libre por largo del nombre: `auth-callback`,
+  // que vuelve a mandar a "/" y se repite sin fin. Para entrar a la app o volver
+  // a la bienvenida alcanza con lo que elige Expo Router (el grupo que queda libre).
+  const destino = nuevaContrasena
+    ? '/nueva-contrasena'
+    : completarPerfil
+      ? '/completar-perfil'
+      : undefined;
 
   const base = esquema === 'dark' ? DarkTheme : DefaultTheme;
   const c = Colors[esquema];
@@ -61,13 +72,18 @@ export default function RootLayout() {
         <ErrorDeSesion mensaje={sesion.mensaje} fondo={c.background} />
       ) : (
         <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected guard={!enApp && !completarPerfil}>
+          <Stack.Protected
+            guard={!enApp && !completarPerfil && !nuevaContrasena}
+            redirectTo={destino}>
             <Stack.Screen name="(auth)" />
           </Stack.Protected>
-          <Stack.Protected guard={completarPerfil}>
+          <Stack.Protected guard={completarPerfil} redirectTo={destino}>
             <Stack.Screen name="completar-perfil" />
           </Stack.Protected>
-          <Stack.Protected guard={enApp}>
+          <Stack.Protected guard={nuevaContrasena} redirectTo={destino}>
+            <Stack.Screen name="nueva-contrasena" />
+          </Stack.Protected>
+          <Stack.Protected guard={enApp} redirectTo={destino}>
             <Stack.Screen name="(app)" />
           </Stack.Protected>
           <Stack.Screen name="auth-callback" />
