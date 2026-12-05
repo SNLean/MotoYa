@@ -2,6 +2,12 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-05 — Plantilla de variables de entorno (`.env.example`)
+
+- Nuevo `.env.example` en la raíz: plantilla con `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` vacías y los pasos para usarla. Se copia como `.env.local` y se completa. Con los valores vacíos la app sigue en modo de prueba.
+- El comentario de `src/lib/supabase.ts` ya nombraba este archivo, pero no existía: ahora sí.
+- Documentos: [cuentas-y-login.md](cuentas-y-login.md) (paso 4 de la configuración), [desarrollo.md](desarrollo.md) (*Variables de entorno* y tabla de configuración) y `CLAUDE.md`.
+
 ## 2026-12-05 — Documentación completa y lista para Obsidian
 
 - **Regla nueva:** todo cambio en el proyecto se documenta en `docs/`, sin excepciones (código, configuración, dependencias, CI, herramientas, archivos para agentes de IA y la propia documentación). Está en [README.md](README.md) y en `CLAUDE.md`.
