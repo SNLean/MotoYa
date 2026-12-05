@@ -54,5 +54,9 @@
     "setupFiles": [
       "<rootDir>/jest.setup.js"
     ]
+  },
+  "overrides": {
+    "glob@>=10.0.0 <14.0.6": "^14.0.6",
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
   }
 }

@@ -16,3 +16,4 @@ Cada decisión técnica importante queda escrita acá: qué se decidió, por qu�
 | [0002](0002-estado-local-con-zustand.md) | Estado local con Zustand y AsyncStorage hasta tener servidor | Aceptada |
 | [0003](0003-codigo-en-espanol.md) | Código y textos en español | Aceptada |
 | [0004](0004-datos-privados-fuera-del-perfil-publico.md) | DNI y patente fuera del perfil público | Aceptada |
+| [0005](0005-overrides-de-dependencias-por-seguridad.md) | Forzar versiones parcheadas de `glob` y `minimatch` | Aceptada |
