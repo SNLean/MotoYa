@@ -18,8 +18,9 @@ Cómo está armado el entorno de trabajo: versiones, dependencias, variables, re
 ## Variables de entorno
 
 - Van en `.env.local`, en la raíz (no se sube a GitHub): `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Cómo conseguirlas: [cuentas-y-login.md](cuentas-y-login.md).
-- Sin esas variables la app funciona en **modo de prueba**: todo queda en el teléfono.
-- No hay un `.env.example` en el repo, aunque el comentario de `src/lib/supabase.ts` lo nombra.
+- `.env.example` es la plantilla, y sí se sube: se copia como `.env.local` (en PowerShell, `Copy-Item .env.example .env.local`) y se completan los valores. Trae las variables vacías y nunca lleva valores reales.
+- Sin esas variables, o con los valores vacíos, la app funciona en **modo de prueba**: todo queda en el teléfono.
+- Si se agrega una variable nueva, se suma a `.env.example` (vacía y con un comentario), a esta sección y a `CLAUDE.md`.
 
 ## Revisión automática (CI)
 
@@ -49,6 +50,7 @@ Si llega un cambio nuevo a la misma rama, la revisión anterior se cancela.
 | `eslint.config.js` | Reglas de `eslint-config-expo` (`npm run lint`). |
 | `.prettierrc.json` | Comillas simples, 100 columnas, comas finales y `bracketSameLine`. `npm run format` formatea `src/`. |
 | `jest.setup.js` | Preparación de las pruebas (AsyncStorage de prueba). |
+| `.env.example` | Plantilla de las variables de entorno, con los valores vacíos (ver *Variables de entorno*). |
 | `.gitignore` | Deja afuera, entre otros, `node_modules/`, `.expo/`, `.env*.local`, `ios/`, `android/` y `.obsidian/`. |
 
 ## Editor (VS Code)

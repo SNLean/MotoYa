@@ -54,12 +54,14 @@ Casos especiales:
 1. Crear un proyecto gratis en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, pegar el contenido de `supabase/schemas/perfiles.sql` y tocar **Run**.
 3. En **Project Settings → API Keys** copiar la **publishable key** (`sb_publishable_…`), y en **Data API** la **URL** del proyecto.
-4. En la raíz del proyecto crear el archivo `.env.local` (no se sube a GitHub) con:
+4. En la raíz del proyecto, copiar `.env.example` como `.env.local` (no se sube a GitHub) y completar los dos valores:
 
    ```
    EXPO_PUBLIC_SUPABASE_URL=https://TU-PROYECTO.supabase.co
    EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
    ```
+
+   En PowerShell: `Copy-Item .env.example .env.local`. Si los valores quedan vacíos, la app sigue en modo de prueba.
 
    La publishable key se puede tener en la app: lo que protege los datos son las reglas de la tabla. **Nunca** poner la `secret` o `service_role` key en la app.
 
