@@ -1,0 +1,18 @@
+# Registro de decisiones
+
+Cada decisión técnica importante queda escrita acá: qué se decidió, por qué y qué consecuencias tiene. Así, más adelante, se entiende por qué el proyecto es como es.
+
+## Cómo agregar una decisión
+
+1. Copiar [0000-plantilla.md](0000-plantilla.md) con el número siguiente y un nombre corto: `0004-nombre-corto.md`.
+2. Completarla y sumarla a la tabla de abajo.
+3. Una decisión no se borra: si se cambia, se escribe una nueva y la vieja pasa a estado **Reemplazada por 00XX**.
+
+## Decisiones
+
+| N.º | Decisión | Estado |
+| --- | --- | --- |
+| [0001](0001-expo-y-expo-router.md) | Expo y Expo Router para Android, iOS y web | Aceptada |
+| [0002](0002-estado-local-con-zustand.md) | Estado local con Zustand y AsyncStorage hasta tener servidor | Aceptada |
+| [0003](0003-codigo-en-espanol.md) | Código y textos en español | Aceptada |
+| [0004](0004-datos-privados-fuera-del-perfil-publico.md) | DNI y patente fuera del perfil público | Aceptada |

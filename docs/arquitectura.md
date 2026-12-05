@@ -1,0 +1,64 @@
+# Arquitectura
+
+## Tecnología
+
+- **Expo SDK 58** con React Native 0.88, React 19 y TypeScript estricto: un solo código para Android, iOS y web.
+- **Expo Router** para la navegación: cada archivo de `src/app/` es una pantalla.
+- **Zustand** para el estado, guardado en el teléfono con **AsyncStorage**.
+- **expo-symbols** para los íconos (SF Symbols en iOS, Material Symbols en Android y web).
+- Pruebas con **Jest** (`jest-expo`), estilo con **ESLint** y **Prettier**.
+- Experimentos activados en `app.json`: rutas tipadas (`typedRoutes`) y React Compiler.
+
+Las carpetas `ios/` y `android/` no se escriben a mano: Expo las genera. Lo nativo se configura en `app.json`.
+
+## Estructura de carpetas
+
+```
+src/
+  app/                    Pantallas (rutas de Expo Router)
+    (auth)/               Bienvenida y registro (sin sesión)
+    (app)/(tabs)/         Pestañas: Inicio, Market, Viajes, Chats, Perfil
+    (app)/usuario/[id]    Perfil de otra persona
+    (app)/publicacion/[id] Publicación con comentarios
+    (app)/articulo/[id]   Artículo del market
+    (app)/chat/[id]       Conversación (directa o grupo)
+    (app)/vender, nuevo-grupo, editar-moto   Formularios en ventana modal
+  components/             Componentes de pantalla (tarjetas, formularios)
+    ui/                   Piezas base: botón, campo de texto, chip, avatar, íconos
+  constants/theme.ts      Colores (claro y oscuro) y espaciados
+  data/semilla.ts         Datos de prueba de la comunidad
+  lib/                    Validaciones y formatos
+  store/app-store.ts      Estado de la app y todas las acciones
+  types/models.ts         Modelo de datos (pensado para las tablas de Supabase)
+```
+
+## Navegación
+
+```
+_layout.tsx (raíz)
+ ├─ espera a que se carguen los datos guardados (mantiene la pantalla de inicio)
+ ├─ sin sesión  → (auth)  bienvenida → registro
+ └─ con sesión  → (app)   pestañas + pantallas de detalle + formularios modales
+```
+
+- La raíz usa `Stack.Protected` con la condición "hay una persona registrada" (`yo !== null`). Registrarse o cerrar sesión cambia esa condición y la app salta sola al grupo que corresponde.
+- `(app)` es una pila que contiene las pestañas y, encima, las pantallas de detalle (`usuario`, `publicacion`, `articulo`, `chat`) y los formularios modales (`vender`, `nuevo-grupo`, `editar-moto`).
+
+## Estado de la app
+
+Un único store de Zustand en `src/store/app-store.ts`:
+
+- Guarda el perfil propio (`yo`) y todos los datos de la comunidad: usuarios, publicaciones, artículos, chats, amigos, solicitudes y pedidos.
+- Contiene **todas** las acciones que modifican datos (publicar, comentar, aceptar un pedido, etc.). Las pantallas no modifican datos por su cuenta.
+- Se guarda en el teléfono con AsyncStorage bajo la clave `motoya`, versión `1`. Si cambia la forma de los datos guardados, hay que subir la versión y agregar una migración.
+- Al registrarse se carga una comunidad de prueba (`src/data/semilla.ts`) con fechas relativas al momento del registro.
+- Sin sesión, las acciones no hacen nada (o dan error las que tienen que devolver un id).
+- Exporta hooks derivados: `usePerfil(id)`, `useRelacion(personaId)` y `useHidratado()`.
+
+Cuando llegue Supabase, este store es el punto donde se reemplazan los datos locales por llamadas al servidor. Ver [decisiones/0002-estado-local-con-zustand.md](decisiones/0002-estado-local-con-zustand.md).
+
+## Interfaz
+
+- Estilos con `StyleSheet` y colores del hook `useTheme()`, que lee la paleta clara u oscura de `src/constants/theme.ts` según el teléfono. El color principal es naranja (`#C2410C` en claro, `#FB923C` en oscuro).
+- Las piezas base viven en `src/components/ui/`.
+- Los íconos se usan por nombre a través de `src/components/ui/icon.tsx`. Para un ícono nuevo se agrega el par iOS/Android a ese mapa.

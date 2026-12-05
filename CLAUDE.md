@@ -1,0 +1,64 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+MotoYa is a community app for motorcycle riders in Argentina (Android, iOS and web from one codebase), built with **Expo SDK 58**, Expo Router, React Native 0.88, React 19 and TypeScript (strict). Current stage: all screens work end to end with **seed data persisted on the device** — there is no backend yet. Supabase (real auth, database, realtime chat) is the planned next stage, followed by photos, maps/location, push notifications and store publishing via EAS.
+
+The codebase is written in **Spanish**: identifiers, types, store actions, comments and UI copy (Argentine Spanish, voseo: "publicás", "tenés"). Keep new code consistent with that — e.g. `publicarArticulo`, `useRelacion`, `MiPerfil`, not English equivalents.
+
+## Commands
+
+```bash
+npm install
+npm start                 # Expo dev server (scan QR with Expo Go)
+npm run android | ios | web
+npm test                  # Jest (jest-expo preset)
+npx jest src/lib/__tests__/validacion.test.ts   # single test file
+npx jest -t "cerrar sesión"                      # tests matching a name
+npm run typecheck         # tsc --noEmit
+npm run lint              # expo lint (eslint-config-expo flat config)
+npm run format            # prettier on src/**/*.{ts,tsx}
+npx expo install <pkg>    # ALWAYS use this to add dependencies (SDK-compatible versions), never npm add
+npx expo-doctor           # diagnose dependency/config issues
+```
+
+Run lint and typecheck before declaring a task done.
+
+## Expo-specific rules (from AGENTS.md)
+
+- Expo ships breaking changes every SDK. Don't trust remembered APIs: check the `expo` major version in `package.json` and consult `https://docs.expo.dev/versions/v58.0.0/` or `https://docs.expo.dev/llms.txt` before touching Expo/EAS/React Native APIs.
+- `ios/` and `android/` are generated (Continuous Native Generation). Never create or edit them; configure native behavior in `app.json` and config plugins.
+- Expo Go only includes bundled native modules. A library with native code requires a development build (`npx expo run:ios|android` or `eas build --profile development`).
+- Prefer official Expo modules over third-party libraries. Use EAS via `npx eas-cli@latest <command>`.
+- `app.json` enables `typedRoutes` and `reactCompiler` experiments.
+
+## Architecture
+
+**Routing (Expo Router, `src/app/`)** — every file is a screen; keep non-route code outside `src/app/`. The root `src/app/_layout.tsx` waits for store hydration (keeps the splash screen up until `useHidratado()` is true), then uses `Stack.Protected` guards on `yo !== null` to switch between the `(auth)` group (welcome + 3-step registration) and the `(app)` group. `(app)/_layout.tsx` is a Stack wrapping `(tabs)` (Inicio, Market, Viajes, Chats, Perfil) plus detail routes (`usuario/[id]`, `publicacion/[id]`, `articulo/[id]`, `chat/[id]`) and modal forms (`vender`, `nuevo-grupo`, `editar-moto`). Logging out (`cerrarSesion`) resets state, which flips the guard back to `(auth)`.
+
+**State (`src/store/app-store.ts`)** — a single Zustand store persisted to AsyncStorage (key `motoya`, `version: 1`; bump the version / add a migration if the persisted shape changes). It holds the logged-in profile `yo` plus all community data (`usuarios`, `publicaciones`, `articulos`, `chats`, `amigos`, `solicitudes`, `pedidos`) and *all* mutations as actions. `registrar()` populates the store with seed data from `crearSemilla(id)` in `src/data/semilla.ts` (dates relative to signup). Actions are no-ops (or throw, for ones that must return an id) without a session. The file also exports derived hooks: `usePerfil(id)` (resolves own profile via `perfilPublicoDe`), `useRelacion(personaId)` (friendship state), `useHidratado()`.
+
+**Data model (`src/types/models.ts`)** — field names are designed to map 1:1 onto future Supabase tables. Privacy invariant: `MiPerfil` holds DNI and the moto's `patente`; `PerfilPublico` never does. Anything shown to other users must go through `PerfilPublico` / `perfilPublicoDe` — there's a test asserting this. Domain rules enforced in the store: reposts always point to the original post (`repostDe`); only users with a moto can accept a `Pedido` (ride/delivery request), and not their own; only the requester can cancel a pedido while it's `buscando`.
+
+**Validation & formatting (`src/lib/`)** — Argentine formats: DNI is 7–8 digits (dots accepted, stored digits-only); license plates are Mercosur `A123BCD` or legacy `123ABC`, normalized without spaces; moto year between 1950 and next year. `formato.ts` handles `$` prices and dates. `ids.ts` generates local prefixed ids (Supabase will assign them later).
+
+**UI** — styling is `StyleSheet` + colors from `useTheme()` (`src/constants/theme.ts`, light/dark palettes following the system scheme; the root layout also maps them into the navigation theme). Base pieces live in `src/components/ui/` (button, text-field, chip, avatar, segmented-control, empty-state). Icons go through `src/components/ui/icon.tsx`, a named map of SF Symbols (iOS) / Material Symbols (Android & web) via `expo-symbols` — add new icons to that map rather than using `SymbolView` directly.
+
+**Imports** use the `@/*` alias for `src/*` (and `@/assets/*` for `assets/`).
+
+## Tests
+
+Tests live in `__tests__/` folders next to the code (`src/lib`, `src/store`). `jest.setup.js` mocks AsyncStorage. Store tests drive the store directly via `useAppStore.getState()` and call `cerrarSesion()` in `beforeEach` to reset.
+
+## Formatting
+
+Prettier: single quotes, print width 100, trailing commas, `bracketSameLine: true`.
+
+## Documentation (`docs/`)
+
+`docs/` is the project's documentation record, written in Spanish; `docs/README.md` is the index. Keep it current as part of every change:
+- Add an entry at the top of `docs/registro-de-cambios.md` for each delivered change.
+- Update the doc a change makes stale (`producto.md`, `arquitectura.md`, `modelo-de-datos.md`, `validaciones.md`, `roadmap.md`).
+- Record significant technical decisions as a new numbered file in `docs/decisiones/` (copy `0000-plantilla.md`, add it to `docs/decisiones/README.md`). Never delete a decision; mark it "Reemplazada por 00XX".
