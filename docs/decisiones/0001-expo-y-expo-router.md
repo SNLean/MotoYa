@@ -3,7 +3,7 @@ tipo: decision
 estado: Aceptada
 fecha: 2026-12-05
 ---
-						# 0001 — Expo y Expo Router para Android, iOS y web
+# 0001 — Expo y Expo Router para Android, iOS y web
 
 ## Contexto
 
