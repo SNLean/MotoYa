@@ -6,9 +6,10 @@ const estado = () => useAppStore.getState();
 
 function registrar(conMoto = true) {
   estado().registrar({
-    nombre: 'Ana',
-    apellido: 'López',
+    nombreCompleto: 'Ana López',
     dni: '35123456',
+    telefono: '1123456789',
+    email: 'ana@gmail.com',
     moto: conMoto ? { marca: 'Honda', modelo: 'Wave 110', anio: 2020, patente: 'A123BCD' } : null,
   });
   const yo = estado().yo;
@@ -23,7 +24,7 @@ beforeEach(() => {
 describe('registro y sesión', () => {
   it('crea el perfil y carga la comunidad de prueba', () => {
     const yo = registrar();
-    expect(yo.nombre).toBe('Ana');
+    expect(yo.nombreCompleto).toBe('Ana López');
     expect(estado().publicaciones.length).toBeGreaterThan(0);
     expect(estado().chats.every((c) => c.miembros.includes(yo.id))).toBe(true);
   });
@@ -31,7 +32,24 @@ describe('registro y sesión', () => {
   it('el perfil público no expone DNI ni patente', () => {
     const publico = perfilPublicoDe(registrar());
     expect(publico).not.toHaveProperty('dni');
+    expect(publico).not.toHaveProperty('telefono');
+    expect(publico).not.toHaveProperty('email');
     expect(publico.moto).toEqual({ marca: 'Honda', modelo: 'Wave 110', anio: 2020 });
+  });
+
+  it('iniciar sesión con la misma cuenta conserva los datos; con otra, arranca de cero', () => {
+    const yo = registrar();
+    estado().publicar('Hola');
+    const cantidad = estado().publicaciones.length;
+
+    estado().iniciarSesion({ ...yo, telefono: '3511234567' });
+    expect(estado().yo?.telefono).toBe('3511234567');
+    expect(estado().publicaciones).toHaveLength(cantidad);
+
+    estado().iniciarSesion({ ...yo, id: 'otra-cuenta' });
+    expect(estado().yo?.id).toBe('otra-cuenta');
+    expect(estado().publicaciones.some((p) => p.texto === 'Hola')).toBe(false);
+    expect(estado().chats.every((c) => c.miembros.includes('otra-cuenta'))).toBe(true);
   });
 
   it('cerrar sesión borra todo', () => {

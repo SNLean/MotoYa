@@ -5,6 +5,7 @@
 - **Expo SDK 58** con React Native 0.88, React 19 y TypeScript estricto: un solo código para Android, iOS y web.
 - **Expo Router** para la navegación: cada archivo de `src/app/` es una pantalla.
 - **Zustand** para el estado, guardado en el teléfono con **AsyncStorage**.
+- **Supabase** (`@supabase/supabase-js`) para las cuentas: registro, ingreso con mail o Google y el perfil. Ver [cuentas-y-login.md](cuentas-y-login.md).
 - **expo-symbols** para los íconos (SF Symbols en iOS, Material Symbols en Android y web).
 - Pruebas con **Jest** (`jest-expo`), estilo con **ESLint** y **Prettier**.
 - Experimentos activados en `app.json`: rutas tipadas (`typedRoutes`) y React Compiler.
@@ -16,7 +17,9 @@ Las carpetas `ios/` y `android/` no se escriben a mano: Expo las genera. Lo nati
 ```
 src/
   app/                    Pantallas (rutas de Expo Router)
-    (auth)/               Bienvenida y registro (sin sesión)
+    (auth)/               Bienvenida, registro, ingresar y "revisá tu mail" (sin sesión)
+    completar-perfil      Datos que faltan después de entrar con Google
+    auth-callback         Regreso desde Google o desde el mail de confirmación
     (app)/(tabs)/         Pestañas: Inicio, Market, Viajes, Chats, Perfil
     (app)/usuario/[id]    Perfil de otra persona
     (app)/publicacion/[id] Publicación con comentarios
@@ -27,7 +30,7 @@ src/
     ui/                   Piezas base: botón, campo de texto, chip, avatar, íconos
   constants/theme.ts      Colores (claro y oscuro) y espaciados
   data/semilla.ts         Datos de prueba de la comunidad
-  lib/                    Validaciones y formatos
+  lib/                    Validaciones, formatos, cliente de Supabase, cuenta y sesión
   store/app-store.ts      Estado de la app y todas las acciones
   types/models.ts         Modelo de datos (pensado para las tablas de Supabase)
 ```
@@ -41,7 +44,7 @@ _layout.tsx (raíz)
  └─ con sesión  → (app)   pestañas + pantallas de detalle + formularios modales
 ```
 
-- La raíz usa `Stack.Protected` con la condición "hay una persona registrada" (`yo !== null`). Registrarse o cerrar sesión cambia esa condición y la app salta sola al grupo que corresponde.
+- La raíz usa `Stack.Protected`. Con Supabase, la condición sale del estado de la sesión (`useSesion` en `src/lib/sesion.ts`): sin sesión, cuenta sin perfil o lista. En modo de prueba alcanza con que haya un perfil en el teléfono (`yo !== null`). Ingresar o cerrar sesión cambia esa condición y la app salta sola al grupo que corresponde.
 - `(app)` es una pila que contiene las pestañas y, encima, las pantallas de detalle (`usuario`, `publicacion`, `articulo`, `chat`) y los formularios modales (`vender`, `nuevo-grupo`, `editar-moto`).
 
 ## Estado de la app
@@ -50,10 +53,11 @@ Un único store de Zustand en `src/store/app-store.ts`:
 
 - Guarda el perfil propio (`yo`) y todos los datos de la comunidad: usuarios, publicaciones, artículos, chats, amigos, solicitudes y pedidos.
 - Contiene **todas** las acciones que modifican datos (publicar, comentar, aceptar un pedido, etc.). Las pantallas no modifican datos por su cuenta.
-- Se guarda en el teléfono con AsyncStorage bajo la clave `motoya`, versión `1`. Si cambia la forma de los datos guardados, hay que subir la versión y agregar una migración.
-- Al registrarse se carga una comunidad de prueba (`src/data/semilla.ts`) con fechas relativas al momento del registro.
+- Se guarda en el teléfono con AsyncStorage bajo la clave `motoya`, versión `2` (la v2 trajo nombre completo, teléfono y mail; los perfiles de la v1 se descartan). Si cambia la forma de los datos guardados, hay que subir la versión y agregar una migración.
+- Al registrarse o ingresar (`registrar` en modo de prueba, `iniciarSesion` con Supabase) se carga una comunidad de prueba (`src/data/semilla.ts`) con fechas relativas al momento del registro.
 - Sin sesión, las acciones no hacen nada (o dan error las que tienen que devolver un id).
 - Exporta hooks derivados: `usePerfil(id)`, `useRelacion(personaId)` y `useHidratado()`.
+- La sesión de Supabase **no** vive en este store: la guarda Supabase y la sigue `src/lib/sesion.ts`, que al entrar copia el perfil en `yo`.
 
 Cuando llegue Supabase, este store es el punto donde se reemplazan los datos locales por llamadas al servidor. Ver [decisiones/0002-estado-local-con-zustand.md](decisiones/0002-estado-local-con-zustand.md).
 

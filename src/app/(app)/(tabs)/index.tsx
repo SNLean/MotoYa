@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { primerNombre } from '@/lib/formato';
 import { useAppStore } from '@/store/app-store';
 import type { MiPerfil } from '@/types/models';
 
@@ -51,7 +52,7 @@ function Composer({ yo }: { yo: MiPerfil }) {
         <Avatar persona={yo} />
         <TextInput
           accessibilityLabel="Escribir una publicación"
-          placeholder={`¿Qué andás pensando, ${yo.nombre}?`}
+          placeholder={`¿Qué andás pensando, ${primerNombre(yo)}?`}
           placeholderTextColor={c.textSecondary}
           value={texto}
           onChangeText={setTexto}

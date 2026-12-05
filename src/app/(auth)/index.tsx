@@ -2,11 +2,13 @@ import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BotonGoogle, SeparadorO } from '@/components/boton-google';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Icon, type NombreIcono } from '@/components/ui/icon';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { supabaseConfigurado } from '@/lib/supabase';
 
 const FUNCIONES: { icono: NombreIcono; titulo: string; texto: string }[] = [
   {
@@ -67,7 +69,26 @@ export default function BienvenidaScreen() {
             ))}
           </View>
 
-          <Button titulo="Crear mi perfil" onPress={() => router.push('/registro')} />
+          {supabaseConfigurado ? (
+            <View style={styles.acciones}>
+              <Button titulo="Crear mi cuenta" onPress={() => router.push('/registro')} />
+              <Button
+                titulo="Ya tengo cuenta"
+                variante="secundario"
+                onPress={() => router.push('/ingresar')}
+              />
+              <SeparadorO />
+              <BotonGoogle />
+            </View>
+          ) : (
+            <View style={styles.acciones}>
+              <Button titulo="Crear mi perfil" onPress={() => router.push('/registro')} />
+              <ThemedText type="caption" themeColor="textSecondary" style={styles.centrado}>
+                Modo de prueba: falta conectar Supabase, así que tu perfil se guarda solo en este
+                teléfono y no hay ingreso con Google.
+              </ThemedText>
+            </View>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -105,6 +126,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   funciones: {
+    gap: Spacing.three,
+  },
+  acciones: {
     gap: Spacing.three,
   },
   funcion: {

@@ -17,3 +17,4 @@ Cada decisión técnica importante queda escrita acá: qué se decidió, por qu�
 | [0003](0003-codigo-en-espanol.md) | Código y textos en español | Aceptada |
 | [0004](0004-datos-privados-fuera-del-perfil-publico.md) | DNI y patente fuera del perfil público | Aceptada |
 | [0005](0005-overrides-de-dependencias-por-seguridad.md) | Forzar versiones parcheadas de `glob` y `minimatch` | Aceptada |
+| [0006](0006-cuentas-con-supabase-auth.md) | Cuentas con Supabase Auth, Google por el navegador y modo de prueba | Aceptada |

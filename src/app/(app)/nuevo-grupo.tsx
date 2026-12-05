@@ -11,7 +11,7 @@ import { Icon } from '@/components/ui/icon';
 import { TextField } from '@/components/ui/text-field';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { nombreCompleto } from '@/lib/formato';
+
 import { validarRequerido } from '@/lib/validacion';
 import { useAppStore, usePerfil } from '@/store/app-store';
 import type { Id } from '@/types/models';
@@ -92,7 +92,7 @@ function FilaAmigo({ id, elegido, onPress }: { id: Id; elegido: boolean; onPress
       style={({ pressed }) => [styles.fila, pressed && { opacity: 0.7 }]}>
       <Avatar persona={persona} size={40} />
       <ThemedText type="defaultBold" style={styles.flex}>
-        {nombreCompleto(persona)}
+        {persona.nombreCompleto}
       </ThemedText>
       <View
         style={[

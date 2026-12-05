@@ -15,7 +15,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { nombreCompleto, tiempoRelativo } from '@/lib/formato';
+import { tiempoRelativo } from '@/lib/formato';
 import { useAppStore, usePerfil } from '@/store/app-store';
 import type { Comentario } from '@/types/models';
 
@@ -66,12 +66,12 @@ function FilaComentario({ comentario }: { comentario: Comentario }) {
       <Link href={{ pathname: '/usuario/[id]', params: { id: autor.id } }} asChild>
         <Pressable
           accessibilityRole="link"
-          accessibilityLabel={`Perfil de ${nombreCompleto(autor)}`}>
+          accessibilityLabel={`Perfil de ${autor.nombreCompleto}`}>
           <Avatar persona={autor} size={32} />
         </Pressable>
       </Link>
       <View style={[styles.burbuja, { backgroundColor: c.card, borderColor: c.border }]}>
-        <ThemedText type="smallBold">{nombreCompleto(autor)}</ThemedText>
+        <ThemedText type="smallBold">{autor.nombreCompleto}</ThemedText>
         <ThemedText type="small">{comentario.texto}</ThemedText>
         <ThemedText type="caption" themeColor="textSecondary">
           {tiempoRelativo(comentario.creadoEn)}

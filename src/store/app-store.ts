@@ -18,7 +18,10 @@ import type {
 
 export type EstadoApp = DatosComunidad & { yo: MiPerfil | null };
 
-export type DatosRegistro = Pick<MiPerfil, 'nombre' | 'apellido' | 'dni' | 'moto'>;
+export type DatosRegistro = Pick<
+  MiPerfil,
+  'nombreCompleto' | 'dni' | 'telefono' | 'email' | 'moto'
+>;
 export type DatosArticulo = Omit<Articulo, 'id' | 'vendedorId' | 'creadoEn'>;
 export type DatosPedido = Pick<
   Pedido,
@@ -26,7 +29,13 @@ export type DatosPedido = Pick<
 >;
 
 type Acciones = {
+  /** Modo de prueba (sin Supabase): crea un perfil solo en este teléfono. */
   registrar: (datos: DatosRegistro) => void;
+  /**
+   * Guarda el perfil de la cuenta que inició sesión. Si es otra persona que la
+   * anterior, arranca de cero con los datos de prueba de la comunidad.
+   */
+  iniciarSesion: (perfil: MiPerfil) => void;
   cerrarSesion: () => void;
   actualizarMoto: (moto: Moto | null) => void;
 
@@ -83,6 +92,11 @@ export const useAppStore = create<AppStore>()(
             ...crearSemilla(id),
             yo: { ...datos, id, creadoEn: ahoraIso() },
           });
+        },
+
+        iniciarSesion: (perfil) => {
+          if (get().yo?.id === perfil.id) set({ yo: perfil });
+          else set({ ...crearSemilla(perfil.id), yo: perfil });
         },
 
         cerrarSesion: () => set(ESTADO_INICIAL),
@@ -281,15 +295,18 @@ export const useAppStore = create<AppStore>()(
     },
     {
       name: 'motoya',
-      version: 1,
+      // v2: nombre completo, teléfono y mail. Los perfiles de prueba de la v1 no
+      // tienen esos datos, así que se vuelve a empezar desde la bienvenida.
+      version: 2,
       storage: createJSONStorage(() => AsyncStorage),
+      migrate: (guardado, version) => (version < 2 ? ESTADO_INICIAL : guardado) as AppStore,
     },
   ),
 );
 
 /** Versión pública del perfil propio (sin DNI ni patente). */
 export function perfilPublicoDe(yo: MiPerfil): PerfilPublico {
-  const { dni: _dni, creadoEn: _creadoEn, moto, ...resto } = yo;
+  const { dni: _dni, telefono: _telefono, email: _email, creadoEn: _creadoEn, moto, ...resto } = yo;
   return {
     ...resto,
     moto: moto ? { marca: moto.marca, modelo: moto.modelo, anio: moto.anio } : null,

@@ -13,7 +13,12 @@ export default function AuthLayout() {
         contentStyle: { backgroundColor: c.background },
       }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Screen name="registro" options={{ title: 'Crear perfil' }} />
+      <Stack.Screen name="registro" options={{ title: 'Crear cuenta' }} />
+      <Stack.Screen name="ingresar" options={{ title: 'Ingresar' }} />
+      <Stack.Screen
+        name="confirmar-mail"
+        options={{ title: 'Confirmá tu mail', headerBackVisible: false }}
+      />
     </Stack>
   );
 }

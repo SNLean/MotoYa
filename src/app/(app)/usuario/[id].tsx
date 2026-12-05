@@ -8,7 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Spacing } from '@/constants/theme';
-import { nombreCompleto } from '@/lib/formato';
+import { primerNombre } from '@/lib/formato';
 import { useAppStore, usePerfil, useRelacion } from '@/store/app-store';
 
 export default function UsuarioScreen() {
@@ -36,7 +36,7 @@ export default function UsuarioScreen() {
 
   return (
     <FormScreen>
-      <Stack.Screen options={{ title: nombreCompleto(perfil) }} />
+      <Stack.Screen options={{ title: perfil.nombreCompleto }} />
       <ProfileHeader perfil={perfil} publicaciones={suyas.length}>
         <View style={styles.acciones}>
           {relacion.tipo === 'amigo' ? (
@@ -87,7 +87,9 @@ export default function UsuarioScreen() {
       {suyas.length ? (
         suyas.map((p) => <PostCard key={p.id} publicacion={p} />)
       ) : (
-        <ThemedText themeColor="textSecondary">{perfil.nombre} todavía no publicó nada.</ThemedText>
+        <ThemedText themeColor="textSecondary">
+          {primerNombre(perfil)} todavía no publicó nada.
+        </ThemedText>
       )}
     </FormScreen>
   );

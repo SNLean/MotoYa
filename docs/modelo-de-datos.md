@@ -8,8 +8,8 @@ Todas las fechas se guardan como texto ISO 8601. Los ids hoy los genera el telé
 
 | Entidad | Campos principales | Notas |
 | --- | --- | --- |
-| **MiPerfil** | nombre, apellido, **dni**, ciudad, bio, moto (con **patente**), creadoEn | Perfil completo de quien usa la app. Incluye datos privados. |
-| **PerfilPublico** | nombre, apellido, ciudad, bio, moto (marca, modelo, año) | Lo que ve el resto de la comunidad. |
+| **MiPerfil** | id (el de la cuenta de Supabase), nombreCompleto, **dni**, **telefono**, **email**, ciudad, bio, moto (con **patente**), creadoEn | Perfil completo de quien usa la app. Incluye datos privados. En Supabase vive en la tabla `perfiles` (columnas `nombre_completo`, `dni`, `telefono`, `moto_marca`, `moto_modelo`, `moto_anio`, `moto_patente`…); el mail sale de la cuenta. |
+| **PerfilPublico** | nombreCompleto, ciudad, bio, moto (marca, modelo, año) | Lo que ve el resto de la comunidad. |
 | **Moto** | marca, modelo, anio, patente | Patente normalizada, sin espacios. |
 | **Publicacion** | autorId, texto, creadaEn, meGusta (ids), comentarios, repostDe | Un repost tiene texto vacío y `repostDe` apunta a la original. |
 | **Comentario** | autorId, texto, creadoEn | Vive dentro de la publicación. |
@@ -21,9 +21,10 @@ Todas las fechas se guardan como texto ISO 8601. Los ids hoy los genera el telé
 
 ## Privacidad
 
-- `MiPerfil` tiene el DNI y la patente; `PerfilPublico` **nunca**.
+- `MiPerfil` tiene el DNI, el teléfono, el mail y la patente; `PerfilPublico` **nunca**.
+- En Supabase, la tabla `perfiles` solo la puede leer y editar la dueña o el dueño de la cuenta (reglas RLS en `supabase/schemas/perfiles.sql`). Un DNI solo puede tener una cuenta.
 - Todo lo que se muestra a otra persona pasa por `PerfilPublico`. El perfil propio se convierte con `perfilPublicoDe()` en `src/store/app-store.ts`.
-- Hay una prueba automática que verifica que el perfil público no tenga DNI ni patente.
+- Hay una prueba automática que verifica que el perfil público no tenga DNI, teléfono, mail ni patente.
 
 ## Reglas de negocio
 

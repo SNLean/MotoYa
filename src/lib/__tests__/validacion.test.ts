@@ -2,14 +2,22 @@ import { describe, expect, it } from '@jest/globals';
 
 import {
   hayErrores,
+  normalizarEmail,
+  normalizarNombreCompleto,
+  normalizarTelefono,
   normalizarPatente,
   validarAnio,
+  validarContrasena,
+  validarCuenta,
   validarDatosPersonales,
   validarDni,
+  validarEmail,
+  validarIngreso,
   validarMoto,
-  validarNombre,
+  validarNombreCompleto,
   validarPatente,
   validarPrecio,
+  validarTelefono,
 } from '@/lib/validacion';
 
 describe('validarDni', () => {
@@ -60,17 +68,93 @@ describe('validarAnio', () => {
   });
 });
 
-describe('validarNombre', () => {
-  it.each(['Lucía', 'María José', "O'Connor", 'Pérez-Núñez', 'Müller'])('acepta %p', (nombre) => {
-    expect(validarNombre(nombre, 'nombre')).toBeNull();
+describe('validarNombreCompleto', () => {
+  it.each([
+    'Lucía Fernández',
+    'María José Pérez',
+    "Ana O'Connor",
+    'Juan Pérez-Núñez',
+    ' Hans  Müller ',
+  ])('acepta %p', (nombre) => {
+    expect(validarNombreCompleto(nombre)).toBeNull();
+  });
+
+  it('pide nombre y apellido', () => {
+    expect(validarNombreCompleto('  ')).toBe('Ingresá tu nombre y apellido.');
+    expect(validarNombreCompleto('Lucía')).toBe('Ingresá nombre y apellido. Ej.: Lucía Fernández.');
   });
 
   it('rechaza números', () => {
-    expect(validarNombre('Lu1s', 'nombre')).toBe('Usá solo letras.');
+    expect(validarNombreCompleto('Lu1s Paz')).toBe('Usá solo letras.');
   });
 
-  it('usa el mensaje del campo cuando está vacío', () => {
-    expect(validarNombre('  ', 'apellido')).toBe('Ingresá tu apellido.');
+  it('saca los espacios de más', () => {
+    expect(normalizarNombreCompleto('  Lucía   Fernández ')).toBe('Lucía Fernández');
+  });
+});
+
+describe('validarEmail', () => {
+  it.each(['lucia@gmail.com', ' Lucia.F@Hotmail.com.ar '])('acepta %p', (email) => {
+    expect(validarEmail(email)).toBeNull();
+  });
+
+  it.each(['lucia', 'lucia@', 'lucia@gmail', 'lu cia@gmail.com'])('rechaza %p', (email) => {
+    expect(validarEmail(email)).toBe('Revisá el mail. Ej.: lucia@gmail.com.');
+  });
+
+  it('lo guarda en minúsculas y sin espacios', () => {
+    expect(normalizarEmail(' Lucia@Gmail.com ')).toBe('lucia@gmail.com');
+  });
+});
+
+describe('teléfono', () => {
+  it.each([
+    ['11 2345-6789', '1123456789'],
+    ['+54 9 11 2345-6789', '1123456789'],
+    ['011 2345 6789', '1123456789'],
+    ['011 15 2345-6789', '1123456789'],
+    ['(0351) 123-4567', '3511234567'],
+    ['+54 9 351 123 4567', '3511234567'],
+  ])('normaliza %p', (entrada, esperado) => {
+    expect(normalizarTelefono(entrada)).toBe(esperado);
+    expect(validarTelefono(entrada)).toBeNull();
+  });
+
+  it('pide el código de área sin 15', () => {
+    const mensaje = 'Ingresá código de área y número, sin 0 ni 15. Ej.: 11 2345 6789.';
+    expect(validarTelefono('2345-6789')).toBe(mensaje);
+    expect(validarTelefono('351 15 123 4567')).toBe(mensaje);
+  });
+
+  it('rechaza letras y vacío', () => {
+    expect(validarTelefono('11 2345 abcd')).toBe('Usá solo números.');
+    expect(validarTelefono('')).toBe('Ingresá tu teléfono.');
+  });
+});
+
+describe('contraseña', () => {
+  it('acepta letras y números desde 8 caracteres', () => {
+    expect(validarContrasena('moto2026')).toBeNull();
+  });
+
+  it('rechaza contraseñas cortas o sin números', () => {
+    expect(validarContrasena('moto1')).toBe('Tiene que tener al menos 8 caracteres.');
+    expect(validarContrasena('motomoto')).toBe('Usá letras y números.');
+    expect(validarContrasena('')).toBe('Ingresá una contraseña.');
+  });
+
+  it('avisa si las contraseñas no coinciden', () => {
+    expect(
+      validarCuenta({ email: 'ana@gmail.com', contrasena: 'moto2026', repetir: 'moto2025' }),
+    ).toEqual({ repetir: 'Las contraseñas no coinciden.' });
+  });
+
+  it('al ingresar solo pide que estén mail y contraseña', () => {
+    expect(validarIngreso({ email: 'ana@gmail.com', contrasena: 'x' })).toEqual({});
+    expect(validarIngreso({ email: '', contrasena: '' })).toEqual({
+      email: 'Ingresá tu mail.',
+      contrasena: 'Ingresá tu contraseña.',
+    });
   });
 });
 
@@ -89,7 +173,11 @@ describe('validarPrecio', () => {
 describe('formularios completos', () => {
   it('no devuelve errores con datos válidos', () => {
     expect(
-      validarDatosPersonales({ nombre: 'Lucía', apellido: 'Fernández', dni: '35123456' }),
+      validarDatosPersonales({
+        nombreCompleto: 'Lucía Fernández',
+        dni: '35123456',
+        telefono: '11 2345 6789',
+      }),
     ).toEqual({});
     expect(
       validarMoto({ marca: 'Honda', modelo: 'XR 150L', anio: '2021', patente: 'A123BCD' }, 2026),

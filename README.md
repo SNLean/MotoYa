@@ -2,13 +2,13 @@
 
 App comunitaria para Android e iOS, para quienes andan en moto y para quienes todavía no.
 
-> **Etapa actual: base + pantallas.** La app funciona de punta a punta con **datos de prueba guardados en el teléfono**. Todavía no hay servidor: lo que publicás o chateás solo lo ves vos. La conexión con Supabase es la próxima etapa.
+> **Etapa actual: conectando Supabase.** Las cuentas ya son reales (mail y contraseña o Google) y el perfil se guarda en Supabase. El muro, el market, los viajes y los chats siguen con **datos de prueba guardados en el teléfono**. Sin Supabase configurado, todo funciona en modo de prueba. Cómo configurarlo: [docs/cuentas-y-login.md](docs/cuentas-y-login.md).
 
 ## Qué incluye
 
 | Sección | Qué se puede hacer |
 | --- | --- |
-| **Registro** | Nombre, apellido, DNI y si tenés moto (marca, modelo, año y patente). El DNI y la patente son privados. |
+| **Registro e ingreso** | Crear cuenta con nombre completo, DNI, teléfono, mail, contraseña y si tenés moto (marca, modelo, año y patente), o entrar con Google. DNI, teléfono, mail y patente son privados. |
 | **Inicio** | Muro estilo red social: publicar, me gusta, comentarios y compartir (repost). |
 | **Perfiles** | Ver el perfil de cualquier persona, sus publicaciones y su moto. Agregar amigos o mandarle un mensaje. |
 | **Market** | Compra y venta entre personas: búsqueda, categorías, detalle del artículo, publicar un artículo y contactar al vendedor por chat. |
@@ -57,7 +57,7 @@ También podés verla en el navegador con `npm run web`.
 ```
 src/
   app/                    Pantallas (rutas de Expo Router)
-    (auth)/               Bienvenida y registro (sin sesión)
+    (auth)/               Bienvenida, registro e ingreso (sin sesión)
     (app)/(tabs)/         Pestañas: Inicio, Market, Viajes, Chats, Perfil
     (app)/usuario/[id]    Perfil de otra persona
     (app)/publicacion/[id] Publicación con comentarios
@@ -75,13 +75,16 @@ src/
 
 ## Validaciones del registro
 
+- **Nombre completo:** nombre y apellido, solo letras.
+- **Teléfono:** código de área + número (10 números), sin 0 ni 15.
+- **Contraseña:** al menos 8 caracteres, con letras y números.
 - **DNI:** 7 u 8 números (acepta puntos, se guardan solo los números).
 - **Patente de moto:** formato Mercosur `A123BCD` (desde 2016) o anterior `123ABC`.
 - **Año:** entre 1950 y el año próximo.
 
 ## Próximas etapas
 
-1. **Supabase:** cuentas reales (inicio de sesión), base de datos y chats en tiempo real.
+1. **Supabase:** ✅ cuentas reales (mail y contraseña o Google). Falta: base de datos para el resto de la app y chats en tiempo real.
 2. **Fotos:** perfil, publicaciones y artículos del market.
 3. **Mapa y ubicación** para viajes y envíos.
 4. **Notificaciones push** (mensajes, solicitudes y pedidos aceptados).

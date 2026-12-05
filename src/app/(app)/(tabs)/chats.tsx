@@ -12,7 +12,7 @@ import { Icon } from '@/components/ui/icon';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { describirMoto, nombreCompleto, tiempoRelativo } from '@/lib/formato';
+import { describirMoto, tiempoRelativo } from '@/lib/formato';
 import { useAppStore, usePerfil } from '@/store/app-store';
 import type { Chat, Id, PerfilPublico } from '@/types/models';
 
@@ -87,7 +87,7 @@ function FilaChat({ chat, conSeparador }: { chat: Chat; conSeparador: boolean })
   const otro = usePerfil(chat.tipo === 'directo' ? otroId : undefined);
   const ultimo = ultimoMensaje(chat);
   const titulo =
-    chat.tipo === 'grupo' ? (chat.nombre ?? 'Grupo') : otro ? nombreCompleto(otro) : 'Chat';
+    chat.tipo === 'grupo' ? (chat.nombre ?? 'Grupo') : otro ? otro.nombreCompleto : 'Chat';
 
   return (
     <Pressable
@@ -235,7 +235,7 @@ function FilaPersona({
           <Avatar persona={persona} size={40} />
           <View style={styles.flex}>
             <ThemedText type="defaultBold" numberOfLines={1}>
-              {nombreCompleto(persona)}
+              {persona.nombreCompleto}
             </ThemedText>
             <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1}>
               {resumen(persona)}

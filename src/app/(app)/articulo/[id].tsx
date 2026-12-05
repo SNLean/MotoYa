@@ -11,7 +11,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icon';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { formatearPrecio, nombreCompleto, tiempoRelativo } from '@/lib/formato';
+import { formatearPrecio, tiempoRelativo } from '@/lib/formato';
 import { useAppStore, usePerfil } from '@/store/app-store';
 
 export default function ArticuloScreen() {
@@ -80,7 +80,7 @@ export default function ArticuloScreen() {
               <ThemedText type="caption" themeColor="textSecondary">
                 VENDE
               </ThemedText>
-              <ThemedText type="defaultBold">{nombreCompleto(vendedor)}</ThemedText>
+              <ThemedText type="defaultBold">{vendedor.nombreCompleto}</ThemedText>
             </View>
             <Icon nombre="siguiente" color={c.textSecondary} size={18} />
           </Card>
