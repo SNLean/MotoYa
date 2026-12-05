@@ -64,8 +64,11 @@ Prettier: single quotes, print width 100, trailing commas, `bracketSameLine: tru
 
 ## Documentation (`docs/`)
 
-`docs/` is the project's documentation record, written in Spanish; `docs/README.md` is the index. Keep it current as part of every change:
-- Add an entry at the top of `docs/registro-de-cambios.md` for each delivered change.
-- Update the doc a change makes stale (`producto.md`, `arquitectura.md`, `modelo-de-datos.md`, `validaciones.md`, `roadmap.md`).
+`docs/` is the project's documentation record, written in Spanish; `docs/README.md` is the index.
+
+**IMPORTANT — the user requires that EVERYTHING done in the project is documented in `docs/`, with nothing missing.** That means every change, not only app code: config files, dependencies, CI, tooling, editor settings, agent files (`CLAUDE.md`, `AGENTS.md`, `.claude/`) and the docs themselves. Documentation goes in the same change, never "later". Before every commit, walk `git status` / `git diff` file by file and confirm each changed file is covered by the changelog entry and by the doc it belongs to; if something isn't, document it before committing.
+
+- Add an entry at the top of `docs/registro-de-cambios.md` for each delivered change, listing every change it contains (including tooling and agent-file changes).
+- Update the doc a change makes stale (`producto.md`, `arquitectura.md`, `modelo-de-datos.md`, `validaciones.md`, `cuentas-y-login.md`, `roadmap.md`). Environment/tooling changes (Node/npm versions, dependencies, env vars, CI, tests setup, config files, VS Code, agent files) go in `desarrollo.md`.
 - Record significant technical decisions as a new numbered file in `docs/decisiones/` (copy `0000-plantilla.md`, add it to `docs/decisiones/README.md`). Date and status live in YAML frontmatter (`tipo: decision`, `estado`, `fecha`), which `docs/decisiones/decisiones.base` (Obsidian Bases) reads. Never delete a decision; set `estado: Reemplazada por 00XX`.
 - `docs/` is also read as an Obsidian vault: use relative Markdown links (`[texto](archivo.md)`), never `[[wikilinks]]`, embeds or other Obsidian-only syntax, so it still renders on GitHub.

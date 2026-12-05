@@ -11,15 +11,22 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 | [modelo-de-datos.md](modelo-de-datos.md) | Entidades, campos, reglas de negocio y qué datos son privados. |
 | [validaciones.md](validaciones.md) | Reglas de los formularios (nombre, DNI, mail, teléfono, contraseña, patente, año, precio) y formatos de presentación. |
 | [cuentas-y-login.md](cuentas-y-login.md) | Crear cuenta, ingresar con mail o Google, y cómo configurar Supabase y Google. |
+| [desarrollo.md](desarrollo.md) | Entorno de trabajo: versiones de Node y npm, dependencias, variables, revisión automática (CI), pruebas, configuración, editor y archivos para agentes de IA. |
 | [roadmap.md](roadmap.md) | Etapas del proyecto: dónde estamos y qué sigue. |
 | [decisiones/](decisiones/README.md) | Registro de decisiones técnicas (por qué se eligió cada cosa). |
 | [registro-de-cambios.md](registro-de-cambios.md) | Qué se agregó o cambió en cada entrega. |
 
 ## Cómo mantener esta carpeta
 
+> [!IMPORTANT]
+> **Todo lo que se hace en el proyecto se documenta acá, sin excepciones.** No solo el código de la app: también la configuración, las dependencias, la revisión automática (CI), las herramientas, los archivos para agentes de IA (`CLAUDE.md`, `AGENTS.md`, `.claude/`) y la propia documentación. La documentación va en el mismo cambio, no después.
+>
+> Antes de cada commit, revisar archivo por archivo lo que cambió (`git status` y `git diff`) y confirmar que cada uno aparece en el registro de cambios y en el documento que corresponda.
+
 - **Cada cambio que se entrega** suma una entrada en [registro-de-cambios.md](registro-de-cambios.md), arriba de todo.
 - **Cada decisión técnica importante** (elegir una librería, cambiar cómo se guardan los datos, una regla de privacidad) se escribe como un documento nuevo en [decisiones/](decisiones/README.md), copiando la plantilla. La fecha y el estado van en las propiedades del principio del archivo (`tipo`, `estado`, `fecha`).
 - **Si un cambio vuelve viejo un documento** (una pantalla nueva, un campo nuevo en el modelo, una validación distinta), se actualiza ese documento en el mismo cambio.
+- **Cambios de entorno o herramientas** (una dependencia, una versión de Node, la configuración, el CI, el editor, los archivos para agentes de IA) se anotan en [desarrollo.md](desarrollo.md).
 - Todo se escribe en español, en Markdown, y con enlaces relativos entre documentos.
 - El `README.md` de la raíz queda como presentación corta y guía para probar la app; el detalle vive acá.
 

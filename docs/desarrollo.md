@@ -1,0 +1,72 @@
+# Desarrollo
+
+Cómo está armado el entorno de trabajo: versiones, dependencias, variables, revisión automática, pruebas, archivos de configuración y herramientas. Para probar la app rápido alcanza con el [README de la raíz](../README.md).
+
+## Versiones de Node y npm
+
+- Para correr la app alcanza con **Node.js 20** o superior.
+- Para cambiar dependencias (cualquier cosa que regenere `package-lock.json`) hay que usar **Node 24 con npm 11**, la misma versión que usa la revisión automática. npm 10 interpreta distinto los `overrides` de `package.json` y deja un `package-lock.json` diferente.
+- `npm ci` instala exactamente lo que dice `package-lock.json`, sin modificarlo. `npm install` puede actualizarlo.
+
+## Dependencias
+
+- Para agregar una librería se usa siempre `npx expo install <paquete>`: elige la versión compatible con Expo SDK 58. Nunca `npm install <paquete>` a secas.
+- `npx expo-doctor` revisa problemas de dependencias y de configuración; `npx expo install --fix` corrige versiones incompatibles.
+- Una librería con código nativo no funciona en Expo Go: necesita un *development build* (`npx expo run:android`, `npx expo run:ios` o `eas build --profile development`).
+- Los `overrides` de `package.json` fuerzan versiones corregidas de `glob` y `minimatch`; no se quitan sin revisar la [decisión 0005](decisiones/0005-overrides-de-dependencias-por-seguridad.md). No se usa `npm audit fix --force`, porque cambia versiones mayores de Expo y React Native.
+
+## Variables de entorno
+
+- Van en `.env.local`, en la raíz (no se sube a GitHub): `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Cómo conseguirlas: [cuentas-y-login.md](cuentas-y-login.md).
+- Sin esas variables la app funciona en **modo de prueba**: todo queda en el teléfono.
+- No hay un `.env.example` en el repo, aunque el comentario de `src/lib/supabase.ts` lo nombra.
+
+## Revisión automática (CI)
+
+`.github/workflows/ci.yml` corre en GitHub Actions en cada pull request y en cada cambio en `main`, con Node 24:
+
+1. `npm ci --no-audit --no-fund`
+2. `npm run lint`
+3. `npm run typecheck`
+4. `npx jest --ci`
+
+Si llega un cambio nuevo a la misma rama, la revisión anterior se cancela.
+
+## Pruebas
+
+- `npm test` corre todas. Un archivo: `npx jest src/lib/__tests__/validacion.test.ts`. Por nombre: `npx jest -t "cerrar sesión"`.
+- Viven en carpetas `__tests__/` al lado del código (`src/lib`, `src/store`).
+- `jest.setup.js` reemplaza AsyncStorage por una versión de prueba.
+- Las del store usan `useAppStore.getState()` y antes de cada prueba lo vuelven a cero con la acción `cerrarSesion()` del store.
+- No hay una versión de prueba de Supabase: solo se prueban funciones que no lo llaman (por ejemplo `datosDeRegistro` y `nombreDeLaCuenta` de `src/lib/cuenta.ts`). Por eso conviene dejar esa lógica en funciones aparte.
+
+## Archivos de configuración
+
+| Archivo | Para qué |
+| --- | --- |
+| `app.json` | Nombre, ícono, pantalla de inicio, esquema `motoya://`, tema automático, rutas tipadas (`typedRoutes`) y React Compiler. Lo nativo se configura acá: `ios/` y `android/` se generan solos. |
+| `tsconfig.json` | TypeScript estricto y los alias `@/*` → `src/*` y `@/assets/*` → `assets/*`. |
+| `eslint.config.js` | Reglas de `eslint-config-expo` (`npm run lint`). |
+| `.prettierrc.json` | Comillas simples, 100 columnas, comas finales y `bracketSameLine`. `npm run format` formatea `src/`. |
+| `jest.setup.js` | Preparación de las pruebas (AsyncStorage de prueba). |
+| `.gitignore` | Deja afuera, entre otros, `node_modules/`, `.expo/`, `.env*.local`, `ios/`, `android/` y `.obsidian/`. |
+
+## Editor (VS Code)
+
+- `.vscode/extensions.json` recomienda la extensión de Expo (`expo.vscode-expo-tools`).
+- `.vscode/settings.json`: al guardar (con Ctrl+S, no con el guardado automático) corrige lo que se pueda, ordena los imports y ordena los miembros.
+
+## Agentes de IA
+
+| Archivo | Para qué |
+| --- | --- |
+| `CLAUDE.md` | Guía para Claude Code: comandos, arquitectura y reglas del proyecto. |
+| `AGENTS.md` | Reglas de Expo para cualquier agente: leer la documentación de la versión de Expo antes de tocar sus APIs, agregar dependencias con `npx expo install` y no editar `ios/` ni `android/`. |
+| `.claude/settings.json` | Activa el complemento `expo` de Claude Code. |
+| `.claude/launch.json` | Le dice a Claude (app de escritorio) cómo levantar la versión web (`npm run web`, puerto 8081) para verla en su navegador integrado. |
+
+Si cambia algo que estos archivos describen (un comando, una regla, la arquitectura), se actualizan en el mismo cambio que la documentación.
+
+## Documentación
+
+La documentación vive en `docs/` y se mantiene con cada cambio: ver [Cómo mantener esta carpeta](README.md) en el índice. También se puede leer en Obsidian (sección *Leerla en Obsidian* del mismo índice).

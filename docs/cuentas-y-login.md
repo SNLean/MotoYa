@@ -30,6 +30,23 @@ Si faltan las variables de Supabase, la app funciona como antes: el registro cre
 | `src/app/auth-callback.tsx` | Adonde vuelve la app desde Google o desde el mail de confirmación. |
 | `supabase/schemas/perfiles.sql` | La tabla `perfiles` con sus reglas de acceso. |
 
+## Qué pasa al entrar
+
+Al abrir la app, la pantalla de inicio queda hasta que se cargan los datos guardados en el teléfono y se sabe si hay sesión. Después, `src/lib/sesion.ts` escucha a Supabase y, cada vez que cambia la sesión:
+
+1. **Sin sesión:** borra los datos de la app del teléfono y muestra la bienvenida.
+2. **Con sesión:** busca el perfil en `perfiles`.
+   - Si no existe pero la cuenta trae los datos del registro, crea el perfil con ellos. Al crear la cuenta con mail y contraseña, esos datos (nombre, DNI, teléfono y moto) se guardan junto con la cuenta en Supabase, porque si hay que confirmar el mail el perfil recién se puede crear en el primer ingreso.
+   - Si tampoco hay datos del registro (primera vez con Google), muestra *Completá tu perfil*.
+3. **Con perfil:** entra a la app. Si es la misma cuenta que ya estaba en el teléfono, conserva sus datos; si es otra, carga una comunidad de prueba nueva.
+
+Casos especiales:
+
+- **Sin conexión:** si el perfil de esa cuenta ya estaba en el teléfono, se sigue usando. Si no, aparece *No pudimos entrar* con *Reintentar* y *Cerrar sesión*.
+- **DNI repetido:** si el DNI ya está en otra cuenta, vuelve a *Completá tu perfil* con el aviso para corregirlo.
+- Si llegan dos cambios de sesión seguidos, solo cuenta el último.
+- La renovación automática de la sesión no repite este proceso. La sesión la recuerda Supabase; el estado de `sesion.ts` no se guarda en el teléfono.
+
 ## Configuración (una sola vez)
 
 ### 1. Proyecto de Supabase
