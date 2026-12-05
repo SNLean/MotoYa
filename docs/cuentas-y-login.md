@@ -6,6 +6,7 @@ Cómo funcionan las cuentas de MotoYa y qué hay que configurar para que anden d
 
 - **Crear cuenta con mail y contraseña.** El registro tiene 4 pasos: *Tus datos* (nombre completo, DNI, teléfono), *Tu cuenta* (mail y contraseña), *Tu moto* (¿tenés moto? y, si tenés, marca, modelo, año y patente) y *Revisá*.
 - **Ingresar con mail y contraseña.** El mail es el usuario.
+- **¿Olvidaste tu contraseña?** Desde *Ingresar* se pide un mail con un enlace. Al tocarlo, la app abre *Elegí una contraseña nueva* (mismas reglas que al crear la cuenta: 8 a 72 caracteres, con letras y números) y, al guardarla, entra. Por seguridad, pedir el mail responde siempre lo mismo, exista o no una cuenta con ese mail. El enlace hay que abrirlo en el mismo dispositivo (o navegador) donde se pidió.
 - **Continuar con Google.** Sirve para entrar y para crear la cuenta. La primera vez, después de Google se pide *Completá tu perfil*: nombre completo (viene de Google, se puede corregir), DNI, teléfono y moto.
 - **Confirmación de mail.** Si Supabase tiene activada la confirmación (viene así por defecto), después de crear la cuenta se muestra *Revisá tu mail*. El enlace del mail abre la app y entra directo.
 - **Cerrar sesión** desde *Mi perfil*.
@@ -16,18 +17,19 @@ Las publicaciones, el market, los viajes y los chats **siguen siendo datos de pr
 
 ### Modo de prueba (sin Supabase)
 
-Si faltan las variables de Supabase, la app funciona como antes: el registro crea un perfil solo en el teléfono, sin contraseña y sin Google. La bienvenida lo avisa.
+Si faltan las variables de Supabase, la app funciona como antes: el registro crea un perfil solo en el teléfono, sin contraseña y sin Google. La bienvenida lo avisa. Como no hay contraseñas, *Ingresar* no muestra *¿Olvidaste tu contraseña?*.
 
 ## Piezas del código
 
 | Archivo | Qué hace |
 | --- | --- |
 | `src/lib/supabase.ts` | Crea el cliente de Supabase con las variables `EXPO_PUBLIC_…`. Sin ellas, `supabase` es `null` (modo de prueba). |
-| `src/lib/cuenta.ts` | Crear cuenta, ingresar, Google, cerrar sesión, cargar y guardar el perfil. Traduce los errores de Supabase a mensajes en español. |
-| `src/lib/sesion.ts` | Sigue la sesión de Supabase y decide qué se ve: bienvenida, *Completá tu perfil*, un error de conexión o la app. |
-| `src/app/(auth)/` | Bienvenida, `registro`, `ingresar` y `confirmar-mail`. |
+| `src/lib/cuenta.ts` | Crear cuenta, ingresar, Google, pedir el mail de recuperación (`pedirRecuperacion`), cambiar la contraseña (`cambiarContrasena`), cerrar sesión, cargar y guardar el perfil. Traduce los errores de Supabase a mensajes en español (`traducir`). |
+| `src/lib/sesion.ts` | Sigue la sesión de Supabase y decide qué se ve: bienvenida, *Completá tu perfil*, *Elegí una contraseña nueva*, un error de conexión o la app. |
+| `src/app/(auth)/` | Bienvenida, `registro`, `ingresar`, `confirmar-mail` y `recuperar-contrasena` (pedir el mail para elegir una contraseña nueva). |
 | `src/app/completar-perfil.tsx` | Datos que faltan después de Google (o si el DNI ya estaba usado). |
-| `src/app/auth-callback.tsx` | Adonde vuelve la app desde Google o desde el mail de confirmación. |
+| `src/app/nueva-contrasena.tsx` | *Elegí una contraseña nueva*, después del enlace de recuperación. *Cancelar* cierra la sesión del enlace y deja la contraseña de antes. |
+| `src/app/auth-callback.tsx` | Adonde vuelve la app desde Google o desde un enlace del mail (confirmación o recuperación). El de recuperación trae `tipo=recuperar`: si no sirve (venció, ya se usó o se abrió en otro dispositivo) muestra *No pudimos abrir el enlace* con *Pedir otro enlace*. |
 | `supabase/schemas/perfiles.sql` | La tabla `perfiles` con sus reglas de acceso. |
 
 ## Qué pasa al entrar
@@ -40,10 +42,13 @@ Al abrir la app, la pantalla de inicio queda hasta que se cargan los datos guard
    - Si tampoco hay datos del registro (primera vez con Google), muestra *Completá tu perfil*.
 3. **Con perfil:** entra a la app. Si es la misma cuenta que ya estaba en el teléfono, conserva sus datos; si es otra, carga una comunidad de prueba nueva.
 
+Si la sesión viene del enlace de *¿Olvidaste tu contraseña?*, el paso 2 se saltea: muestra *Elegí una contraseña nueva* y no entra a la app hasta guardarla. Supabase avisa ese caso con el evento `PASSWORD_RECOVERY` al cambiar el código del enlace por la sesión. En la web eso pasa apenas abre la página, antes de que `sesion.ts` empiece a seguir la sesión, así que el aviso se escucha desde que se carga el archivo. Con la contraseña guardada sigue el paso 2 de siempre (perfil, *Completá tu perfil* o la app).
+
 Casos especiales:
 
 - **Sin conexión:** si el perfil de esa cuenta ya estaba en el teléfono, se sigue usando. Si no, aparece *No pudimos entrar* con *Reintentar* y *Cerrar sesión*.
 - **DNI repetido:** si el DNI ya está en otra cuenta, vuelve a *Completá tu perfil* con el aviso para corregirlo.
+- **Recuperación a medias:** la app recuerda que la sesión vino del enlace solo mientras está abierta. Si se cierra la app (o se recarga la página) antes de elegir la contraseña nueva, al volver entra con la sesión del enlace; para cambiar la contraseña hay que pedir otro mail.
 - Si llegan dos cambios de sesión seguidos, solo cuenta el último.
 - La renovación automática de la sesión no repite este proceso. La sesión la recuerda Supabase; el estado de `sesion.ts` no se guarda en el teléfono.
 
@@ -87,8 +92,15 @@ El ingreso con Google se hace en el navegador del teléfono (no hace falta una l
 
 Por defecto Supabase pide confirmar el mail antes de entrar. Para probar más rápido se puede apagar en **Authentication → Providers → Email → Confirm email**. En producción conviene dejarla prendida.
 
+### 5. Recuperar la contraseña
+
+No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recuperar`, que ya entra en las direcciones de regreso del paso 2 (`/**` incluye lo que va después del `?`), y la plantilla de mail *Reset Password* que trae Supabase sirve tal cual. Para tener en cuenta:
+
+- El servidor de mails que trae Supabase manda muy pocos mails por hora: alcanza para probar, pero para publicar la app hay que configurar un servidor de mails propio (SMTP) en Supabase.
+- Si se pide el mail dos veces seguidas para la misma cuenta, Supabase frena el segundo pedido. La app lo responde igual que un envío, para no revelar que la cuenta existe.
+- Se probó en la versión web contra un servidor que imita a Supabase. Todavía no se probó con un proyecto real (mail de verdad) ni en el teléfono.
+
 ## Pendiente
 
-- *¿Olvidaste tu contraseña?* (recuperar la contraseña por mail).
 - Perfiles públicos en Supabase (nombre y moto, sin DNI, teléfono ni patente) para que otras personas los vean.
 - Cambiar el mail o el teléfono desde *Mi perfil*.

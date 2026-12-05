@@ -9,7 +9,7 @@ Viven en `src/lib/validacion.ts`. Cada función devuelve el mensaje de error que
 | **Nombre completo** | Obligatorio, hasta 80 caracteres, solo letras (acepta tildes, apóstrofo y guion), al menos dos palabras de 2 letras o más. Se sacan los espacios de más. | `María José Pérez` |
 | **Mail** | Obligatorio, con formato `algo@dominio.ext`. Se guarda en minúsculas y sin espacios. | `Lucia@Gmail.com` → `lucia@gmail.com` |
 | **Teléfono** | Celular o fijo argentino: código de área + número, 10 números. Se aceptan `+54`, `9`, `0`, espacios, guiones y paréntesis; el `15` solo se quita en `011 15…`. | `+54 9 11 2345-6789` → `1123456789` |
-| **Contraseña** | Entre 8 y 72 caracteres, con letras y números. Se pide dos veces al crear la cuenta. Al ingresar solo se pide que no esté vacía. | `moto2026` |
+| **Contraseña** | Entre 8 y 72 caracteres, con letras y números. Se pide dos veces al crear la cuenta y al elegir una nueva después de *¿Olvidaste tu contraseña?*. Al ingresar solo se pide que no esté vacía. | `moto2026` |
 | **DNI** | 7 u 8 números. Acepta puntos y espacios, pero se guardan solo los números. | `35.123.456` → `35123456` |
 | **Patente de moto** | Formato Mercosur (desde 2016) `A123BCD` o anterior (1995–2016) `123ABC`. Se pasa a mayúsculas y se quitan espacios y guiones. | `a 123 bcd` → `A123BCD` |
 | **Año de la moto** | 4 números, entre 1950 y el año próximo. | `2021` |

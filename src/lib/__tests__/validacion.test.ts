@@ -8,6 +8,7 @@ import {
   normalizarPatente,
   validarAnio,
   validarContrasena,
+  validarContrasenaNueva,
   validarCuenta,
   validarDatosPersonales,
   validarDni,
@@ -147,6 +148,21 @@ describe('contraseña', () => {
     expect(
       validarCuenta({ email: 'ana@gmail.com', contrasena: 'moto2026', repetir: 'moto2025' }),
     ).toEqual({ repetir: 'Las contraseñas no coinciden.' });
+  });
+
+  it('la contraseña nueva sigue las mismas reglas que al crear la cuenta', () => {
+    expect(validarContrasenaNueva({ contrasena: 'moto2027', repetir: 'moto2027' })).toEqual({});
+    expect(validarContrasenaNueva({ contrasena: 'moto', repetir: '' })).toEqual({
+      contrasena: 'Tiene que tener al menos 8 caracteres.',
+      repetir: 'Repetí la contraseña.',
+    });
+    expect(validarContrasenaNueva({ contrasena: 'moto2027', repetir: 'moto2026' })).toEqual({
+      repetir: 'Las contraseñas no coinciden.',
+    });
+    const larga = `a1${'x'.repeat(71)}`;
+    expect(validarContrasenaNueva({ contrasena: larga, repetir: larga })).toEqual({
+      contrasena: 'Tiene que tener como máximo 72 caracteres.',
+    });
   });
 
   it('al ingresar solo pide que estén mail y contraseña', () => {

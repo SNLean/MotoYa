@@ -156,13 +156,25 @@ export function validarCuenta(datos: CuentaForm): Errores<keyof CuentaForm> {
   return limpiar({
     email: validarEmail(datos.email),
     contrasena: validarContrasena(datos.contrasena),
-    repetir:
-      datos.repetir !== datos.contrasena
-        ? datos.repetir
-          ? 'Las contraseñas no coinciden.'
-          : 'Repetí la contraseña.'
-        : null,
+    repetir: validarRepetida(datos.repetir, datos.contrasena),
   });
+}
+
+export type ContrasenaNuevaForm = { contrasena: string; repetir: string };
+
+/** Al recuperar la cuenta, la contraseña nueva sigue las mismas reglas que al crearla. */
+export function validarContrasenaNueva(
+  datos: ContrasenaNuevaForm,
+): Errores<keyof ContrasenaNuevaForm> {
+  return limpiar({
+    contrasena: validarContrasena(datos.contrasena),
+    repetir: validarRepetida(datos.repetir, datos.contrasena),
+  });
+}
+
+function validarRepetida(repetir: string, contrasena: string): string | null {
+  if (repetir === contrasena) return null;
+  return repetir ? 'Las contraseñas no coinciden.' : 'Repetí la contraseña.';
 }
 
 export type IngresoForm = { email: string; contrasena: string };

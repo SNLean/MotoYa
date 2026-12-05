@@ -20,3 +20,4 @@ En Obsidian, [decisiones.base](decisiones.base) arma esta misma tabla sola a par
 | [0004](0004-datos-privados-fuera-del-perfil-publico.md) | DNI y patente fuera del perfil público | Aceptada |
 | [0005](0005-overrides-de-dependencias-por-seguridad.md) | Forzar versiones parcheadas de `glob` y `minimatch` | Aceptada |
 | [0006](0006-cuentas-con-supabase-auth.md) | Cuentas con Supabase Auth, Google por el navegador y modo de prueba | Aceptada |
+| [0007](0007-recuperar-la-contrasena.md) | Recuperar la contraseña con un enlace del mail, sin revelar cuentas | Aceptada |
