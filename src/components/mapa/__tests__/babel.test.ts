@@ -1,4 +1,4 @@
-import { transformSync } from '@babel/core';
+import { loadPartialConfig, transformSync } from '@babel/core';
 import { describe, expect, it } from '@jest/globals';
 import path from 'node:path';
 
@@ -24,6 +24,20 @@ const convertir = (archivo: string) =>
 describe('babel.config.js', () => {
   it('deja MapLibre como viene, porque sus hilos copian su propio código como texto', () => {
     expect(convertir('node_modules/maplibre-gl/dist/maplibre-gl.js')).toBeNull();
+  });
+
+  it('se carga sin nombre de archivo, como hace Expo para su caché al arrancar', () => {
+    // La misma carga que `getCacheKey` de @expo/metro-config (babel-transformer.js), que usa
+    // `loadPartialConfigSync`; sin callback, `loadPartialConfig` es esa misma función.
+    const cargar = () =>
+      loadPartialConfig({
+        cwd: RAIZ,
+        root: RAIZ,
+        extends: path.join(RAIZ, 'babel.config.js'),
+        configFile: false,
+        babelrc: false,
+      });
+    expect(cargar).not.toThrow();
   });
 
   it('sigue convirtiendo el código de la app', () => {

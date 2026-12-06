@@ -7,11 +7,16 @@
  * auxiliares: en el iPhone los hilos se caían al arrancar («Can't find variable:
  * _wrapNativeSuper») y sin ellos no se dibujan las calles. Su archivo ya viene
  * compilado para navegadores, así que Metro lo usa tal cual.
+ *
+ * Va como función y no como RegExp: al arrancar, Expo carga esta configuración
+ * sin nombre de archivo para su caché, y Babel no acepta una RegExp sin archivo.
  */
+const MAPLIBRE = /node_modules[\\/]maplibre-gl[\\/]dist[\\/]/;
+
 module.exports = function (api) {
   api.cache(true);
   return {
     presets: ['babel-preset-expo'],
-    ignore: [/node_modules[\\/]maplibre-gl[\\/]dist[\\/]/],
+    ignore: [(archivo) => typeof archivo === 'string' && MAPLIBRE.test(archivo)],
   };
 };
