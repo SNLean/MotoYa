@@ -29,12 +29,14 @@ src/
     (app)/chat/[id]       Conversación (directa o grupo)
     (app)/vender, nuevo-grupo, editar-moto   Formularios en ventana modal
   components/             Componentes de pantalla (tarjetas, formularios)
-    ui/                   Piezas base: botón, campo de texto, chip, avatar, íconos
+    ui/                   Piezas base: botón, campo de texto, opción, chip, avatar, íconos
     logotipo.tsx          El logotipo «motoya», escrito con la letra de la marca
   constants/theme.ts      Colores (claro y oscuro), cortes de letra (Fuentes) y espaciados
+  constants/movimiento.ts Curva y animaciones de entrada y salida
   hooks/                  Tema, esquema de color y el achique al tocar (use-presion)
   data/semilla.ts         Datos de prueba de la comunidad
-  lib/                    Validaciones, formatos, cliente de Supabase, cuenta, sesión, almacenamiento y vibración
+  data/motos.ts           Marcas y modelos que se sugieren al cargar una moto
+  lib/                    Validaciones, formatos, sugerencias, cliente de Supabase, cuenta, sesión, almacenamiento y vibración
   store/app-store.ts      Estado de la app y todas las acciones
   types/models.ts         Modelo de datos (pensado para las tablas de Supabase)
 assets/
@@ -125,5 +127,7 @@ Cuando llegue Supabase, este store es el punto donde se reemplazan los datos loc
 - Cómo se ve y cómo habla la app (ícono, logotipo, colores, letra, piezas, movimiento y tono) está en [identidad-visual.md](identidad-visual.md), y por qué se eligió así en la [decisión 0011](decisiones/0011-identidad-visual-el-saludo.md).
 - Estilos con `StyleSheet` y colores del hook `useTheme()`, que lee la paleta clara u oscura de `src/constants/theme.ts` según el teléfono. El color principal es el verde taller (`#0F6B45` en claro, `#47C58C` en oscuro) y el de acento, el lima chaleco (`accent`).
 - La letra es Archivo, en cinco cortes que nombra la constante `Fuentes` del mismo archivo. El diseño raíz los carga antes de sacar la pantalla de carga; si fallan, sigue con la letra del sistema. Los textos van con `ThemedText` y el logotipo con `Logotipo` (`src/components/logotipo.tsx`).
-- Las piezas base viven en `src/components/ui/`. El botón y el chip se achican al tocarlos (`src/hooks/use-presion.ts`); el «me gusta» y aceptar un pedido vibran (`src/lib/vibracion.ts`).
+- Las piezas base viven en `src/components/ui/`. El botón, el chip y la opción se achican al tocarlos (`src/hooks/use-presion.ts`); el «me gusta» y aceptar un pedido vibran (`src/lib/vibracion.ts`).
+- Las animaciones usan Reanimated: transiciones de estilo (`transitionProperty`, armadas con `css.create`) para lo que cambia de estado, como el borde de una opción o la barra de los pasos, y animaciones de entrada y salida (`entering`, `exiting`) para lo que aparece o se va, como cada paso del registro o los datos de la moto. Las de entrada y salida y la curva están en `src/constants/movimiento.ts`.
+- «¿Tenés moto?» es una sola pieza (`src/components/pregunta-moto.tsx`) que usan el registro, `completar-perfil` y `editar-moto`; los campos de la moto, con las sugerencias de marca y modelo, están en `src/components/moto-form.tsx`.
 - Los íconos se usan por nombre a través de `src/components/ui/icon.tsx`. Para un ícono nuevo se agrega el par iOS/Android a ese mapa.

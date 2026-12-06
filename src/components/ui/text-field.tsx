@@ -1,7 +1,16 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import {
+  Platform,
+  StyleSheet,
+  TextInput,
+  View,
+  type TextInputProps,
+  type TextStyle,
+} from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
+import { APARECE_ERROR } from '@/constants/movimiento';
 import { Fuentes, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -23,8 +32,8 @@ export function TextField({
 }: Props) {
   const c = useTheme();
   const [conFoco, setConFoco] = useState(false);
-  const mensaje = error ?? ayuda;
   // El borde se distingue del fondo (3:1 o más); con foco pasa a verde y con error a rojo.
+  // El foco además engrosa el borde, así se ve también cuando el campo tiene un error.
   const borde = error ? c.danger : conFoco ? c.primary : c.borderStrong;
 
   return (
@@ -45,19 +54,40 @@ export function TextField({
         style={[
           styles.input,
           multiline && styles.multilinea,
+          conFoco && styles.conFoco,
+          SIN_CONTORNO,
           { color: c.text, backgroundColor: c.card, borderColor: borde },
           style,
         ]}
         {...props}
       />
-      {mensaje ? (
-        <ThemedText type="caption" themeColor={error ? 'danger' : 'textSecondary'}>
-          {mensaje}
+      {/* El error se suma a la ayuda en vez de taparla: el aviso de privacidad no se pierde. */}
+      {error ? (
+        <Animated.View entering={APARECE_ERROR}>
+          <ThemedText type="caption" themeColor="danger" accessibilityLiveRegion="polite">
+            {error}
+          </ThemedText>
+        </Animated.View>
+      ) : null}
+      {ayuda ? (
+        <ThemedText type="caption" themeColor="textSecondary">
+          {ayuda}
         </ThemedText>
       ) : null}
     </View>
   );
 }
+
+// Con foco el borde pasa de 1,5 a 2 px; el margen interno baja medio punto para que el texto no se mueva.
+const BORDE = 1.5;
+const BORDE_CON_FOCO = 2;
+const DIFERENCIA = BORDE_CON_FOCO - BORDE;
+
+// En la web, el navegador dibuja su propio contorno al enfocar (`outline: auto`, que ignora el
+// ancho): el foco ya lo marca el borde. Los tipos de React Native no traen `none` porque solo
+// existe en la web.
+const SIN_CONTORNO =
+  Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null;
 
 const styles = StyleSheet.create({
   contenedor: {
@@ -65,7 +95,7 @@ const styles = StyleSheet.create({
   },
   input: {
     minHeight: 48,
-    borderWidth: 1.5,
+    borderWidth: BORDE,
     borderRadius: Radius.medium,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
@@ -76,5 +106,10 @@ const styles = StyleSheet.create({
     minHeight: 96,
     textAlignVertical: 'top',
     paddingTop: Spacing.three,
+  },
+  conFoco: {
+    borderWidth: BORDE_CON_FOCO,
+    paddingHorizontal: Spacing.three - DIFERENCIA,
+    paddingVertical: Spacing.two - DIFERENCIA,
   },
 });

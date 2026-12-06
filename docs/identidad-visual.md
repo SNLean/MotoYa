@@ -57,9 +57,9 @@ Los colores viven en `src/constants/theme.ts` y se leen con `useTheme()`. Cada u
 | `background` | Papel de boleta / Asfalto | `#F2EEE3` | `#141714` | Fondo de las pantallas. |
 | `card` | Tarjeta | `#FBF8F0` | `#1E231F` | Tarjetas, campos, barra de pestañas y encabezados. |
 | `backgroundElement` | Papel gastado | `#E8E2D2` | `#252B26` | Fondo de campos de texto sueltos, control segmentado y etiquetas. |
-| `backgroundSelected` | — | `#DDD6C6` | `#2E352F` | Lo que está marcado pero no es el color principal (pasos del registro pendientes). |
+| `backgroundSelected` | — | `#DDD6C6` | `#2E352F` | Lo que está marcado pero no es el color principal. Hoy no lo usa ninguna pieza: los pasos pendientes del registro pasaron a `borderStrong` porque en oscuro casi no se veían. |
 | `border` | Línea | `#DDD6C6` | `#2E352F` | Bordes de tarjetas y separadores. Es decorativo: no marca piezas que se tocan. |
-| `borderStrong` | Línea firme | `#7E867D` | `#687169` | Borde de los campos de texto y de los controles que hay que distinguir del fondo (3:1 o más). |
+| `borderStrong` | Línea firme | `#7E867D` | `#687169` | Borde de los campos de texto, de las opciones y de los controles que hay que distinguir del fondo (3:1 o más), y las barras de los pasos pendientes del registro. |
 | `text` | Tinta / Tiza | `#18201B` | `#EDE9DD` | Texto. |
 | `textSecondary` | Gris tinta | `#56605A` | `#A3ABA2` | Texto secundario, íconos apagados. |
 | `primary` | Verde taller | `#0F6B45` | `#47C58C` | Botón principal, marca, «me gusta», pestaña y enlaces. |
@@ -134,7 +134,7 @@ Los botones van en Bold 16 (14 los compactos), los títulos de los encabezados e
 
 - **Espaciado:** la escala de `Spacing` (4, 8, 16, 24, 32, 64) no cambia. Densidad cómoda: las tarjetas del muro respiran.
 - **Puntas:** `Radius` queda en 8 (chico), 12 (mediano), 20 (grande) y `pill` para chips y etiquetas. Botones, campos y tarjetas usan 12. Nada de puntas muy redondeadas en todo.
-- **Bordes:** las tarjetas son planas, con borde de 1 px de `border`. Los campos de texto llevan 1,5 px de `borderStrong` y pasan a `primary` cuando tienen el foco o a `danger` cuando tienen un error.
+- **Bordes:** las tarjetas son planas, con borde de 1 px de `border`. Los campos de texto llevan 1,5 px de `borderStrong` y pasan a `primary` cuando tienen el foco o a `danger` cuando tienen un error. Con el foco el borde engorda a 2 px (también si hay error), así se ve dónde estás escribiendo; el margen de adentro baja medio punto para que el texto no se mueva.
 - **Sombras:** no hay. La profundidad la da el borde y el color del fondo.
 - **Ancho máximo:** el contenido sigue limitado a `MaxContentWidth` (720) en pantallas anchas.
 
@@ -149,8 +149,11 @@ Todas viven en `src/components/ui/` y leen colores y letra del tema.
   - `peligro`: sin fondo, texto `danger` y borde `border`.
 - **Chip:** forma de píldora. Sin elegir: borde `border` y texto `text`. Elegido: fondo `text` y letra del color del fondo, como un cartel pintado.
 - **Etiqueta de estado** («Buscando moto»): píldora lima con `onAccent`. «Aceptado» va en `primarySoft` con `onPrimarySoft`, y «Cancelado» en `backgroundElement` con `textSecondary`.
-- **Campo de texto:** fondo `card`, borde `borderStrong` de 1,5 px, etiqueta arriba en Bold 14 y error abajo en `danger`.
+- **Campo de texto:** fondo `card`, borde `borderStrong` de 1,5 px, etiqueta arriba en Bold 14 y, abajo, el error en `danger` y la ayuda en `textSecondary`. El error se suma a la ayuda en vez de taparla, así el aviso de privacidad del DNI o del teléfono no se pierde. El error se borra en cuanto corregís el campo y vuelve a aparecer, si sigue mal, al tocar el botón del formulario. En la web no se dibuja el contorno del navegador al enfocar: el foco lo marca el borde.
+- **Opción:** una respuesta grande para una pregunta de dos o tres respuestas que cambian lo que sigue («¿Tenés moto?»). Tarjeta `card` con borde `borderStrong` de 1,5 px y puntas de 12; a la izquierda el ícono en un círculo `primarySoft` (con `onPrimarySoft`), en el medio el título en Bold y una frase en `textSecondary` que cuenta qué pasa si la elegís, y a la derecha un círculo para marcar. Elegida, el borde engorda a 2 px y, junto con el círculo, pasa a `primary`, y adentro aparece el punto verde. Para filtrar o elegir entre muchas se siguen usando chips.
+- **Sugerencias:** chips en una sola fila que se desliza de costado y llega hasta los dos bordes de la pantalla, así el último chip cortado avisa que hay más. Se usan para la marca y el modelo de la moto: la elegida va primera y marcada como un chip elegido.
 - **Control segmentado:** fondo `backgroundElement`; la opción elegida va en `card` con texto `text`.
+- **Indicador de pasos** (registro): una barra de 4 px por paso, en `borderStrong`, que se llena de `primary` hasta el paso en el que estás, con el nombre de cada paso abajo en `caption`.
 - **Avatar:** iniciales blancas en Bold sobre un color de la calle que sale del id de cada persona, así se la reconoce en el muro: verde taller, petróleo, azul colectivo, ladrillo, ciruela, oliva, tierra o pizarra. Todos dan 6,5:1 o más con el blanco.
 - **Tarjeta:** `card`, borde `border`, puntas de 12, sin sombra.
 - **Estado vacío:** ícono en un círculo `primarySoft`, título en `subtitle`, una frase que invita a hacer algo y, si hay, el botón para hacerlo.
@@ -160,11 +163,16 @@ Todas viven en `src/components/ui/` y leen colores y letra del tema.
 
 ## Movimiento
 
-- **Corto y con intención:** entre 150 y 250 ms, frenando al llegar. Nada te hace esperar ni se mueve sin motivo.
+- **Corto y con intención:** entre 150 y 250 ms, frenando al llegar (la curva `cubic-bezier(0.23, 1, 0.32, 1)`). Nada te hace esperar ni se mueve sin motivo. Las animaciones de entrada y salida y la curva están en `src/constants/movimiento.ts`.
 - **Botones:** al tocarlos se achican al 97 % en unos 120 ms, y vuelven al soltarlos.
 - **«Me gusta»:** el corazón late una vez (crece al 125 % y vuelve, en unos 240 ms) cuando se marca, no cuando se desmarca.
+- **Pasos del registro:** el paso nuevo entra desde el costado hacia el que vas (25 px desde la derecha al avanzar, desde la izquierda al volver) y aparece, en 220 ms. El primero no se anima, porque ya se anima la pantalla. La barra del indicador se llena o se vacía en 250 ms.
+- **Opciones:** al elegir una, el borde y el círculo pasan a verde en 150 ms y el punto crece desde la mitad de su tamaño (nunca desde cero) mientras aparece, en 180 ms.
+- **Lo que aparece por una respuesta** (los datos de la moto al elegir «Sí, tengo moto»): entra subiendo un poco y apareciendo en 220 ms, y se va desvaneciéndose en 150 ms. Si la pantalla se abre con la respuesta ya elegida, está desde el principio, sin animarse.
+- **Errores:** el mensaje debajo de un campo o de una pregunta aparece con un fundido de 150 ms. El borde rojo y el foco cambian al instante: el foco se mueve con el teclado.
+- **Sugerencias:** cambian sin animarse mientras escribís.
 - **Vibración:** un toque suave al marcar un «me gusta» y uno de éxito al aceptar un pedido. En la web no vibra.
-- **Reducir movimiento:** si el teléfono lo pide, no hay animaciones; la vibración sigue.
+- **Reducir movimiento:** si el teléfono lo pide, no hay animaciones; la vibración sigue. Las entradas y salidas lo respetan solas (Reanimated las saltea); las transiciones de estilo (borde y punto de las opciones, barra de los pasos) lo preguntan con `useReducedMotion()`.
 - No se anima lo que pasa muy seguido (escribir, cambiar de pestaña) ni lo que se hace con el teclado.
 - El achique al tocar está en `src/hooks/use-presion.ts` (lo usan el botón y el chip) y las vibraciones en `src/lib/vibracion.ts`.
 
