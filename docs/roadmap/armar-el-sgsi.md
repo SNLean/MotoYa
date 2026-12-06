@@ -69,7 +69,9 @@ El sistema de gestión (SGSI) queda escrito en una carpeta nueva, `docs/sgsi/`, 
   - el impacto cuenta el daño a las personas y a MotoYa, y se toma el mayor;
   - Claude propone los valores, y quien lleva el proyecto los revisa y aprueba el tratamiento y el riesgo que queda;
   - el criterio para aceptar un riesgo está en las preguntas abiertas.
-- **Mientras el repositorio sea público,** los riesgos se escriben al nivel del informe ISO, que ya es público. Nunca llevan un detalle que sirva para atacar algo que todavía no se arregló (ver *Preguntas abiertas*).
+- **Todo va en `docs/`, aunque el repositorio es público:**
+  - los proveedores y los datos personales dicen lo mismo que va a decir la política de privacidad;
+  - los riesgos se escriben al nivel del informe ISO, que ya es público. Nunca llevan un detalle que sirva para atacar algo que todavía no se arregló.
 - **Los registros se mantienen al día:**
   - un cambio que suma, mueve o comparte un dato personal, o que suma un proveedor, actualiza el registro en el mismo cambio. Por ejemplo, las fotos de la [etapa 2](etapa-2-fotos.md), el proveedor de mapas de la [etapa 3](etapa-3-mapa-y-ubicacion.md) y los avisos de la [etapa 4](etapa-4-notificaciones-push.md);
   - esa regla se suma a `CLAUDE.md`.
@@ -177,7 +179,7 @@ Todos los registros llevan `tipo` y `revisado` (fecha `AAAA-MM-DD`). Las propied
   - `README.md`, `alcance.md` y `politica-de-seguridad.md`;
   - las carpetas `proveedores/`, `datos-personales/` y `riesgos/`, cada una con sus notas y su `.base`.
 - **El chequeo:** `scripts/verificar-docs.ts` (regla nueva `sgsi` en el tipo `Regla`, y las listas de valores) y `scripts/__tests__/verificar-docs.test.ts`.
-- **Una decisión nueva** en `docs/decisiones/`: los registros del SGSI son notas con Bases dentro de `docs/`, y qué se publica mientras el repositorio sea público.
+- **Una decisión nueva** en `docs/decisiones/`: los registros del SGSI son notas con Bases dentro de `docs/`, públicas como el resto del repositorio, con los riesgos escritos al nivel del informe ISO.
 - **`CLAUDE.md`:**
   - la regla de mantener los registros al día;
   - las reglas nuevas del chequeo.
@@ -236,12 +238,6 @@ Todos los registros llevan `tipo` y `revisado` (fecha `AAAA-MM-DD`). Las propied
 
 ## Preguntas abiertas
 
-- **¿Los registros van en este repositorio, que es público?** Los proveedores y los datos personales dicen lo mismo que va a decir la política de privacidad. Los riesgos, en cambio, muestran lo que falta arreglar. Opciones:
-  1. todo en `docs/`, con los riesgos escritos al nivel del informe ISO, sin detalles que sirvan para atacar;
-  2. los riesgos en un repositorio privado, con la misma estructura;
-  3. hacer privado este repositorio.
-
-  Propuesta: la primera.
 - **¿Quién aprueba la política y el tratamiento de los riesgos, y quién es responsable de seguridad?** La norma pide que los apruebe la dirección, y la Res. 47/2018 recomienda nombrar un responsable.
   - Propuesta: una sola persona responsable de seguridad, dueña de todos los riesgos. Tendría que coincidir con quien es titular de las cuentas de desarrollador ([etapa 5](etapa-5-tiendas.md)).
   - En un repositorio público, ¿va su nombre o solo el rol? Propuesta: el rol, y el nombre solo si esa persona está de acuerdo.

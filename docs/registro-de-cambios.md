@@ -14,8 +14,8 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
   - qué propiedades lleva cada registro y qué valores permite;
   - la Declaración de Aplicabilidad en un segundo PR, como un cuarto registro con los 93 controles;
   - una regla nueva, `sgsi`, en `npm run docs:check`, con sus pruebas: tipos de nota nuevos, valores permitidos, fechas, números de control que existen en el Anexo A y proveedores registrados.
+- **Ya decidido:** todo va en `docs/`, aunque el repositorio es público. Los riesgos se escriben al nivel del informe ISO, sin detalles que sirvan para atacar algo que todavía no se arregló.
 - **Preguntas abiertas,** entre otras:
-  - si el registro de riesgos va en este repositorio, que es público;
   - quién aprueba la política y quién es responsable de seguridad;
   - con qué criterio se acepta un riesgo;
   - cómo se arma la Declaración de Aplicabilidad;
