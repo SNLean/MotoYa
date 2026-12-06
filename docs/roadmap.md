@@ -13,7 +13,7 @@ Antes de pedir el código de un punto, se escribe su spec en la misma nota: qué
   - `Lista`: está revisada y no le quedan preguntas, así que se puede implementar;
   - sin la propiedad: el punto todavía no tiene spec.
 - **Siempre las mismas secciones:** *Qué hace*, *Casos*, *Fuera de alcance*, *Datos que toca*, *Controles ISO y ley*, *Cómo se prueba* y *Preguntas abiertas*. La plantilla está en [plantillas/spec-del-roadmap.md](plantillas/spec-del-roadmap.md). En Obsidian se inserta con el complemento Plantillas (ver [Leerla en Obsidian](README.md#leerla-en-obsidian)).
-- **Una spec pasa a `Lista`** cuando se respondieron sus preguntas abiertas. Lo decide quien lleva el proyecto, no Claude.
+- **Una spec pasa a `Lista`** cuando se respondieron sus preguntas abiertas. Lo decide quien lleva el proyecto, no Claude. Las respuestas pasan a las otras secciones, y en *Preguntas abiertas* no queda ningún ítem: `npm run docs:check` frena una spec `Lista` con preguntas, una spec a la que le falta una sección y un valor de `spec` desconocido.
 - **Al terminar el punto,** la spec queda como registro de lo que se pidió. Si algo cambió en el camino, se corrige en el mismo cambio.
 - **Qué puntos tienen spec:** los pendientes que terminan en cambios en la app, por ahora en borrador. Los trámites y los documentos del SGSI pueden sumarla cuando haga falta.
 - **En Obsidian,** la vista *Para implementar* de [roadmap/roadmap.base](roadmap/roadmap.base) muestra los puntos con la spec `Lista` que todavía no están hechos.

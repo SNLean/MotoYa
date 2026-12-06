@@ -37,7 +37,7 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 - **Si un cambio vuelve viejo un documento** (una pantalla nueva, un campo nuevo en el modelo, una validación distinta), se actualiza ese documento en el mismo cambio.
 - **Cambios de entorno o herramientas** (una dependencia, una versión de Node, la configuración, el CI, el editor, los archivos para agentes de IA) se anotan en [desarrollo.md](desarrollo.md).
 - Todo se escribe en español, en Markdown, y con enlaces relativos entre documentos.
-- **`npm run docs:check`** revisa enlaces, anclas, sintaxis, propiedades y los índices de decisiones y del roadmap. También corre en la revisión automática, así que un PR que rompe algo de esto no pasa. Qué revisa exactamente: [desarrollo.md](desarrollo.md#documentación).
+- **`npm run docs:check`** revisa enlaces, anclas, sintaxis, propiedades, los índices de decisiones y del roadmap, y las specs. También corre en la revisión automática, así que un PR que rompe algo de esto no pasa. Qué revisa exactamente: [desarrollo.md](desarrollo.md#documentación).
 - El `README.md` de la raíz queda como presentación corta y guía para probar la app; el detalle vive acá.
 
 ## Leerla en Obsidian

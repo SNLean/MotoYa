@@ -1,6 +1,13 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { anclasDe, estadoEnIndice, slug, verificarDocs, type Problema } from '../verificar-docs';
+import {
+  anclasDe,
+  estadoEnIndice,
+  SECCIONES_SPEC,
+  slug,
+  verificarDocs,
+  type Problema,
+} from '../verificar-docs';
 
 /** Revisa notas armadas en memoria; `otros` son archivos que existen pero no son notas. */
 function revisar(notas: Record<string, string>, otros: string[] = []): Problema[] {
@@ -222,6 +229,52 @@ describe('verificarDocs', () => {
 
     it('no pide el índice si no hay puntos del roadmap', () => {
       expect(revisar({ 'README.md': '# Docs' })).toEqual([]);
+    });
+  });
+
+  describe('specs', () => {
+    /** Las siete secciones de una spec; la última, con las preguntas que se pasen. */
+    const secciones = (preguntas = '- ¿Algo?') =>
+      SECCIONES_SPEC.slice(0, -1)
+        .map((s) => `## ${s}\n\n- Algo.\n`)
+        .join('\n') + `\n## Preguntas abiertas\n\n${preguntas}\n`;
+    const conSpec = (spec: string, cuerpo = secciones()) =>
+      `---\ntipo: roadmap\ngrupo: Etapas\nestado: Pendiente\norden: 1\nspec: ${spec}\n---\n# Punto\n\n${cuerpo}`;
+    const revisarSpec = (punto: string, otras: Record<string, string> = {}) =>
+      revisar({
+        'roadmap.md': '# Roadmap\n- [ ] [Punto](roadmap/punto.md)',
+        'roadmap/punto.md': punto,
+        ...otras,
+      });
+
+    it('acepta un borrador con preguntas, una spec lista sin preguntas y la plantilla', () => {
+      expect(revisarSpec(conSpec('Borrador'))).toEqual([]);
+      expect(revisarSpec(conSpec('Lista', secciones('Ninguna.')))).toEqual([]);
+      expect(
+        revisar({
+          'plantillas/spec-del-roadmap.md': `---\nspec: Borrador\n---\n${secciones('- …')}`,
+        }),
+      ).toEqual([]);
+    });
+
+    it('avisa el valor desconocido, las secciones que faltan y la spec fuera del roadmap', () => {
+      const problemas = revisarSpec(
+        conSpec('Terminada', secciones().replace('## Casos', '## Casos de uso')),
+        { 'README.md': '---\nspec: Borrador\n---\n# Docs' },
+      );
+      expect(resumen(problemas)).toEqual([
+        'README.md:2 spec',
+        'roadmap/punto.md:6 spec',
+        'roadmap/punto.md:6 spec',
+      ]);
+      expect(problemas[1].mensaje).toContain('Borrador, Lista');
+      expect(problemas[2].mensaje).toContain('faltan secciones: Casos.');
+    });
+
+    it('avisa una spec lista que todavía tiene preguntas abiertas, en el renglón de la sección', () => {
+      const punto = conSpec('Lista');
+      const linea = punto.split('\n').indexOf('## Preguntas abiertas') + 1;
+      expect(resumen(revisarSpec(punto))).toEqual([`roadmap/punto.md:${linea} spec`]);
     });
   });
 });

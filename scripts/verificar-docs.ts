@@ -3,7 +3,8 @@
 /**
  * Revisa que la documentación de `docs/` se lea bien en GitHub y en Obsidian:
  * enlaces y anclas que existen, nada de sintaxis que solo entiende Obsidian,
- * propiedades bien escritas y el índice de decisiones y del roadmap al día.
+ * propiedades bien escritas, el índice de decisiones y del roadmap al día y
+ * las specs de los puntos del roadmap completas.
  *
  * Uso: `npm run docs:check` (también corre en el CI). Termina con error si
  * encuentra algún problema.
@@ -12,7 +13,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 export type Regla =
-  'enlace-roto' | 'ancla-rota' | 'sintaxis-obsidian' | 'propiedades' | 'decisiones' | 'roadmap';
+  | 'enlace-roto'
+  | 'ancla-rota'
+  | 'sintaxis-obsidian'
+  | 'propiedades'
+  | 'decisiones'
+  | 'roadmap'
+  | 'spec';
 
 export type Problema = {
   /** Ruta relativa a `docs/`, con `/`. */
@@ -35,11 +42,23 @@ export const GRUPOS_ROADMAP = [
   'SGSI y certificación',
 ];
 export const ESTADOS_ROADMAP = ['Hecho', 'En curso', 'Pendiente'];
+export const ESTADOS_SPEC = ['Borrador', 'Lista'];
+/** Las secciones (`## …`) que lleva toda spec, en `roadmap.md#specs`. */
+export const SECCIONES_SPEC = [
+  'Qué hace',
+  'Casos',
+  'Fuera de alcance',
+  'Datos que toca',
+  'Controles ISO y ley',
+  'Cómo se prueba',
+  'Preguntas abiertas',
+];
 const ESTADO_DECISION = /^(Propuesta|Aceptada|Reemplazada por \d{4})$/;
 const TIPOS = ['decision', 'roadmap'];
 const PLANTILLA_DECISION = 'decisiones/0000-plantilla.md';
 const INDICE_DECISIONES = 'decisiones/README.md';
 const INDICE_ROADMAP = 'roadmap.md';
+const PLANTILLA_SPEC = 'plantillas/spec-del-roadmap.md';
 
 type Propiedad = { valor: string | number; linea: number };
 
@@ -304,6 +323,7 @@ export function verificarDocs(notas: Notas, existe: Existe): Problema[] {
 
   verificarDecisiones(leidas, enlaces, avisar);
   verificarRoadmap(leidas, enlaces, avisar);
+  verificarSpecs(leidas, avisar);
   return problemas.sort((a, b) => a.archivo.localeCompare(b.archivo) || a.linea - b.linea);
 }
 
@@ -485,6 +505,70 @@ function verificarRoadmap(
 }
 
 /** Cómo figura un punto en su renglón de `roadmap.md`: casilla, columna de estado o nada. */
+/**
+ * Specs de los puntos del roadmap (y su plantilla): `spec` con un valor conocido, las siete
+ * secciones, y ninguna pregunta abierta si la spec está `Lista`.
+ */
+function verificarSpecs(leidas: Map<string, Nota>, avisar: Avisar) {
+  for (const [archivo, nota] of leidas) {
+    const spec = nota.propiedades.get('spec');
+    if (!spec) continue;
+    const esPunto = nota.propiedades.get('tipo')?.valor === 'roadmap';
+    if (!esPunto && archivo !== PLANTILLA_SPEC) {
+      avisar(
+        archivo,
+        spec.linea,
+        'spec',
+        'La propiedad `spec` es solo para los puntos del roadmap.',
+      );
+      continue;
+    }
+    if (!ESTADOS_SPEC.includes(String(spec.valor))) {
+      avisar(
+        archivo,
+        spec.linea,
+        'spec',
+        `\`spec\` tiene que ser uno de: ${ESTADOS_SPEC.join(', ')}.`,
+      );
+    }
+    const secciones = seccionesDe(nota.cuerpo);
+    const faltan = SECCIONES_SPEC.filter((s) => !secciones.has(s));
+    if (faltan.length > 0) {
+      avisar(archivo, spec.linea, 'spec', `A la spec le faltan secciones: ${faltan.join(', ')}.`);
+    }
+    const preguntas = secciones.get('Preguntas abiertas');
+    if (spec.valor === 'Lista' && preguntas && preguntas.items > 0) {
+      avisar(
+        archivo,
+        nota.desplazamiento + preguntas.linea,
+        'spec',
+        'Una spec `Lista` no puede tener preguntas abiertas: respondelas o volvé a `Borrador`.',
+      );
+    }
+  }
+}
+
+/** Títulos de nivel 2 (`## …`) fuera del código, con su renglón en el cuerpo y cuántos ítems de lista tiene cada sección. */
+function seccionesDe(cuerpo: string): Map<string, { linea: number; items: number }> {
+  const secciones = new Map<string, { linea: number; items: number }>();
+  let actual: { linea: number; items: number } | null = null;
+  sinBloquesDeCodigo(cuerpo)
+    .split('\n')
+    .forEach((renglon, i) => {
+      const titulo = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(renglon);
+      if (titulo) {
+        actual = null;
+        if (titulo[1] === '##') {
+          actual = { linea: i + 1, items: 0 };
+          secciones.set(titulo[2], actual);
+        }
+      } else if (actual && /^\s*(?:[-*+]|\d+[.)])\s+\S/.test(renglon)) {
+        actual.items++;
+      }
+    });
+  return secciones;
+}
+
 export function estadoEnIndice(renglon: string): 'marcado' | 'sin-marcar' | string | null {
   if (/^\s*[-*+] \[[xX]\]/.test(renglon)) return 'marcado';
   if (/^\s*[-*+] \[ \]/.test(renglon)) return 'sin-marcar';

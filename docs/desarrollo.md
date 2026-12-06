@@ -89,9 +89,10 @@ La documentación vive en `docs/` y se mantiene con cada cambio: ver [Cómo mant
 - que fuera del código no haya sintaxis que solo entiende Obsidian: `[[…]]`, `![[…]]`, `==…==` ni `%%…%%`;
 - que el frontmatter sea `clave: valor`, renglón por renglón, y que `tipo` sea `decision` o `roadmap`;
 - que cada decisión tenga un `estado` válido (`Propuesta`, `Aceptada` o `Reemplazada por NNNN`) y una `fecha` `AAAA-MM-DD`, que no repita número y que esté enlazada en `decisiones/README.md` (la plantilla no lleva fecha);
-- que cada nota con `tipo: roadmap` esté en `roadmap/`, con `grupo`, `estado` y `orden` válidos, sin repetir el `orden` dentro del grupo, y que aparezca una sola vez en `roadmap.md`, con el mismo estado en la casilla o en la columna. Si no hay notas del roadmap, esta parte no se revisa.
+- que cada nota con `tipo: roadmap` esté en `roadmap/`, con `grupo`, `estado` y `orden` válidos, sin repetir el `orden` dentro del grupo, y que aparezca una sola vez en `roadmap.md`, con el mismo estado en la casilla o en la columna. Si no hay notas del roadmap, esta parte no se revisa;
+- que la propiedad `spec` esté solo en las notas del roadmap (y en la plantilla de la spec), que valga `Borrador` o `Lista`, que la spec tenga sus siete secciones y que, si está `Lista`, no le queden ítems en *Preguntas abiertas* (ver [Specs](roadmap.md#specs)).
 
-Si encuentra algo, muestra el archivo y el renglón de cada problema, y termina con error, lo que hace fallar la revisión automática. Si se suma un valor de propiedad o un tipo de nota, hay que actualizar las listas del principio del script y sus pruebas (`scripts/__tests__/verificar-docs.test.ts`).
+Si encuentra algo, muestra el archivo y el renglón de cada problema, y termina con error, lo que hace fallar la revisión automática. Si se suma un valor de propiedad, una sección de la spec o un tipo de nota, hay que actualizar las listas del principio del script y sus pruebas (`scripts/__tests__/verificar-docs.test.ts`).
 
 Cómo está armado:
 

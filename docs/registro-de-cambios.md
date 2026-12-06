@@ -39,7 +39,17 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
   - si no está `Lista`, hacer primero las preguntas abiertas;
   - hacer exactamente sus casos y nada de lo que está fuera de alcance;
   - escribir specs nuevas solo como `Borrador`.
-- **Documentos:** actualizado [desarrollo.md](desarrollo.md): la fila de `CLAUDE.md`.
+- **`npm run docs:check` revisa las specs** (`scripts/verificar-docs.ts`, regla nueva `spec`):
+  - `spec` va solo en las notas del roadmap y en la plantilla, y vale `Borrador` o `Lista`;
+  - la spec tiene sus siete secciones (lista `SECCIONES_SPEC` al principio del script);
+  - una spec `Lista` no tiene ítems en *Preguntas abiertas*.
+
+  Suma 3 pruebas en `scripts/__tests__/verificar-docs.test.ts`. `CLAUDE.md` describe las reglas nuevas.
+- **Cómo se probó:**
+  - lint, typecheck, las pruebas y `npm run docs:check` sin problemas: las nueve specs y la plantilla cumplen las reglas;
+  - con una spec pasada a `Lista` a propósito, el chequeo la frenó en el renglón de *Preguntas abiertas*;
+  - la tabla del roadmap no se abrió en Obsidian, porque la CLI no ve los worktrees.
+- **Documentos:** actualizados [desarrollo.md](desarrollo.md) (la fila de `CLAUDE.md` y qué revisa el chequeo) y [README.md](README.md) (*Cómo mantener esta carpeta*).
 
 ## 2026-12-06 — Diagramas del modelo de datos
 
