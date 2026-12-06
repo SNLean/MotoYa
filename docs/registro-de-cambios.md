@@ -2,6 +2,32 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-06 — Primer proyecto real de Supabase
+
+La app deja de depender solo del modo de prueba: hay un proyecto de Supabase con la tabla `perfiles`, y el `.env.local` de la computadora de desarrollo apunta a él. El detalle está en [cuentas-y-login.md](cuentas-y-login.md#proyecto-actual).
+
+- **Proyecto `MotoYa`** (organización `MotoYa`, región `us-east-1`, plan gratis), configurado desde Claude con el conector de Supabase.
+  - Migración `crear_perfiles`: el contenido de `supabase/schemas/perfiles.sql`.
+  - Migración `ajustar_permisos`: el proyecto les daba a `anon` y `authenticated` todos los permisos sobre `perfiles`, también `DELETE` y `TRUNCATE`. Se sacaron y quedaron solo `SELECT`, `INSERT` y `UPDATE` para `authenticated`. Además se cerró la función `rls_auto_enable()`, que Supabase crea con RLS automático y que cualquiera podía llamar desde la API.
+  - Comprobado con la publishable key y sin sesión: leer `perfiles` y llamar `rls_auto_enable()` responden «permission denied», RLS automático sigue andando y el Security Advisor no muestra avisos.
+  - Las cuatro direcciones de regreso, cargadas por Claude en el navegador integrado (un primer intento a mano no había quedado guardado). La cuarta, `exps://*.on.expo.app/**`, porque el túnel de Expo con SDK 58 usa `exps://….on.expo.app` y no `exp://….exp.direct`. La confirmación de mail queda prendida.
+  - Supabase Auth no acepta volver a una dirección con IP (salvo `127.0.0.1`), aunque esté en la lista: con Expo Go en la red local (`exp://192.168.…`), Google y los enlaces del mail terminan en `http://localhost:3000`. Para probarlos en Expo Go hay que usar `npx expo start --tunnel` (con SDK 58 no instala nada más); está explicado en el paso 2 de [cuentas-y-login.md](cuentas-y-login.md#2-direcciones-de-regreso).
+- **Ingreso con Google:** proyecto `MotoYa` en Google Cloud (ID `motoya-516915`), con la pantalla de permisos en modo de prueba, un usuario de prueba y el cliente web «MotoYa Supabase». Claude lo armó en el navegador integrado y activó Google en Supabase con el Client ID; el Client secret lo pegó a mano el dueño de la cuenta. Comprobado que Supabase manda a Google con ese cliente. El primer ingreso desde el iPhone creó la cuenta pero no volvió a la app (la regla de las IP). Con el túnel y la cuarta dirección, el ingreso salió completo en el iPhone con Expo Go: volvió a la app, pidió completar el perfil y lo guardó en `perfiles` (comprobado en Supabase solo con conteos).
+- **PKCE con `S256` en el teléfono** ([decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md)): en el teléfono no hay `crypto` global, así que supabase-js armaba el verificador del PKCE con `Math.random()` y lo mandaba sin hash (`plain`); se veía en los registros de Supabase.
+  - `src/lib/cripto-web.ts`, nuevo: `completarCriptoWeb()` completa `crypto.getRandomValues` y `crypto.subtle.digest` (solo SHA) con `expo-crypto`, sin pisar lo que traiga la plataforma. Deja escrito que `getClaims()` no anda en el teléfono.
+  - `src/lib/supabase.ts`: la llama antes de crear el cliente, y ya no pasa la opción `lock` (`processLock`), que supabase-js 2.120 da por vieja.
+  - `src/lib/__tests__/cripto-web.test.ts`, nuevo: completa un `crypto` vacío sin pisar uno existente, `getRandomValues` llena el arreglo, el desafío `S256` del ejemplo del RFC 7636, SHA-256 de `abc`, y rechaza lo que no es SHA.
+  - `jest.setup.js`: el `expo-crypto` de prueba suma `CryptoDigestAlgorithm`, `digest` y `getRandomValues` con el `crypto` de Node.
+  - `CLAUDE.md`: explica `cripto-web.ts`, que en el teléfono no se usa `getClaims()`, y el `expo-crypto` de prueba nuevo.
+  - Comprobado en un iPhone con Expo Go: el pedido de Google llega a Supabase con `code_challenge_method=s256` y el ingreso se completa.
+- **`supabase/schemas/perfiles.sql`:** antes del `grant` saca todos los permisos de `anon` y `authenticated`, así el archivo deja los mismos permisos en cualquier proyecto. Se corrige el comentario que decía que las tablas nuevas no quedan expuestas solas.
+- **Documentación:**
+  - [cuentas-y-login.md](cuentas-y-login.md): el paso 1 avisa de la región y explica los permisos y `rls_auto_enable()`. El paso 3 (Google) explica la pantalla de permisos, el modo de prueba y qué hacer si se pierde el secreto. El paso 2 suma `exps://*.on.expo.app/**`, avisa que las direcciones de Expo Go no van en producción, explica el túnel de SDK 58 y ya no dice que hace falta `@expo/ngrok`. Sección nueva *Proyecto actual*, con lo hecho y comprobado. Avisa que cada túnel tiene una dirección nueva y que *Recently opened* de Expo Go guarda la vieja. En *Pendiente*: publicar la app de Google antes del lanzamiento. La tabla de piezas suma `cripto-web.ts`.
+  - [arquitectura.md](arquitectura.md) y [desarrollo.md](desarrollo.md): `expo-crypto` también da lo que usa el PKCE, y el `expo-crypto` de prueba de `jest.setup.js` hace SHA y `getRandomValues`.
+  - [Decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md), nueva, sumada a [decisiones/README.md](decisiones/README.md).
+  - [desarrollo.md](desarrollo.md#agentes-de-ia): el conector de Supabase de la cuenta de Claude y sus permisos.
+  - Roadmap: [Región de Supabase y transferencia internacional](roadmap/region-de-supabase.md) anota que el proyecto está en EE.UU. y los dos caminos antes de cargar datos reales; [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md) suma limitar o desconectar el conector. Los dos siguen pendientes. Nota nueva, hecha: [PKCE con S256 en el teléfono](roadmap/pkce-s256.md).
+
 ## 2026-12-06 — Identidad visual «El saludo»
 
 MotoYa deja el ícono de ejemplo de Expo y el naranja genérico, y pasa a tener identidad propia: «es de acá, entre pares». Todo junto en una sola entrega, para que la app nunca quede mitad vieja y mitad nueva. El detalle está en [identidad-visual.md](identidad-visual.md) y el porqué en la [decisión 0011](decisiones/0011-identidad-visual-el-saludo.md).
