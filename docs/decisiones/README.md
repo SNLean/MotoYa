@@ -29,3 +29,4 @@ En Obsidian, [decisiones.base](decisiones.base) arma esta misma tabla sola a par
 | [0013](0013-dominio-motosargentina-com.md) | Dominio `motosargentina.com`, con el correo en Hostinger | Aceptada |
 | [0014](0014-isla-dinamica-con-expo-widgets.md) | Isla dinámica con una Live Activity de `expo-widgets` | Aceptada |
 | [0015](0015-mapa-con-google-maps.md) | Mapa con Google Maps, ruta por una función de Supabase y ubicación solo en memoria | Aceptada |
+| [0016](0016-mapa-propio-con-maplibre.md) | Mapa propio con MapLibre y datos abiertos, ruta en moto con Valhalla | Propuesta |
