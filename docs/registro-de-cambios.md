@@ -22,12 +22,13 @@ Los formularios del registro se veían raros, sobre todo «¿Tenés moto?», que
   - En la web, al enfocar un campo aparecía el contorno naranja del navegador encima del borde. Ahora el foco lo marca solo el borde del campo, que además engorda a 2 px (`src/components/ui/text-field.tsx`), así también se ve con un error.
   - Con un error, el aviso de privacidad del DNI y del teléfono desaparecía. Ahora el error se muestra arriba de la ayuda.
   - En modo oscuro las barras de los pasos pendientes casi no se veían: pasan de `backgroundSelected` a `borderStrong`.
-- **Comprobado** en la web a 390 px, en claro y en oscuro: los cuatro pasos del registro, los errores que se borran, las animaciones (duración y curva medidas en el navegador), las sugerencias y el autocompletado («ya» → Yamaha, «xtz 2» → XTZ 250) y «Mi moto». Falta mirarlo en un teléfono con Expo Go. No cambia qué datos personales se piden ni dónde se guardan.
+- **Comprobado** en la web a 390 px, en claro y en oscuro: los cuatro pasos del registro, los errores que se borran, las animaciones (duración y curva medidas en el navegador), las sugerencias y el autocompletado («ya» → Yamaha, «xtz 2» → XTZ 250) y «Mi moto». Probado y aprobado por el dueño en un iPhone con Expo Go. No cambia qué datos personales se piden ni dónde se guardan.
 - **Documentación:**
   - [identidad-visual.md](identidad-visual.md): piezas nuevas (opción, sugerencias, indicador de pasos), el campo de texto con error y ayuda y el foco de 2 px, el uso de `borderStrong` y `backgroundSelected`, y el movimiento de los pasos, las opciones, lo que aparece por una respuesta y los errores.
   - [validaciones.md](validaciones.md): «¿Tenés moto?», cuándo se borran los errores y una sección nueva sobre las sugerencias de marca y modelo.
   - [producto.md](producto.md) y [arquitectura.md](arquitectura.md): las sugerencias, los archivos nuevos y cómo se anima.
   - `CLAUDE.md` y [desarrollo.md](desarrollo.md#agentes-de-ia): la pieza `opcion`, cómo se anima con Reanimated, `quitarErroresEditados`, `PreguntaMoto` y las sugerencias.
+  - [desarrollo.md](desarrollo.md#variables-de-entorno): para probar en el teléfono una rama de una carpeta de `.claude/worktrees/`, hay que copiarle el archivo de variables y arrancar Expo desde esa carpeta; si no, el teléfono sigue viendo `main`.
 
 ## 2026-12-06 — Primer proyecto real de Supabase
 
