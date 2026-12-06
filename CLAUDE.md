@@ -19,12 +19,13 @@ npx jest src/lib/__tests__/validacion.test.ts   # single test file
 npx jest -t "cerrar sesión"                      # tests matching a name
 npm run typecheck         # tsc --noEmit
 npm run lint              # expo lint (eslint-config-expo flat config)
-npm run format            # prettier on src/**/*.{ts,tsx}
+npm run format            # prettier on {src,scripts}/**/*.{ts,tsx}
+npm run docs:check        # checks docs/ (links, anchors, Obsidian-only syntax, properties, indexes)
 npx expo install <pkg>    # ALWAYS use this to add dependencies (SDK-compatible versions), never npm add
 npx expo-doctor           # diagnose dependency/config issues
 ```
 
-Run lint and typecheck before declaring a task done. CI (`.github/workflows/ci.yml`, on PRs and pushes to `main`) runs `npm ci`, `npm run lint`, `npm run typecheck` and `npx jest --ci` on Node 24.
+Run lint and typecheck before declaring a task done, and `npm run docs:check` whenever `docs/` changed. CI (`.github/workflows/ci.yml`, on PRs and pushes to `main`) runs `npm ci`, `npm run lint`, `npm run typecheck`, `npx jest --ci` and `npm run docs:check` on Node 24, all in the job `Lint, tipos y pruebas`, which `main`'s branch protection requires: don't rename it.
 
 `npm run web` serves on `http://localhost:8081`, which is also the redirect URL registered in Supabase for web sign-in.
 
@@ -56,7 +57,7 @@ Run lint and typecheck before declaring a task done. CI (`.github/workflows/ci.y
 
 ## Tests
 
-Tests live in `__tests__/` folders next to the code (`src/lib`, `src/store`). `jest.setup.js` mocks AsyncStorage and `expo-secure-store` (in-memory) and `expo-crypto` (real AES-GCM via Node `crypto`). Store tests drive the store directly via `useAppStore.getState()` and call the store's synchronous `cerrarSesion()` action in `beforeEach` to reset (not the async one in `cuenta.ts`). There is no Supabase mock: tests cover only pure functions of `cuenta.ts` (`datosDeRegistro`, `nombreDeLaCuenta`), so keep Supabase-independent logic in pure, exported functions.
+Tests live in `__tests__/` folders next to the code (`src/lib`, `src/store`, `scripts`) and import `describe`/`it`/`expect` from `@jest/globals` (TypeScript 6 no longer loads `@types/*` automatically). `jest.setup.js` mocks AsyncStorage and `expo-secure-store` (in-memory) and `expo-crypto` (real AES-GCM via Node `crypto`). Store tests drive the store directly via `useAppStore.getState()` and call the store's synchronous `cerrarSesion()` action in `beforeEach` to reset (not the async one in `cuenta.ts`). There is no Supabase mock: tests cover only pure functions of `cuenta.ts` (`datosDeRegistro`, `nombreDeLaCuenta`), so keep Supabase-independent logic in pure, exported functions.
 
 ## Formatting
 
@@ -81,3 +82,4 @@ Prettier: single quotes, print width 100, trailing commas, `bracketSameLine: tru
 - Record significant technical decisions as a new numbered file in `docs/decisiones/` (copy `0000-plantilla.md`, add it to `docs/decisiones/README.md`). Date and status live in YAML frontmatter (`tipo: decision`, `estado`, `fecha`), which `docs/decisiones/decisiones.base` (Obsidian Bases) reads. Never delete a decision; set `estado: Reemplazada por 00XX`.
 - `docs/` is also read as an Obsidian vault: use relative Markdown links (`[texto](archivo.md)`), never `[[wikilinks]]`, embeds or other Obsidian-only syntax, so it still renders on GitHub.
 - If the `obsidian` CLI is on PATH and Obsidian is open, use it to check docs as Obsidian sees them: `obsidian base:query path=<file>.base format=md`, `obsidian unresolved verbose` (broken links with their source notes), `obsidian properties path=<note>.md`. Paths are relative to the vault; without `vault=<name>` it uses the most recently focused vault. It only sees the checkout Obsidian has open: a worktree under `.claude/` is invisible to it (Obsidian ignores dot-folders), so it can't verify unmerged changes there.
+- `npm run docs:check` (`scripts/verificar-docs.ts`, also in CI) enforces these rules: relative links and GitHub-style anchors resolve; no `[[…]]`, `![[…]]`, `==…==` or `%%…%%` outside code; frontmatter is flat `key: value`; decisions have a valid `estado` and `fecha` and are linked from `decisiones/README.md`; notes with `tipo: roadmap` (if any) live in `roadmap/` with valid `grupo`/`estado`/`orden` and appear exactly once in `roadmap.md` with the same state. If you add a property value or a note type, update the lists at the top of that script and its tests.

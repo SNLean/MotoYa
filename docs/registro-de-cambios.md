@@ -2,6 +2,32 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-06 — Revisión automática de la documentación
+
+- **`scripts/verificar-docs.ts`, nuevo**, se corre con `npm run docs:check`. Revisa `docs/` y avisa con archivo y renglón:
+  - enlaces relativos rotos y anclas que no coinciden con ningún título (con el formato de GitHub);
+  - sintaxis que solo entiende Obsidian fuera del código: `[[…]]`, `![[…]]`, `==…==` y `%%…%%`;
+  - frontmatter que no es `clave: valor`, y tipos de nota desconocidos;
+  - decisiones con `estado` o `fecha` inválidos, con el número repetido o que no figuran en `decisiones/README.md`;
+  - notas del roadmap (`tipo: roadmap`) fuera de `roadmap/`, con propiedades inválidas, con el `orden` repetido o cuyo estado no coincide con el de `roadmap.md`. Se activa sola cuando existan esas notas.
+- **Pruebas:** 18 nuevas, en `scripts/__tests__/verificar-docs.test.ts`. Usan documentos armados en memoria y cubren cada regla, en el caso bueno y en los que tienen que fallar.
+- **Revisión automática (CI):** `.github/workflows/ci.yml` suma el paso `npm run docs:check`, dentro del mismo job *Lint, tipos y pruebas*. Ese job es el que exige la protección de `main`, así que el chequeo pasa a ser obligatorio sin tocar la protección.
+- **`package.json`:**
+  - script nuevo `docs:check`;
+  - `npm run format` también formatea `scripts/`.
+- **[README.md](README.md):** *Cómo mantener esta carpeta* suma el chequeo.
+- **Se apoya en la entrega de la CLI de Obsidian.** Esa entrega corrige el único problema que encontró el chequeo en `docs/`: el **Usar `[[Wikilinks]]`** de `README.md`.
+- **`CLAUDE.md`:**
+  - suma el comando y lo pide cuando cambia `docs/`;
+  - aclara que el job del CI no se renombra;
+  - explica qué reglas impone el chequeo;
+  - indica que las pruebas importan desde `@jest/globals`.
+- **Cómo se probó:**
+  - lint, typecheck, las 120 pruebas, Prettier y `npm run docs:check`, sin problemas;
+  - el chequeo, sobre las ramas de las entregas del diagrama de sesión y del roadmap en notas: solo marca ese `[[Wikilinks]]` viejo. Las 22 notas del roadmap coinciden con su índice, y las anclas con tilde (`#navegación`, `#qué-pasa-al-entrar`) se resuelven;
+  - en una copia del roadmap en notas, con un estado cambiado, un `orden` repetido y un enlace mal escrito a propósito, detectó los cuatro problemas y terminó con error.
+- **Documentos:** actualizado [desarrollo.md](desarrollo.md): pasos del CI, pruebas, configuración y qué revisa el chequeo, en *Documentación*.
+
 ## 2026-12-06 — CLI de Obsidian para consultar la documentación
 
 - **[README.md](README.md), sección *Leerla en Obsidian*:** explica cómo activar la CLI de Obsidian (*Configuración → General → Avanzado → Interfaz de línea de comandos*). Suma tres comandos para revisar la documentación: la tabla de una base, los enlaces rotos y las propiedades de una nota. También aclara el límite: la CLI solo ve la bóveda que Obsidian tiene abierta, no los worktrees de `.claude/`.

@@ -31,13 +31,14 @@ Cómo está armado el entorno de trabajo: versiones, dependencias, variables, re
 2. `npm run lint`
 3. `npm run typecheck`
 4. `npx jest --ci`
+5. `npm run docs:check`: revisa la documentación (ver *Documentación*, más abajo).
 
-Si llega un cambio nuevo a la misma rama, la revisión anterior se cancela.
+Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección de `main` exige para fusionar. Si se le cambia el nombre, la protección queda esperando un check que ya no existe. Si llega un cambio nuevo a la misma rama, la revisión anterior se cancela.
 
 ## Pruebas
 
 - `npm test` corre todas. Un archivo: `npx jest src/lib/__tests__/validacion.test.ts`. Por nombre: `npx jest -t "cerrar sesión"`.
-- Viven en carpetas `__tests__/` al lado del código (`src/lib`, `src/store`).
+- Viven en carpetas `__tests__/` al lado del código (`src/lib`, `src/store` y `scripts`). Importan `describe`, `it` y `expect` desde `@jest/globals`, porque TypeScript 6 ya no carga solo los tipos de `@types/`.
 - `jest.setup.js` reemplaza AsyncStorage y `expo-secure-store` por versiones de prueba en memoria, y `expo-crypto` por una que cifra con AES-GCM de verdad usando el `crypto` de Node.
 - Las del store usan `useAppStore.getState()` y antes de cada prueba lo vuelven a cero con la acción `cerrarSesion()` del store.
 - No hay una versión de prueba de Supabase: solo se prueban funciones que no lo llaman (por ejemplo `datosDeRegistro` y `nombreDeLaCuenta` de `src/lib/cuenta.ts`). Por eso conviene dejar esa lógica en funciones aparte.
@@ -49,7 +50,7 @@ Si llega un cambio nuevo a la misma rama, la revisión anterior se cancela.
 | `app.json` | Nombre, ícono, pantalla de inicio, esquema `motoya://`, tema automático, rutas tipadas (`typedRoutes`) y React Compiler. Lo nativo se configura acá: `ios/` y `android/` se generan solos. El complemento de `expo-secure-store` deja ese almacenamiento fuera de las copias de seguridad de Android. Lleva `faceIDPermission: false` porque la app no usa Face ID y así no pide ese permiso en iOS. |
 | `tsconfig.json` | TypeScript estricto y los alias `@/*` → `src/*` y `@/assets/*` → `assets/*`. |
 | `eslint.config.js` | Reglas de `eslint-config-expo` (`npm run lint`). |
-| `.prettierrc.json` | Comillas simples, 100 columnas, comas finales y `bracketSameLine`. `npm run format` formatea `src/`. |
+| `.prettierrc.json` | Comillas simples, 100 columnas, comas finales y `bracketSameLine`. `npm run format` formatea `src/` y `scripts/`. |
 | `jest.setup.js` | Preparación de las pruebas (AsyncStorage, `expo-secure-store` y `expo-crypto` de prueba). |
 | `.env.example` | Plantilla de las variables de entorno, con los valores vacíos (ver *Variables de entorno*). |
 | `.gitignore` | Deja afuera, entre otros, `node_modules/`, `.expo/`, `.env*.local`, `ios/`, `android/` y `.obsidian/`. |
@@ -73,3 +74,20 @@ Si cambia algo que estos archivos describen (un comando, una regla, la arquitect
 ## Documentación
 
 La documentación vive en `docs/` y se mantiene con cada cambio: ver [Cómo mantener esta carpeta](README.md) en el índice. También se puede leer en Obsidian y, con la CLI de Obsidian activada, consultar desde la terminal (sección *Leerla en Obsidian* del mismo índice).
+
+`npm run docs:check` corre `scripts/verificar-docs.ts`, que revisa:
+
+- que los enlaces relativos lleven a archivos que existen, y que las anclas (`archivo.md#título`) coincidan con un título, con el formato de GitHub;
+- que fuera del código no haya sintaxis que solo entiende Obsidian: `[[…]]`, `![[…]]`, `==…==` ni `%%…%%`;
+- que el frontmatter sea `clave: valor`, renglón por renglón, y que `tipo` sea `decision` o `roadmap`;
+- que cada decisión tenga un `estado` válido (`Propuesta`, `Aceptada` o `Reemplazada por NNNN`) y una `fecha` `AAAA-MM-DD`, que no repita número y que esté enlazada en `decisiones/README.md` (la plantilla no lleva fecha);
+- que cada nota con `tipo: roadmap` esté en `roadmap/`, con `grupo`, `estado` y `orden` válidos, sin repetir el `orden` dentro del grupo, y que aparezca una sola vez en `roadmap.md`, con el mismo estado en la casilla o en la columna. Si no hay notas del roadmap, esta parte no se revisa.
+
+Si encuentra algo, muestra el archivo y el renglón de cada problema, y termina con error, lo que hace fallar la revisión automática. Si se suma un valor de propiedad o un tipo de nota, hay que actualizar las listas del principio del script y sus pruebas (`scripts/__tests__/verificar-docs.test.ts`).
+
+Cómo está armado:
+
+- Node 24 corre el TypeScript directo, sin compilar.
+- El script de npm agrega `--disable-warning=MODULE_TYPELESS_PACKAGE_JSON`. Sin eso, Node avisa que tiene que adivinar si el archivo es un módulo ES. La solución sería poner `"type": "module"` en `package.json`, pero eso rompe `eslint.config.js`, que usa `require`.
+- El script pide los tipos de Node con `/// <reference types="node" />`. TypeScript 6 ya no los carga solo, y `@types/node` llega instalado con `expo`, así que no hace falta agregarlo como dependencia.
+- La lógica está en funciones puras, que reciben el contenido de las notas. Por eso las pruebas usan documentos armados en memoria.
