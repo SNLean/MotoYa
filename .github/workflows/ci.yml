@@ -26,3 +26,5 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npx jest --ci
+      # Enlaces, anclas, propiedades y los índices de decisiones y del roadmap de docs/.
+      - run: npm run docs:check

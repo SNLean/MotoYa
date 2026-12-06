@@ -15,7 +15,7 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 | --- | --- |
 | [producto.md](producto.md) | Qué es MotoYa, para quién es y qué se puede hacer en cada sección. |
 | [arquitectura.md](arquitectura.md) | Tecnología, navegación, estado de la app y piezas de interfaz. |
-| [modelo-de-datos.md](modelo-de-datos.md) | Entidades, campos, reglas de negocio y qué datos son privados. |
+| [modelo-de-datos.md](modelo-de-datos.md) | Entidades, campos, diagramas de cómo se relacionan, reglas de negocio y qué datos son privados. |
 | [validaciones.md](validaciones.md) | Reglas de los formularios (nombre, DNI, mail, teléfono, contraseña, patente, año, precio) y formatos de presentación. |
 | [cuentas-y-login.md](cuentas-y-login.md) | Crear cuenta, ingresar con mail o Google, y cómo configurar Supabase y Google. |
 | [desarrollo.md](desarrollo.md) | Entorno de trabajo: versiones de Node y npm, dependencias, variables, revisión automática (CI), pruebas, configuración, editor y archivos para agentes de IA. |
@@ -37,6 +37,7 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 - **Si un cambio vuelve viejo un documento** (una pantalla nueva, un campo nuevo en el modelo, una validación distinta), se actualiza ese documento en el mismo cambio.
 - **Cambios de entorno o herramientas** (una dependencia, una versión de Node, la configuración, el CI, el editor, los archivos para agentes de IA) se anotan en [desarrollo.md](desarrollo.md).
 - Todo se escribe en español, en Markdown, y con enlaces relativos entre documentos.
+- **`npm run docs:check`** revisa enlaces, anclas, sintaxis, propiedades y los índices de decisiones y del roadmap. También corre en la revisión automática, así que un PR que rompe algo de esto no pasa. Qué revisa exactamente: [desarrollo.md](desarrollo.md#documentación).
 - El `README.md` de la raíz queda como presentación corta y guía para probar la app; el detalle vive acá.
 
 ## Leerla en Obsidian
@@ -44,7 +45,13 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 La carpeta se lee igual en GitHub y en [Obsidian](https://obsidian.md):
 
 - Abrir **`docs/`** como bóveda (no la raíz del repo, que trae miles de notas de `node_modules`). La configuración de Obsidian (`.obsidian/`) no se sube a GitHub.
-- En **Configuración → Archivos y enlaces**: desactivar **Usar [[Wikilinks]]**, elegir **Ruta relativa al archivo** como formato de enlaces y activar **Actualizar enlaces internos automáticamente**.
+- En **Configuración → Archivos y enlaces**: desactivar **Usar `[[Wikilinks]]`**, elegir **Ruta relativa al archivo** como formato de enlaces y activar **Actualizar enlaces internos automáticamente**.
+- **CLI de Obsidian** (probada con la versión 1.15.1): en **Configuración → General → Avanzado**, activar **Interfaz de línea de comandos**. Con Obsidian abierto, el comando `obsidian` consulta la bóveda desde la terminal. Así Claude Code puede revisar la documentación tal como la ve Obsidian. Por ejemplo:
+  - `obsidian base:query path=decisiones/decisiones.base format=md`: la tabla de una base;
+  - `obsidian unresolved verbose`: los enlaces rotos y la nota de la que sale cada uno;
+  - `obsidian properties path=decisiones/0001-expo-y-expo-router.md`: las propiedades de una nota.
+
+  Las rutas son relativas a la bóveda. Sin `vault=<nombre>`, el comando usa la última bóveda que se usó en Obsidian. La CLI solo ve esa bóveda: las copias de trabajo de `.claude/worktrees/` no aparecen, porque Obsidian ignora las carpetas que empiezan con punto.
 - Usar solo sintaxis que también se vea en GitHub: enlaces `[texto](archivo.md)`, tablas, diagramas `mermaid` y avisos `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` o `[!CAUTION]`. Nada de `[[wikilinks]]`, `![[notas incrustadas]]`, `==resaltado==` ni `%%comentarios%%`.
 - [decisiones/decisiones.base](decisiones/decisiones.base) muestra en Obsidian la tabla de decisiones a partir de sus propiedades, filtrable y agrupada por estado.
 - [roadmap/roadmap.base](roadmap/roadmap.base) hace lo mismo con el roadmap. Tiene cuatro vistas:

@@ -19,6 +19,135 @@ Todas las fechas se guardan como texto ISO 8601. Los ids hoy los genera el telé
 | **SolicitudAmistad** | deId, paraId, creadaEn | Al aceptarla se borra y la persona pasa a `amigos`. |
 | **Pedido** | tipo (`viaje` o `paquete`), solicitanteId, origen, destino, detalle, precioOfrecido, estado, conductorId | Estados: `buscando`, `aceptado`, `cancelado`. |
 
+## Cómo se relacionan
+
+Son tres diagramas, uno por área, con los campos de `src/types/models.ts`. En los tres, `Perfil` es `MiPerfil`: el primero lo muestra completo, y los otros dos, solo con el nombre.
+
+- **En las cajas:**
+  - `PK` es el id de la entidad;
+  - `FK` es un campo que guarda el id de otra (en `meGusta` y `miembros`, una lista de ids);
+  - `UK` es un valor que no se puede repetir;
+  - los campos marcados como **privado** nunca pasan a `PerfilPublico` (ver [Privacidad](#privacidad)).
+- **En las líneas,** cada punta dice cuántos puede haber de ese lado:
+
+  | Punta | Cuántos |
+  | --- | --- |
+  | Dos rayas | Uno solo |
+  | Raya y círculo | Cero o uno |
+  | Círculo y pata de gallo | Cero o más |
+  | Raya y pata de gallo | Uno o más |
+
+  Por ejemplo, entre `Perfil` y `Publicacion`: cada publicación tiene un solo autor, y cada persona escribe cero o más publicaciones.
+- **No todo es una tabla aparte:** `Moto`, `Comentario` y `Mensaje` van dentro del perfil, de la publicación y del chat. Los amigos son la lista `amigos` del store, y solo existe la de quien usa la app.
+- Hoy solo el perfil está en Supabase (tabla `perfiles`). El resto son datos de prueba guardados en el teléfono.
+
+### Perfil y publicaciones
+
+```mermaid
+erDiagram
+    Perfil ||--o| Moto : tiene
+    Perfil ||--o{ Publicacion : escribe
+    Perfil }o--o{ Publicacion : "le gusta"
+    Publicacion |o--o{ Publicacion : "es repost de"
+    Publicacion ||--o{ Comentario : tiene
+    Perfil ||--o{ Comentario : escribe
+
+    Perfil {
+        Id id PK "el de la cuenta"
+        string nombreCompleto
+        string dni UK "privado"
+        string telefono "privado"
+        string email "privado"
+        string ciudad "opcional"
+        string bio "opcional"
+        FechaIso creadoEn
+    }
+    Moto {
+        string marca
+        string modelo
+        number anio
+        string patente "privado"
+    }
+    Publicacion {
+        Id id PK
+        Id autorId FK
+        string texto
+        Id[] meGusta FK
+        Id repostDe FK "solo en los reposts"
+        FechaIso creadaEn
+    }
+    Comentario {
+        Id id PK
+        Id autorId FK
+        string texto
+        FechaIso creadoEn
+    }
+```
+
+### Amistades y chats
+
+```mermaid
+erDiagram
+    Perfil }o--o{ Perfil : "es amigo de"
+    Perfil ||--o{ SolicitudAmistad : manda
+    Perfil ||--o{ SolicitudAmistad : recibe
+    Perfil }|--o{ Chat : "es miembro de"
+    Chat ||--o{ Mensaje : tiene
+    Perfil ||--o{ Mensaje : escribe
+
+    SolicitudAmistad {
+        Id id PK
+        Id deId FK
+        Id paraId FK
+        FechaIso creadaEn
+    }
+    Chat {
+        Id id PK
+        string tipo "directo o grupo"
+        string nombre "solo en los grupos"
+        Id[] miembros FK
+    }
+    Mensaje {
+        Id id PK
+        Id autorId FK
+        string texto
+        FechaIso enviadoEn
+    }
+```
+
+### Market y pedidos
+
+```mermaid
+erDiagram
+    Perfil ||--o{ Articulo : vende
+    Perfil ||--o{ Pedido : pide
+    Perfil |o--o{ Pedido : "lo lleva"
+
+    Articulo {
+        Id id PK
+        Id vendedorId FK
+        string titulo
+        number precio "en pesos"
+        string categoria
+        string estado "Nuevo o Usado"
+        string descripcion
+        string ubicacion
+        FechaIso creadoEn
+    }
+    Pedido {
+        Id id PK
+        string tipo "viaje o paquete"
+        Id solicitanteId FK
+        Id conductorId FK "al aceptarlo"
+        string origen
+        string destino
+        string detalle
+        number precioOfrecido "en pesos"
+        string estado "buscando, aceptado o cancelado"
+        FechaIso creadoEn
+    }
+```
+
 ## Privacidad
 
 - `MiPerfil` tiene el DNI, el teléfono, el mail y la patente; `PerfilPublico` **nunca**.
