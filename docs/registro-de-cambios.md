@@ -2,6 +2,25 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-06 — Sin `glob` 7: se cierra la alerta de Dependabot que quedaba
+
+- GitHub (Dependabot) seguía marcando `glob` 7.2.3 (alerta 5, GHSA-c6wh-w8c3-cv3g). Llegaba a la cobertura de Jest por `babel-plugin-istanbul` 6.1.1 y `test-exclude` 6. La [decisión 0005](decisiones/0005-overrides-de-dependencias-por-seguridad.md) la había dejado abierta porque forzar `glob` 14 rompía esa herramienta.
+- `package.json` suma un override: `test-exclude@<7.0.0` pasa a `^7.0.2`. `test-exclude` 7 se usa igual que la 6 y busca archivos con `glob` 10, que los `overrides` ya llevan a la 14.0.7.
+- `package-lock.json`, regenerado con npm 11:
+  - se van `glob` 7.2.3 y sus dependencias (`inflight`, `once`, `wrappy`, `fs.realpath`, `path-is-absolute` y dos copias de `minimatch` 3);
+  - las copias de `test-exclude` 7.0.2 que traía Jest 30 quedan en una sola.
+  - Todo es de desarrollo: la app instalada no cambia.
+- **Cómo se probó:**
+  - `npm audit` sin vulnerabilidades;
+  - lint, typecheck, las pruebas y `npx jest --coverage`;
+  - `expo-doctor` (20/20);
+  - un archivo pasado directamente por `babel-plugin-istanbul` 6.1.1: instrumenta los de `src/` y deja afuera las pruebas.
+- `CLAUDE.md` menciona el override nuevo y la decisión 0009.
+- **Documentos:**
+  - Decisión nueva: [0009](decisiones/0009-test-exclude-7-sin-glob-7.md).
+  - Actualizados [desarrollo.md](desarrollo.md) y [decisiones/README.md](decisiones/README.md).
+  - [decisiones/0005](decisiones/0005-overrides-de-dependencias-por-seguridad.md) suma una nota.
+
 ## 2026-12-05 — ¿Olvidaste tu contraseña?
 
 - *Ingresar* suma el enlace **¿Olvidaste tu contraseña?** (solo con Supabase configurado: en modo de prueba no hay contraseñas).
