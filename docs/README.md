@@ -43,6 +43,12 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 La carpeta se lee igual en GitHub y en [Obsidian](https://obsidian.md):
 
 - Abrir **`docs/`** como bóveda (no la raíz del repo, que trae miles de notas de `node_modules`). La configuración de Obsidian (`.obsidian/`) no se sube a GitHub.
-- En **Configuración → Archivos y enlaces**: desactivar **Usar [[Wikilinks]]**, elegir **Ruta relativa al archivo** como formato de enlaces y activar **Actualizar enlaces internos automáticamente**.
+- En **Configuración → Archivos y enlaces**: desactivar **Usar `[[Wikilinks]]`**, elegir **Ruta relativa al archivo** como formato de enlaces y activar **Actualizar enlaces internos automáticamente**.
+- **CLI de Obsidian** (probada con la versión 1.15.1): en **Configuración → General → Avanzado**, activar **Interfaz de línea de comandos**. Con Obsidian abierto, el comando `obsidian` consulta la bóveda desde la terminal. Así Claude Code puede revisar la documentación tal como la ve Obsidian. Por ejemplo:
+  - `obsidian base:query path=decisiones/decisiones.base format=md`: la tabla de una base;
+  - `obsidian unresolved verbose`: los enlaces rotos y la nota de la que sale cada uno;
+  - `obsidian properties path=decisiones/0001-expo-y-expo-router.md`: las propiedades de una nota.
+
+  Las rutas son relativas a la bóveda. Sin `vault=<nombre>`, el comando usa la última bóveda que se usó en Obsidian. La CLI solo ve esa bóveda: las copias de trabajo de `.claude/worktrees/` no aparecen, porque Obsidian ignora las carpetas que empiezan con punto.
 - Usar solo sintaxis que también se vea en GitHub: enlaces `[texto](archivo.md)`, tablas, diagramas `mermaid` y avisos `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` o `[!CAUTION]`. Nada de `[[wikilinks]]`, `![[notas incrustadas]]`, `==resaltado==` ni `%%comentarios%%`.
 - [decisiones/decisiones.base](decisiones/decisiones.base) muestra en Obsidian la tabla de decisiones a partir de sus propiedades, filtrable y agrupada por estado.
