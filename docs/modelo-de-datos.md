@@ -156,6 +156,7 @@ erDiagram
 - Hay una prueba automática que verifica que el perfil público no tenga DNI, teléfono, mail ni patente.
 - En el teléfono, el perfil propio se guarda en el almacenamiento seguro del sistema, no en AsyncStorage; en la web, en `sessionStorage`. Otra prueba verifica que el DNI, el teléfono, el mail y la patente no queden en AsyncStorage. Ver [arquitectura.md](arquitectura.md#estado-de-la-app).
 - Los datos del registro que viajan con la cuenta (`user_metadata.registro`) se borran cuando el perfil ya existe en `perfiles`.
+- La ubicación y las paradas de la pestaña Mapa (`Coordenada` y `Parada`, en `src/lib/paradas.ts`) no son parte del modelo: viven en la memoria de la pantalla y no se guardan en el teléfono ni en Supabase. Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md#privacidad).
 
 ## Reglas de negocio
 

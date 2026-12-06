@@ -40,3 +40,5 @@ Viven en `src/lib/formato.ts` (con pruebas en `src/lib/__tests__/formato.test.ts
 | Patente | `A 123 BCD` o `123 ABC` (solo en el perfil propio) |
 | Moto | `Honda XR 150L (2021)` |
 | Fechas | `recién`, `hace 5 min`, `hace 3 h`, `hace 2 d`, y desde una semana: `4 dic` |
+| Distancia de una ruta | `850 m`; desde 1 km, con un decimal y coma: `12,3 km`; desde 100 km, sin decimales: `123 km` |
+| Duración de una ruta | `25 min`, `1 h` o `1 h 20 min`; nunca menos de `1 min` |

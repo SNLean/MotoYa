@@ -40,6 +40,15 @@
           "faceIDPermission": false
         }
       ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "MotoYa usa tu ubicación mientras tenés la app abierta, para mostrarte en el mapa y arrancar tus rutas desde donde estás.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
+        }
+      ],
       "expo-widgets"
     ],
     "experiments": {
