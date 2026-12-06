@@ -43,6 +43,8 @@ Al abrir la app, la pantalla de inicio queda hasta que se cargan los datos guard
    - Si tampoco hay datos del registro (primera vez con Google), muestra *Completá tu perfil*.
 3. **Con perfil:** entra a la app. Si es la misma cuenta que ya estaba en el teléfono, conserva sus datos; si es otra, carga una comunidad de prueba nueva.
 
+El diagrama de estos estados y de qué pantalla muestra cada uno está en [arquitectura.md](arquitectura.md#navegación).
+
 Si la sesión viene del enlace de *¿Olvidaste tu contraseña?*, el paso 2 se saltea: muestra *Elegí una contraseña nueva* y no entra a la app hasta guardarla. Supabase avisa ese caso con el evento `PASSWORD_RECOVERY` al cambiar el código del enlace por la sesión. En la web eso pasa apenas abre la página, antes de que `sesion.ts` empiece a seguir la sesión, así que el aviso se escucha desde que se carga el archivo. Con la contraseña guardada sigue el paso 2 de siempre (perfil, *Completá tu perfil* o la app).
 
 Casos especiales:
