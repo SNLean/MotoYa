@@ -28,6 +28,7 @@ El sistema de gestión (SGSI) queda escrito en una carpeta nueva, `docs/sgsi/`, 
   - quiénes le piden algo y qué: quienes usan la app, la AAIP, las tiendas y los proveedores.
 - **Política de seguridad, `docs/sgsi/politica-de-seguridad.md`:**
   - objetivos de seguridad, roles y reglas básicas: verificación en dos pasos, cuentas personales y nunca compartidas, datos de prueba fuera de producción, cómo se avisa un incidente;
+  - cómo se cuidan las computadoras del equipo: disco cifrado, bloqueo de pantalla y actualizaciones al día;
   - cuándo la aprobó la dirección.
 - **Roles:** una sola persona es a la vez la dirección, que pide ISO/IEC 27001, y la responsable de seguridad, que recomienda la Res. 47/2018:
   - aprueba la política y el tratamiento de los riesgos, y acepta el riesgo que queda;
@@ -42,6 +43,13 @@ El sistema de gestión (SGSI) queda escrito en una carpeta nueva, `docs/sgsi/`, 
   - **Expo:** EAS para armar y subir la app y, desde la etapa 4, el servicio de avisos. Hoy no recibe datos de usuarios.
   - **Apple:** el App Store y, desde la etapa 4, los avisos en iPhone. Hoy no recibe datos de usuarios.
   - **GitHub:** el código, la documentación y el CI. No recibe datos de usuarios: los datos de prueba son inventados.
+- **Inventario de activos, sin un registro aparte** (control 5.9):
+  - cada nota de proveedor tiene una sección *Cuentas*, con las cuentas que MotoYa tiene ahí, qué rol las maneja y si tienen verificación en dos pasos;
+  - las claves de firma de la app van en la nota de Expo, porque las guarda EAS ([etapa 5](etapa-5-tiendas.md));
+  - el dominio, cuando haya uno, va en la nota de su proveedor;
+  - las computadoras del equipo las cubre la política.
+
+  Junto con el inventario de datos personales, eso es el inventario de activos.
 - **Inventario de datos personales, una nota por dato:** describe lo que la app hace hoy, no lo que va a hacer. Se arranca con estos datos:
   - **de la cuenta:**
     - nombre completo, DNI, teléfono, mail y contraseña;
@@ -209,6 +217,7 @@ Todos los registros llevan `tipo` y `revisado` (fecha `AAAA-MM-DD`). Las propied
 - **Anexo A:**
   - 5.1 (políticas de seguridad) y 5.2 (roles y responsabilidades);
   - 5.9 (inventario de la información y otros activos);
+  - 8.1 (dispositivos de los usuarios finales), por las computadoras del equipo;
   - 5.12 (clasificación de la información), por lo que se publica de los riesgos;
   - 5.19 a 5.23: relación con proveedores, acuerdos, cadena de suministro, seguimiento y servicios en la nube;
   - 5.31 (requisitos legales, reglamentarios y contractuales);
@@ -235,18 +244,16 @@ Todos los registros llevan `tipo` y `revisado` (fecha `AAAA-MM-DD`). Las propied
   - avisa el proveedor que no está registrado;
   - avisa la nota que falta en el índice.
 - **`npm run docs:check`:** todas las notas nuevas pasan.
-- **A mano, contra el código:**
+- **A mano, contra el código y las cuentas:**
   - cada campo de `MiPerfil` (`src/types/models.ts`) y cada columna de `supabase/schemas/perfiles.sql` tiene su nota en el inventario;
   - cada servicio externo del código y de `app.json` figura en el registro de proveedores;
-  - los `datos` de cada proveedor coinciden con los datos que lo nombran.
+  - los `datos` de cada proveedor coinciden con los datos que lo nombran;
+  - cada cuenta del proyecto figura en la sección *Cuentas* de su proveedor.
 - **En Obsidian,** con los cambios ya en `main`, porque la CLI no ve los worktrees: `obsidian base:query path=sgsi/riesgos/riesgos.base format=md` y las otras dos tablas, con todas sus vistas.
 - **La persona responsable de seguridad** revisa y aprueba la política, los niveles de los riesgos y su tratamiento.
 
 ## Preguntas abiertas
 
-- **¿Hace falta un inventario de activos aparte?** Además de los datos y los proveedores, hay cuentas, claves de firma, el dominio y las computadoras del equipo (control 5.9). Propuesta: sin un cuarto registro.
-  - Cada proveedor suma las cuentas que MotoYa tiene ahí y quién las maneja.
-  - La política cubre las computadoras.
 - **¿Las propiedades con varios valores** (`datos`, `proveedores` y `controles`) van como texto o como listas de YAML? Las listas se ven mejor en Obsidian, pero el chequeo hoy solo acepta `clave: valor` en un renglón. Propuesta: texto en un renglón, y el detalle en el cuerpo de la nota.
 - **¿Con qué criterio se acepta un riesgo?** Propuesta, con el nivel de 1 a 9:
   - hasta 2, se puede aceptar;
