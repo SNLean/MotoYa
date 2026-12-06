@@ -51,7 +51,7 @@ assets/
 scripts/                  Revisión de la documentación y generador de íconos
 supabase/
   schemas/                Tablas de Supabase (perfiles.sql)
-  functions/calcular-ruta/ Función que pide la ruta en moto a Google (Deno)
+  functions/calcular-ruta/ Función que pide la ruta en moto a Stadia Maps (Deno)
 ```
 
 ## Navegación

@@ -96,6 +96,7 @@ Con la [app de prueba propia](desarrollo.md#app-de-prueba-propia-development-bui
 
 ## Pendiente
 
-- Claves de producción limitadas, cuotas, alertas y Map ID propio: [Claves de Google Maps](roadmap/claves-de-google-maps.md).
+- Plan, alertas de gasto, inventario y respaldo de los proveedores del mapa antes de abrir la app: [Proveedores del mapa](roadmap/proveedores-del-mapa.md).
+- Revisar si las condiciones de Apple y de Google permiten mostrar el buscador del teléfono sobre nuestro mapa: [Condiciones del buscador de direcciones](roadmap/condiciones-del-buscador.md).
 - Contar en la [política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md) que la ubicación y las paradas pasan por Stadia Maps, que OpenFreeMap ve la zona del mapa, y que el buscador es el del teléfono (Apple o Google).
 - Usar el mapa en los pedidos de viajes y envíos: [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md).

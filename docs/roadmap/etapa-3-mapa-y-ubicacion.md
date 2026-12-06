@@ -8,8 +8,9 @@ orden: 3
 
 Origen y destino en el mapa para viajes y envíos.
 
-- [x] Pestaña **Mapa** en el medio de la barra: Google Maps, tu ubicación, varias paradas en orden y la ruta en moto entre ellas ([mapa-y-ubicacion.md](../mapa-y-ubicacion.md), [decisión 0015](../decisiones/0015-mapa-con-google-maps.md)).
-- [ ] Claves de Google, la función `calcular-ruta` publicada y el development build armado ([pasos](../mapa-y-ubicacion.md#configuración-una-sola-vez), [claves limitadas y con cuota](claves-de-google-maps.md)).
+- [x] Pestaña **Mapa** en el medio de la barra: mapa propio con MapLibre, tu ubicación, varias paradas en orden y la ruta en moto por las calles ([mapa-y-ubicacion.md](../mapa-y-ubicacion.md), [decisión 0016](../decisiones/0016-mapa-propio-con-maplibre.md)).
+- [x] La función `calcular-ruta` publicada, con la clave de Stadia Maps en los secretos de Supabase ([pasos](../mapa-y-ubicacion.md#configuración-una-sola-vez)).
+- [ ] Los proveedores del mapa listos para abrir la app: plan, alertas, inventario y respaldo ([proveedores del mapa](proveedores-del-mapa.md)).
 - [ ] Elegir el origen y el destino de un pedido de viaje o de envío en el mapa. Necesita guardar las paradas en Supabase, con sus reglas de acceso.
 
 Parte de las [etapas del roadmap](../roadmap.md#etapas).

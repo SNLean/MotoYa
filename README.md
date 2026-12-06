@@ -12,7 +12,7 @@ App comunitaria para Android e iOS, para quienes andan en moto y para quienes to
 | **Inicio** | Muro estilo red social: publicar, me gusta, comentarios y compartir (repost). |
 | **Perfiles** | Ver el perfil de cualquier persona, sus publicaciones y su moto. Agregar amigos o mandarle un mensaje. |
 | **Market** | Compra y venta entre personas: búsqueda, categorías, detalle del artículo, publicar un artículo y contactar al vendedor por chat. |
-| **Mapa** | El círculo del medio de la barra: tu ubicación en Google Maps, una o varias paradas en orden y la ruta en moto entre ellas. Configuración: [docs/mapa-y-ubicacion.md](docs/mapa-y-ubicacion.md). |
+| **Mapa** | El círculo del medio de la barra: tu ubicación en un mapa propio, una o varias paradas en orden y la ruta en moto por las calles. Configuración: [docs/mapa-y-ubicacion.md](docs/mapa-y-ubicacion.md). |
 | **Viajes y envíos** | Pedir un viaje o mandar un paquete ofreciendo un precio. Quien tiene moto puede aceptar pedidos de otros. |
 | **Chats** | Chats directos, grupos (crear grupo con amigos) y solicitudes de amistad. |
 | **Mi perfil** | Datos privados, editar o sumar la moto, mis publicaciones y cerrar sesión. |

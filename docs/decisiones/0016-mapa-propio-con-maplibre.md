@@ -1,6 +1,6 @@
 ---
 tipo: decision
-estado: Propuesta
+estado: Aceptada
 fecha: 2026-12-06
 ---
 # 0016 — Mapa propio con MapLibre y datos abiertos, ruta en moto con Valhalla
@@ -124,6 +124,7 @@ La nota del roadmap sobre las claves de Google pasa a ser sobre los proveedores 
   - Los dos entran en el inventario de proveedores y en la [política de privacidad](../roadmap/politica-de-privacidad-y-consentimiento.md).
   - Antes de abrir la app hay que confirmar dónde están los servidores de OpenFreeMap y qué guarda cada proveedor.
 - **Pendiente de revisar:** si las condiciones de Apple y de Google permiten mostrar las direcciones del buscador del teléfono sobre un mapa que no es de ellos. Si no lo permiten, el buscador pasa a Stadia, que además le daría búsqueda a la web.
+- **Babel no tiene que tocar MapLibre.** En los componentes DOM, el preset de Expo pasa todo a JavaScript viejo y suma funciones auxiliares, y MapLibre arma sus hilos copiando sus propias funciones como texto: en el iPhone los hilos se caían y no se dibujaban las calles. `babel.config.js` deja su archivo como viene ([Errores conocidos](../mapa-y-ubicacion.md#errores-conocidos)).
 - **OpenFreeMap puede dejar de andar,** porque no da garantías. La dirección de las calles está en un solo lugar (`estilo-del-mapa.ts`), así que cambiar de proveedor es cambiar esa línea.
 
 ## Para quien lo construye

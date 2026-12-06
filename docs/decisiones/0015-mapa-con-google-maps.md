@@ -1,9 +1,11 @@
 ---
 tipo: decision
-estado: Aceptada
+estado: Reemplazada por 0016
 fecha: 2026-12-06
 ---
 # 0015 — Mapa con Google Maps, ruta por una función de Supabase y ubicación solo en memoria
+
+**Reemplazada por la [decisión 0016](0016-mapa-propio-con-maplibre.md).** Google no deja mostrar su ruta sobre un mapa que no sea de Google, y el dueño eligió un mapa propio con rutas abiertas. Queda acá para que conste por qué se dejó Google: nada de esto llegó a `main`.
 
 ## Contexto
 
@@ -41,7 +43,7 @@ Se descartaron:
 - Hay cuatro claves de Google (iOS, Android, web y la del servidor), cada una limitada a su app o su dominio y a su API. Las de la app viajan dentro de ella y se pueden ver: por eso se limitan. La del servidor solo vive en los secretos de Supabase. Cómo sacarlas y limitarlas: [mapa-y-ubicacion.md](../mapa-y-ubicacion.md).
 - Para ver Google Maps en el iPhone hace falta la app de prueba propia, armada con EAS y con la clave de iOS, y para instalarla en un iPhone, la cuenta paga de Apple Developer.
 - No suma `expo-dev-client`: se instala recién con la primera compilación, como dice la decisión 0014, así `npx expo start` sigue abriendo Expo Go.
-- Google cobra por uso, con un cupo gratis por mes. Antes de abrir la app a más gente hay que poner cuotas y alertas de presupuesto ([nota del roadmap](../roadmap/claves-de-google-maps.md)).
+- Google cobra por uso, con un cupo gratis por mes. Antes de abrir la app a más gente hay que poner cuotas y alertas de presupuesto ([nota del roadmap](../roadmap/proveedores-del-mapa.md), que con la 0016 pasó a ser la de los proveedores del mapa).
 - La ubicación y las paradas pasan por Google (mapa, ruta y buscador en Android) y por Apple (buscador y mapa en iOS), fuera del país. La [política de privacidad](../roadmap/politica-de-privacidad-y-consentimiento.md) tiene que decirlo.
 - La ruta en moto de Google puede mandar por caminos que no convienen mientras siga en prueba. Si cambia o se discontinúa, alcanza con cambiar `travelMode` en `supabase/functions/calcular-ruta/ruta.ts`.
 - Si más adelante los pedidos de viajes y envíos usan el mapa, las paradas van a necesitar guardarse en Supabase. Eso es una decisión nueva, con sus reglas de acceso (RLS).
