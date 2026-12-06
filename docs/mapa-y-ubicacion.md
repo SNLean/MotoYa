@@ -108,7 +108,7 @@ Las dos del teléfono solo sirven para la app de prueba propia: en la computador
 
    La revisión del token (`verify_jwt`) queda prendida, como viene: solo llega a la función quien tiene sesión. También se le puede pedir a Claude, que la publica con el conector de Supabase.
 
-Hasta que esté publicada y con su secreto, *Trazar ruta* dice que las rutas todavía no están configuradas y las paradas siguen en línea recta. `src/lib/ruta.ts` lo distingue de «no hay camino» por el código que manda la función (`sin-ruta`, `sin-clave`).
+Hasta que esté publicada y con su secreto, *Trazar ruta* dice que las rutas todavía no están configuradas y las paradas siguen en línea recta. `src/lib/ruta.ts` lo distingue de «no hay camino» por el código que manda la función (`sin-ruta`, `sin-clave`). En la web, mientras la función no esté publicada, dice «No pudimos trazar la ruta. Revisá la conexión…»: Supabase contesta sin los permisos de CORS y el navegador no deja leer la respuesta. Publicada, la función ya los manda.
 
 ### 6. App de prueba propia (Google Maps en el iPhone)
 
