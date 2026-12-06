@@ -137,8 +137,9 @@ describe('texto y bytes UTF-8', () => {
 describe('almacenamiento de la sesión de Supabase', () => {
   const CLAVE = 'sb-proyecto-auth-token';
   const sesion = JSON.stringify({
-    access_token: 'eyJhbGciOiJIUzI1NiJ9.token-de-acceso',
-    refresh_token: 'token-de-renovacion',
+    // Valores inventados y sin forma de token real, para que no parezcan secretos.
+    access_token: 'token-de-acceso-de-prueba',
+    refresh_token: 'token-de-renovacion-de-prueba',
     user: { id: 'u1', user_metadata: { full_name: 'Ana López' } },
   });
 

@@ -22,6 +22,7 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
 - **Pruebas:**
   - `jest.setup.js` suma una versión en memoria de `expo-secure-store` y una de `expo-crypto` que cifra con AES-GCM de verdad (el `crypto` de Node).
   - Nuevo `src/lib/__tests__/almacenamiento.test.ts`: separar y volver a juntar el perfil, descartar uno de otra cuenta, migrar lo guardado antes y verificar que el DNI, el teléfono, el mail, la patente y los tokens no queden legibles en AsyncStorage. También prueba el paso de texto a UTF-8 y una sesión dañada.
+  - Los tokens de esas pruebas son textos inventados sin forma de token real: uno con forma de JWT hizo que GitGuardian lo marcara como secreto en el PR.
 - **Cómo se probó:** pruebas automáticas, typecheck, lint y `expo-doctor`, más la versión web en modo de prueba. En la web se verificó que:
   - un perfil guardado con el formato anterior se pasa al nuevo (sale de `localStorage` y va a `sessionStorage`);
   - al recargar, *Mi perfil* muestra los datos privados;
