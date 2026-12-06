@@ -16,10 +16,8 @@ Cómo está armado el entorno de trabajo: versiones, dependencias, variables, re
 - `expo-secure-store` (Keychain en iOS, Keystore en Android) guarda el perfil propio y la clave de la sesión. `expo-crypto` cifra la sesión de Supabase (AES-GCM), da el SHA-256 y los números aleatorios del PKCE (`src/lib/cripto-web.ts`, [decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md)) y no necesita complemento en `app.json`. Las dos vienen incluidas en Expo Go. Ver [decisión 0008](decisiones/0008-perfil-en-almacenamiento-seguro.md).
 - `expo-haptics` hace vibrar el teléfono al marcar un «me gusta» y al aceptar o terminar un pedido. Es un módulo oficial de Expo, viene en Expo Go y no pide permisos.
 - `expo-widgets` dibuja la isla dinámica del iPhone (una Live Activity) con las piezas de SwiftUI de `@expo/ui`, y su complemento en `app.json` arma la extensión de iOS. Es oficial de Expo, pero **no viene en Expo Go**, donde importarlo hace caer la app: por eso se carga solo desde `mostrarEnLaIsla` (`src/lib/viaje-en-curso.ts`), cuando el módulo está. Se ve con la [app de prueba propia](#app-de-prueba-propia-development-build). Ver [decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md).
-- Para la pestaña Mapa ([decisión 0015](decisiones/0015-mapa-con-google-maps.md), configuración en [mapa-y-ubicacion.md](mapa-y-ubicacion.md)):
-  - `react-native-maps` dibuja el mapa en el teléfono. Viene en Expo Go, pero en el iPhone solo con Apple Maps; Google Maps en el iPhone necesita la [app de prueba propia](#app-de-prueba-propia-development-build), armada con la clave de iOS. Su complemento lo suma `app.config.ts`, con las claves.
-  - `@vis.gl/react-google-maps` (de Google, licencia MIT) dibuja el mapa en la web con la Maps JavaScript API. Es JavaScript puro, sin código nativo.
-  - `maplibre-gl` ^5.24.1 (licencia BSD) va a dibujar el mapa propio ([decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md)); por ahora lo usa solo el estilo (`src/lib/estilo-del-mapa.ts`). Se queda en la versión 5: la 6 carga una parte desde un archivo aparte que el empaquetador de Expo no sirve.
+- Para la pestaña Mapa ([decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md), configuración en [mapa-y-ubicacion.md](mapa-y-ubicacion.md)):
+  - `maplibre-gl` ^5.24.1 (licencia BSD) dibuja el mapa propio, el mismo en la web y en el teléfono, dentro de un componente DOM de Expo (`'use dom'`): en el teléfono corre en una vista web, también en Expo Go, sin nada nativo. Se queda en la versión 5: la 6 carga una parte (su *worker*) desde un archivo aparte que el empaquetador de Expo no sirve.
   - `expo-location` da la ubicación y el buscador de direcciones del sistema. Viene en Expo Go. Su complemento en `app.json` deja solo el permiso «mientras usás la app».
 - `@resvg/resvg-js` (solo de desarrollo, licencia MPL-2.0) dibuja los PNG del ícono a partir del SVG; no viaja en la app. Ver [Íconos y fuentes](#íconos-y-fuentes) y la [decisión 0011](decisiones/0011-identidad-visual-el-saludo.md).
 - Los `overrides` de `package.json` fuerzan versiones corregidas de `glob` y `minimatch` ([decisión 0005](decisiones/0005-overrides-de-dependencias-por-seguridad.md)) y `test-exclude` 7, para que la cobertura de Jest no use `glob` 7 ([decisión 0009](decisiones/0009-test-exclude-7-sin-glob-7.md)). No se quitan sin revisar esas decisiones. No se usa `npm audit fix --force`, porque cambia versiones mayores de Expo y React Native.
@@ -48,12 +46,8 @@ Cómo se usan está en [identidad-visual.md](identidad-visual.md); acá, de dón
 
 ## Variables de entorno
 
-- Van en `.env.local`, en la raíz (no se sube a GitHub):
-  - `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Cómo conseguirlas: [cuentas-y-login.md](cuentas-y-login.md).
-  - `EXPO_PUBLIC_GOOGLE_MAPS_WEB_API_KEY` y `EXPO_PUBLIC_GOOGLE_MAPS_WEB_MAP_ID`, para el mapa de la web. Sin la clave, la web muestra un aviso en lugar del mapa.
-  - `GOOGLE_MAPS_IOS_API_KEY` y `GOOGLE_MAPS_ANDROID_API_KEY`, que `app.config.ts` mete en la app al armar la app de prueba propia. Para armarla con EAS van también en las variables de EAS. Sin la de iOS, el iPhone muestra Apple Maps; sin la de Android, la compilación de Android se corta con un error. Expo Go no las usa.
-  - Cómo sacar las de Google y limitarlas: [mapa-y-ubicacion.md](mapa-y-ubicacion.md#2-claves).
-- La clave de Google del servidor no es una variable de la app: es el secreto `GOOGLE_MAPS_SERVER_API_KEY` de las funciones de Supabase.
+- Van en `.env.local`, en la raíz (no se sube a GitHub): `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Cómo conseguirlas: [cuentas-y-login.md](cuentas-y-login.md).
+- La pestaña Mapa no lleva ninguna clave en la app. La de la ruta no es una variable de la app: es el secreto `GOOGLE_MAPS_SERVER_API_KEY` de las funciones de Supabase.
 - `.env.example` es la plantilla, y sí se sube: se copia como `.env.local` (en PowerShell, `Copy-Item .env.example .env.local`) y se completan los valores. Trae las variables vacías y nunca lleva valores reales.
 - Sin esas variables, o con los valores vacíos, la app funciona en **modo de prueba**: todo queda en el teléfono.
 - Si se agrega una variable nueva, se suma a `.env.example` (vacía y con un comentario), a esta sección y a `CLAUDE.md`.
@@ -78,8 +72,6 @@ La primera vez:
 5. Al terminar, se instala desde el QR de la página de la compilación.
 
 Después, para trabajar: `npx expo start --dev-client --tunnel`, y se abre con la app de prueba, no con Expo Go. Los cambios de código llegan al instante, igual que en Expo Go. Solo hay que volver a compilar cuando se suma algo nativo: un paquete con código nativo o un cambio en `app.json`. Para seguir con Expo Go: `npx expo start --go --tunnel`.
-
-Para que el mapa del iPhone sea Google Maps, antes de compilar se cargan las claves de Google en las variables de EAS: ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md#6-app-de-prueba-propia-google-maps-en-el-iphone). Sin ellas la app de prueba anda igual, con Apple Maps.
 
 Para ver la isla: con una moto cargada, aceptá un pedido en Viajes → Llevar y salí de la app. «Llegamos» o «Lo entregué» la apagan, y también cerrar sesión.
 
@@ -117,7 +109,6 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 | Archivo | Para qué |
 | --- | --- |
 | `app.json` | Nombre, ícono (verde `#0F6B45` de fondo en Android y en la pantalla de inicio), pantalla de inicio, esquema `motoya://`, tema automático, rutas tipadas (`typedRoutes`) y React Compiler. Lo nativo se configura acá: `ios/` y `android/` se generan solos. El complemento de `expo-secure-store` deja ese almacenamiento fuera de las copias de seguridad de Android. Lleva `faceIDPermission: false` porque la app no usa Face ID y así no pide ese permiso en iOS. El identificador es `com.motosargentina.app` en iOS (`bundleIdentifier`) y en Android (`package`), y el complemento de `expo-widgets` suma la extensión de la isla dinámica. El complemento de `expo-location` lleva el texto del permiso de ubicación y saca los de «siempre» y movimiento. |
-| `app.config.ts` | Toma `app.json` y le suma el complemento de `react-native-maps` con las claves de Google Maps del teléfono (`GOOGLE_MAPS_IOS_API_KEY`, `GOOGLE_MAPS_ANDROID_API_KEY`), porque `app.json` no lee variables de entorno. Le avisa a la app si se armó con la clave de iOS (`extra.mapaDeGoogleEnIos`; sin ella, Apple Maps) y en EAS corta la compilación de Android si falta su clave. |
 | `eas.json` | Perfiles de compilación de EAS: `development` (la app de prueba propia, para los teléfonos registrados), `preview` (como la de la tienda, para probar) y `production` (para las tiendas). El número de compilación lo lleva EAS (`appVersionSource: remote`). Ver [App de prueba propia](#app-de-prueba-propia-development-build). |
 | `tsconfig.json` | TypeScript estricto y los alias `@/*` → `src/*` y `@/assets/*` → `assets/*`. Deja afuera los `index.ts` de `supabase/functions/`, que corren en Deno. |
 | `eslint.config.js` | Reglas de `eslint-config-expo` (`npm run lint`). Ignora `dist/` y los `index.ts` de `supabase/functions/` (Deno). |
@@ -135,7 +126,7 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 
 | Archivo | Para qué |
 | --- | --- |
-| `CLAUDE.md` Resume cómo está armada la pestaña Mapa: qué no se guarda, la función de Supabase y las claves. | Guía para Claude Code: comandos, arquitectura y reglas del proyecto, incluida la regla principal de cumplir las normas ISO ([decisión 0010](decisiones/0010-cumplir-iso-27001-y-27701.md)). También explica cómo se llevan las decisiones y el roadmap como notas con propiedades para Obsidian, y resume las reglas de [identidad-visual.md](identidad-visual.md) que hay que seguir en cada pantalla nueva, incluido cómo se anima con Reanimated y las piezas compartidas de los formularios. También avisa que `expo-widgets` se carga solo desde `mostrarEnLaIsla`. |
+| `CLAUDE.md` | Guía para Claude Code: comandos, arquitectura y reglas del proyecto, incluida la regla principal de cumplir las normas ISO ([decisión 0010](decisiones/0010-cumplir-iso-27001-y-27701.md)). También explica cómo se llevan las decisiones y el roadmap como notas con propiedades para Obsidian, y resume las reglas de [identidad-visual.md](identidad-visual.md) que hay que seguir en cada pantalla nueva, incluido cómo se anima con Reanimated y las piezas compartidas de los formularios. También avisa que `expo-widgets` se carga solo desde `mostrarEnLaIsla`. Resume cómo está armada la pestaña Mapa: el mapa propio, qué no se guarda y la función de Supabase. |
 | `AGENTS.md` | Reglas de Expo para cualquier agente: leer la documentación de la versión de Expo antes de tocar sus APIs, agregar dependencias con `npx expo install` y no editar `ios/` ni `android/`. |
 | `.claude/settings.json` | Activa el complemento `expo` de Claude Code. |
 | `.claude/launch.json` | Le dice a Claude (app de escritorio) cómo levantar la versión web (`npm run web`, puerto 8081) para verla en su navegador integrado. |

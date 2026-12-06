@@ -58,3 +58,19 @@ export function tramosDeLaRuta(ubicacion: Coordenada | null, paradas: Parada[]):
     destino: puntos[puntos.length - 1],
   };
 }
+
+/**
+ * Caja que encierra la ruta, para encuadrarla en el mapa: `[[oeste, sur], [este, norte]]`,
+ * como la pide MapLibre. `null` sin puntos.
+ */
+export function encuadreDeLaRuta(
+  puntos: Coordenada[],
+): [[number, number], [number, number]] | null {
+  if (puntos.length === 0) return null;
+  const latitudes = puntos.map((p) => p.latitude);
+  const longitudes = puntos.map((p) => p.longitude);
+  return [
+    [Math.min(...longitudes), Math.min(...latitudes)],
+    [Math.max(...longitudes), Math.max(...latitudes)],
+  ];
+}

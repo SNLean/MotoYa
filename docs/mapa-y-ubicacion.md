@@ -1,6 +1,6 @@
 # Mapa y ubicación
 
-La pestaña **Mapa**, el círculo del medio de la barra: tu ubicación, las paradas que elegís y la ruta en moto entre ellas. Por qué está armada así: [decisión 0015](decisiones/0015-mapa-con-google-maps.md).
+La pestaña **Mapa**, el círculo del medio de la barra: tu ubicación, las paradas que elegís y la ruta en moto entre ellas. El mapa es propio: lo dibuja MapLibre con un estilo nuestro sobre las calles de OpenStreetMap. Por qué está armada así: [decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md), que reemplazó a la [0015](decisiones/0015-mapa-con-google-maps.md).
 
 ## Cómo funciona
 
@@ -13,10 +13,9 @@ En **modo de prueba** (sin Supabase), o si la función de la ruta no está publi
 
 | Dónde | Mapa | Buscar una dirección |
 | --- | --- | --- |
-| iPhone con Expo Go | Apple Maps | Sí, con el buscador de Apple |
-| iPhone con la app de prueba propia | Google Maps si se armó con la clave de iOS; si no, Apple Maps | Sí, con el buscador de Apple |
-| Android (Expo Go o build) | Google Maps | Sí, con el buscador de Google |
-| Web | Google Maps, con la clave de la web; sin ella, un aviso | No: se suma con un clic en el mapa |
+| iPhone (Expo Go o app de prueba propia) | El propio | Sí, con el buscador de Apple |
+| Android (Expo Go o build) | El propio | Sí, con el buscador de Google |
+| Web | El propio | No: se suma con un clic en el mapa |
 
 ## Piezas del código
 
@@ -24,21 +23,22 @@ En **modo de prueba** (sin Supabase), o si la función de la ruta no está publi
 | --- | --- |
 | `src/app/(app)/(tabs)/mapa.tsx` | La pantalla: las paradas, la ruta, el aviso de ubicación y el armado de todo. |
 | `src/components/boton-mapa.tsx` | El círculo del medio de la barra (ver [identidad-visual.md](identidad-visual.md#piezas)). |
-| `src/components/mapa/mapa-de-paradas.tsx` | El mapa del teléfono (`react-native-maps`). Usa Google, salvo en el iPhone con Expo Go, que usa Apple Maps. |
-| `src/components/mapa/mapa-de-paradas.web.tsx` | El mapa de la web (`@vis.gl/react-google-maps`), o el aviso si falta la clave. |
+| `src/components/mapa/mapa-de-paradas.tsx` | El mapa: un componente DOM (`'use dom'`) con MapLibre (`maplibre-gl`). En la web se muestra tal cual y en el teléfono, dentro de una vista web. Le pasa los datos al estilo, pone las paradas, mueve la cámara y avisa el punto elegido. |
 | `src/components/mapa/panel-de-paradas.tsx` | La tarjeta de abajo: lista, ruta, errores y botones. |
 | `src/components/mapa/buscador-de-direcciones.tsx` | El buscador de arriba, solo en el teléfono. |
-| `src/components/mapa/numero-de-parada.tsx` | El círculo con el número de la parada, en el mapa y en la lista. |
-| `src/components/mapa/comun.ts` | Lo que comparten los dos mapas: sus propiedades, el centro inicial y qué línea dibujar. |
+| `src/components/mapa/numero-de-parada.tsx` | El círculo con el número de la parada en la lista del panel. En el mapa, el mismo círculo lo pone `mapa-de-paradas.tsx`. |
+| `src/components/mapa/comun.ts` | Las propiedades del mapa, el centro inicial, el zoom al ir a tu ubicación y qué línea dibujar. |
+| `src/lib/estilo-del-mapa.ts` | El estilo propio: tierra, agua, parques, calles y nombres con la paleta de la app, más la línea de la ruta y tu ubicación. Las calles salen de OpenFreeMap. |
+| `src/lib/toque-largo.ts` | Mantener apretado el mapa en el teléfono: avisa a los 500 ms si el dedo no se movió más de 10 px y no hay dos dedos. |
 | `src/hooks/use-ubicacion.ts` | El permiso y tu ubicación, solo mientras la pestaña está a la vista. |
-| `src/lib/paradas.ts` | Sumar, quitar y mover paradas, y armar los tramos de la ruta (origen, intermedias y destino). |
+| `src/lib/paradas.ts` | Sumar, quitar y mover paradas, armar los tramos de la ruta (origen, intermedias y destino) y la caja que la encierra para encuadrarla. |
 | `src/lib/direcciones.ts` | Buscar una dirección y ponerle nombre a un punto con el buscador del sistema. |
 | `src/lib/ruta.ts` | Pide la ruta a la función `calcular-ruta` y traduce sus errores al español. |
 | `src/lib/formato.ts` | `formatearDistancia` («12,3 km») y `formatearDuracion` («1 h 20 min»). |
 | `supabase/functions/calcular-ruta/index.ts` | La función de Supabase (corre en Deno): revisa la sesión y le pide la ruta a Google. |
 | `supabase/functions/calcular-ruta/ruta.ts` | Lo que la función hace sin red: revisar el pedido, armar el de Google y leer su respuesta. Lo prueba Jest. |
 
-Las pruebas están en `src/lib/__tests__/` (`paradas`, `direcciones`, `ruta` y `formato`) y en `supabase/functions/calcular-ruta/__tests__/`.
+Las pruebas están en `src/lib/__tests__/` (`paradas`, `direcciones`, `ruta`, `formato`, `estilo-del-mapa` y `toque-largo`) y en `supabase/functions/calcular-ruta/__tests__/`.
 
 ## Privacidad
 

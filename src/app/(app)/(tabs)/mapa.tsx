@@ -1,16 +1,17 @@
 import type { LocationPermissionResponse } from 'expo-location';
 import { useRef, useState } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { BuscadorDeDirecciones } from '@/components/mapa/buscador-de-direcciones';
-import { MapaDeParadas } from '@/components/mapa/mapa-de-paradas';
+import MapaDeParadas from '@/components/mapa/mapa-de-paradas';
 import { PanelDeParadas } from '@/components/mapa/panel-de-paradas';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { APARECE, DESAPARECE } from '@/constants/movimiento';
 import { Radius, Spacing } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { useUbicacion } from '@/hooks/use-ubicacion';
 import { nombrarPunto } from '@/lib/direcciones';
@@ -30,10 +31,12 @@ import { ErrorDeRuta, pedirRuta, type Ruta } from '@/lib/ruta';
 /**
  * Pestaña Mapa: tu ubicación, las paradas en orden (la última es el destino) y
  * la ruta en moto entre ellas. Todo vive en memoria mientras la app está abierta:
- * nada se guarda en el teléfono ni en Supabase (decisión docs/decisiones/0015).
+ * nada se guarda en el teléfono ni en Supabase (decisión docs/decisiones/0016).
  */
 export default function MapaScreen() {
   const { permiso, pedirPermiso, ubicacion } = useUbicacion();
+  const esquema = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const sinMovimiento = useReducedMotion();
   const [paradas, setParadas] = useState<Parada[]>([]);
   const [ruta, setRuta] = useState<Ruta | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -95,8 +98,11 @@ export default function MapaScreen() {
         ubicacion={ubicacion}
         paradas={paradas}
         ruta={ruta?.puntos ?? null}
+        esquema={esquema}
+        sinMovimiento={sinMovimiento}
         onElegirPunto={sumarPunto}
         margenAbajo={margenAbajo}
+        dom={{ style: StyleSheet.absoluteFill, scrollEnabled: false }}
       />
       <View style={styles.arriba} pointerEvents="box-none">
         {Platform.OS === 'web' ? null : <BuscadorDeDirecciones onEncontrada={sumarParada} />}

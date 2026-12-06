@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import {
   agregarParada,
+  encuadreDeLaRuta,
   MAX_PARADAS,
   moverParada,
   nombreDeCoordenada,
@@ -73,6 +74,30 @@ describe('paradas', () => {
     it('no hay ruta sin destino o, sin ubicación, con una sola parada', () => {
       expect(tramosDeLaRuta(yo, [])).toBeNull();
       expect(tramosDeLaRuta(null, [parada('a')])).toBeNull();
+    });
+  });
+
+  describe('encuadreDeLaRuta', () => {
+    const punto = (latitude: number, longitude: number) => ({ latitude, longitude });
+
+    it('encierra todos los puntos, de oeste-sur a este-norte', () => {
+      expect(
+        encuadreDeLaRuta([punto(-31.4, -64.2), punto(-31.6, -64.1), punto(-31.5, -64.3)]),
+      ).toEqual([
+        [-64.3, -31.6],
+        [-64.1, -31.4],
+      ]);
+    });
+
+    it('con un solo punto da una caja sin ancho, sin NaN', () => {
+      expect(encuadreDeLaRuta([punto(-31.4, -64.2)])).toEqual([
+        [-64.2, -31.4],
+        [-64.2, -31.4],
+      ]);
+    });
+
+    it('sin puntos no hay encuadre', () => {
+      expect(encuadreDeLaRuta([])).toBeNull();
     });
   });
 });
