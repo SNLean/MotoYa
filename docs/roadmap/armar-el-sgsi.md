@@ -3,7 +3,7 @@ tipo: roadmap
 grupo: SGSI y certificación
 estado: Pendiente
 orden: 1
-spec: Borrador
+spec: Lista
 ---
 # Armar el SGSI
 

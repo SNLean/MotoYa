@@ -4,7 +4,7 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
 
 ## 2026-12-06 — Spec de "Armar el SGSI"
 
-- **[roadmap/armar-el-sgsi.md](roadmap/armar-el-sgsi.md)** tiene su spec, con `spec: Borrador`. Es el primer punto del grupo *SGSI y certificación* con spec. Todavía no se implementa nada: la spec es el pedido.
+- **[roadmap/armar-el-sgsi.md](roadmap/armar-el-sgsi.md)** tiene su spec, con `spec: Lista`. Es el primer punto del grupo *SGSI y certificación* con spec, y la primera spec `Lista`. Todavía no se implementa nada: la spec es el pedido.
 - **Qué propone:**
   - una carpeta nueva, `docs/sgsi/`, con el alcance, la política de seguridad y un índice;
   - tres registros como tablas de Obsidian Bases, con una nota por fila y un `.base` por registro, como las decisiones y el roadmap:
@@ -23,7 +23,8 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
   - la Declaración de Aplicabilidad es el cuarto registro, `docs/sgsi/controles/`, con 93 notas, en el segundo PR;
   - los datos personales llevan una propiedad `base-legal`, cuyo valor se decide con el abogado junto con la política de privacidad;
   - el registro incluye a los proveedores que no reciben datos de usuarios, como Anthropic por Claude Code, con `datos: Ninguno`.
-- **Preguntas abiertas:** ninguna. La spec sigue en `Borrador` hasta que quien lleva el proyecto la pase a `Lista`.
+- **Preguntas abiertas:** ninguna. Con todas respondidas, quien lleva el proyecto pasó la spec a `Lista`. Ya se puede pedir "implementá `roadmap/armar-el-sgsi.md`".
+- **[roadmap.md](roadmap.md), *Specs*:** la lista de qué puntos tienen spec suma este, con la spec lista.
 - **Cómo se probó:** lint, typecheck y `npm run docs:check` sin problemas.
 
 ## 2026-12-06 — Specs en las notas del roadmap
