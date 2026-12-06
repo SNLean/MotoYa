@@ -2,6 +2,13 @@
 
 Esta carpeta es el registro de toda la documentación del proyecto: qué hace la app, cómo está armada, qué decisiones se tomaron y qué cambió en cada etapa.
 
+## Regla principal: normas ISO
+
+> [!IMPORTANT]
+> **Toda la app tiene que cumplir las normas ISO/IEC 27001 y 27701 para poder certificar** ([decisión 0010](decisiones/0010-cumplir-iso-27001-y-27701.md)). La Ley 25.326 es el mínimo que obliga la ley.
+>
+> Cada cambio se revisa contra los controles que le aplican y nunca debilita uno que ya se cumple. Lo que falta para cumplir está en [roadmap.md](roadmap.md), y el contexto (qué normas certifican, costos y obligaciones legales) en [informe-normas-iso.md](informe-normas-iso.md).
+
 ## Índice
 
 | Documento | De qué trata |
@@ -12,7 +19,8 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 | [validaciones.md](validaciones.md) | Reglas de los formularios (nombre, DNI, mail, teléfono, contraseña, patente, año, precio) y formatos de presentación. |
 | [cuentas-y-login.md](cuentas-y-login.md) | Crear cuenta, ingresar con mail o Google, y cómo configurar Supabase y Google. |
 | [desarrollo.md](desarrollo.md) | Entorno de trabajo: versiones de Node y npm, dependencias, variables, revisión automática (CI), pruebas, configuración, editor y archivos para agentes de IA. |
-| [roadmap.md](roadmap.md) | Etapas del proyecto: dónde estamos y qué sigue. |
+| [roadmap.md](roadmap.md) | Etapas del proyecto, dónde estamos y qué sigue, y el camino hacia la certificación ISO. |
+| [informe-normas-iso.md](informe-normas-iso.md) | Investigación sobre normas ISO de seguridad de la información y la Ley 25.326: qué normas certifican, costos y plazos, obligaciones legales y prioridades para MotoYa. |
 | [decisiones/](decisiones/README.md) | Registro de decisiones técnicas (por qué se eligió cada cosa). |
 | [registro-de-cambios.md](registro-de-cambios.md) | Qué se agregó o cambió en cada entrega. |
 

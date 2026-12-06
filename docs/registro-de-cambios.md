@@ -2,6 +2,21 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-06 — Regla principal: cumplir las normas ISO para poder certificar
+
+- **Regla nueva del proyecto:** toda la app tiene que cumplir ISO/IEC 27001:2022 (con la Enmienda 1:2024) e ISO/IEC 27701:2025 para poder certificar. La Ley 25.326 sigue siendo el mínimo que obliga la ley. Cada cambio se revisa contra los controles que le aplican y nunca debilita uno que ya se cumple.
+- **Nuevo [informe-normas-iso.md](informe-normas-iso.md):** la investigación del 5 de diciembre sobre las normas ISO de seguridad de la información y la Ley 25.326, que hasta ahora estaba fuera del repositorio.
+  - Se sumó tal como se escribió, con un título nuevo y una nota arriba.
+  - La nota aclara que su recomendación de dejar la certificación para más adelante ya no rige, y que las dos deudas del código que señala se corrigieron en la decisión 0008.
+- **[roadmap.md](roadmap.md)** suma el *Camino hacia la certificación ISO*, con lo hecho y lo pendiente:
+  - las obligaciones de la ley y de las tiendas;
+  - los controles técnicos;
+  - el sistema de gestión (SGSI) y la auditoría.
+- `CLAUDE.md` suma la sección *ISO compliance*: la regla, los controles del Anexo A que más pesan para la app y qué hacer cuando un cambio no puede cumplir uno.
+- **Documentos:**
+  - Decisión nueva: [0010](decisiones/0010-cumplir-iso-27001-y-27701.md).
+  - Actualizados [README.md](README.md), que suma la regla y el informe al índice, [decisiones/README.md](decisiones/README.md) y [desarrollo.md](desarrollo.md), en la fila de `CLAUDE.md`.
+
 ## 2026-12-06 — Sin `glob` 7: se cierra la alerta de Dependabot que quedaba
 
 - GitHub (Dependabot) seguía marcando `glob` 7.2.3 (alerta 5, GHSA-c6wh-w8c3-cv3g). Llegaba a la cobertura de Jest por `babel-plugin-istanbul` 6.1.1 y `test-exclude` 6. La [decisión 0005](decisiones/0005-overrides-de-dependencias-por-seguridad.md) la había dejado abierta porque forzar `glob` 14 rompía esa herramienta.
