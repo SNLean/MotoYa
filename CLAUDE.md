@@ -62,6 +62,14 @@ Tests live in `__tests__/` folders next to the code (`src/lib`, `src/store`). `j
 
 Prettier: single quotes, print width 100, trailing commas, `bracketSameLine: true`.
 
+## ISO compliance
+
+**IMPORTANT — main rule: the whole app must comply with ISO/IEC 27001:2022 (+ Amd 1:2024) and ISO/IEC 27701:2025 so the project can be certified** (decision `docs/decisiones/0010`). Ley 25.326 (Argentine personal data law) is the legal floor. These standards certify the organization, not the app; for the code it means following the Annex A controls (implemented per ISO/IEC 27002) and the 27701 privacy controls.
+
+- Check every change against the controls it touches, especially: secure development, environment separation, change management and test data (8.25–8.33), cryptography (8.24), access control and authentication (5.15–5.18, 8.2–8.5), backups (8.13), logging and monitoring (8.15, 8.16), technical vulnerabilities (8.8), suppliers and cloud (5.19–5.23), incidents (5.24–5.28) and privacy/PII (5.34).
+- Never weaken a control already in place (encrypted storage, RLS, `PerfilPublico`, dependency overrides). If a change can't meet a control, say so to the user and record the gap as pending in `docs/roadmap.md`.
+- Background (which standards certify, costs, Ley 25.326 duties, the priority list): `docs/informe-normas-iso.md`. The certification track and its pending items live in `docs/roadmap.md`.
+
 ## Documentation (`docs/`)
 
 `docs/` is the project's documentation record, written in Spanish; `docs/README.md` is the index.
