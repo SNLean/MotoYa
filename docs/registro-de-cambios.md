@@ -2,6 +2,32 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-05 — Datos privados fuera de AsyncStorage y de la cuenta
+
+- **El perfil propio ya no se guarda en AsyncStorage.** El DNI, el teléfono, el mail y la patente van al almacenamiento seguro del sistema: Keychain en iOS y Keystore en Android, fuera de las copias de seguridad.
+  - En la web van a `sessionStorage`, que se borra al cerrar la pestaña.
+  - El resto de los datos de la app sigue en AsyncStorage.
+  - Archivo nuevo: `src/lib/almacenamiento.ts`. El store (`src/store/app-store.ts`) lo usa para guardar.
+- **Lo guardado por la versión anterior se pasa solo al formato nuevo** al abrir la app: no se pierden datos y no cambia la versión del store.
+- **Los datos del registro se borran de la cuenta.** Con el perfil ya creado en `perfiles`, la app borra el DNI, el teléfono y la moto que quedaban en los metadatos de la cuenta de Supabase (`user_metadata.registro`). Funciones: `borrarDatosDeRegistro` en `src/lib/cuenta.ts`, llamada desde `src/lib/sesion.ts`.
+  - Para las cuentas viejas que no vuelvan a entrar hay una consulta de limpieza en [cuentas-y-login.md](cuentas-y-login.md).
+- **Dependencia nueva:** `expo-secure-store` (~58.0.3), con `npx expo install`.
+  - `app.json` suma su complemento con `faceIDPermission: false`, porque la app no usa Face ID.
+  - Actualizados `package.json` y `package-lock.json` (npm 11).
+- **Pruebas:**
+  - `jest.setup.js` suma una versión en memoria de `expo-secure-store`.
+  - Nuevo `src/lib/__tests__/almacenamiento.test.ts`: separar y volver a juntar el perfil, descartar uno de otra cuenta, migrar lo guardado antes y verificar que el DNI, el teléfono, el mail y la patente no queden en AsyncStorage.
+- **Cómo se probó:** pruebas automáticas, typecheck, lint y `expo-doctor`, más la versión web en modo de prueba. En la web se verificó que:
+  - un perfil guardado con el formato anterior se pasa al nuevo (sale de `localStorage` y va a `sessionStorage`);
+  - al recargar, *Mi perfil* muestra los datos privados;
+  - al cerrar sesión se borran los dos.
+- **Qué no se probó:** en un teléfono (Keychain y Keystore) ni contra un proyecto real de Supabase, que todavía no existe.
+- Queda pendiente pasar los tokens de la sesión de Supabase al almacenamiento seguro.
+- `CLAUDE.md` describe cómo se guarda el perfil, el borrado de los datos del registro y el nuevo mock de las pruebas.
+- **Documentos:**
+  - Decisión nueva: [0008](decisiones/0008-perfil-en-almacenamiento-seguro.md).
+  - Actualizados [arquitectura.md](arquitectura.md), [cuentas-y-login.md](cuentas-y-login.md), [modelo-de-datos.md](modelo-de-datos.md), [desarrollo.md](desarrollo.md), [decisiones/README.md](decisiones/README.md) y [decisiones/0006](decisiones/0006-cuentas-con-supabase-auth.md), que suma una nota.
+
 ## 2026-12-05 — ¿Olvidaste tu contraseña?
 
 - *Ingresar* suma el enlace **¿Olvidaste tu contraseña?** (solo con Supabase configurado: en modo de prueba no hay contraseñas).

@@ -13,6 +13,7 @@ Cómo está armado el entorno de trabajo: versiones, dependencias, variables, re
 - Para agregar una librería se usa siempre `npx expo install <paquete>`: elige la versión compatible con Expo SDK 58. Nunca `npm install <paquete>` a secas.
 - `npx expo-doctor` revisa problemas de dependencias y de configuración; `npx expo install --fix` corrige versiones incompatibles.
 - Una librería con código nativo no funciona en Expo Go: necesita un *development build* (`npx expo run:android`, `npx expo run:ios` o `eas build --profile development`).
+- `expo-secure-store` (Keychain en iOS, Keystore en Android) guarda el perfil propio; viene incluida en Expo Go. Ver [decisión 0008](decisiones/0008-perfil-en-almacenamiento-seguro.md).
 - Los `overrides` de `package.json` fuerzan versiones corregidas de `glob` y `minimatch`; no se quitan sin revisar la [decisión 0005](decisiones/0005-overrides-de-dependencias-por-seguridad.md). No se usa `npm audit fix --force`, porque cambia versiones mayores de Expo y React Native.
 
 ## Variables de entorno
@@ -37,7 +38,7 @@ Si llega un cambio nuevo a la misma rama, la revisión anterior se cancela.
 
 - `npm test` corre todas. Un archivo: `npx jest src/lib/__tests__/validacion.test.ts`. Por nombre: `npx jest -t "cerrar sesión"`.
 - Viven en carpetas `__tests__/` al lado del código (`src/lib`, `src/store`).
-- `jest.setup.js` reemplaza AsyncStorage por una versión de prueba.
+- `jest.setup.js` reemplaza AsyncStorage y `expo-secure-store` por versiones de prueba en memoria.
 - Las del store usan `useAppStore.getState()` y antes de cada prueba lo vuelven a cero con la acción `cerrarSesion()` del store.
 - No hay una versión de prueba de Supabase: solo se prueban funciones que no lo llaman (por ejemplo `datosDeRegistro` y `nombreDeLaCuenta` de `src/lib/cuenta.ts`). Por eso conviene dejar esa lógica en funciones aparte.
 
@@ -45,11 +46,11 @@ Si llega un cambio nuevo a la misma rama, la revisión anterior se cancela.
 
 | Archivo | Para qué |
 | --- | --- |
-| `app.json` | Nombre, ícono, pantalla de inicio, esquema `motoya://`, tema automático, rutas tipadas (`typedRoutes`) y React Compiler. Lo nativo se configura acá: `ios/` y `android/` se generan solos. |
+| `app.json` | Nombre, ícono, pantalla de inicio, esquema `motoya://`, tema automático, rutas tipadas (`typedRoutes`) y React Compiler. Lo nativo se configura acá: `ios/` y `android/` se generan solos. El complemento de `expo-secure-store` deja ese almacenamiento fuera de las copias de seguridad de Android. Lleva `faceIDPermission: false` porque la app no usa Face ID y así no pide ese permiso en iOS. |
 | `tsconfig.json` | TypeScript estricto y los alias `@/*` → `src/*` y `@/assets/*` → `assets/*`. |
 | `eslint.config.js` | Reglas de `eslint-config-expo` (`npm run lint`). |
 | `.prettierrc.json` | Comillas simples, 100 columnas, comas finales y `bracketSameLine`. `npm run format` formatea `src/`. |
-| `jest.setup.js` | Preparación de las pruebas (AsyncStorage de prueba). |
+| `jest.setup.js` | Preparación de las pruebas (AsyncStorage y `expo-secure-store` de prueba). |
 | `.env.example` | Plantilla de las variables de entorno, con los valores vacíos (ver *Variables de entorno*). |
 | `.gitignore` | Deja afuera, entre otros, `node_modules/`, `.expo/`, `.env*.local`, `ios/`, `android/` y `.obsidian/`. |
 

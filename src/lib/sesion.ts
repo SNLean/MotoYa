@@ -9,6 +9,7 @@ import type { Session } from '@supabase/supabase-js';
 import { create } from 'zustand';
 
 import {
+  borrarDatosDeRegistro,
   cambiarContrasena,
   cargarPerfil,
   crearPerfil,
@@ -100,6 +101,8 @@ async function procesar(sesion: Session | null): Promise<void> {
     if (perfil) {
       tienda.iniciarSesion(perfil);
       fijar({ tipo: 'lista' });
+      // Con el perfil creado, el DNI y el teléfono ya no hacen falta en la cuenta.
+      void borrarDatosDeRegistro(usuario);
     } else {
       fijar({
         tipo: 'completar-perfil',
@@ -139,6 +142,7 @@ export async function completarPerfil(datos: Parameters<typeof crearPerfil>[1]):
   const perfil = await crearPerfil(data.user, datos);
   useAppStore.getState().iniciarSesion(perfil);
   fijar({ tipo: 'lista' });
+  void borrarDatosDeRegistro(data.user);
 }
 
 /**
