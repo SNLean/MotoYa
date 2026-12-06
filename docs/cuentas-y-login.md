@@ -134,7 +134,7 @@ Por defecto Supabase pide confirmar el mail antes de entrar. Para probar más r�
 
 No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recuperar`, que ya entra en las direcciones de regreso del paso 2 (`/**` incluye lo que va después del `?`), y la plantilla de mail *Reset Password* que trae Supabase sirve tal cual. Para tener en cuenta:
 
-- El servidor de mails que trae Supabase manda muy pocos mails por hora: alcanza para probar, pero para publicar la app hay que configurar un servidor de mails propio (SMTP) en Supabase.
+- El servidor de mails que trae Supabase manda muy pocos mails por hora: alcanza para probar, pero para publicar la app hay que configurar un servidor de mails propio (SMTP) en Supabase. La casilla ya existe: `no-reply@motosargentina.com`, en Hostinger ([decisión 0013](decisiones/0013-dominio-motosargentina-com.md)). Falta cargarla en Supabase.
 - Si se pide el mail dos veces seguidas para la misma cuenta, Supabase frena el segundo pedido. La app lo responde igual que un envío, para no revelar que la cuenta existe.
 - Se probó en la versión web contra un servidor que imita a Supabase. Todavía no se probó con un proyecto real (mail de verdad) ni en el teléfono.
 
@@ -157,3 +157,4 @@ No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recup
 - Perfiles públicos en Supabase (nombre y moto, sin DNI, teléfono ni patente) para que otras personas los vean.
 - Cambiar el mail o el teléfono desde *Mi perfil*.
 - Publicar la app de Google (sacarla del modo de prueba) antes del lanzamiento.
+- Configurar el SMTP de Supabase con `no-reply@motosargentina.com` (paso 5). La contraseña de la casilla va solo en el panel de Supabase.

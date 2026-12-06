@@ -2,6 +2,29 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-06 — Dominio motosargentina.com
+
+El proyecto tiene dominio propio. El porqué está en la [decisión 0013](decisiones/0013-dominio-motosargentina-com.md).
+
+- **Dominio:** `motosargentina.com`, registrado el 2026-12-06 en Hostinger, por un año (vence el 2027-12-06).
+  - Antes se consultaron 165 nombres `.com` en el registro de Verisign (RDAP).
+  - `motoya.com` y `motoya.com.ar` están tomados.
+- **Correo:** la casilla `no-reply@motosargentina.com`, en Hostinger, para mandar los mails de la app. Todavía no está cargada en Supabase.
+- **Cómo quedó:** comprobado en el registro (RDAP) y en el DNS público:
+  - el bloqueo de transferencia está activo;
+  - DNSSEC está apagado;
+  - el SPF termina en `~all`;
+  - el DMARC está en `p=none`;
+  - no se encontró DKIM.
+- **ISO/IEC 27001 y 27701:** Hostinger es un proveedor nuevo, y el dominio y el correo son activos nuevos (controles 5.9 y 5.19 a 5.22).
+  - Lo que falta para protegerlos está en una nota nueva del roadmap, [Dominio y correo protegidos](roadmap/dominio-y-correo-protegidos.md).
+  - Este cambio no toca el código de la app.
+- **Documentos:**
+  - Nuevos: la decisión 0013 y la nota del roadmap.
+  - Actualizados:
+    - [roadmap.md](roadmap.md) y [decisiones/README.md](decisiones/README.md): los índices;
+    - [cuentas-y-login.md](cuentas-y-login.md): la casilla para el SMTP de Supabase, en el paso 5 y en los pendientes.
+
 ## 2026-12-06 — Formularios del registro: «¿Tenés moto?» nuevo, animaciones y sugerencias de moto
 
 Los formularios del registro se veían raros, sobre todo «¿Tenés moto?», que se contestaba con dos chips chicos. Ahora la pregunta tiene dos opciones grandes, los pasos y las respuestas se animan según la [identidad visual](identidad-visual.md#movimiento), la marca y el modelo se sugieren y se completan solos, y se arreglaron defectos que se vieron al recorrer el registro en la web.
