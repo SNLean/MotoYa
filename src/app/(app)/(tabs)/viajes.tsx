@@ -191,6 +191,7 @@ function ParaLlevar() {
   const yo = useAppStore((s) => s.yo);
   const pedidos = useAppStore((s) => s.pedidos);
   const aceptarPedido = useAppStore((s) => s.aceptarPedido);
+  const terminarPedido = useAppStore((s) => s.terminarPedido);
   const abrirChatDirecto = useAppStore((s) => s.abrirChatDirecto);
   if (!yo) return null;
 
@@ -238,12 +239,26 @@ function ParaLlevar() {
               }}
             />
           ) : (
-            <Button
-              titulo="Abrir chat"
-              icono="chats"
-              compacto
-              onPress={() => chatCon(pedido.solicitanteId)}
-            />
+            <View style={styles.fila}>
+              <Button
+                titulo="Abrir chat"
+                icono="chats"
+                variante="secundario"
+                compacto
+                onPress={() => chatCon(pedido.solicitanteId)}
+              />
+              {pedido.estado === 'aceptado' ? (
+                <Button
+                  titulo={pedido.tipo === 'viaje' ? 'Llegamos' : 'Lo entregué'}
+                  icono="check"
+                  compacto
+                  onPress={() => {
+                    terminarPedido(pedido.id);
+                    vibrarExito();
+                  }}
+                />
+              ) : null}
+            </View>
           )}
         </PedidoCard>
       ))}

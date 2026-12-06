@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Colors, Fuentes, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useViajeEnLaIsla } from '@/hooks/use-viaje-en-la-isla';
 import { cerrarSesion } from '@/lib/cuenta';
 import { reintentarSesion, seguirSesion, useSesion } from '@/lib/sesion';
 import { supabaseConfigurado } from '@/lib/supabase';
@@ -33,6 +34,8 @@ export default function RootLayout() {
   const sesion = useSesion((s) => s.estado);
   // Si las fuentes no cargan, la app sigue con la letra del sistema: nunca se traba.
   const [fuentesCargadas, errorDeFuentes] = useFonts(ARCHIVOS_DE_FUENTES);
+  // El viaje que estás llevando, en la isla dinámica del iPhone (solo con la app propia).
+  useViajeEnLaIsla();
 
   // Recién con el perfil guardado ya leído se empieza a seguir la sesión de Supabase.
   useEffect(() => {

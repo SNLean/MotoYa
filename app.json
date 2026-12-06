@@ -8,9 +8,11 @@
     "scheme": "motoya",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.motosargentina.app",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.motosargentina.app",
       "adaptiveIcon": {
         "backgroundColor": "#0F6B45",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -37,7 +39,8 @@
         {
           "faceIDPermission": false
         }
-      ]
+      ],
+      "expo-widgets"
     ],
     "experiments": {
       "typedRoutes": true,

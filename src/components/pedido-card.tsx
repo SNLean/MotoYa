@@ -32,7 +32,9 @@ export function PedidoCard({ pedido, mostrarSolicitante = false, children }: Pro
             fondo: c.primarySoft,
             color: c.onPrimarySoft,
           }
-        : { texto: 'Cancelado', fondo: c.backgroundElement, color: c.textSecondary };
+        : pedido.estado === 'terminado'
+          ? { texto: esViaje ? 'Llegó' : 'Entregado', fondo: c.backgroundElement, color: c.text }
+          : { texto: 'Cancelado', fondo: c.backgroundElement, color: c.textSecondary };
 
   return (
     <Card>
