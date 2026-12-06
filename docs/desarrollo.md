@@ -80,4 +80,4 @@ Si cambia algo que estos archivos describen (un comando, una regla, la arquitect
 
 ## Documentación
 
-La documentación vive en `docs/` y se mantiene con cada cambio: ver [Cómo mantener esta carpeta](README.md) en el índice. También se puede leer en Obsidian (sección *Leerla en Obsidian* del mismo índice).
+La documentación vive en `docs/` y se mantiene con cada cambio: ver [Cómo mantener esta carpeta](README.md) en el índice. También se puede leer en Obsidian y, con la CLI de Obsidian activada, consultar desde la terminal (sección *Leerla en Obsidian* del mismo índice).

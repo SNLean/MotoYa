@@ -2,6 +2,16 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-06 — CLI de Obsidian para consultar la documentación
+
+- **[README.md](README.md), sección *Leerla en Obsidian*:** explica cómo activar la CLI de Obsidian (*Configuración → General → Avanzado → Interfaz de línea de comandos*). Suma tres comandos para revisar la documentación: la tabla de una base, los enlaces rotos y las propiedades de una nota. También aclara el límite: la CLI solo ve la bóveda que Obsidian tiene abierta, no los worktrees de `.claude/`.
+- **Enlace roto corregido:** en la misma sección, **Usar `[[Wikilinks]]`**, el nombre de la opción de Obsidian, pasa a ir entre comillas invertidas. Obsidian lo tomaba como enlace interno a una nota "Wikilinks" que no existe. Lo encontró `obsidian unresolved` y era el único enlace roto de `docs/`.
+- **`CLAUDE.md`:** si la CLI está disponible, usarla para revisar la documentación como la ve Obsidian. Incluye el mismo límite de los worktrees.
+- **Cómo se probó** (con Obsidian 1.15.1):
+  - `obsidian version`, `bases`, `base:query` sobre `decisiones.base` (las dos vistas), `unresolved`, `properties` y `search`;
+  - el comando anda en PowerShell y en Git Bash.
+- **Documentos:** actualizado [desarrollo.md](desarrollo.md), en la sección *Documentación*.
+
 ## 2026-12-06 — El roadmap, una nota por punto y tabla en Obsidian
 
 - **Carpeta nueva `docs/roadmap/` con 22 notas**, una por punto: las 6 etapas y los 16 puntos del camino hacia la certificación ISO.
