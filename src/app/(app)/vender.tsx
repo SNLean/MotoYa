@@ -46,7 +46,7 @@ export default function VenderScreen() {
   };
 
   return (
-    <FormScreen pie={<Button titulo="Publicar" onPress={publicar} />}>
+    <FormScreen pie={<Button titulo="Subilo" onPress={publicar} />}>
       <TextField
         etiqueta="Título"
         placeholder="Ej.: Casco rebatible talle M"

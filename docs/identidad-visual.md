@@ -1,0 +1,196 @@
+# Identidad visual
+
+Cómo se ve, se mueve y habla MotoYa. Es la referencia para cualquier pantalla o pieza nueva: los colores, la letra, el ícono, las piezas, el movimiento y el tono salen de acá. Por qué se eligió así está en la [decisión 0011](decisiones/0011-identidad-visual-el-saludo.md).
+
+## La idea: el saludo
+
+Cuando dos motoqueros se cruzan en la ruta, bajan la mano con dos dedos abiertos. Quiere decir «cuidate, sos de los míos». No importa qué moto tengas, ni si tenés.
+
+Eso es lo que MotoYa tiene que dejar en quien la abre por primera vez: **es de acá, entre pares**. Una comunidad argentina, cercana, de igual a igual. No una app corporativa ni una de carreras.
+
+De ahí salen las reglas de toda la identidad:
+
+- **La gente antes que la máquina.** La marca no dibuja motos, ni ruedas, ni llamas, ni cromados. Así entra también quien todavía no tiene moto.
+- **De la calle, no del catálogo.** Los colores y la letra vienen del barrio: el papel de las boletas, el asfalto, el verde de las paredes de los talleres, el lima del chaleco reflectivo y los carteles pintados a mano.
+- **Directa y rápida.** Nada te hace esperar, ni en el movimiento ni en los textos.
+
+Lo que **no** queremos:
+
+- Parecernos a PedidosYa: nada de rojo de marca, nada de letra cursiva de «velocidad» y el «Ya» nunca separado ni resaltado.
+- La estética de carreras o de aventura con moto grande (fondos negros con fotos de montaña, mayúsculas agresivas), que deja afuera a la mitad de la comunidad.
+- Lo que delata una app genérica: degradés, efectos de vidrio, sombras grandes y difusas, todo centrado, puntas muy redondeadas en todas partes.
+
+## Ícono y logotipo
+
+### Ícono: la Y dada vuelta
+
+La Y de MotoYa, girada, dibuja la mano que saluda: el palo de arriba es el brazo y las dos ramas son los dos dedos que apuntan hacia abajo.
+
+- **Forma:** tres trazos con las puntas y las uniones redondeadas. En una grilla de 100 × 100, el trazo va de (50, 18) a (50, 47), y de ahí salen dos ramas a (33, 79) y a (67, 79). El grosor es de 15 y todo el dibujo está girado 25° en el sentido de las agujas del reloj alrededor del centro, así los dedos apuntan abajo a la izquierda, como el saludo hecho con la mano izquierda.
+- **Colores:** el trazo es lima `#C6EC3F` y el fondo es verde taller `#0F6B45`. El ícono no cambia en modo oscuro.
+- **Sombra:** el trazo lleva una sombra plana del mismo dibujo, negra al 20 % y corrida (1,5; 2,5). En los tamaños chicos (favicon, ícono monocromo de Android) va sin sombra.
+- **Archivos:** el dibujo se define en `scripts/generar-iconos.ts`. `npm run iconos` genera a partir de ahí todos los PNG, el ícono de iOS y el dibujo en SVG de `assets/marca/` (`icono.svg` y `simbolo.svg`, para usar fuera de la app). Ver [desarrollo.md](desarrollo.md#íconos-y-fuentes). Nunca se edita un PNG a mano.
+
+| Dónde | Cómo va |
+| --- | --- |
+| Ícono general (`icon.png`: Android viejo, web y Expo Go) | Cuadrado verde lleno hasta el borde, sin puntas redondeadas: el sistema le pone la forma. |
+| iOS | Ícono de Icon Composer (`assets/expo.icon`): relleno verde y la Y como única capa, en SVG. |
+| Android, ícono adaptable | Fondo verde (`backgroundColor` en `app.json`) y la Y en lima, achicada a 72/108 para quedar dentro de la zona segura. Versión monocroma en blanco y sin sombra. |
+| Pantalla de carga | Fondo verde y la Y en lima en el centro, igual en claro y en oscuro. |
+| Favicon de la web | El ícono a 48 px, con las puntas redondeadas y sin sombra. |
+| Dentro de la app (bienvenida) | `icon.png` a 88 px, con las puntas redondeadas (20 px). |
+
+### Logotipo
+
+- Dice **motoya**, en minúscula, todo junto y de un solo color.
+- Va en Archivo Black (900) semiexpandida, con el espaciado entre letras apretado (−4 % del tamaño).
+- Se escribe con la letra de la app, no es una imagen. Va en el encabezado del muro y en la bienvenida.
+- Va en tinta sobre papel, en tiza sobre asfalto o en blanco sobre verde. Nunca en lima sobre un fondo claro, y nunca con el «Ya» de otro color, en otra letra o separado.
+- En los textos corridos el nombre se sigue escribiendo **MotoYa**.
+
+## Color
+
+Los colores viven en `src/constants/theme.ts` y se leen con `useTheme()`. Cada uno tiene una tarea; ninguno se usa por gusto en otro lugar.
+
+| Clave en el tema | Nombre | Claro | Oscuro | Para qué |
+| --- | --- | --- | --- | --- |
+| `background` | Papel de boleta / Asfalto | `#F2EEE3` | `#141714` | Fondo de las pantallas. |
+| `card` | Tarjeta | `#FBF8F0` | `#1E231F` | Tarjetas, campos, barra de pestañas y encabezados. |
+| `backgroundElement` | Papel gastado | `#E8E2D2` | `#252B26` | Fondo de campos de texto sueltos, control segmentado y etiquetas. |
+| `backgroundSelected` | — | `#DDD6C6` | `#2E352F` | Lo que está marcado pero no es el color principal (pasos del registro pendientes). |
+| `border` | Línea | `#DDD6C6` | `#2E352F` | Bordes de tarjetas y separadores. Es decorativo: no marca piezas que se tocan. |
+| `borderStrong` | Línea firme | `#7E867D` | `#687169` | Borde de los campos de texto y de los controles que hay que distinguir del fondo (3:1 o más). |
+| `text` | Tinta / Tiza | `#18201B` | `#EDE9DD` | Texto. |
+| `textSecondary` | Gris tinta | `#56605A` | `#A3ABA2` | Texto secundario, íconos apagados. |
+| `primary` | Verde taller | `#0F6B45` | `#47C58C` | Botón principal, marca, «me gusta», pestaña y enlaces. |
+| `onPrimary` | — | `#FFFFFF` | `#141714` | Texto sobre el verde. |
+| `primarySoft` | Verde suave | `#DFE8D8` | `#1F3A2B` | Fondos de íconos y avatares. |
+| `onPrimarySoft` | — | `#0B4F33` | `#8FD9B4` | Texto e íconos sobre el verde suave. |
+| `accent` | Lima chaleco | `#C6EC3F` | `#D4F25A` | Lo que pide atención: la pestaña activa, «Buscando moto», los avisos de «ojo». |
+| `onAccent` | — | `#18201B` | `#141714` | Texto e íconos sobre el lima. |
+| `danger` | Rojo | `#B42318` | `#F97066` | Solo errores y acciones que borran o cancelan. |
+| `success` | — | `#0F6B45` | `#47C58C` | Lo que salió bien. Es el mismo verde de la marca. |
+
+Reglas:
+
+- **Verde para hacer, lima para mirar, rojo para lo que salió mal.** No hay otro color de acento.
+- El lima **nunca** es color de texto ni de ícono sobre un fondo claro (contraste 1,2:1): va siempre de relleno, con `onAccent` encima. En modo claro, un relleno lima chico (una etiqueta) puede llevar un borde de 1 px de `text` para despegarse del papel.
+- El rojo no se usa como decoración ni para el «me gusta».
+- Las fotos y los dibujos no llevan filtros ni degradés de color encima.
+
+### Contraste
+
+Medido con la fórmula de WCAG 2.1. El mínimo es 4,5:1 para el texto y 3:1 para los bordes de las piezas que se tocan.
+
+| Combinación | Claro | Oscuro |
+| --- | --- | --- |
+| `text` sobre `background` | 14,4:1 | 14,9:1 |
+| `textSecondary` sobre `background` | 5,6:1 | 7,7:1 |
+| `textSecondary` sobre `card` | 6,2:1 | 6,8:1 |
+| `textSecondary` sobre `backgroundElement` | 5,1:1 | 6,1:1 |
+| `onPrimary` sobre `primary` | 6,5:1 | 8,3:1 |
+| `primary` sobre `card` | 6,2:1 | 7,3:1 |
+| `onPrimarySoft` sobre `primarySoft` | 7,7:1 | 7,5:1 |
+| `onAccent` sobre `accent` | 12,3:1 | 14,3:1 |
+| `danger` sobre `card` | 6,2:1 | 5,7:1 |
+| `borderStrong` sobre `background` | 3,2:1 | 3,6:1 |
+| `accent` sobre `background` | 1,2:1 (por eso nunca es texto) | — |
+
+## Letra
+
+Toda la app usa **Archivo**, de Omnibus-Type, un estudio de Buenos Aires. Es una sola familia con varios anchos: ancha para la marca, angosta para títulos y precios, normal para leer. La licencia es la SIL Open Font License 1.1 y viaja junto a los archivos.
+
+| Archivo de la fuente | Nombre en el código | Para qué |
+| --- | --- | --- |
+| Archivo Regular (400) | `Archivo-Regular` | Texto. |
+| Archivo SemiBold (600) | `Archivo-SemiBold` | Etiquetas, chips, pestañas, textos chicos que tienen que leerse rápido. |
+| Archivo Bold (700) | `Archivo-Bold` | Nombres, botones, texto destacado. |
+| Archivo Condensed ExtraBold (ancho 75, 800) | `ArchivoCondensed-ExtraBold` | Títulos y precios. |
+| Archivo SemiExpanded Black (ancho 112,5, 900) | `ArchivoSemiExpanded-Black` | El logotipo. |
+
+- Los archivos están en `assets/fonts/`, junto con la licencia (`OFL.txt`). El diseño raíz (`src/app/_layout.tsx`) los carga con `useFonts` antes de sacar la pantalla de carga.
+- En React Native cada corte es una familia aparte: el peso se elige con `fontFamily`, no con `fontWeight`. Los nombres están en la constante `Fuentes` de `src/constants/theme.ts` y nadie escribe el nombre de una fuente a mano en una pantalla. Los textos se escriben con `ThemedText` (que ya trae la escala de abajo) y el logotipo con `Logotipo`.
+- El tema de navegación usa los mismos cortes: los títulos de los encabezados van en la angosta.
+- La letra angosta es solo para títulos y precios. Si se usa en el texto, la app grita.
+- Los precios usan números de ancho fijo (`tabular-nums`) y nunca se cortan en dos renglones.
+- Si las fuentes no cargan, la app sigue con la letra del sistema: nunca se queda trabada en la pantalla de carga.
+
+### Escala
+
+| Tipo en `ThemedText` | Corte | Tamaño / interlineado | Uso |
+| --- | --- | --- | --- |
+| `title` | Condensed ExtraBold | 34 / 36 | Título de una pantalla. |
+| `subtitle` | Condensed ExtraBold | 24 / 28 | Título de una sección. |
+| `price` | Condensed ExtraBold | 20 / 24, números fijos | Precios del Market y de los pedidos. |
+| `default` | Regular | 16 / 23 | Texto. |
+| `defaultBold` | Bold | 16 / 23 | Nombres, texto destacado. |
+| `small` | Regular | 14 / 20 | Texto secundario. |
+| `smallBold` | SemiBold | 14 / 20 | Etiquetas. |
+| `caption` | SemiBold | 13 / 18 | Fechas, metadatos. Nada baja de 13. |
+
+Los botones van en Bold 16 (14 los compactos), los títulos de los encabezados en Condensed ExtraBold 22, y las etiquetas de la barra de pestañas en SemiBold 12.
+
+## Forma y espacio
+
+- **Espaciado:** la escala de `Spacing` (4, 8, 16, 24, 32, 64) no cambia. Densidad cómoda: las tarjetas del muro respiran.
+- **Puntas:** `Radius` queda en 8 (chico), 12 (mediano), 20 (grande) y `pill` para chips y etiquetas. Botones, campos y tarjetas usan 12. Nada de puntas muy redondeadas en todo.
+- **Bordes:** las tarjetas son planas, con borde de 1 px de `border`. Los campos de texto llevan 1,5 px de `borderStrong` y pasan a `primary` cuando tienen el foco o a `danger` cuando tienen un error.
+- **Sombras:** no hay. La profundidad la da el borde y el color del fondo.
+- **Ancho máximo:** el contenido sigue limitado a `MaxContentWidth` (720) en pantallas anchas.
+
+## Piezas
+
+Todas viven en `src/components/ui/` y leen colores y letra del tema.
+
+- **Botón:** 46 px de alto (36 el compacto), 16 px de margen a los costados, puntas de 12 y letra Bold.
+  - `primario`: verde con `onPrimary`;
+  - `secundario`: `card` con borde `border` y texto `text`;
+  - `texto`: sin fondo, texto `primary`;
+  - `peligro`: sin fondo, texto `danger` y borde `border`.
+- **Chip:** forma de píldora. Sin elegir: borde `border` y texto `text`. Elegido: fondo `text` y letra del color del fondo, como un cartel pintado.
+- **Etiqueta de estado** («Buscando moto»): píldora lima con `onAccent`. «Aceptado» va en `primarySoft` con `onPrimarySoft`, y «Cancelado» en `backgroundElement` con `textSecondary`.
+- **Campo de texto:** fondo `card`, borde `borderStrong` de 1,5 px, etiqueta arriba en Bold 14 y error abajo en `danger`.
+- **Control segmentado:** fondo `backgroundElement`; la opción elegida va en `card` con texto `text`.
+- **Avatar:** iniciales blancas en Bold sobre un color de la calle que sale del id de cada persona, así se la reconoce en el muro: verde taller, petróleo, azul colectivo, ladrillo, ciruela, oliva, tierra o pizarra. Todos dan 6,5:1 o más con el blanco.
+- **Tarjeta:** `card`, borde `border`, puntas de 12, sin sombra.
+- **Estado vacío:** ícono en un círculo `primarySoft`, título en `subtitle`, una frase que invita a hacer algo y, si hay, el botón para hacerlo.
+- **Barra de pestañas:** fondo `card` con borde arriba y 64 px de alto (más que la de serie, para que entre la píldora). La pestaña activa lleva el ícono sobre una píldora lima (50 × 30) y la etiqueta en `text`; las otras van en `textSecondary`. El número de solicitudes va en un círculo verde con `onPrimary`.
+- **Botón flotante** («Vender» en el Market): píldora verde con un borde de 3 px del color del fondo, que lo despega de las tarjetas de abajo sin usar sombra.
+- **Encabezados:** fondo `card`, título en Condensed ExtraBold, sin línea de sombra. El muro muestra el logotipo en lugar del título.
+
+## Movimiento
+
+- **Corto y con intención:** entre 150 y 250 ms, frenando al llegar. Nada te hace esperar ni se mueve sin motivo.
+- **Botones:** al tocarlos se achican al 97 % en unos 120 ms, y vuelven al soltarlos.
+- **«Me gusta»:** el corazón late una vez (crece al 125 % y vuelve, en unos 240 ms) cuando se marca, no cuando se desmarca.
+- **Vibración:** un toque suave al marcar un «me gusta» y uno de éxito al aceptar un pedido. En la web no vibra.
+- **Reducir movimiento:** si el teléfono lo pide, no hay animaciones; la vibración sigue.
+- No se anima lo que pasa muy seguido (escribir, cambiar de pestaña) ni lo que se hace con el teclado.
+- El achique al tocar está en `src/hooks/use-presion.ts` (lo usan el botón y el chip) y las vibraciones en `src/lib/vibracion.ts`.
+
+## Tono de los textos
+
+Voseo de barrio, frases cortas y verbos claros. Se habla como un par, no como una empresa ni como un amigo que exagera.
+
+- Un botón dice exactamente lo que pasa al tocarlo, y el aviso de después usa la misma palabra.
+- Los estados vacíos invitan a hacer algo; no se lamentan.
+- Los errores dicen qué pasó y cómo seguir, sin pedir perdón y sin culpar a la persona. Por ejemplo: «No pudimos guardar el cambio. Revisá la conexión y probá de nuevo.»
+- Sin signos de exclamación de más ni emojis en los textos de la app.
+- Las reglas de los formularios (DNI, patente, contraseña) mantienen los mensajes de [validaciones.md](validaciones.md).
+
+| Dónde | En vez de | Decimos |
+| --- | --- | --- |
+| Botón para publicar en el muro y en el Market | Publicar | Subilo |
+| Muro vacío | Todavía no hay publicaciones. ¡Escribí la primera! | **Está tranqui el muro.** Contá por dónde anduviste y arrancá la ronda. |
+| Aceptar un pedido de viaje | Aceptar | Te llevo |
+| Aceptar un pedido de paquete | Aceptar | Lo llevo |
+| Bienvenida, qué se puede hacer | Comunidad, Marketplace… (título y texto) | Una frase por sección, con verbo: «Comprá y vendé motos, repuestos y equipo entre pares.» |
+
+## De dónde sale
+
+La investigación del rubro (diciembre de 2026) encontró que:
+
+- Las apps de motos más usadas (REVER, Calimoto, Cardo Ride) están pensadas para el que sale de paseo con una moto grande: fondo oscuro, fotos de montaña y naranja.
+- En la Argentina, más de 9 millones de personas usan la moto como transporte principal ([Cronista](https://www.cronista.com/informacion-gral/lanzan-una-comunidad-con-beneficios-para-motociclistas-es-la-mas-grande-del-pais)). No hay una app de comunidad motoquera argentina con una identidad fuerte.
+- Los colores del rubro ya tienen dueño: rojo PedidosYa, naranja Rappi, DiDi y Strava, amarillo Mercado Libre, negro Uber.
+- El saludo de dos dedos hacia abajo quiere decir «cuidate» entre motociclistas ([Mapfre](https://www.motor.mapfre.es/consejos-practicos/seguridad-vial/codigos-y-gestos-moteros/)).
