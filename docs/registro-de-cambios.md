@@ -12,6 +12,19 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
   - el comando anda en PowerShell y en Git Bash.
 - **Documentos:** actualizado [desarrollo.md](desarrollo.md), en la sección *Documentación*.
 
+## 2026-12-06 — Las ramas se borran al mergear el PR
+
+- **Regla nueva:** cada vez que se mergea un PR, se borra su rama.
+- **GitHub:** se activó la opción del repositorio *Automatically delete head branches*. Desde ahora GitHub borra sola la rama de cada PR mergeado, también cuando el merge se hace desde la web. Es una opción de GitHub, no un archivo del repositorio.
+- **Ramas borradas a mano** (todas mergeadas, se pueden restaurar desde su PR):
+  - `claude/happy-shamir-e7005c`, del PR #6;
+  - `claude/sacar-glob-7`, del PR #7;
+  - `claude/normas-iso`, del PR #8.
+
+  Se borraron en GitHub y en la copia local.
+- [desarrollo.md](desarrollo.md) suma la sección *Ramas y pull requests*, con la regla y cómo borrar la copia local.
+- `CLAUDE.md` suma la regla, en la parte de comandos.
+
 ## 2026-12-06 — Regla principal: cumplir las normas ISO para poder certificar
 
 - **Regla nueva del proyecto:** toda la app tiene que cumplir ISO/IEC 27001:2022 (con la Enmienda 1:2024) e ISO/IEC 27701:2025 para poder certificar. La Ley 25.326 sigue siendo el mínimo que obliga la ley. Cada cambio se revisa contra los controles que le aplican y nunca debilita uno que ya se cumple.
