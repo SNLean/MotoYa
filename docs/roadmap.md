@@ -26,7 +26,7 @@ Antes de pedir el código de un punto, se escribe su spec en la misma nota: qué
 | [1. Supabase](roadmap/etapa-1-supabase.md) | 🚧 En curso |
 | [2. Fotos](roadmap/etapa-2-fotos.md) | Pendiente |
 | [3. Mapa y ubicación](roadmap/etapa-3-mapa-y-ubicacion.md) | Pendiente |
-| [4. Notificaciones push](roadmap/etapa-4-notificaciones-push.md) | Pendiente |
+| [4. Notificaciones push](roadmap/etapa-4-notificaciones-push.md) | 🚧 En curso |
 | [5. Tiendas](roadmap/etapa-5-tiendas.md) | Pendiente |
 
 ## Camino hacia la certificación ISO

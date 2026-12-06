@@ -14,7 +14,8 @@ Cómo está armado el entorno de trabajo: versiones, dependencias, variables, re
 - `npx expo-doctor` revisa problemas de dependencias y de configuración; `npx expo install --fix` corrige versiones incompatibles.
 - Una librería con código nativo no funciona en Expo Go: necesita un *development build* (`npx expo run:android`, `npx expo run:ios` o `eas build --profile development`).
 - `expo-secure-store` (Keychain en iOS, Keystore en Android) guarda el perfil propio y la clave de la sesión. `expo-crypto` cifra la sesión de Supabase (AES-GCM), da el SHA-256 y los números aleatorios del PKCE (`src/lib/cripto-web.ts`, [decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md)) y no necesita complemento en `app.json`. Las dos vienen incluidas en Expo Go. Ver [decisión 0008](decisiones/0008-perfil-en-almacenamiento-seguro.md).
-- `expo-haptics` hace vibrar el teléfono al marcar un «me gusta» y al aceptar un pedido. Es un módulo oficial de Expo, viene en Expo Go y no pide permisos.
+- `expo-haptics` hace vibrar el teléfono al marcar un «me gusta» y al aceptar o terminar un pedido. Es un módulo oficial de Expo, viene en Expo Go y no pide permisos.
+- `expo-widgets` dibuja la isla dinámica del iPhone (una Live Activity) con las piezas de SwiftUI de `@expo/ui`, y su complemento en `app.json` arma la extensión de iOS. Es oficial de Expo, pero **no viene en Expo Go**, donde importarlo hace caer la app: por eso se carga solo desde `mostrarEnLaIsla` (`src/lib/viaje-en-curso.ts`), cuando el módulo está. Se ve con la [app de prueba propia](#app-de-prueba-propia-development-build). Ver [decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md).
 - `@resvg/resvg-js` (solo de desarrollo, licencia MPL-2.0) dibuja los PNG del ícono a partir del SVG; no viaja en la app. Ver [Íconos y fuentes](#íconos-y-fuentes) y la [decisión 0011](decisiones/0011-identidad-visual-el-saludo.md).
 - Los `overrides` de `package.json` fuerzan versiones corregidas de `glob` y `minimatch` ([decisión 0005](decisiones/0005-overrides-de-dependencias-por-seguridad.md)) y `test-exclude` 7, para que la cobertura de Jest no use `glob` 7 ([decisión 0009](decisiones/0009-test-exclude-7-sin-glob-7.md)). No se quitan sin revisar esas decisiones. No se usa `npm audit fix --force`, porque cambia versiones mayores de Expo y React Native.
 
@@ -48,6 +49,28 @@ Cómo se usan está en [identidad-visual.md](identidad-visual.md); acá, de dón
 - Si se agrega una variable nueva, se suma a `.env.example` (vacía y con un comentario), a esta sección y a `CLAUDE.md`.
 - Una carpeta de trabajo de git (las de `.claude/worktrees/`) no trae el archivo de variables, porque no se sube. Para probar esa rama en el teléfono hay que copiarlo a esa carpeta y arrancar Expo desde ahí, con el Expo de la carpeta principal frenado: si sigue corriendo el de la carpeta principal, el teléfono muestra lo que tenga esa carpeta (por lo general `main`), no la rama.
 
+## App de prueba propia (development build)
+
+Expo Go alcanza para casi todo, pero no trae la isla dinámica (`expo-widgets`) ni las notificaciones push. Para eso hay que compilar una app de prueba propia con EAS, en la nube de Expo: no hace falta una Mac. Los perfiles están en `eas.json` y el identificador de la app es `com.motosargentina.app` ([decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md)).
+
+Hace falta:
+
+- una cuenta paga de Apple Developer (USD 99 por año), la misma que pide la App Store;
+- una cuenta de Expo;
+- un iPhone con iOS 16.1 o posterior y el Modo desarrollador activado (Ajustes → Privacidad y seguridad).
+
+La primera vez:
+
+1. `npx expo install expo-dev-client`. Se suma recién ahora porque, instalado, `npx expo start` deja de abrir Expo Go por defecto.
+2. `npx eas-cli@latest login` con la cuenta de Expo y `npx eas-cli@latest init`, que crea el proyecto en Expo y suma su id a `app.json`.
+3. `npx eas-cli@latest device:create` para registrar el iPhone: da un enlace que se abre en el teléfono.
+4. `npx eas-cli@latest build --profile development --platform ios`. Pide entrar con el Apple ID (la contraseña y el código los escribe el dueño de la cuenta) y arma los certificados solo.
+5. Al terminar, se instala desde el QR de la página de la compilación.
+
+Después, para trabajar: `npx expo start --dev-client --tunnel`, y se abre con la app de prueba, no con Expo Go. Los cambios de código llegan al instante, igual que en Expo Go. Solo hay que volver a compilar cuando se suma algo nativo: un paquete con código nativo o un cambio en `app.json`. Para seguir con Expo Go: `npx expo start --go --tunnel`.
+
+Para ver la isla: con una moto cargada, aceptá un pedido en Viajes → Llevar y salí de la app. «Llegamos» o «Lo entregué» la apagan, y también cerrar sesión.
+
 ## Revisión automática (CI)
 
 `.github/workflows/ci.yml` corre en GitHub Actions en cada pull request y en cada cambio en `main`, con Node 24:
@@ -80,7 +103,8 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 
 | Archivo | Para qué |
 | --- | --- |
-| `app.json` | Nombre, ícono (verde `#0F6B45` de fondo en Android y en la pantalla de inicio), pantalla de inicio, esquema `motoya://`, tema automático, rutas tipadas (`typedRoutes`) y React Compiler. Lo nativo se configura acá: `ios/` y `android/` se generan solos. El complemento de `expo-secure-store` deja ese almacenamiento fuera de las copias de seguridad de Android. Lleva `faceIDPermission: false` porque la app no usa Face ID y así no pide ese permiso en iOS. |
+| `app.json` | Nombre, ícono (verde `#0F6B45` de fondo en Android y en la pantalla de inicio), pantalla de inicio, esquema `motoya://`, tema automático, rutas tipadas (`typedRoutes`) y React Compiler. Lo nativo se configura acá: `ios/` y `android/` se generan solos. El complemento de `expo-secure-store` deja ese almacenamiento fuera de las copias de seguridad de Android. Lleva `faceIDPermission: false` porque la app no usa Face ID y así no pide ese permiso en iOS. El identificador es `com.motosargentina.app` en iOS (`bundleIdentifier`) y en Android (`package`), y el complemento de `expo-widgets` suma la extensión de la isla dinámica. |
+| `eas.json` | Perfiles de compilación de EAS: `development` (la app de prueba propia, para los teléfonos registrados), `preview` (como la de la tienda, para probar) y `production` (para las tiendas). El número de compilación lo lleva EAS (`appVersionSource: remote`). Ver [App de prueba propia](#app-de-prueba-propia-development-build). |
 | `tsconfig.json` | TypeScript estricto y los alias `@/*` → `src/*` y `@/assets/*` → `assets/*`. |
 | `eslint.config.js` | Reglas de `eslint-config-expo` (`npm run lint`). |
 | `.prettierrc.json` | Comillas simples, 100 columnas, comas finales y `bracketSameLine`. `npm run format` formatea `src/` y `scripts/`. |
@@ -97,7 +121,7 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 
 | Archivo | Para qué |
 | --- | --- |
-| `CLAUDE.md` | Guía para Claude Code: comandos, arquitectura y reglas del proyecto, incluida la regla principal de cumplir las normas ISO ([decisión 0010](decisiones/0010-cumplir-iso-27001-y-27701.md)). También explica cómo se llevan las decisiones y el roadmap como notas con propiedades para Obsidian, y cómo implementar un punto del roadmap a partir de su spec. Además resume las reglas de [identidad-visual.md](identidad-visual.md) que hay que seguir en cada pantalla nueva, incluido cómo se anima con Reanimated y las piezas compartidas de los formularios. |
+| `CLAUDE.md` | Guía para Claude Code: comandos, arquitectura y reglas del proyecto, incluida la regla principal de cumplir las normas ISO ([decisión 0010](decisiones/0010-cumplir-iso-27001-y-27701.md)). También explica cómo se llevan las decisiones y el roadmap como notas con propiedades para Obsidian, y cómo implementar un punto del roadmap a partir de su spec. Además resume las reglas de [identidad-visual.md](identidad-visual.md) que hay que seguir en cada pantalla nueva, incluido cómo se anima con Reanimated y las piezas compartidas de los formularios. También avisa que `expo-widgets` se carga solo desde `mostrarEnLaIsla`. |
 | `AGENTS.md` | Reglas de Expo para cualquier agente: leer la documentación de la versión de Expo antes de tocar sus APIs, agregar dependencias con `npx expo install` y no editar `ios/` ni `android/`. |
 | `.claude/settings.json` | Activa el complemento `expo` de Claude Code. |
 | `.claude/launch.json` | Le dice a Claude (app de escritorio) cómo levantar la versión web (`npm run web`, puerto 8081) para verla en su navegador integrado. |

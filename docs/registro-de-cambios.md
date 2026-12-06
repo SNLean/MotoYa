@@ -51,6 +51,43 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
   - la tabla del roadmap no se abrió en Obsidian, porque la CLI no ve los worktrees.
 - **Documentos:** actualizados [desarrollo.md](desarrollo.md) (la fila de `CLAUDE.md` y qué revisa el chequeo) y [README.md](README.md) (*Cómo mantener esta carpeta*).
 
+## 2026-12-06 — Isla dinámica: el pedido que llevás, en el iPhone
+
+Quien lleva un viaje o un paquete lo ve en la isla dinámica del iPhone y en la pantalla bloqueada, como una Live Activity ([decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md)). Los iPhone sin isla lo muestran solo en la pantalla bloqueada. Queda todo listo para compilar la app de prueba propia, que hace falta para verla: Expo Go no la trae.
+
+- **Isla dinámica:**
+  - `src/widgets/viaje-en-curso.tsx`, nuevo: el diseño de la Live Activity `ViajeEnCurso` con las piezas de SwiftUI de `@expo/ui`. Tiene la pantalla bloqueada, la isla cerrada, la compartida y la abierta, con la paleta oscura y el ícono en un círculo lima.
+  - `src/lib/viaje-en-curso.ts`, nuevo:
+    - `viajeEnCurso` elige el pedido que estás llevando;
+    - `datosDeLaIsla` arma lo que se muestra: solo el primer nombre, el destino y el precio;
+    - `islaDisponible` y `mostrarEnLaIsla` la prenden, la actualizan o la apagan. Cargan `expo-widgets` con `import()`, solo en iOS y solo si está el módulo nativo, así Expo Go, Android y la web no se caen.
+  - `src/hooks/use-viaje-en-la-isla.ts`, nuevo, y el diseño raíz (`src/app/_layout.tsx`) lo llama. La isla aparece al aceptar un pedido y se apaga al terminarlo o al cerrar sesión. Espera a que carguen los datos guardados, para no apagar un viaje que sigue.
+  - `src/lib/__tests__/viaje-en-curso.test.ts`, nuevo: seis pruebas, entre ellas una que verifica que el apellido no llega a la isla.
+- **Pedidos terminados:**
+  - El estado `terminado` (`src/types/models.ts`) y la acción `terminarPedido` (`src/store/app-store.ts`): solo quien lleva el pedido lo termina, y solo si estaba `aceptado`. Tiene prueba nueva en `src/store/__tests__/app-store.test.ts`.
+  - En Viajes → Llevar (`src/app/(app)/(tabs)/viajes.tsx`), un pedido aceptado tiene «Abrir chat», ahora secundario, y «Llegamos» o «Lo entregué», que vibra.
+  - La etiqueta de estado (`src/components/pedido-card.tsx`) dice «Llegó» o «Entregado».
+- **Dependencia:** `expo-widgets` ~58.0.31, con `npx expo install` y npm 11. Sin vulnerabilidades. `expo-dev-client` se instala recién con la primera compilación, porque instalado hace que `npx expo start` deje de abrir Expo Go.
+- **Configuración:**
+  - `app.json`: el identificador `com.motosargentina.app` en iOS (`bundleIdentifier`) y en Android (`package`), elegido por el dueño a partir del dominio del proyecto ([decisión 0013](decisiones/0013-dominio-motosargentina-com.md)). También el complemento de `expo-widgets`.
+  - `eas.json`, nuevo, con los perfiles `development`, `preview` y `production`.
+- **Comprobado:**
+  - En la web, a 390 px y en oscuro, aceptar un viaje en Viajes → Llevar muestra «Llegamos», y al tocarlo queda «Llegó».
+  - La app carga con `expo-widgets` instalado.
+  - `npx expo config` arma la extensión (`com.motosargentina.app.ExpoWidgetsTarget`) y `npx expo-doctor` pasa sus 20 revisiones.
+  - Lint, tipos, 158 pruebas y `docs:check` pasan.
+  - **Falta:** ver la isla en un iPhone, que pide la cuenta paga de Apple Developer para compilar la app de prueba propia.
+  - No se guarda ni se manda ningún dato nuevo.
+- **Documentación:**
+  - [decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md), nueva, y su renglón en [decisiones/README.md](decisiones/README.md).
+  - [desarrollo.md](desarrollo.md#app-de-prueba-propia-development-build): sección nueva «App de prueba propia», `expo-widgets` en las dependencias, `eas.json` y el identificador en los archivos de configuración, y el renglón de `CLAUDE.md`.
+  - [arquitectura.md](arquitectura.md#interfaz): `expo-widgets`, las carpetas nuevas y cómo se prende la isla.
+  - [identidad-visual.md](identidad-visual.md#isla-dinámica): pieza «Isla dinámica», la etiqueta «Llegó» o «Entregado» y la vibración al terminar.
+  - [modelo-de-datos.md](modelo-de-datos.md): el estado `terminado` y su regla.
+  - [producto.md](producto.md): terminar pedidos y la isla.
+  - [Etapa 4](roadmap/etapa-4-notificaciones-push.md) pasa a «En curso», con lo hecho y lo que falta, también en [roadmap.md](roadmap.md).
+  - `CLAUDE.md`: los comandos de la app de prueba propia, la regla de no importar `expo-widgets` directo y la regla de los pedidos terminados.
+
 ## 2026-12-06 — Dominio motosargentina.com
 
 El proyecto tiene dominio propio. El porqué está en la [decisión 0013](decisiones/0013-dominio-motosargentina-com.md).

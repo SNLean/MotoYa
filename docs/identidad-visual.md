@@ -148,7 +148,7 @@ Todas viven en `src/components/ui/` y leen colores y letra del tema.
   - `texto`: sin fondo, texto `primary`;
   - `peligro`: sin fondo, texto `danger` y borde `border`.
 - **Chip:** forma de píldora. Sin elegir: borde `border` y texto `text`. Elegido: fondo `text` y letra del color del fondo, como un cartel pintado.
-- **Etiqueta de estado** («Buscando moto»): píldora lima con `onAccent`. «Aceptado» va en `primarySoft` con `onPrimarySoft`, y «Cancelado» en `backgroundElement` con `textSecondary`.
+- **Etiqueta de estado** («Buscando moto»): píldora lima con `onAccent`. «Aceptado» va en `primarySoft` con `onPrimarySoft`; «Llegó» o «Entregado», en `backgroundElement` con `text`, y «Cancelado», en `backgroundElement` con `textSecondary`.
 - **Campo de texto:** fondo `card`, borde `borderStrong` de 1,5 px, etiqueta arriba en Bold 14 y, abajo, el error en `danger` y la ayuda en `textSecondary`. El error se suma a la ayuda en vez de taparla, así el aviso de privacidad del DNI o del teléfono no se pierde. El error se borra en cuanto corregís el campo y vuelve a aparecer, si sigue mal, al tocar el botón del formulario. En la web no se dibuja el contorno del navegador al enfocar: el foco lo marca el borde.
 - **Opción:** una respuesta grande para una pregunta de dos o tres respuestas que cambian lo que sigue («¿Tenés moto?»). Tarjeta `card` con borde `borderStrong` de 1,5 px y puntas de 12; a la izquierda el ícono en un círculo `primarySoft` (con `onPrimarySoft`), en el medio el título en Bold y una frase en `textSecondary` que cuenta qué pasa si la elegís, y a la derecha un círculo para marcar. Elegida, el borde engorda a 2 px y, junto con el círculo, pasa a `primary`, y adentro aparece el punto verde. Para filtrar o elegir entre muchas se siguen usando chips.
 - **Sugerencias:** chips en una sola fila que se desliza de costado y llega hasta los dos bordes de la pantalla, así el último chip cortado avisa que hay más. Se usan para la marca y el modelo de la moto: la elegida va primera y marcada como un chip elegido.
@@ -161,6 +161,20 @@ Todas viven en `src/components/ui/` y leen colores y letra del tema.
 - **Botón flotante** («Vender» en el Market): píldora verde con un borde de 3 px del color del fondo, que lo despega de las tarjetas de abajo sin usar sombra.
 - **Encabezados:** fondo `card`, título en Condensed ExtraBold, sin línea de sombra. El muro muestra el logotipo en lugar del título.
 
+### Isla dinámica
+
+El viaje o paquete que estás llevando se ve en la isla dinámica del iPhone y en la pantalla bloqueada (una Live Activity, [decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md)). Está en `src/widgets/viaje-en-curso.tsx` y no usa las piezas de arriba: se dibuja con SwiftUI (`@expo/ui`) en una extensión aparte de la app.
+
+- **Colores:** siempre la paleta oscura, escrita adentro del archivo porque la extensión no lee el tema. La isla es negra, y el aviso de la pantalla bloqueada lleva el fondo oscuro de la app (`#141714`, con `activityBackgroundTint`), así el contraste no depende del fondo de pantalla.
+- **Lima para lo que está en curso:** el ícono (la moto o la caja) va sobre un círculo lima con `onAccent`. En la isla cerrada, el ícono va en lima sin círculo. Con la pantalla atenuada (siempre encendida), la lima pasa al color del texto.
+- **Letra:** la del sistema, porque Archivo no está en la extensión. Título en Bold 16 («Llevás a Sofía»), el destino en 14 con `textSecondary` y el precio en Bold 16. Todo en una línea.
+- **Partes:**
+  - pantalla bloqueada (lo que ven también los iPhone sin isla): ícono de 44, título, destino y precio a la derecha;
+  - isla cerrada: el ícono a un lado de la cámara y «Viaje» o «Envío» al otro;
+  - isla compartida con otra app: solo el ícono;
+  - isla abierta: ícono de 40, precio, y abajo título y destino.
+- **Datos:** solo el primer nombre de quien pidió, el destino y el precio. La pantalla bloqueada la puede ver cualquiera.
+
 ## Movimiento
 
 - **Corto y con intención:** entre 150 y 250 ms, frenando al llegar (la curva `cubic-bezier(0.23, 1, 0.32, 1)`). Nada te hace esperar ni se mueve sin motivo. Las animaciones de entrada y salida y la curva están en `src/constants/movimiento.ts`.
@@ -171,7 +185,7 @@ Todas viven en `src/components/ui/` y leen colores y letra del tema.
 - **Lo que aparece por una respuesta** (los datos de la moto al elegir «Sí, tengo moto»): entra subiendo un poco y apareciendo en 220 ms, y se va desvaneciéndose en 150 ms. Si la pantalla se abre con la respuesta ya elegida, está desde el principio, sin animarse.
 - **Errores:** el mensaje debajo de un campo o de una pregunta aparece con un fundido de 150 ms. El borde rojo y el foco cambian al instante: el foco se mueve con el teclado.
 - **Sugerencias:** cambian sin animarse mientras escribís.
-- **Vibración:** un toque suave al marcar un «me gusta» y uno de éxito al aceptar un pedido. En la web no vibra.
+- **Vibración:** un toque suave al marcar un «me gusta» y uno de éxito al aceptar un pedido y al terminarlo. En la web no vibra.
 - **Reducir movimiento:** si el teléfono lo pide, no hay animaciones; la vibración sigue. Las entradas y salidas lo respetan solas (Reanimated las saltea); las transiciones de estilo (borde y punto de las opciones, barra de los pasos) lo preguntan con `useReducedMotion()`.
 - No se anima lo que pasa muy seguido (escribir, cambiar de pestaña) ni lo que se hace con el teclado.
 - El achique al tocar está en `src/hooks/use-presion.ts` (lo usan el botón y el chip) y las vibraciones en `src/lib/vibracion.ts`.
