@@ -20,7 +20,7 @@ Quien lleva un viaje o un paquete lo ve en la isla dinámica del iPhone y en la 
   - La etiqueta de estado (`src/components/pedido-card.tsx`) dice «Llegó» o «Entregado».
 - **Dependencia:** `expo-widgets` ~58.0.31, con `npx expo install` y npm 11. Sin vulnerabilidades. `expo-dev-client` se instala recién con la primera compilación, porque instalado hace que `npx expo start` deje de abrir Expo Go.
 - **Configuración:**
-  - `app.json`: el identificador `com.motosargentina.app` en iOS (`bundleIdentifier`) y en Android (`package`), elegido por el dueño a partir del dominio del proyecto. También el complemento de `expo-widgets`.
+  - `app.json`: el identificador `com.motosargentina.app` en iOS (`bundleIdentifier`) y en Android (`package`), elegido por el dueño a partir del dominio del proyecto ([decisión 0013](decisiones/0013-dominio-motosargentina-com.md)). También el complemento de `expo-widgets`.
   - `eas.json`, nuevo, con los perfiles `development`, `preview` y `production`.
 - **Comprobado:**
   - En la web, a 390 px y en oscuro, aceptar un viaje en Viajes → Llevar muestra «Llegamos», y al tocarlo queda «Llegó».
@@ -30,7 +30,7 @@ Quien lleva un viaje o un paquete lo ve en la isla dinámica del iPhone y en la 
   - **Falta:** ver la isla en un iPhone, que pide la cuenta paga de Apple Developer para compilar la app de prueba propia.
   - No se guarda ni se manda ningún dato nuevo.
 - **Documentación:**
-  - [decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md), nueva, y su renglón en [decisiones/README.md](decisiones/README.md). Lleva el número 0014 porque el 0013 lo usa el PR del dominio.
+  - [decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md), nueva, y su renglón en [decisiones/README.md](decisiones/README.md).
   - [desarrollo.md](desarrollo.md#app-de-prueba-propia-development-build): sección nueva «App de prueba propia», `expo-widgets` en las dependencias, `eas.json` y el identificador en los archivos de configuración, y el renglón de `CLAUDE.md`.
   - [arquitectura.md](arquitectura.md#interfaz): `expo-widgets`, las carpetas nuevas y cómo se prende la isla.
   - [identidad-visual.md](identidad-visual.md#isla-dinámica): pieza «Isla dinámica», la etiqueta «Llegó» o «Entregado» y la vibración al terminar.
@@ -38,6 +38,29 @@ Quien lleva un viaje o un paquete lo ve en la isla dinámica del iPhone y en la 
   - [producto.md](producto.md): terminar pedidos y la isla.
   - [Etapa 4](roadmap/etapa-4-notificaciones-push.md) pasa a «En curso», con lo hecho y lo que falta, también en [roadmap.md](roadmap.md).
   - `CLAUDE.md`: los comandos de la app de prueba propia, la regla de no importar `expo-widgets` directo y la regla de los pedidos terminados.
+
+## 2026-12-06 — Dominio motosargentina.com
+
+El proyecto tiene dominio propio. El porqué está en la [decisión 0013](decisiones/0013-dominio-motosargentina-com.md).
+
+- **Dominio:** `motosargentina.com`, registrado el 2026-12-06 en Hostinger, por un año (vence el 2027-12-06).
+  - Antes se consultaron 165 nombres `.com` en el registro de Verisign (RDAP).
+  - `motoya.com` y `motoya.com.ar` están tomados.
+- **Correo:** la casilla `no-reply@motosargentina.com`, en Hostinger, para mandar los mails de la app. Todavía no está cargada en Supabase.
+- **Cómo quedó:** comprobado en el registro (RDAP) y en el DNS público:
+  - el bloqueo de transferencia está activo;
+  - DNSSEC está apagado;
+  - el SPF termina en `~all`;
+  - el DMARC está en `p=none`;
+  - no se encontró DKIM.
+- **ISO/IEC 27001 y 27701:** Hostinger es un proveedor nuevo, y el dominio y el correo son activos nuevos (controles 5.9 y 5.19 a 5.22).
+  - Lo que falta para protegerlos está en una nota nueva del roadmap, [Dominio y correo protegidos](roadmap/dominio-y-correo-protegidos.md).
+  - Este cambio no toca el código de la app.
+- **Documentos:**
+  - Nuevos: la decisión 0013 y la nota del roadmap.
+  - Actualizados:
+    - [roadmap.md](roadmap.md) y [decisiones/README.md](decisiones/README.md): los índices;
+    - [cuentas-y-login.md](cuentas-y-login.md): la casilla para el SMTP de Supabase, en el paso 5 y en los pendientes.
 
 ## 2026-12-06 — Formularios del registro: «¿Tenés moto?» nuevo, animaciones y sugerencias de moto
 

@@ -26,7 +26,7 @@ La pantalla bloqueada la puede ver cualquiera que tenga el teléfono en la mano:
 - **Muestra solo el primer nombre de quien pidió, el destino, si es viaje o envío, y el precio.** Nada de apellido, DNI, teléfono ni patente. Lo arma la función pura `datosDeLaIsla`, que tiene pruebas.
 - **`expo-widgets` se carga solo en iOS y solo si el módulo nativo está** (`islaDisponible`, con `requireOptionalNativeModule`), con un `import()` dentro de `mostrarEnLaIsla`. Expo Go, Android y la web siguen como estaban.
 - **Los pedidos suman el estado `terminado`**: lo marca quien lleva el pedido, y solo si estaba `aceptado`.
-- **El identificador de la app es `com.motosargentina.app`**, en iOS y en Android: el dominio del proyecto al revés (`motosargentina.com`, decisión 0013 del PR del dominio). Apple y Google no dejan cambiarlo después de publicar.
+- **El identificador de la app es `com.motosargentina.app`**, en iOS y en Android: el dominio del proyecto al revés (`motosargentina.com`, [decisión 0013](0013-dominio-motosargentina-com.md)). Apple y Google no dejan cambiarlo después de publicar.
 - **`eas.json` ya tiene los perfiles** `development`, `preview` y `production`. `expo-dev-client` se instala recién con la primera compilación: instalado, `npx expo start` deja de abrir Expo Go por defecto.
 
 ## Consecuencias
