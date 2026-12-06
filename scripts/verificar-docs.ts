@@ -1,0 +1,536 @@
+// TypeScript 6 ya no suma solo los tipos de `@types/`: los de Node llegan con `expo`.
+/// <reference types="node" />
+/**
+ * Revisa que la documentación de `docs/` se lea bien en GitHub y en Obsidian:
+ * enlaces y anclas que existen, nada de sintaxis que solo entiende Obsidian,
+ * propiedades bien escritas y el índice de decisiones y del roadmap al día.
+ *
+ * Uso: `npm run docs:check` (también corre en el CI). Termina con error si
+ * encuentra algún problema.
+ */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
+export type Regla =
+  'enlace-roto' | 'ancla-rota' | 'sintaxis-obsidian' | 'propiedades' | 'decisiones' | 'roadmap';
+
+export type Problema = {
+  /** Ruta relativa a `docs/`, con `/`. */
+  archivo: string;
+  linea: number;
+  regla: Regla;
+  mensaje: string;
+};
+
+/** Notas de `docs/`: ruta relativa a `docs/` (con `/`) → contenido, con saltos de línea `\n`. */
+export type Notas = Map<string, string>;
+
+/** Dice si existe un archivo o carpeta, con la ruta relativa a `docs/` (puede empezar con `../`). */
+export type Existe = (ruta: string) => boolean;
+
+export const GRUPOS_ROADMAP = [
+  'Etapas',
+  'Ley y tiendas',
+  'Seguridad técnica',
+  'SGSI y certificación',
+];
+export const ESTADOS_ROADMAP = ['Hecho', 'En curso', 'Pendiente'];
+const ESTADO_DECISION = /^(Propuesta|Aceptada|Reemplazada por \d{4})$/;
+const TIPOS = ['decision', 'roadmap'];
+const PLANTILLA_DECISION = 'decisiones/0000-plantilla.md';
+const INDICE_DECISIONES = 'decisiones/README.md';
+const INDICE_ROADMAP = 'roadmap.md';
+
+type Propiedad = { valor: string | number; linea: number };
+
+type Nota = {
+  propiedades: Map<string, Propiedad>;
+  cuerpo: string;
+  /** Renglones que ocupa el frontmatter (el cuerpo empieza en el renglón siguiente). */
+  desplazamiento: number;
+};
+
+type Enlace = { ruta: string; ancla: string | null; linea: number };
+
+// ---------------------------------------------------------------------------
+// Piezas sueltas
+
+const enBlanco = (texto: string) => texto.replace(/[^\n]/g, ' ');
+
+/** Tapa los bloques de código (```` ``` ```` o `~~~`) sin mover los renglones. */
+export function sinBloquesDeCodigo(texto: string): string {
+  let cerca: string | null = null;
+  return texto
+    .split('\n')
+    .map((linea) => {
+      const apertura = /^ {0,3}(`{3,}|~{3,})/.exec(linea)?.[1];
+      if (cerca === null) {
+        if (!apertura) return linea;
+        cerca = apertura;
+        return enBlanco(linea);
+      }
+      const cierra =
+        apertura &&
+        apertura[0] === cerca[0] &&
+        apertura.length >= cerca.length &&
+        /^ {0,3}(`{3,}|~{3,})\s*$/.test(linea);
+      if (cierra) cerca = null;
+      return enBlanco(linea);
+    })
+    .join('\n');
+}
+
+/** Tapa los bloques de código y el código en línea (`así`) sin mover renglones ni columnas. */
+export function sinCodigo(texto: string): string {
+  return sinBloquesDeCodigo(texto).replace(/(`+)[^\n]*?\1/g, enBlanco);
+}
+
+/** El ancla que GitHub le da a un título: `Qué pasa al entrar` → `qué-pasa-al-entrar`. */
+export function slug(titulo: string): string {
+  return titulo
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[`*]/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
+    .replace(/ /g, '-');
+}
+
+/** Las anclas de los títulos de una nota, con `-1`, `-2`… para los repetidos, como GitHub. */
+export function anclasDe(cuerpo: string): Set<string> {
+  const vistas = new Map<string, number>();
+  const anclas = new Set<string>();
+  for (const linea of sinBloquesDeCodigo(cuerpo).split('\n')) {
+    const titulo = /^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(linea)?.[1];
+    if (!titulo) continue;
+    const base = slug(titulo);
+    const veces = vistas.get(base) ?? 0;
+    vistas.set(base, veces + 1);
+    anclas.add(veces === 0 ? base : `${base}-${veces}`);
+  }
+  return anclas;
+}
+
+function numeroDeLinea(texto: string, posicion: number): number {
+  let linea = 1;
+  for (let i = 0; i < posicion; i++) if (texto[i] === '\n') linea++;
+  return linea;
+}
+
+function valorDe(crudo: string): string | number {
+  const entreComillas = /^(['"])(.*)\1$/.exec(crudo);
+  if (entreComillas) return entreComillas[2];
+  if (/^-?\d+(\.\d+)?$/.test(crudo)) return Number(crudo);
+  return crudo;
+}
+
+/**
+ * Lee el frontmatter. Solo acepta renglones `clave: valor` (y comentarios con `#`):
+ * es todo lo que usa `docs/`, y así un error de formato no pasa desapercibido.
+ */
+export function leerNota(texto: string): {
+  nota: Nota;
+  errores: { linea: number; mensaje: string }[];
+} {
+  const errores: { linea: number; mensaje: string }[] = [];
+  const propiedades = new Map<string, Propiedad>();
+  const renglones = texto.split('\n');
+  if (renglones[0] !== '---') {
+    return { nota: { propiedades, cuerpo: texto, desplazamiento: 0 }, errores };
+  }
+  const cierre = renglones.indexOf('---', 1);
+  if (cierre === -1) {
+    errores.push({ linea: 1, mensaje: 'El frontmatter no se cierra con `---`.' });
+    return { nota: { propiedades, cuerpo: texto, desplazamiento: 0 }, errores };
+  }
+  for (let i = 1; i < cierre; i++) {
+    const renglon = renglones[i];
+    if (renglon.trim() === '' || /^\s*#/.test(renglon)) continue;
+    const par = /^([A-Za-z_][\w-]*):(?:[ \t]+(.*))?$/.exec(renglon);
+    if (!par) {
+      errores.push({
+        linea: i + 1,
+        mensaje: `Renglón del frontmatter que no es \`clave: valor\`: "${renglon.trim()}".`,
+      });
+      continue;
+    }
+    const [, clave, resto = ''] = par;
+    const crudo = resto.trim();
+    if (crudo === '') {
+      errores.push({
+        linea: i + 1,
+        mensaje: `\`${clave}\` no tiene valor (las listas y los textos de varios renglones no están soportados).`,
+      });
+      continue;
+    }
+    if (!/^['"]/.test(crudo) && /: |^[[\]{}&*!|>%@`]| #/.test(crudo)) {
+      errores.push({
+        linea: i + 1,
+        mensaje: `El valor de \`${clave}\` no se lee bien como YAML: ponelo entre comillas.`,
+      });
+      continue;
+    }
+    if (propiedades.has(clave)) {
+      errores.push({ linea: i + 1, mensaje: `\`${clave}\` está repetida.` });
+      continue;
+    }
+    propiedades.set(clave, { valor: valorDe(crudo), linea: i + 1 });
+  }
+  return {
+    nota: {
+      propiedades,
+      cuerpo: renglones.slice(cierre + 1).join('\n'),
+      desplazamiento: cierre + 1,
+    },
+    errores,
+  };
+}
+
+/** Los enlaces Markdown relativos de una nota (los de código y los externos no cuentan). */
+export function enlacesDe(archivo: string, nota: Nota): Enlace[] {
+  const enlaces: Enlace[] = [];
+  const texto = sinCodigo(nota.cuerpo);
+  for (const m of texto.matchAll(/!?\[[^\]\n]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
+    const destino = m[1];
+    if (/^[a-z][a-z0-9+.-]*:/i.test(destino)) continue;
+    const [crudo, ancla = null] = destino.split('#') as [string, string?];
+    const ruta = decodificar(crudo);
+    enlaces.push({
+      ruta:
+        ruta === ''
+          ? archivo
+          : path.posix.normalize(path.posix.join(path.posix.dirname(archivo), ruta)),
+      ancla: ancla === null ? null : decodificar(ancla),
+      linea: nota.desplazamiento + numeroDeLinea(texto, m.index ?? 0),
+    });
+  }
+  return enlaces;
+}
+
+/** `%20` → espacio. Si el texto no se puede decodificar, queda como está (y se avisa si no existe). */
+function decodificar(texto: string): string {
+  try {
+    return decodeURIComponent(texto);
+  } catch {
+    return texto;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// La revisión
+
+export function verificarDocs(notas: Notas, existe: Existe): Problema[] {
+  const problemas: Problema[] = [];
+  const avisar = (archivo: string, linea: number, regla: Regla, mensaje: string) =>
+    problemas.push({ archivo, linea, regla, mensaje });
+
+  const leidas = new Map<string, Nota>();
+  for (const [archivo, texto] of notas) {
+    const { nota, errores } = leerNota(texto);
+    leidas.set(archivo, nota);
+    for (const e of errores) avisar(archivo, e.linea, 'propiedades', e.mensaje);
+  }
+
+  const anclas = new Map<string, Set<string>>();
+  const anclasDeNota = (archivo: string) => {
+    let conjunto = anclas.get(archivo);
+    if (!conjunto) {
+      conjunto = anclasDe(leidas.get(archivo)?.cuerpo ?? '');
+      anclas.set(archivo, conjunto);
+    }
+    return conjunto;
+  };
+
+  const enlaces = new Map<string, Enlace[]>();
+  for (const [archivo, nota] of leidas) {
+    const lista = enlacesDe(archivo, nota);
+    enlaces.set(archivo, lista);
+
+    // Enlaces y anclas.
+    for (const e of lista) {
+      if (!leidas.has(e.ruta) && !existe(e.ruta)) {
+        avisar(
+          archivo,
+          e.linea,
+          'enlace-roto',
+          `El enlace a \`${e.ruta}\` no lleva a ningún archivo.`,
+        );
+        continue;
+      }
+      if (
+        e.ancla !== null &&
+        leidas.has(e.ruta) &&
+        !anclasDeNota(e.ruta).has(e.ancla.toLowerCase())
+      ) {
+        avisar(
+          archivo,
+          e.linea,
+          'ancla-rota',
+          `\`${e.ruta}\` no tiene un título con el ancla \`#${e.ancla}\`.`,
+        );
+      }
+    }
+
+    // Sintaxis que GitHub no muestra.
+    const texto = sinCodigo(nota.cuerpo);
+    const prohibidas: [RegExp, string][] = [
+      [/!?\[\[[^\n]*?\]\]/g, 'wikilink o nota incrustada (usar `[texto](archivo.md)`)'],
+      [/==[^=\n]+==/g, 'resaltado con `==`'],
+      [/%%[\s\S]*?(?:%%|$)/g, 'comentario con `%%`'],
+    ];
+    for (const [patron, descripcion] of prohibidas) {
+      for (const m of texto.matchAll(patron)) {
+        const linea = nota.desplazamiento + numeroDeLinea(texto, m.index ?? 0);
+        avisar(
+          archivo,
+          linea,
+          'sintaxis-obsidian',
+          `Sintaxis que solo entiende Obsidian: ${descripcion}.`,
+        );
+      }
+    }
+
+    // Tipo de nota.
+    const tipo = nota.propiedades.get('tipo');
+    if (tipo && !TIPOS.includes(String(tipo.valor))) {
+      avisar(
+        archivo,
+        tipo.linea,
+        'propiedades',
+        `\`tipo: ${tipo.valor}\` no es un tipo conocido (${TIPOS.join(', ')}).`,
+      );
+    }
+  }
+
+  verificarDecisiones(leidas, enlaces, avisar);
+  verificarRoadmap(leidas, enlaces, avisar);
+  return problemas.sort((a, b) => a.archivo.localeCompare(b.archivo) || a.linea - b.linea);
+}
+
+type Avisar = (archivo: string, linea: number, regla: Regla, mensaje: string) => void;
+
+function verificarDecisiones(
+  leidas: Map<string, Nota>,
+  enlaces: Map<string, Enlace[]>,
+  avisar: Avisar,
+) {
+  const enlazadas = new Set((enlaces.get(INDICE_DECISIONES) ?? []).map((e) => e.ruta));
+  const numeros = new Map<string, string>();
+  for (const [archivo, nota] of leidas) {
+    const numero = /^decisiones\/(\d{4})-[^/]+\.md$/.exec(archivo)?.[1];
+    const tipo = nota.propiedades.get('tipo')?.valor;
+    if (!numero) {
+      if (tipo === 'decision') {
+        avisar(
+          archivo,
+          1,
+          'decisiones',
+          'Las decisiones van en `decisiones/`, con el nombre `NNNN-titulo.md`.',
+        );
+      }
+      continue;
+    }
+    if (tipo !== 'decision') {
+      avisar(archivo, 1, 'decisiones', 'Falta `tipo: decision` en el frontmatter.');
+      continue;
+    }
+    const estado = nota.propiedades.get('estado');
+    if (!estado || !ESTADO_DECISION.test(String(estado.valor))) {
+      avisar(
+        archivo,
+        estado?.linea ?? 1,
+        'decisiones',
+        '`estado` tiene que ser `Propuesta`, `Aceptada` o `Reemplazada por NNNN`.',
+      );
+    }
+    if (archivo === PLANTILLA_DECISION) continue;
+
+    const fecha = nota.propiedades.get('fecha');
+    const valida =
+      fecha &&
+      /^\d{4}-\d{2}-\d{2}$/.test(String(fecha.valor)) &&
+      new Date(`${fecha.valor}T00:00:00Z`).toISOString().startsWith(String(fecha.valor));
+    if (!valida) {
+      avisar(
+        archivo,
+        fecha?.linea ?? 1,
+        'decisiones',
+        '`fecha` tiene que ser una fecha `AAAA-MM-DD`.',
+      );
+    }
+    const otra = numeros.get(numero);
+    if (otra) avisar(archivo, 1, 'decisiones', `El número ${numero} ya lo usa \`${otra}\`.`);
+    else numeros.set(numero, archivo);
+    if (!enlazadas.has(archivo)) {
+      avisar(archivo, 1, 'decisiones', `No aparece en \`${INDICE_DECISIONES}\`.`);
+    }
+  }
+}
+
+function verificarRoadmap(
+  leidas: Map<string, Nota>,
+  enlaces: Map<string, Enlace[]>,
+  avisar: Avisar,
+) {
+  const puntos = new Map<string, Nota>();
+  const ordenes = new Map<string, string>();
+  for (const [archivo, nota] of leidas) {
+    const enCarpeta = /^roadmap\/[^/]+\.md$/.test(archivo);
+    const esPunto = nota.propiedades.get('tipo')?.valor === 'roadmap';
+    if (enCarpeta && !esPunto)
+      avisar(archivo, 1, 'roadmap', 'Falta `tipo: roadmap` en el frontmatter.');
+    if (esPunto && !enCarpeta)
+      avisar(archivo, 1, 'roadmap', 'Los puntos del roadmap van en `roadmap/`.');
+    if (!esPunto) continue;
+    puntos.set(archivo, nota);
+
+    const grupo = nota.propiedades.get('grupo');
+    if (!grupo || !GRUPOS_ROADMAP.includes(String(grupo.valor))) {
+      avisar(
+        archivo,
+        grupo?.linea ?? 1,
+        'roadmap',
+        `\`grupo\` tiene que ser uno de: ${GRUPOS_ROADMAP.join(', ')}.`,
+      );
+    }
+    const estado = nota.propiedades.get('estado');
+    if (!estado || !ESTADOS_ROADMAP.includes(String(estado.valor))) {
+      avisar(
+        archivo,
+        estado?.linea ?? 1,
+        'roadmap',
+        `\`estado\` tiene que ser uno de: ${ESTADOS_ROADMAP.join(', ')}.`,
+      );
+    }
+    const orden = nota.propiedades.get('orden');
+    if (
+      !orden ||
+      typeof orden.valor !== 'number' ||
+      !Number.isInteger(orden.valor) ||
+      orden.valor < 0
+    ) {
+      avisar(
+        archivo,
+        orden?.linea ?? 1,
+        'roadmap',
+        '`orden` tiene que ser un número entero desde 0.',
+      );
+    } else if (grupo) {
+      const clave = `${grupo.valor}#${orden.valor}`;
+      const otra = ordenes.get(clave);
+      if (otra)
+        avisar(
+          archivo,
+          orden.linea,
+          'roadmap',
+          `\`orden: ${orden.valor}\` ya lo usa \`${otra}\` en el mismo grupo.`,
+        );
+      else ordenes.set(clave, archivo);
+    }
+  }
+  if (puntos.size === 0) return;
+
+  const indice = leidas.get(INDICE_ROADMAP);
+  if (!indice) {
+    avisar(
+      INDICE_ROADMAP,
+      1,
+      'roadmap',
+      'Hay puntos en `roadmap/` pero falta el índice `roadmap.md`.',
+    );
+    return;
+  }
+  const renglones = indice.cuerpo.split('\n');
+  const apariciones = new Map<string, number>();
+  for (const e of enlaces.get(INDICE_ROADMAP) ?? []) {
+    const punto = puntos.get(e.ruta);
+    if (!punto) continue;
+    apariciones.set(e.ruta, (apariciones.get(e.ruta) ?? 0) + 1);
+    const renglon = renglones[e.linea - indice.desplazamiento - 1] ?? '';
+    const enIndice = estadoEnIndice(renglon);
+    const estado = String(punto.propiedades.get('estado')?.valor ?? '');
+    const coincide =
+      enIndice === 'marcado'
+        ? estado === 'Hecho'
+        : enIndice === 'sin-marcar'
+          ? estado !== 'Hecho'
+          : enIndice === estado;
+    if (enIndice === null) {
+      avisar(
+        INDICE_ROADMAP,
+        e.linea,
+        'roadmap',
+        `El renglón de \`${e.ruta}\` no muestra su estado (casilla o columna de estado).`,
+      );
+    } else if (!coincide) {
+      avisar(
+        INDICE_ROADMAP,
+        e.linea,
+        'roadmap',
+        `\`${e.ruta}\` tiene \`estado: ${estado}\`, pero acá figura ${describirEstado(enIndice)}.`,
+      );
+    }
+  }
+  for (const archivo of puntos.keys()) {
+    const veces = apariciones.get(archivo) ?? 0;
+    if (veces !== 1) {
+      avisar(
+        archivo,
+        1,
+        'roadmap',
+        `Tiene que aparecer una vez en \`${INDICE_ROADMAP}\` y aparece ${veces}.`,
+      );
+    }
+  }
+}
+
+/** Cómo figura un punto en su renglón de `roadmap.md`: casilla, columna de estado o nada. */
+export function estadoEnIndice(renglon: string): 'marcado' | 'sin-marcar' | string | null {
+  if (/^\s*[-*+] \[[xX]\]/.test(renglon)) return 'marcado';
+  if (/^\s*[-*+] \[ \]/.test(renglon)) return 'sin-marcar';
+  if (renglon.trim().startsWith('|')) {
+    const celdas = renglon.split('|').map((c) => c.replace(/[^\p{L} ]/gu, '').trim());
+    return celdas.find((c) => ESTADOS_ROADMAP.includes(c)) ?? null;
+  }
+  return null;
+}
+
+function describirEstado(enIndice: string): string {
+  if (enIndice === 'marcado') return 'con la casilla marcada';
+  if (enIndice === 'sin-marcar') return 'con la casilla sin marcar';
+  return `como \`${enIndice}\``;
+}
+
+// ---------------------------------------------------------------------------
+// Desde la terminal
+
+/** Lee los `.md` de una carpeta y sus subcarpetas, salteando las que empiezan con punto. */
+export function leerCarpeta(carpeta: string, base = carpeta, notas: Notas = new Map()): Notas {
+  for (const entrada of readdirSync(carpeta, { withFileTypes: true })) {
+    if (entrada.name.startsWith('.')) continue;
+    const ruta = path.join(carpeta, entrada.name);
+    if (entrada.isDirectory()) leerCarpeta(ruta, base, notas);
+    else if (entrada.name.endsWith('.md')) {
+      const relativa = path.relative(base, ruta).split(path.sep).join('/');
+      notas.set(relativa, readFileSync(ruta, 'utf8').replace(/\r\n/g, '\n'));
+    }
+  }
+  return notas;
+}
+
+function main() {
+  const carpeta = path.resolve('docs');
+  const notas = leerCarpeta(carpeta);
+  const problemas = verificarDocs(notas, (ruta) => existsSync(path.join(carpeta, ruta)));
+  for (const p of problemas)
+    console.log(`docs/${p.archivo}:${p.linea}  ${p.mensaje}  [${p.regla}]`);
+  if (problemas.length > 0) {
+    console.log(`\n${problemas.length} problema(s) en la documentación.`);
+    process.exitCode = 1;
+  } else {
+    console.log(`Documentación revisada: ${notas.size} notas, sin problemas.`);
+  }
+}
+
+// Corre solo desde la terminal (`node scripts/verificar-docs.ts`), no cuando lo importan las pruebas.
+if (process.argv[1]?.replace(/\\/g, '/').endsWith('scripts/verificar-docs.ts')) main();

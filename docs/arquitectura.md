@@ -38,14 +38,54 @@ src/
 
 ## Navegación
 
-```
-_layout.tsx (raíz)
- ├─ espera a que se carguen los datos guardados (mantiene la pantalla de inicio)
- ├─ sin sesión  → (auth)  bienvenida → registro
- └─ con sesión  → (app)   pestañas + pantallas de detalle + formularios modales
+La raíz (`src/app/_layout.tsx`) mantiene la pantalla de inicio hasta que se cargan los datos guardados en el teléfono. Con Supabase también espera a saber si hay sesión. Después muestra lo que corresponde al estado de la sesión (`useSesion` en `src/lib/sesion.ts`). Cada aviso de Supabase pasa por `procesar()`, que elige el estado nuevo. La única excepción es la renovación del token, que no cambia nada. Los dos rombos del diagrama son las preguntas que hace `procesar()`, en orden. Primero mira si hay sesión y si vino del enlace de recuperación. Después busca el perfil.
+
+```mermaid
+stateDiagram-v2
+    state "cargando" as cargando
+    state "sin-sesion" as sinSesion
+    state "completar-perfil" as completarPerfil
+    state "nueva-contrasena" as nuevaContrasena
+    state "error" as errorSesion
+    state "lista" as lista
+    state haySesion <<choice>>
+    state hayPerfil <<choice>>
+
+    [*] --> cargando: abre la app
+    cargando --> haySesion: primer aviso de Supabase
+    sinSesion --> haySesion: ingresa
+    errorSesion --> cargando: Reintentar
+
+    haySesion --> sinSesion: no hay sesión
+    haySesion --> nuevaContrasena: vino del enlace de recuperación
+    haySesion --> hayPerfil: hay sesión
+    nuevaContrasena --> hayPerfil: guarda la contraseña
+
+    hayPerfil --> lista: hay perfil, se creó o ya estaba en el teléfono
+    hayPerfil --> completarPerfil: sin perfil o DNI repetido
+    hayPerfil --> errorSesion: no se pudo cargar
+
+    completarPerfil --> lista: guarda el perfil
+    lista --> sinSesion: Cerrar sesión
+    completarPerfil --> sinSesion: Usar otra cuenta
+    nuevaContrasena --> sinSesion: Cancelar
+    errorSesion --> sinSesion: Cerrar sesión
 ```
 
-- La raíz usa `Stack.Protected`. Con Supabase, la condición sale del estado de la sesión (`useSesion` en `src/lib/sesion.ts`): sin sesión, cuenta sin perfil, esperando la contraseña nueva (después del enlace de recuperación) o lista. En modo de prueba alcanza con que haya un perfil en el teléfono (`yo !== null`). Ingresar o cerrar sesión cambia esa condición y la app salta sola al grupo que corresponde.
+| Estado | Qué se ve |
+| --- | --- |
+| `cargando` | La pantalla de inicio. |
+| `sin-sesion` | `(auth)`: bienvenida, registro, ingresar, "revisá tu mail" y recuperar la contraseña. |
+| `completar-perfil` | *Completá tu perfil*. |
+| `nueva-contrasena` | *Elegí una contraseña nueva*. |
+| `error` | *No pudimos entrar* (`ErrorDeSesion`, fuera de la navegación), con *Reintentar* y *Cerrar sesión*. |
+| `lista` | `(app)`: pestañas, pantallas de detalle y formularios modales. |
+
+Los botones de salida (*Cerrar sesión*, *Usar otra cuenta*, *Cancelar*) cierran la sesión de Supabase. El aviso que llega después pasa por `procesar()` y termina en `sin-sesion`. Qué pasa en cada caso (perfil creado con los datos del registro, sin conexión, DNI repetido) está en [cuentas-y-login.md](cuentas-y-login.md#qué-pasa-al-entrar).
+
+En modo de prueba no hay estados de sesión: con un perfil en el teléfono (`yo !== null`) se ve `(app)` y, si no, `(auth)`.
+
+- La raíz usa `Stack.Protected` y le da a cada grupo una condición sacada de esos estados. Ingresar o cerrar sesión cambia la condición y la app salta sola al grupo que corresponde.
 - Cada `Stack.Protected` lleva `redirectTo` hacia `completar-perfil` o `nueva-contrasena` cuando toca alguna de esas pantallas. Sin eso, Expo Router manda a la primera pantalla libre ordenada por largo del nombre, que es `auth-callback`; esa vuelve a mandar a `/` y la navegación se repite sin fin. Para entrar a la app o volver a la bienvenida no hace falta: el grupo que queda libre va primero.
 - `(app)` es una pila que contiene las pestañas y, encima, las pantallas de detalle (`usuario`, `publicacion`, `articulo`, `chat`) y los formularios modales (`vender`, `nuevo-grupo`, `editar-moto`).
 

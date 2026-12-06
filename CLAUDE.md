@@ -19,12 +19,13 @@ npx jest src/lib/__tests__/validacion.test.ts   # single test file
 npx jest -t "cerrar sesión"                      # tests matching a name
 npm run typecheck         # tsc --noEmit
 npm run lint              # expo lint (eslint-config-expo flat config)
-npm run format            # prettier on src/**/*.{ts,tsx}
+npm run format            # prettier on {src,scripts}/**/*.{ts,tsx}
+npm run docs:check        # checks docs/ (links, anchors, Obsidian-only syntax, properties, indexes)
 npx expo install <pkg>    # ALWAYS use this to add dependencies (SDK-compatible versions), never npm add
 npx expo-doctor           # diagnose dependency/config issues
 ```
 
-Run lint and typecheck before declaring a task done. CI (`.github/workflows/ci.yml`, on PRs and pushes to `main`) runs `npm ci`, `npm run lint`, `npm run typecheck` and `npx jest --ci` on Node 24.
+Run lint and typecheck before declaring a task done, and `npm run docs:check` whenever `docs/` changed. CI (`.github/workflows/ci.yml`, on PRs and pushes to `main`) runs `npm ci`, `npm run lint`, `npm run typecheck`, `npx jest --ci` and `npm run docs:check` on Node 24, all in the job `Lint, tipos y pruebas`, which `main`'s branch protection requires: don't rename it.
 
 `npm run web` serves on `http://localhost:8081`, which is also the redirect URL registered in Supabase for web sign-in.
 
@@ -58,7 +59,7 @@ Run lint and typecheck before declaring a task done. CI (`.github/workflows/ci.y
 
 ## Tests
 
-Tests live in `__tests__/` folders next to the code (`src/lib`, `src/store`). `jest.setup.js` mocks AsyncStorage and `expo-secure-store` (in-memory) and `expo-crypto` (real AES-GCM via Node `crypto`). Store tests drive the store directly via `useAppStore.getState()` and call the store's synchronous `cerrarSesion()` action in `beforeEach` to reset (not the async one in `cuenta.ts`). There is no Supabase mock: tests cover only pure functions of `cuenta.ts` (`datosDeRegistro`, `nombreDeLaCuenta`), so keep Supabase-independent logic in pure, exported functions.
+Tests live in `__tests__/` folders next to the code (`src/lib`, `src/store`, `scripts`) and import `describe`/`it`/`expect` from `@jest/globals` (TypeScript 6 no longer loads `@types/*` automatically). `jest.setup.js` mocks AsyncStorage and `expo-secure-store` (in-memory) and `expo-crypto` (real AES-GCM via Node `crypto`). Store tests drive the store directly via `useAppStore.getState()` and call the store's synchronous `cerrarSesion()` action in `beforeEach` to reset (not the async one in `cuenta.ts`). There is no Supabase mock: tests cover only pure functions of `cuenta.ts` (`datosDeRegistro`, `nombreDeLaCuenta`), so keep Supabase-independent logic in pure, exported functions.
 
 ## Formatting
 
@@ -69,8 +70,8 @@ Prettier: single quotes, print width 100, trailing commas, `bracketSameLine: tru
 **IMPORTANT — main rule: the whole app must comply with ISO/IEC 27001:2022 (+ Amd 1:2024) and ISO/IEC 27701:2025 so the project can be certified** (decision `docs/decisiones/0010`). Ley 25.326 (Argentine personal data law) is the legal floor. These standards certify the organization, not the app; for the code it means following the Annex A controls (implemented per ISO/IEC 27002) and the 27701 privacy controls.
 
 - Check every change against the controls it touches, especially: secure development, environment separation, change management and test data (8.25–8.33), cryptography (8.24), access control and authentication (5.15–5.18, 8.2–8.5), backups (8.13), logging and monitoring (8.15, 8.16), technical vulnerabilities (8.8), suppliers and cloud (5.19–5.23), incidents (5.24–5.28) and privacy/PII (5.34).
-- Never weaken a control already in place (encrypted storage, RLS, `PerfilPublico`, dependency overrides). If a change can't meet a control, say so to the user and record the gap as pending in `docs/roadmap.md`.
-- Background (which standards certify, costs, Ley 25.326 duties, the priority list): `docs/informe-normas-iso.md`. The certification track and its pending items live in `docs/roadmap.md`.
+- Never weaken a control already in place (encrypted storage, RLS, `PerfilPublico`, dependency overrides). If a change can't meet a control, say so to the user and record the gap as a new pending roadmap note (see the roadmap bullet under Documentation).
+- Background (which standards certify, costs, Ley 25.326 duties, the priority list): `docs/informe-normas-iso.md`. The certification track and its pending items live in the roadmap (`docs/roadmap.md` and `docs/roadmap/`).
 
 ## Documentation (`docs/`)
 
@@ -79,6 +80,9 @@ Prettier: single quotes, print width 100, trailing commas, `bracketSameLine: tru
 **IMPORTANT — the user requires that EVERYTHING done in the project is documented in `docs/`, with nothing missing.** That means every change, not only app code: config files, dependencies, CI, tooling, editor settings, agent files (`CLAUDE.md`, `AGENTS.md`, `.claude/`) and the docs themselves. Documentation goes in the same change, never "later". Before every commit, walk `git status` / `git diff` file by file and confirm each changed file is covered by the changelog entry and by the doc it belongs to; if something isn't, document it before committing.
 
 - Add an entry at the top of `docs/registro-de-cambios.md` for each delivered change, listing every change it contains (including tooling and agent-file changes).
-- Update the doc a change makes stale (`producto.md`, `arquitectura.md`, `modelo-de-datos.md`, `validaciones.md`, `cuentas-y-login.md`, `roadmap.md`). Environment/tooling changes (Node/npm versions, dependencies, env vars, CI, tests setup, config files, VS Code, agent files) go in `desarrollo.md`.
+- Update the doc a change makes stale (`producto.md`, `arquitectura.md`, `modelo-de-datos.md`, `validaciones.md`, `cuentas-y-login.md`, `roadmap.md` and its notes in `roadmap/`). Environment/tooling changes (Node/npm versions, dependencies, env vars, CI, tests setup, config files, VS Code, agent files) go in `desarrollo.md`.
 - Record significant technical decisions as a new numbered file in `docs/decisiones/` (copy `0000-plantilla.md`, add it to `docs/decisiones/README.md`). Date and status live in YAML frontmatter (`tipo: decision`, `estado`, `fecha`), which `docs/decisiones/decisiones.base` (Obsidian Bases) reads. Never delete a decision; set `estado: Reemplazada por 00XX`.
+- The roadmap is one note per item in `docs/roadmap/` (stages and ISO items), with YAML frontmatter `tipo: roadmap`, `grupo` (`Etapas`, `Ley y tiendas`, `Seguridad técnica` or `SGSI y certificación`), `estado` (`Hecho`, `En curso` or `Pendiente`) and `orden` (position within its group), read by `docs/roadmap/roadmap.base`. `docs/roadmap.md` is the index for GitHub, listing every note with its state: when an item changes state, update both its `estado` and its line in `roadmap.md`; a new item is a new note added to that index.
 - `docs/` is also read as an Obsidian vault: use relative Markdown links (`[texto](archivo.md)`), never `[[wikilinks]]`, embeds or other Obsidian-only syntax, so it still renders on GitHub.
+- If the `obsidian` CLI is on PATH and Obsidian is open, use it to check docs as Obsidian sees them: `obsidian base:query path=<file>.base format=md`, `obsidian unresolved verbose` (broken links with their source notes), `obsidian properties path=<note>.md`. Paths are relative to the vault; without `vault=<name>` it uses the most recently focused vault. It only sees the checkout Obsidian has open: a worktree under `.claude/` is invisible to it (Obsidian ignores dot-folders), so it can't verify unmerged changes there.
+- `npm run docs:check` (`scripts/verificar-docs.ts`, also in CI) enforces these rules: relative links and GitHub-style anchors resolve; no `[[…]]`, `![[…]]`, `==…==` or `%%…%%` outside code; frontmatter is flat `key: value`; decisions have a valid `estado` and `fecha` and are linked from `decisiones/README.md`; notes with `tipo: roadmap` (if any) live in `roadmap/` with valid `grupo`/`estado`/`orden` and appear exactly once in `roadmap.md` with the same state. If you add a property value or a note type, update the lists at the top of that script and its tests.

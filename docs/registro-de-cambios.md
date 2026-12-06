@@ -16,6 +16,80 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
 - **Cómo se probó:** se dibujaron con Mermaid 10 y 11. Ninguno dio error, y no hay etiquetas encimadas entre sí ni sobre las cajas. También se comprobó que el texto del documento es idéntico al que se probó.
 - **Documentos:** actualizado [README.md](README.md): el índice dice que `modelo-de-datos.md` tiene los diagramas.
 
+## 2026-12-06 — Revisión automática de la documentación
+
+- **`scripts/verificar-docs.ts`, nuevo**, se corre con `npm run docs:check`. Revisa `docs/` y avisa con archivo y renglón:
+  - enlaces relativos rotos y anclas que no coinciden con ningún título (con el formato de GitHub);
+  - sintaxis que solo entiende Obsidian fuera del código: `[[…]]`, `![[…]]`, `==…==` y `%%…%%`;
+  - frontmatter que no es `clave: valor`, y tipos de nota desconocidos;
+  - decisiones con `estado` o `fecha` inválidos, con el número repetido o que no figuran en `decisiones/README.md`;
+  - notas del roadmap (`tipo: roadmap`) fuera de `roadmap/`, con propiedades inválidas, con el `orden` repetido o cuyo estado no coincide con el de `roadmap.md`. Se activa sola cuando existan esas notas.
+- **Pruebas:** 18 nuevas, en `scripts/__tests__/verificar-docs.test.ts`. Usan documentos armados en memoria y cubren cada regla, en el caso bueno y en los que tienen que fallar.
+- **Revisión automática (CI):** `.github/workflows/ci.yml` suma el paso `npm run docs:check`, dentro del mismo job *Lint, tipos y pruebas*. Ese job es el que exige la protección de `main`, así que el chequeo pasa a ser obligatorio sin tocar la protección.
+- **`package.json`:**
+  - script nuevo `docs:check`;
+  - `npm run format` también formatea `scripts/`.
+- **[README.md](README.md):** *Cómo mantener esta carpeta* suma el chequeo.
+- **Se apoya en la entrega de la CLI de Obsidian.** Esa entrega corrige el único problema que encontró el chequeo en `docs/`: el **Usar `[[Wikilinks]]`** de `README.md`.
+- **`CLAUDE.md`:**
+  - suma el comando y lo pide cuando cambia `docs/`;
+  - aclara que el job del CI no se renombra;
+  - explica qué reglas impone el chequeo;
+  - indica que las pruebas importan desde `@jest/globals`.
+- **Cómo se probó:**
+  - lint, typecheck, las 120 pruebas, Prettier y `npm run docs:check`, sin problemas;
+  - el chequeo, sobre las ramas de las entregas del diagrama de sesión y del roadmap en notas: solo marca ese `[[Wikilinks]]` viejo. Las 22 notas del roadmap coinciden con su índice, y las anclas con tilde (`#navegación`, `#qué-pasa-al-entrar`) se resuelven;
+  - en una copia del roadmap en notas, con un estado cambiado, un `orden` repetido y un enlace mal escrito a propósito, detectó los cuatro problemas y terminó con error.
+- **Documentos:** actualizado [desarrollo.md](desarrollo.md): pasos del CI, pruebas, configuración y qué revisa el chequeo, en *Documentación*.
+
+## 2026-12-06 — CLI de Obsidian para consultar la documentación
+
+- **[README.md](README.md), sección *Leerla en Obsidian*:** explica cómo activar la CLI de Obsidian (*Configuración → General → Avanzado → Interfaz de línea de comandos*). Suma tres comandos para revisar la documentación: la tabla de una base, los enlaces rotos y las propiedades de una nota. También aclara el límite: la CLI solo ve la bóveda que Obsidian tiene abierta, no los worktrees de `.claude/`.
+- **Enlace roto corregido:** en la misma sección, **Usar `[[Wikilinks]]`**, el nombre de la opción de Obsidian, pasa a ir entre comillas invertidas. Obsidian lo tomaba como enlace interno a una nota "Wikilinks" que no existe. Lo encontró `obsidian unresolved` y era el único enlace roto de `docs/`.
+- **`CLAUDE.md`:** si la CLI está disponible, usarla para revisar la documentación como la ve Obsidian. Incluye el mismo límite de los worktrees.
+- **Cómo se probó** (con Obsidian 1.15.1):
+  - `obsidian version`, `bases`, `base:query` sobre `decisiones.base` (las dos vistas), `unresolved`, `properties` y `search`;
+  - el comando anda en PowerShell y en Git Bash.
+- **Documentos:** actualizado [desarrollo.md](desarrollo.md), en la sección *Documentación*.
+
+## 2026-12-06 — El roadmap, una nota por punto y tabla en Obsidian
+
+- **Carpeta nueva `docs/roadmap/` con 22 notas**, una por punto: las 6 etapas y los 16 puntos del camino hacia la certificación ISO.
+  - Cada nota lleva las propiedades `tipo: roadmap`, `grupo`, `estado` y `orden`:
+    - `grupo` puede ser `Etapas`, `Ley y tiendas`, `Seguridad técnica` o `SGSI y certificación`;
+    - `estado` puede ser `Hecho`, `En curso` o `Pendiente`;
+    - `orden` es la posición dentro del grupo.
+  - El texto de cada nota es el que ya estaba en `roadmap.md`. Los puntos con varias partes quedan en una lista.
+  - Los tres puntos ISO ya hechos pasan al grupo *Seguridad técnica*.
+- **Nuevo [roadmap/roadmap.base](roadmap/roadmap.base)** (Obsidian Bases) con tres vistas: *Por grupo*, *Pendiente* y *Por estado*.
+- **[roadmap.md](roadmap.md) pasa a ser el índice para GitHub:**
+  - las etapas, en una tabla con enlace y estado;
+  - los puntos ISO, en listas con casilla agrupadas como en la base;
+  - arriba, cómo se mantiene: si un punto cambia de estado, se actualizan la nota y su renglón; un punto nuevo es una nota nueva.
+- **`CLAUDE.md`:**
+  - explica cómo se llevan las notas del roadmap y qué propiedades usan;
+  - lo que un cambio no pueda cumplir de las normas ISO se anota como nota pendiente;
+  - la lista de documentos a mantener al día suma `roadmap/`.
+- **Cómo se probó:** un script revisó lo siguiente, sin problemas:
+  - el YAML de la base y de las 22 notas;
+  - que los valores de `grupo` y `estado` sean los permitidos y que no se repita un `orden` dentro de un grupo;
+  - que cada nota aparezca una sola vez en `roadmap.md`, con el mismo estado;
+  - los enlaces y las anclas.
+
+  La base no se abrió en Obsidian. Usa la misma estructura que [decisiones.base](decisiones/decisiones.base).
+- **Documentos:** actualizados [README.md](README.md) (índice, *Cómo mantener esta carpeta* y *Leerla en Obsidian*) y [desarrollo.md](desarrollo.md) (fila de `CLAUDE.md`).
+
+## 2026-12-06 — Diagrama de los estados de la sesión
+
+- En [arquitectura.md](arquitectura.md#navegación), el esquema de texto de *Navegación* pasa a ser un diagrama `mermaid`. Muestra:
+  - los estados de `useSesion` (`src/lib/sesion.ts`);
+  - las dos preguntas de `procesar()`: primero la sesión y el enlace de recuperación, después el perfil;
+  - los botones que cierran la sesión.
+- Se suma una tabla con lo que se ve en cada estado. El esquema anterior solo mostraba `(auth)` y `(app)`. Ahora aparecen también *Completá tu perfil*, *Elegí una contraseña nueva* y *No pudimos entrar*.
+- [cuentas-y-login.md](cuentas-y-login.md#qué-pasa-al-entrar) enlaza al diagrama.
+- El código no cambia.
+- **Cómo se probó:** el diagrama se dibujó con mermaid 10 y 11, sin errores ni etiquetas encimadas.
+
 ## 2026-12-06 — Las ramas se borran al mergear el PR
 
 - **Regla nueva:** cada vez que se mergea un PR, se borra su rama.
