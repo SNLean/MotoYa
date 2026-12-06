@@ -14,6 +14,7 @@ MotoYa es una app comunitaria para Android, iOS y web, para quienes andan en mot
 | **Inicio** | Muro estilo red social: publicar, me gusta, comentarios y compartir (repost). |
 | **Perfiles** | Ver el perfil de cualquier persona, sus publicaciones y su moto. Agregar amigos o mandarle un mensaje. |
 | **Market** | Compra y venta entre personas: búsqueda, categorías, detalle del artículo, publicar un artículo y contactar al vendedor por chat. |
+| **Mapa** | El círculo del medio de la barra. Tu ubicación en Google Maps, una o varias paradas en orden (mantené apretado el mapa o buscá una dirección; la última es el destino) y la ruta en moto entre ellas, con distancia y tiempo. Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md). |
 | **Viajes y envíos** | Pedir un viaje o mandar un paquete ofreciendo un precio. Quien tiene moto puede aceptar pedidos de otros. |
 | **Chats** | Chats directos, grupos (crear grupo con amigos) y solicitudes de amistad. |
 | **Mi perfil** | Datos privados, editar o sumar la moto, mis publicaciones y cerrar sesión. |
@@ -23,3 +24,5 @@ La app usa modo claro u oscuro según la configuración del teléfono.
 ## Privacidad
 
 El DNI, el teléfono, el mail y la patente de la moto se piden en el registro pero **nunca se muestran a otras personas**. De la moto, el resto de la comunidad ve solo marca, modelo y año. El detalle está en [modelo-de-datos.md](modelo-de-datos.md#privacidad).
+
+La ubicación se usa solo con la app abierta y en la pestaña Mapa, y no se guarda ni se comparte con otras personas. Para trazar una ruta pasa por Google. Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md#privacidad).

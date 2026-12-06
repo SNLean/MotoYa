@@ -1,0 +1,209 @@
+import type { LocationPermissionResponse } from 'expo-location';
+import { useRef, useState } from 'react';
+import { Linking, Platform, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
+
+import { BuscadorDeDirecciones } from '@/components/mapa/buscador-de-direcciones';
+import { MapaDeParadas } from '@/components/mapa/mapa-de-paradas';
+import { PanelDeParadas } from '@/components/mapa/panel-de-paradas';
+import { ThemedText } from '@/components/themed-text';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { APARECE, DESAPARECE } from '@/constants/movimiento';
+import { Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { useUbicacion } from '@/hooks/use-ubicacion';
+import { nombrarPunto } from '@/lib/direcciones';
+import { nuevoId } from '@/lib/ids';
+import {
+  agregarParada,
+  MAX_PARADAS,
+  moverParada,
+  nombreDeCoordenada,
+  quitarParada,
+  tramosDeLaRuta,
+  type Coordenada,
+  type Parada,
+} from '@/lib/paradas';
+import { ErrorDeRuta, pedirRuta, type Ruta } from '@/lib/ruta';
+
+/**
+ * Pestaña Mapa: tu ubicación, las paradas en orden (la última es el destino) y
+ * la ruta en moto entre ellas. Todo vive en memoria mientras la app está abierta:
+ * nada se guarda en el teléfono ni en Supabase (decisión docs/decisiones/0013).
+ */
+export default function MapaScreen() {
+  const { permiso, pedirPermiso, ubicacion } = useUbicacion();
+  const [paradas, setParadas] = useState<Parada[]>([]);
+  const [ruta, setRuta] = useState<Ruta | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [cargando, setCargando] = useState(false);
+  const [margenAbajo, setMargenAbajo] = useState(0);
+  const [avisoCerrado, setAvisoCerrado] = useState(false);
+  // Sube con cada cambio de paradas: una ruta que llega tarde, de paradas viejas, se descarta.
+  const version = useRef(0);
+
+  const cambiarParadas = (cambio: (actuales: Parada[]) => Parada[]) => {
+    version.current += 1;
+    setParadas(cambio);
+    setRuta(null);
+    setError(null);
+  };
+
+  const sumarParada = (nombre: string, coordenada: Coordenada) => {
+    if (paradas.length >= MAX_PARADAS) {
+      setError(`Ya tenés ${MAX_PARADAS} paradas. Quitá alguna para sumar otra.`);
+      return null;
+    }
+    const id = nuevoId('parada');
+    cambiarParadas((actuales) => agregarParada(actuales, { id, nombre, coordenada }));
+    return id;
+  };
+
+  // El punto aparece enseguida con sus coordenadas y después toma el nombre de la calle.
+  const sumarPunto = async (coordenada: Coordenada) => {
+    const id = sumarParada(nombreDeCoordenada(coordenada), coordenada);
+    if (!id) return;
+    const nombre = await nombrarPunto(coordenada);
+    setParadas((actuales) => actuales.map((p) => (p.id === id ? { ...p, nombre } : p)));
+  };
+
+  const tramos = tramosDeLaRuta(ubicacion, paradas);
+
+  const trazar = async () => {
+    if (!tramos) return;
+    const pedida = version.current;
+    setCargando(true);
+    setError(null);
+    try {
+      const nueva = await pedirRuta(tramos);
+      if (pedida === version.current) setRuta(nueva);
+    } catch (e) {
+      if (pedida === version.current) {
+        setError(e instanceof ErrorDeRuta ? e.message : new ErrorDeRuta('red').message);
+      }
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  const mostrarAviso = permiso !== null && !permiso.granted && !avisoCerrado;
+
+  return (
+    <View style={styles.pantalla}>
+      <MapaDeParadas
+        ubicacion={ubicacion}
+        paradas={paradas}
+        ruta={ruta?.puntos ?? null}
+        onElegirPunto={sumarPunto}
+        margenAbajo={margenAbajo}
+      />
+      <View style={styles.arriba} pointerEvents="box-none">
+        {Platform.OS === 'web' ? null : <BuscadorDeDirecciones onEncontrada={sumarParada} />}
+        {mostrarAviso ? (
+          <AvisoDeUbicacion
+            permiso={permiso}
+            onPedir={pedirPermiso}
+            onCerrar={() => setAvisoCerrado(true)}
+          />
+        ) : null}
+      </View>
+      <PanelDeParadas
+        paradas={paradas}
+        ruta={ruta}
+        error={error}
+        cargando={cargando}
+        puedeTrazar={tramos !== null}
+        onTrazar={trazar}
+        onMover={(id, direccion) => cambiarParadas((ps) => moverParada(ps, id, direccion))}
+        onQuitar={(id) => cambiarParadas((ps) => quitarParada(ps, id))}
+        onBorrarTodo={() => cambiarParadas(() => [])}
+        onLayout={(e) => setMargenAbajo(e.nativeEvent.layout.height + Spacing.three)}
+      />
+    </View>
+  );
+}
+
+/** Pide la ubicación con el motivo a la vista, antes del cartel del sistema. */
+function AvisoDeUbicacion({
+  permiso,
+  onPedir,
+  onCerrar,
+}: {
+  permiso: LocationPermissionResponse;
+  onPedir: () => void;
+  onCerrar: () => void;
+}) {
+  const c = useTheme();
+  const bloqueado = !permiso.canAskAgain;
+  const texto = !bloqueado
+    ? 'Solo con la app abierta, para mostrarte en el mapa y arrancar la ruta desde donde estás. No la guardamos.'
+    : Platform.OS === 'web'
+      ? 'Permití la ubicación en el navegador para verte en el mapa.'
+      : 'Permití la ubicación en los ajustes del teléfono para verte en el mapa.';
+
+  return (
+    <Animated.View
+      entering={APARECE}
+      exiting={DESAPARECE}
+      style={[styles.aviso, { backgroundColor: c.card, borderColor: c.border }]}>
+      <View style={styles.filaAviso}>
+        <View style={[styles.iconoAviso, { backgroundColor: c.primarySoft }]}>
+          <Icon nombre="miUbicacion" color={c.onPrimarySoft} size={20} />
+        </View>
+        <View style={styles.textoAviso}>
+          <ThemedText type="smallBold">Usá tu ubicación</ThemedText>
+          <ThemedText type="caption" themeColor="textSecondary">
+            {texto}
+          </ThemedText>
+        </View>
+      </View>
+      <View style={styles.botonesAviso}>
+        {!bloqueado ? (
+          <Button titulo="Usar mi ubicación" compacto onPress={onPedir} />
+        ) : Platform.OS === 'web' ? null : (
+          <Button titulo="Abrir ajustes" compacto onPress={() => Linking.openSettings()} />
+        )}
+        <Button titulo="Ahora no" variante="texto" compacto onPress={onCerrar} />
+      </View>
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  pantalla: {
+    flex: 1,
+  },
+  arriba: {
+    position: 'absolute',
+    top: Spacing.three,
+    left: Spacing.three,
+    right: Spacing.three,
+    gap: Spacing.two,
+  },
+  aviso: {
+    borderWidth: 1,
+    borderRadius: Radius.medium,
+    padding: Spacing.three,
+    gap: Spacing.two,
+  },
+  filaAviso: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  iconoAviso: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textoAviso: {
+    flex: 1,
+    gap: Spacing.half,
+  },
+  botonesAviso: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+});

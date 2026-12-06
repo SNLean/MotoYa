@@ -158,6 +158,9 @@ Todas viven en `src/components/ui/` y leen colores y letra del tema.
 - **Tarjeta:** `card`, borde `border`, puntas de 12, sin sombra.
 - **Estado vacío:** ícono en un círculo `primarySoft`, título en `subtitle`, una frase que invita a hacer algo y, si hay, el botón para hacerlo.
 - **Barra de pestañas:** fondo `card` con borde arriba y 64 px de alto (más que la de serie, para que entre la píldora). La pestaña activa lleva el ícono sobre una píldora lima (50 × 30) y la etiqueta en `text`; las otras van en `textSecondary`. El número de solicitudes va en un círculo verde con `onPrimary`.
+- **Botón del mapa** (`src/components/boton-mapa.tsx`): la pestaña del medio de la barra es un círculo de 56 px con un aro de 4 px del color de la barra (`card`), 64 px en total, que sobresale 20 px por encima del borde. El aro lo despega de la barra sin sombra, como al botón flotante. Va en verde `primary` con el ícono del mapa en `onPrimary` y, cuando estás en el mapa, en lima `accent` con `onAccent`, como la píldora de las otras pestañas. No lleva etiqueta: el lector de pantalla lo lee «Mapa». Se achica al tocarlo, como los botones.
+- **Número de parada:** círculo de 30 px con el número en Bold 14 y un borde de 2 px en `text`, para que se vea sobre cualquier mapa. Las paradas van en `primary` con `onPrimary` y el destino, que es lo que importa, en lima `accent` con `onAccent`. En la lista del panel es de 26 px y con borde de 1 px.
+- **Mapa:** la ruta es una línea `primary` de 4 px; mientras no hay ruta por las calles, las paradas se unen con la misma línea punteada. Encima del mapa, las tarjetas (buscador, aviso de ubicación y panel de paradas) son tarjetas comunes, a 16 px de los bordes. En la web tu ubicación es un punto `primary` con borde `card`; en el teléfono, el punto del sistema.
 - **Botón flotante** («Vender» en el Market): píldora verde con un borde de 3 px del color del fondo, que lo despega de las tarjetas de abajo sin usar sombra.
 - **Encabezados:** fondo `card`, título en Condensed ExtraBold, sin línea de sombra. El muro muestra el logotipo en lugar del título.
 
@@ -171,6 +174,7 @@ Todas viven en `src/components/ui/` y leen colores y letra del tema.
 - **Lo que aparece por una respuesta** (los datos de la moto al elegir «Sí, tengo moto»): entra subiendo un poco y apareciendo en 220 ms, y se va desvaneciéndose en 150 ms. Si la pantalla se abre con la respuesta ya elegida, está desde el principio, sin animarse.
 - **Errores:** el mensaje debajo de un campo o de una pregunta aparece con un fundido de 150 ms. El borde rojo y el foco cambian al instante: el foco se mueve con el teclado.
 - **Sugerencias:** cambian sin animarse mientras escribís.
+- **Mapa:** cada parada nueva entra en la lista como lo que aparece por una respuesta (220 ms) y se va igual (150 ms); el aviso de ubicación también. La primera vez que se sabe dónde estás, el mapa va hasta ahí en 250 ms; cuando llega la ruta, se acomoda para mostrarla entera con el movimiento del propio mapa. Si el teléfono pide reducir movimiento, las dos cosas pasan de golpe.
 - **Vibración:** un toque suave al marcar un «me gusta» y uno de éxito al aceptar un pedido. En la web no vibra.
 - **Reducir movimiento:** si el teléfono lo pide, no hay animaciones; la vibración sigue. Las entradas y salidas lo respetan solas (Reanimated las saltea); las transiciones de estilo (borde y punto de las opciones, barra de los pasos) lo preguntan con `useReducedMotion()`.
 - No se anima lo que pasa muy seguido (escribir, cambiar de pestaña) ni lo que se hace con el teclado.
@@ -191,6 +195,8 @@ Voseo de barrio, frases cortas y verbos claros. Se habla como un par, no como un
 | Botón para publicar en el muro y en el Market | Publicar | Subilo |
 | Muro vacío | Todavía no hay publicaciones. ¡Escribí la primera! | **Está tranqui el muro.** Contá por dónde anduviste y arrancá la ronda. |
 | Aceptar un pedido de viaje | Aceptar | Te llevo |
+| Mapa sin paradas | Agregá un destino | **¿A dónde vas?** Mantené apretado el mapa o buscá una dirección para sumar una parada. La última es el destino. |
+| Pedir la ubicación | Permitir acceso a la ubicación | **Usá tu ubicación.** Solo con la app abierta, para mostrarte en el mapa y arrancar la ruta desde donde estás. No la guardamos. |
 | Aceptar un pedido de paquete | Aceptar | Lo llevo |
 | Bienvenida, qué se puede hacer | Comunidad, Marketplace… (título y texto) | Una frase por sección, con verbo: «Comprá y vendé motos, repuestos y equipo entre pares.» |
 

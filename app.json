@@ -8,9 +8,11 @@
     "scheme": "motoya",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.motoya.app",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.motoya.app",
       "adaptiveIcon": {
         "backgroundColor": "#0F6B45",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -36,6 +38,15 @@
         "expo-secure-store",
         {
           "faceIDPermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "MotoYa usa tu ubicación mientras tenés la app abierta, para mostrarte en el mapa y arrancar tus rutas desde donde estás.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
         }
       ]
     ],

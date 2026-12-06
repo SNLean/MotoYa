@@ -7,11 +7,12 @@
 - **Zustand** para el estado, guardado en el teléfono con **AsyncStorage**, salvo el perfil propio, que va a **expo-secure-store**. La sesión de Supabase se guarda cifrada con **expo-crypto**, que también da el SHA-256 y los números aleatorios del PKCE en el teléfono ([decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md)).
 - **Supabase** (`@supabase/supabase-js`) para las cuentas: registro, ingreso con mail o Google y el perfil. Ver [cuentas-y-login.md](cuentas-y-login.md).
 - **expo-symbols** para los íconos (SF Symbols en iOS, Material Symbols en Android y web).
+- **Google Maps** para la pestaña Mapa: **react-native-maps** en el teléfono y **@vis.gl/react-google-maps** en la web. **expo-location** da la ubicación y el buscador de direcciones del sistema, y la ruta en moto la pide una **función de Supabase** (`calcular-ruta`) a la Routes API. Google Maps en el iPhone necesita un *development build* (**expo-dev-client** y EAS). Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md) y la [decisión 0013](decisiones/0013-mapa-con-google-maps.md).
 - **expo-font** para la letra (Archivo, con los archivos en `assets/fonts/`), **Reanimated** para el movimiento y **expo-haptics** para la vibración.
 - Pruebas con **Jest** (`jest-expo`), estilo con **ESLint** y **Prettier**.
 - Experimentos activados en `app.json`: rutas tipadas (`typedRoutes`) y React Compiler.
 
-Las carpetas `ios/` y `android/` no se escriben a mano: Expo las genera. Lo nativo se configura en `app.json`.
+Las carpetas `ios/` y `android/` no se escriben a mano: Expo las genera. Lo nativo se configura en `app.json`; `app.config.ts` le suma lo que sale de variables de entorno (las claves de Google Maps del teléfono).
 
 ## Estructura de carpetas
 
@@ -22,7 +23,7 @@ src/
     completar-perfil      Datos que faltan después de entrar con Google
     nueva-contrasena      Elegir la contraseña nueva después del enlace de recuperación
     auth-callback         Regreso desde Google o desde un enlace del mail (confirmación o recuperación)
-    (app)/(tabs)/         Pestañas: Inicio, Market, Viajes, Chats, Perfil
+    (app)/(tabs)/         Pestañas: Inicio, Market, Mapa (en el medio), Viajes, Chats, Perfil
     (app)/usuario/[id]    Perfil de otra persona
     (app)/publicacion/[id] Publicación con comentarios
     (app)/articulo/[id]   Artículo del market
@@ -31,12 +32,14 @@ src/
   components/             Componentes de pantalla (tarjetas, formularios)
     ui/                   Piezas base: botón, campo de texto, opción, chip, avatar, íconos
     logotipo.tsx          El logotipo «motoya», escrito con la letra de la marca
+    boton-mapa.tsx        El círculo de la pestaña Mapa, en el medio de la barra
+    mapa/                 Mapa (teléfono y web), panel de paradas, buscador y número de parada
   constants/theme.ts      Colores (claro y oscuro), cortes de letra (Fuentes) y espaciados
   constants/movimiento.ts Curva y animaciones de entrada y salida
-  hooks/                  Tema, esquema de color y el achique al tocar (use-presion)
+  hooks/                  Tema, esquema de color, el achique al tocar (use-presion) y la ubicación (use-ubicacion)
   data/semilla.ts         Datos de prueba de la comunidad
   data/motos.ts           Marcas y modelos que se sugieren al cargar una moto
-  lib/                    Validaciones, formatos, sugerencias, cliente de Supabase, cuenta, sesión, almacenamiento y vibración
+  lib/                    Validaciones, formatos, sugerencias, cliente de Supabase, cuenta, sesión, almacenamiento, vibración, y paradas, direcciones y ruta del mapa
   store/app-store.ts      Estado de la app y todas las acciones
   types/models.ts         Modelo de datos (pensado para las tablas de Supabase)
 assets/
@@ -44,6 +47,9 @@ assets/
   images/, expo.icon/     Íconos y pantalla de carga, generados con `npm run iconos`
   marca/                  El ícono en SVG, para usar fuera de la app
 scripts/                  Revisión de la documentación y generador de íconos
+supabase/
+  schemas/                Tablas de Supabase (perfiles.sql)
+  functions/calcular-ruta/ Función que pide la ruta en moto a Google (Deno)
 ```
 
 ## Navegación
@@ -131,3 +137,5 @@ Cuando llegue Supabase, este store es el punto donde se reemplazan los datos loc
 - Las animaciones usan Reanimated: transiciones de estilo (`transitionProperty`, armadas con `css.create`) para lo que cambia de estado, como el borde de una opción o la barra de los pasos, y animaciones de entrada y salida (`entering`, `exiting`) para lo que aparece o se va, como cada paso del registro o los datos de la moto. Las de entrada y salida y la curva están en `src/constants/movimiento.ts`.
 - «¿Tenés moto?» es una sola pieza (`src/components/pregunta-moto.tsx`) que usan el registro, `completar-perfil` y `editar-moto`; los campos de la moto, con las sugerencias de marca y modelo, están en `src/components/moto-form.tsx`.
 - Los íconos se usan por nombre a través de `src/components/ui/icon.tsx`. Para un ícono nuevo se agrega el par iOS/Android a ese mapa.
+- La barra de pestañas usa su botón de serie, salvo la pestaña Mapa: su `tabBarButton` es `BotonMapa` (`src/components/boton-mapa.tsx`), el círculo que sobresale en el medio.
+- Lo que es distinto en la web va en un archivo con `.web.tsx` al lado del del teléfono, y Metro elige el que corresponde: así `src/components/mapa/mapa-de-paradas.tsx` usa `react-native-maps` y `mapa-de-paradas.web.tsx`, el mapa de Google para la web.

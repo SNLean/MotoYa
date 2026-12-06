@@ -11,7 +11,7 @@ Cuando un punto cambia de estado, hay que actualizar el `estado` de su nota y su
 | [0. Base + pantallas](roadmap/etapa-0-base-y-pantallas.md) | ✅ Hecho |
 | [1. Supabase](roadmap/etapa-1-supabase.md) | 🚧 En curso |
 | [2. Fotos](roadmap/etapa-2-fotos.md) | Pendiente |
-| [3. Mapa y ubicación](roadmap/etapa-3-mapa-y-ubicacion.md) | Pendiente |
+| [3. Mapa y ubicación](roadmap/etapa-3-mapa-y-ubicacion.md) | 🚧 En curso |
 | [4. Notificaciones push](roadmap/etapa-4-notificaciones-push.md) | Pendiente |
 | [5. Tiendas](roadmap/etapa-5-tiendas.md) | Pendiente |
 
@@ -38,6 +38,7 @@ Es la regla principal del proyecto: toda la app tiene que cumplir ISO/IEC 27001 
 - [ ] [Plan Pro, entornos separados y backups](roadmap/plan-pro-entornos-y-backups.md)
 - [ ] [Procedimiento de incidentes](roadmap/procedimiento-de-incidentes.md)
 - [x] [PKCE con S256 en el teléfono](roadmap/pkce-s256.md)
+- [ ] [Claves de Google Maps limitadas y con cuota](roadmap/claves-de-google-maps.md)
 
 **SGSI y certificación** (sistema de gestión)
 

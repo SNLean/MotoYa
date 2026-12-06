@@ -2,6 +2,45 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-06 — Pestaña Mapa: Google Maps, varias paradas y ruta en moto
+
+La barra de pestañas suma **Mapa** en el medio, con un círculo más grande que sobresale. Muestra tu ubicación en Google Maps, deja elegir una o varias paradas en orden (la última es el destino) y traza la ruta en moto entre ellas. Es el primer paso de la [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md). Cómo funciona y cómo se configura: [mapa-y-ubicacion.md](mapa-y-ubicacion.md). Por qué así: [decisión 0013](decisiones/0013-mapa-con-google-maps.md).
+
+- **Barra de pestañas** (`src/app/(app)/(tabs)/_layout.tsx`): pestaña `mapa` entre Market y Viajes, con su propio botón, `BotonMapa` (`src/components/boton-mapa.tsx`, nuevo): círculo de 56 px con un aro de 4 px del color de la barra, verde y lima cuando estás en el mapa, que se achica al tocarlo.
+- **Pantalla** (`src/app/(app)/(tabs)/mapa.tsx`, nueva) y sus piezas en `src/components/mapa/` (nuevas):
+  - `mapa-de-paradas.tsx`: el mapa del teléfono con `react-native-maps`. Google Maps, salvo en el iPhone con Expo Go, que no lo trae y usa Apple Maps. Se suma una parada manteniendo apretado el mapa.
+  - `mapa-de-paradas.web.tsx`: el mapa de la web con `@vis.gl/react-google-maps`. Se suma una parada con un clic. Sin clave de la web muestra el aviso «Falta el mapa de la web».
+  - `panel-de-paradas.tsx`: la tarjeta de abajo, con las paradas en orden (subir, bajar, quitar y *Borrar todo*), *Trazar ruta*, la distancia y el tiempo, y el aviso de que la ruta para moto de Google está en prueba.
+  - `buscador-de-direcciones.tsx`: buscar una dirección con el buscador del sistema, solo en el teléfono.
+  - `numero-de-parada.tsx` y `comun.ts`: el círculo con el número y lo que comparten los dos mapas.
+- **Ubicación** (`src/hooks/use-ubicacion.ts`, nuevo): permiso «mientras usás la app» y seguimiento solo con la pestaña a la vista. Antes del cartel del sistema, la pantalla muestra **Usá tu ubicación** con para qué se usa y que no se guarda.
+- **Lógica sin pantalla** (nueva, con pruebas):
+  - `src/lib/paradas.ts`: sumar (hasta 10), quitar y mover paradas, y armar los tramos de la ruta.
+  - `src/lib/direcciones.ts`: buscar una dirección (en la Argentina si no se dice el país) y nombrar un punto («Av. Colón 1234, Córdoba»).
+  - `src/lib/ruta.ts`: pide la ruta a la función de Supabase y traduce sus errores. Distingue «no hay camino» de «la función no está publicada o no tiene la clave» por el código que manda la función.
+  - `src/lib/formato.ts`: `formatearDistancia` («850 m», «12,3 km») y `formatearDuracion` («25 min», «1 h 20 min»).
+- **Función de Supabase `calcular-ruta`** (`supabase/functions/calcular-ruta/`, nueva): solo atiende a quien tiene sesión, le pide a la Routes API de Google la ruta en moto (`TWO_WHEELER`) con la clave del secreto `GOOGLE_MAPS_SERVER_API_KEY` y devuelve el camino, la distancia y el tiempo. `ruta.ts` revisa el pedido y arma y lee lo de Google; `index.ts` corre en Deno. Falta publicarla.
+- **Íconos** (`src/components/ui/icon.tsx`): `mapa`, `ruta`, `miUbicacion`, `subir` y `bajar`.
+- **Dependencias** (con `npx expo install`, `package-lock.json` con npm 11): `react-native-maps` 1.29.11, `@vis.gl/react-google-maps` ^1.10.2, `expo-location` ~58.0.24 y `expo-dev-client` ~58.0.22. Con `expo-dev-client`, `npx expo start` abre el development build: para Expo Go hay que sumar `--go`.
+- **Configuración:**
+  - `app.json`: identificador `com.motoya.app` en iOS (`bundleIdentifier`) y Android (`package`), y el complemento de `expo-location` con el texto del permiso, sin «siempre» ni movimiento.
+  - `app.config.ts`, nuevo: suma el complemento de `react-native-maps` con las claves del teléfono, que salen de variables de entorno, y corta un build de EAS si falta la de su plataforma.
+  - `eas.json`, nuevo: perfil `development` para el development build.
+  - `.env.example`: `EXPO_PUBLIC_GOOGLE_MAPS_WEB_API_KEY`, `EXPO_PUBLIC_GOOGLE_MAPS_WEB_MAP_ID`, `GOOGLE_MAPS_IOS_API_KEY` y `GOOGLE_MAPS_ANDROID_API_KEY`, vacías.
+  - `tsconfig.json` y `eslint.config.js`: dejan afuera los `index.ts` de `supabase/functions/`, que corren en Deno.
+- **Privacidad** (Ley 25.326, ISO/IEC 27701 y control 5.34): la ubicación, las paradas y la ruta viven solo en memoria, no van al teléfono ni a la base de Supabase. Al trazar la ruta pasan por Google, a través de la función, que no guarda nada y solo registra el código de error de Google. La clave de la ruta queda en el servidor (controles 8.24 y 5.23). La política de privacidad tiene que contarlo ([nota del roadmap](roadmap/politica-de-privacidad-y-consentimiento.md)).
+- **Pruebas:** `src/lib/__tests__/paradas.test.ts`, `direcciones.test.ts` y `ruta.test.ts`, nuevas; `formato.test.ts` suma distancia y duración; y `supabase/functions/calcular-ruta/__tests__/ruta.test.ts`, nueva. En total, 13 archivos y 175 pruebas.
+- **Comprobado** en la web, en modo de prueba y sin clave de Google, en oscuro y en claro y a 1024 px de ancho: el círculo del medio sobresale, pasa a lima al entrar, el aviso de ubicación y el del mapa de la web, el panel vacío y la consola sin errores. El paquete de iOS se arma (`npx expo export --platform ios`). **Sin comprobar:** el mapa de Google en la web (falta la clave), la ruta por las calles (falta publicar la función y su secreto), el development build y el iPhone, incluido si la parte del círculo que sobresale de la barra responde al toque.
+- **Documentación:**
+  - [mapa-y-ubicacion.md](mapa-y-ubicacion.md), nueva: cómo funciona, piezas, privacidad y los pasos para las claves de Google, la función de Supabase y el development build. Sumada al [índice](README.md).
+  - [Decisión 0013](decisiones/0013-mapa-con-google-maps.md), nueva, y su renglón en [decisiones/README.md](decisiones/README.md).
+  - [producto.md](producto.md): la sección Mapa y la ubicación en Privacidad. [modelo-de-datos.md](modelo-de-datos.md#privacidad): las paradas no se guardan.
+  - [arquitectura.md](arquitectura.md): tecnología, carpetas, `app.config.ts`, el botón de la barra y los archivos `.web.tsx`.
+  - [desarrollo.md](desarrollo.md): las dependencias nuevas, las variables, la sección [Expo Go o development build](desarrollo.md#expo-go-o-development-build), las pruebas de `supabase/functions`, y `app.json`, `app.config.ts`, `eas.json`, `tsconfig.json` y `eslint.config.js` en la tabla de configuración.
+  - [identidad-visual.md](identidad-visual.md): piezas nuevas (botón del mapa, número de parada y mapa), su movimiento y dos textos nuevos en el tono.
+  - Roadmap: la [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md) pasa a **En curso**; nota nueva [Claves de Google Maps limitadas y con cuota](roadmap/claves-de-google-maps.md) (Pendiente); la de [política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md) suma la ubicación. Actualizado [roadmap.md](roadmap.md).
+  - `CLAUDE.md`: la pestaña Mapa, `app.config.ts`, `--go` para Expo Go, `com.motoya.app` y las pruebas de las funciones de Supabase. `README.md` de la raíz: la sección Mapa, `npm start -- --go` y la etapa 3.
+
 ## 2026-12-06 — Formularios del registro: «¿Tenés moto?» nuevo, animaciones y sugerencias de moto
 
 Los formularios del registro se veían raros, sobre todo «¿Tenés moto?», que se contestaba con dos chips chicos. Ahora la pregunta tiene dos opciones grandes, los pasos y las respuestas se animan según la [identidad visual](identidad-visual.md#movimiento), la marca y el modelo se sugieren y se completan solos, y se arreglaron defectos que se vieron al recorrer el registro en la web.

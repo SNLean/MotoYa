@@ -12,6 +12,7 @@ App comunitaria para Android e iOS, para quienes andan en moto y para quienes to
 | **Inicio** | Muro estilo red social: publicar, me gusta, comentarios y compartir (repost). |
 | **Perfiles** | Ver el perfil de cualquier persona, sus publicaciones y su moto. Agregar amigos o mandarle un mensaje. |
 | **Market** | Compra y venta entre personas: búsqueda, categorías, detalle del artículo, publicar un artículo y contactar al vendedor por chat. |
+| **Mapa** | El círculo del medio de la barra: tu ubicación en Google Maps, una o varias paradas en orden y la ruta en moto entre ellas. Configuración: [docs/mapa-y-ubicacion.md](docs/mapa-y-ubicacion.md). |
 | **Viajes y envíos** | Pedir un viaje o mandar un paquete ofreciendo un precio. Quien tiene moto puede aceptar pedidos de otros. |
 | **Chats** | Chats directos, grupos (crear grupo con amigos) y solicitudes de amistad. |
 | **Mi perfil** | Datos privados, editar o sumar la moto, mis publicaciones y cerrar sesión. |
@@ -27,10 +28,12 @@ npm install
 ```
 
 ```bash
-npm start
+npm start -- --go
 ```
 
 Escaneá el código QR que aparece en la terminal: en Android con Expo Go, en iPhone con la cámara. La computadora y el teléfono tienen que estar en la misma red wifi.
+
+Sin `--go`, el código abre el *development build* (la app armada con EAS, que trae Google Maps en el iPhone) y no Expo Go. Cómo armarlo: [docs/mapa-y-ubicacion.md](docs/mapa-y-ubicacion.md#6-development-build-google-maps-en-el-iphone).
 
 También podés verla en el navegador con `npm run web`.
 
@@ -38,7 +41,7 @@ También podés verla en el navegador con `npm run web`.
 
 | Comando | Para qué |
 | --- | --- |
-| `npm start` | Levanta el servidor de desarrollo (Expo). |
+| `npm start` | Levanta el servidor de desarrollo (Expo) para el development build; con `npm start -- --go`, para Expo Go. |
 | `npm run android` / `npm run ios` / `npm run web` | Abre la app en esa plataforma. |
 | `npm test` | Corre las pruebas automáticas (validaciones, formatos y lógica de la app). |
 | `npm run typecheck` | Revisa los tipos de TypeScript. |
@@ -58,7 +61,7 @@ También podés verla en el navegador con `npm run web`.
 src/
   app/                    Pantallas (rutas de Expo Router)
     (auth)/               Bienvenida, registro e ingreso (sin sesión)
-    (app)/(tabs)/         Pestañas: Inicio, Market, Viajes, Chats, Perfil
+    (app)/(tabs)/         Pestañas: Inicio, Market, Mapa (en el medio), Viajes, Chats, Perfil
     (app)/usuario/[id]    Perfil de otra persona
     (app)/publicacion/[id] Publicación con comentarios
     (app)/articulo/[id]   Artículo del market
@@ -86,6 +89,6 @@ src/
 
 1. **Supabase:** ✅ cuentas reales (mail y contraseña o Google, con recuperación de contraseña). Falta: base de datos para el resto de la app y chats en tiempo real.
 2. **Fotos:** perfil, publicaciones y artículos del market.
-3. **Mapa y ubicación** para viajes y envíos.
+3. **Mapa y ubicación:** ✅ pestaña Mapa con paradas y ruta en moto. Falta: usarlo en los viajes y envíos.
 4. **Notificaciones push** (mensajes, solicitudes y pedidos aceptados).
 5. **Publicación en las tiendas** con EAS Build (Google Play y App Store).
