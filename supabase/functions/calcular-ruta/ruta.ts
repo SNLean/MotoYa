@@ -1,7 +1,8 @@
 /**
  * Lo que la función `calcular-ruta` hace con los datos, sin nada de Deno, así se
- * prueba con Jest: valida lo que manda la app, arma el pedido a la Routes API de
- * Google y lee su respuesta. La app nunca ve la clave de Google.
+ * prueba con Jest: valida lo que manda la app, arma el pedido de ruta en moto a
+ * Stadia Maps (Valhalla, con datos de OpenStreetMap) y lee su respuesta. La app
+ * nunca ve la clave de Stadia (decisión docs/decisiones/0016).
  */
 
 export type Punto = { latitude: number; longitude: number };
@@ -13,11 +14,16 @@ export type Ruta = { puntos: Punto[]; distanciaMetros: number; duracionSegundos:
 /** 10 paradas como mucho en la app; saliendo de tu ubicación, quedan 9 en el medio. */
 export const MAX_INTERMEDIAS = 9;
 
-export const URL_DE_GOOGLE = 'https://routes.googleapis.com/directions/v2:computeRoutes';
+/** Servidores de Stadia en Europa: las paradas no salen de la Unión Europea. */
+export const URL_DE_STADIA = 'https://api-eu.stadiamaps.com/route/v1';
 
-/** Solo lo que se usa: Google cobra según los campos que se piden. */
-export const CAMPOS_DE_GOOGLE =
-  'routes.distanceMeters,routes.duration,routes.polyline.geoJsonLinestring';
+/**
+ * Códigos de error de Valhalla que quieren decir «no hay camino», no que el
+ * pedido esté mal: 154, demasiado lejos; 170, zonas sin conexión entre sí; 171,
+ * ninguna calle cerca de un punto; 441, un punto al que no se llega; 442, ningún
+ * camino.
+ */
+const SIN_CAMINO = [154, 170, 171, 441, 442];
 
 function esPunto(valor: unknown): valor is Punto {
   if (typeof valor !== 'object' || valor === null) return false;
@@ -41,7 +47,7 @@ export function leerPedido(cuerpo: unknown): Tramos | null {
   if (!esPunto(origen) || !esPunto(destino)) return null;
   if (!Array.isArray(intermedias) || intermedias.length > MAX_INTERMEDIAS) return null;
   if (!intermedias.every(esPunto)) return null;
-  // Se copian solo las coordenadas: nada más de lo que mandó la app llega a Google.
+  // Se copian solo las coordenadas: nada más de lo que mandó la app llega a Stadia.
   return {
     origen: soloPunto(origen),
     intermedias: intermedias.map(soloPunto),
@@ -49,43 +55,79 @@ export function leerPedido(cuerpo: unknown): Tramos | null {
   };
 }
 
-const lugar = (p: Punto) => ({ location: { latLng: p } });
-
-/** Cuerpo para `computeRoutes`: ruta para moto, en castellano y en kilómetros. */
-export function pedidoParaGoogle(tramos: Tramos) {
+/** Cuerpo para Valhalla: ruta para moto, en kilómetros y sin indicaciones de giro. */
+export function pedidoParaStadia(tramos: Tramos) {
+  const puntos = [tramos.origen, ...tramos.intermedias, tramos.destino];
   return {
-    origin: lugar(tramos.origen),
-    destination: lugar(tramos.destino),
-    intermediates: tramos.intermedias.map(lugar),
-    travelMode: 'TWO_WHEELER',
-    polylineEncoding: 'GEO_JSON_LINESTRING',
-    languageCode: 'es-419',
-    regionCode: 'AR',
-    units: 'METRIC',
+    // `break`: cada parada es una parada de verdad, no un punto de paso.
+    locations: puntos.map(({ latitude, longitude }) => ({
+      lat: latitude,
+      lon: longitude,
+      type: 'break',
+    })),
+    costing: 'motorcycle',
+    units: 'kilometers',
+    directions_type: 'none',
   };
 }
 
-/** Lee la primera ruta de la respuesta de Google. `null` si no encontró ninguna. */
-export function leerRespuestaDeGoogle(respuesta: unknown): Ruta | null {
-  const rutas = (respuesta as { routes?: unknown } | null)?.routes;
-  if (!Array.isArray(rutas) || rutas.length === 0) return null;
-  const ruta = rutas[0] as {
-    distanceMeters?: unknown;
-    duration?: unknown;
-    polyline?: { geoJsonLinestring?: { coordinates?: unknown } };
+/** Polilínea codificada (el formato de Google, que usa Valhalla) a puntos, con 6 decimales. */
+export function decodificarLinea(codificada: string, precision = 6): Punto[] {
+  const divisor = 10 ** precision;
+  const puntos: Punto[] = [];
+  let indice = 0;
+  let latitud = 0;
+  let longitud = 0;
+  const leerValor = () => {
+    let resultado = 0;
+    let corrimiento = 0;
+    let byte: number;
+    do {
+      byte = codificada.charCodeAt(indice++) - 63;
+      resultado |= (byte & 0x1f) << corrimiento;
+      corrimiento += 5;
+    } while (byte >= 0x20 && indice < codificada.length);
+    return resultado & 1 ? ~(resultado >> 1) : resultado >> 1;
   };
-  const coordenadas = ruta.polyline?.geoJsonLinestring?.coordinates;
-  if (!Array.isArray(coordenadas)) return null;
-  // GeoJSON va al revés: [longitud, latitud].
-  const puntos = coordenadas
-    .filter((c): c is [number, number] => Array.isArray(c) && c.length >= 2)
-    .map(([longitude, latitude]) => ({ latitude, longitude }));
+  while (indice < codificada.length) {
+    latitud += leerValor();
+    longitud += leerValor();
+    puntos.push({ latitude: latitud / divisor, longitude: longitud / divisor });
+  }
+  return puntos;
+}
+
+const mismoPunto = (a: Punto, b: Punto) => a.latitude === b.latitude && a.longitude === b.longitude;
+
+/**
+ * Lee el viaje de la respuesta de Valhalla: un tramo (`leg`) por cada par de
+ * paradas, que se juntan en una sola línea. `null` si no hay camino.
+ */
+export function leerRespuestaDeStadia(respuesta: unknown): Ruta | null {
+  const viaje = (respuesta as { trip?: unknown } | null)?.trip as
+    { legs?: unknown; summary?: { length?: unknown; time?: unknown } } | undefined;
+  if (!viaje || !Array.isArray(viaje.legs)) return null;
+  const puntos: Punto[] = [];
+  for (const tramo of viaje.legs as { shape?: unknown }[]) {
+    if (typeof tramo?.shape !== 'string') return null;
+    for (const p of decodificarLinea(tramo.shape)) {
+      // Cada tramo empieza donde terminó el anterior: el punto de unión va una sola vez.
+      if (puntos.length === 0 || !mismoPunto(puntos[puntos.length - 1], p)) puntos.push(p);
+    }
+  }
   if (puntos.length < 2) return null;
-  // Google manda la duración como texto en segundos: "1234s".
-  const segundos = typeof ruta.duration === 'string' ? Number.parseInt(ruta.duration, 10) : NaN;
+  const { length, time } = viaje.summary ?? {};
   return {
     puntos,
-    distanciaMetros: typeof ruta.distanceMeters === 'number' ? ruta.distanceMeters : 0,
-    duracionSegundos: Number.isFinite(segundos) ? segundos : 0,
+    // Valhalla da la distancia en kilómetros (`units`) y el tiempo en segundos.
+    distanciaMetros: typeof length === 'number' ? Math.round(length * 1000) : 0,
+    duracionSegundos: typeof time === 'number' ? Math.round(time) : 0,
   };
+}
+
+/** Si la respuesta de error de Valhalla dice que no hay camino entre las paradas. */
+export function esSinCamino(respuesta: unknown): boolean {
+  if (typeof respuesta !== 'object' || respuesta === null) return false;
+  const codigo = (respuesta as { error_code?: unknown }).error_code;
+  return typeof codigo === 'number' && SIN_CAMINO.includes(codigo);
 }

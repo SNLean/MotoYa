@@ -16,9 +16,11 @@ Lo que importa:
 - **La ubicación es un dato personal** (Ley 25.326, ISO/IEC 27701 y control 5.34 de la 27001). Se sigue cuidando como en la 0015: solo en memoria, y sale del teléfono solo cuando hace falta.
 - **Cada proveedor que recibe datos** entra en el inventario de proveedores del SGSI (controles 5.19 a 5.23).
 
+**Después de la primera prueba en el iPhone** (6 de diciembre), el dueño pidió dos cambios, que ya están en esta decisión: que el mapa sea **siempre claro**, porque en oscuro le pareció muy oscuro y feo, y que **la ruta por las calles aparezca sola** al elegir las paradas, sin tocar un botón.
+
 ## Lo que se busca
 
-- Un mapa que se vea de MotoYa: los colores, las letras y las piezas de «El saludo» ([identidad-visual.md](../identidad-visual.md)), en modo claro y oscuro.
+- Un mapa claro y lindo de mirar, con las piezas de «El saludo» encima: las paradas, la ruta y tu ubicación ([identidad-visual.md](../identidad-visual.md)).
 - Rutas en moto entre varias paradas, como hoy.
 - El mismo mapa en el iPhone, en Android y en la web. Que en el iPhone se vea en Expo Go, sin la app de prueba propia.
 - Que se pueda pasar a otro proveedor (de calles o de rutas) cambiando una sola pieza.
@@ -54,20 +56,20 @@ Dentro del camino 1:
 
 **El mapa.** `src/components/mapa/mapa-de-paradas.tsx` pasa a ser un componente DOM con `maplibre-gl`, y se borra `mapa-de-paradas.web.tsx`.
 
-- **Datos que recibe:** tu ubicación, las paradas, los puntos de la ruta, el esquema (claro u oscuro), si el teléfono pide reducir movimiento y el alto del panel de abajo.
+- **Datos que recibe:** tu ubicación, las paradas, los puntos de la ruta, si el teléfono pide reducir movimiento y el alto del panel de abajo. No recibe el esquema: el mapa es siempre claro.
 - **Lo que avisa:** `onElegirPunto`, que es asíncrona, como piden los componentes DOM.
 - La pantalla `mapa.tsx` no cambia, salvo para pasar esos datos.
 
-**El estilo.** Lo arma `src/lib/estilo-del-mapa.ts`, una función pura con pruebas: `estiloDelMapa(esquema)` devuelve el estilo de MapLibre, hecho desde cero sobre las capas de OpenMapTiles.
+**El estilo.** Lo arma `src/lib/estilo-del-mapa.ts`, una función pura con pruebas: `estiloDelMapa(datos)` devuelve el estilo de MapLibre, siempre claro, hecho desde cero sobre las capas de OpenMapTiles.
 
-- **Los colores** salen de la paleta de `src/constants/theme.ts`: el fondo de la tierra es `background`, el agua y los parques van en tonos de la misma familia y las calles van en `card` con borde `border`. Las rutas y avenidas grandes se distinguen por el ancho, no por colores nuevos.
+- **Los colores** son colores de mapa, en `ColoresDelMapa` de `src/constants/theme.ts`: la tierra en un gris cálido muy claro, el agua celeste, los parques verdes, las calles blancas con borde gris, y las avenidas principales y las autopistas en amarillo y naranja claros. La primera versión usaba solo la paleta de la app, en claro y en oscuro, y al dueño le pareció oscura y fea.
 - **Lo que no se muestra:** puntos de interés e íconos.
 - **Los nombres** de calles y ciudades van en castellano cuando OpenStreetMap lo tiene (`name:es`); si no, el nombre común.
 - **La letra** de los nombres es la que ofrece OpenFreeMap (Noto Sans). Pasarla a Archivo queda para después.
 
 **Lo que va encima del mapa.** Se dibuja dentro del propio mapa, con capas o marcadores de MapLibre, no con vistas de React Native encima.
 
-- **La ruta:** línea `primary` de 4 px. Va punteada mientras las paradas se unen en línea recta.
+- **La ruta:** línea `primary` de 5 px sobre un borde blanco, para que se lea sobre cualquier calle. Mientras las paradas se unen en línea recta, va punteada, de 4 px.
 - **Las paradas:** el círculo numerado de [identidad-visual.md](../identidad-visual.md#piezas), con el número en Archivo Bold. El destino va en `accent`.
 - **Tu ubicación:** un punto `primary` con borde `card`, igual en el teléfono y en la web. Reemplaza al punto del sistema.
 
@@ -89,7 +91,7 @@ Dentro del camino 1:
 - **Por dentro:** le pide la ruta a Stadia Maps en su dirección de la Unión Europea, con el perfil `motorcycle` y sin las indicaciones paso a paso. Después junta los tramos de la respuesta en una sola línea.
 - **La clave:** queda en el secreto `STADIA_MAPS_API_KEY`, nunca en la app.
 - **Los errores:** sin la clave responde `sin-clave`. Si Valhalla no encuentra camino, `sin-ruta`. Si Stadia falla, un código propio, y en los registros solo queda su estado, nunca coordenadas.
-- **En la app:** `src/lib/ruta.ts` no cambia, salvo los comentarios. Se saca el aviso de que la ruta en moto de Google está en prueba.
+- **En la app:** la ruta se pide sola, 600 ms después del último cambio de paradas o cuando llega tu ubicación por primera vez; que te muevas no la vuelve a pedir. Se va el botón «Trazar ruta»: si falla, la tarjeta ofrece «Probar de nuevo». `src/lib/ruta.ts` suma `hayRutaPorLasCalles`, para no pedirla en modo de prueba. El aviso de que la ruta está en prueba ahora nombra a Stadia, porque el perfil de moto de Valhalla todavía es beta.
 
 **Lo que se va.**
 
@@ -110,7 +112,7 @@ La nota del roadmap sobre las claves de Google pasa a ser sobre los proveedores 
 
 - **Se ve en el iPhone con Expo Go:** no hace falta la app de prueba propia ni la cuenta de Apple para el mapa.
 - **Ya no hay claves de Google.** La app no lleva ninguna clave del mapa. La única clave es la de Stadia, y vive en los secretos de Supabase.
-- **Costo:** las calles salen gratis. La ruta es gratis mientras se desarrolla y cuesta US$20 por mes desde que la app se abre al público. Antes del lanzamiento hay que pasar al plan Starter y poner alertas de gasto.
+- **Costo:** las calles salen gratis. La ruta es gratis mientras se desarrolla y cuesta US$20 por mes desde que la app se abre al público. Antes del lanzamiento hay que pasar al plan Starter y poner alertas de gasto. Como la ruta se pide sola, se piden más rutas que con un botón; la espera de 600 ms junta en un pedido las paradas que se suman seguidas.
 - **Calidad:**
   - La ruta no tiene en cuenta el tráfico en vivo.
   - En pueblos chicos, OpenStreetMap puede tener menos calles cargadas que Google.
@@ -118,7 +120,7 @@ La nota del roadmap sobre las claves de Google pasa a ser sobre los proveedores 
 - **Fluidez:** un mapa web dentro del teléfono puede andar menos suelto que uno nativo. Hay que probarlo en un teléfono de gama media. Si no alcanza, se pasa a `@maplibre/maplibre-react-native` con el mismo estilo, y eso pide la app de prueba propia.
 - **Privacidad:**
   - **OpenFreeMap** recibe la dirección IP y la zona del mapa que se mira, y con eso, más o menos dónde estás.
-  - **Stadia Maps** recibe las paradas, solo cuando se toca «Trazar ruta».
+  - **Stadia Maps** recibe tu ubicación y las paradas cada vez que cambian las paradas, porque la ruta se pide sola. Solo las coordenadas, nada más. La tarjeta lo avisa antes de sumar la primera parada.
   - Los dos entran en el inventario de proveedores y en la [política de privacidad](../roadmap/politica-de-privacidad-y-consentimiento.md).
   - Antes de abrir la app hay que confirmar dónde están los servidores de OpenFreeMap y qué guarda cada proveedor.
 - **Pendiente de revisar:** si las condiciones de Apple y de Google permiten mostrar las direcciones del buscador del teléfono sobre un mapa que no es de ellos. Si no lo permiten, el buscador pasa a Stadia, que además le daría búsqueda a la web.
@@ -127,7 +129,7 @@ La nota del roadmap sobre las claves de Google pasa a ser sobre los proveedores 
 ## Para quien lo construye
 
 - **Primer paso: una prueba corta.** Un componente DOM con `maplibre-gl` y el estilo, en la web y en el iPhone con Expo Go.
-  - **La prueba pasa si,** en el iPhone del dueño, el mapa se mueve y se acerca sin saltos a la vista, mantener apretado suma una parada y se ve bien en claro y en oscuro.
+  - **La prueba pasa si,** en el iPhone del dueño, el mapa se mueve y se acerca sin saltos a la vista, mantener apretado suma una parada y se ve bien. En la primera prueba se veía muy oscuro: de ahí el mapa siempre claro.
   - **El trabajo se frena ahí** hasta que el dueño lo confirma.
   - **Si la vista web no puede dibujar el mapa (WebGL), o lo dibuja pero no anda suelto,** se vuelve a esta decisión con el dueño antes de seguir. Pasar al motor nativo pide la app de prueba propia, y para el iPhone, la cuenta de Apple.
 - **Dónde va:** en el mismo PR #23, que todavía no se mezcló.
@@ -142,5 +144,5 @@ La nota del roadmap sobre las claves de Google pasa a ser sobre los proveedores 
 - **Lo que hay que confirmar en la documentación de cada uno, sin dar nada por sabido:**
   - De Stadia: la dirección de la Unión Europea y el formato de la ruta. La línea viene codificada con 6 decimales; la distancia, en kilómetros, y el tiempo, en segundos.
   - De OpenFreeMap: los nombres de las capas de OpenMapTiles y de sus fuentes.
-- **Queda a criterio de quien construye:** los tonos exactos del agua, los parques y los edificios dentro de la paleta, los anchos de las calles por nivel de zoom y desde qué zoom aparecen los nombres.
+- **Queda a criterio de quien construye:** los tonos exactos de `ColoresDelMapa`, los anchos de las calles por nivel de zoom y desde qué zoom aparecen los nombres.
 - **Documentación:** `mapa-y-ubicacion.md`, `arquitectura.md`, `desarrollo.md` (dependencias y variables), `identidad-visual.md` (el mapa y el punto de tu ubicación), `producto.md`, `CLAUDE.md`, `README.md`, el roadmap y el registro de cambios.

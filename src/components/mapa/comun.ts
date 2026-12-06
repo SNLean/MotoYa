@@ -7,8 +7,6 @@ export type PropsDelMapa = {
   paradas: Parada[];
   /** Camino por las calles. Sin él, las paradas se unen con una línea punteada recta. */
   ruta: Coordenada[] | null;
-  /** El del teléfono: el mapa se pinta con la paleta clara u oscura. */
-  esquema: 'light' | 'dark';
   /** El teléfono pide reducir movimiento: la cámara salta en lugar de deslizarse. */
   sinMovimiento: boolean;
   /** Alto del panel de paradas, que tapa la parte de abajo del mapa. */

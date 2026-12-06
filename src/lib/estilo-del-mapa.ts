@@ -1,9 +1,10 @@
 /**
  * Estilo propio del mapa de la pestaña Mapa (decisión docs/decisiones/0016):
- * hecho desde cero sobre las capas abiertas de OpenMapTiles, con los colores de
- * «El saludo» (docs/identidad-visual.md). Lleva adentro la línea de la ruta y tu
- * ubicación, así el mapa se redibuja entero con cada cambio y pasar de claro a
- * oscuro no los pierde. Es una función pura: la prueban los tests sin mapa.
+ * hecho desde cero sobre las capas abiertas de OpenMapTiles. Es siempre claro,
+ * con `ColoresDelMapa`; la ruta y tu ubicación van con la paleta clara de la app
+ * (docs/identidad-visual.md). Lleva adentro la línea de la ruta y tu ubicación,
+ * así el mapa se redibuja entero con cada cambio. Es una función pura: la
+ * prueban los tests sin mapa.
  */
 import type {
   ExpressionSpecification,
@@ -13,7 +14,7 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 
-import { Colors } from '@/constants/theme';
+import { Colors, ColoresDelMapa } from '@/constants/theme';
 import type { Coordenada } from '@/lib/paradas';
 
 /** Calles de OpenStreetMap en el formato OpenMapTiles, servidas por OpenFreeMap: gratis y sin clave. */
@@ -26,7 +27,6 @@ const LETRA = ['Noto Sans Regular'];
 const LETRA_FUERTE = ['Noto Sans Bold'];
 
 export type DatosDelMapa = {
-  esquema: 'light' | 'dark';
   /** Lo que une las paradas: el camino por las calles, o una recta punteada mientras no lo hay. */
   linea: { puntos: Coordenada[]; recta: boolean };
   /** Dónde estás, si diste permiso. Vive solo en memoria. */
@@ -85,12 +85,16 @@ const deClase = (...clases: string[]): FilterSpecification => [
   false,
 ];
 
-/** Calles por jerarquía: las grandes se distinguen por el ancho, no por otro color. */
+const M = ColoresDelMapa;
+
+/** Calles por jerarquía: más anchas cuanto más grandes; avenidas y autopistas, con color. */
 const CALLES_POR_NIVEL: {
   id: string;
   clases: string[];
   desde: number;
   anchos: [number, number][];
+  color: string;
+  borde: string;
 }[] = [
   {
     id: 'servicio',
@@ -100,6 +104,8 @@ const CALLES_POR_NIVEL: {
       [15, 1],
       [18, 8],
     ],
+    color: M.calle,
+    borde: M.bordeDeCalle,
   },
   {
     id: 'menor',
@@ -110,6 +116,8 @@ const CALLES_POR_NIVEL: {
       [14, 3],
       [18, 16],
     ],
+    color: M.calle,
+    borde: M.bordeDeCalle,
   },
   {
     id: 'media',
@@ -121,6 +129,8 @@ const CALLES_POR_NIVEL: {
       [14, 5],
       [18, 22],
     ],
+    color: M.calle,
+    borde: M.bordeDeCalle,
   },
   {
     id: 'principal',
@@ -132,6 +142,8 @@ const CALLES_POR_NIVEL: {
       [14, 6],
       [18, 26],
     ],
+    color: M.avenida,
+    borde: M.bordeDeAvenida,
   },
   {
     id: 'ruta',
@@ -143,52 +155,58 @@ const CALLES_POR_NIVEL: {
       [14, 8],
       [18, 30],
     ],
+    color: M.autopista,
+    borde: M.bordeDeAutopista,
   },
 ];
 
 /** Mapa base: tierra, agua, parques, edificios, calles, límites y nombres. */
-function capasDeBase(c: (typeof Colors)['light' | 'dark']): LayerSpecification[] {
-  const bordes: LayerSpecification[] = CALLES_POR_NIVEL.map(({ id, clases, desde, anchos }) => ({
-    id: `calle-${id}-borde`,
-    type: 'line',
-    source: 'openmaptiles',
-    'source-layer': 'transportation',
-    minzoom: desde,
-    filter: deClase(...clases),
-    layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: {
-      'line-color': id === 'ruta' || id === 'principal' ? c.borderStrong : c.border,
-      'line-width': ancho(...anchos.map(([z, a]): [number, number] => [z, a + 2])),
-    },
-  }));
+function capasDeBase(): LayerSpecification[] {
+  const bordes: LayerSpecification[] = CALLES_POR_NIVEL.map(
+    ({ id, clases, desde, anchos, borde }) => ({
+      id: `calle-${id}-borde`,
+      type: 'line',
+      source: 'openmaptiles',
+      'source-layer': 'transportation',
+      minzoom: desde,
+      filter: deClase(...clases),
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': borde,
+        'line-width': ancho(...anchos.map(([z, a]): [number, number] => [z, a + 2])),
+      },
+    }),
+  );
 
-  const calles: LayerSpecification[] = CALLES_POR_NIVEL.map(({ id, clases, desde, anchos }) => ({
-    id: `calle-${id}`,
-    type: 'line',
-    source: 'openmaptiles',
-    'source-layer': 'transportation',
-    minzoom: desde,
-    filter: deClase(...clases),
-    layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': c.card, 'line-width': ancho(...anchos) },
-  }));
+  const calles: LayerSpecification[] = CALLES_POR_NIVEL.map(
+    ({ id, clases, desde, anchos, color }) => ({
+      id: `calle-${id}`,
+      type: 'line',
+      source: 'openmaptiles',
+      'source-layer': 'transportation',
+      minzoom: desde,
+      filter: deClase(...clases),
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': color, 'line-width': ancho(...anchos) },
+    }),
+  );
 
   return [
-    { id: 'fondo', type: 'background', paint: { 'background-color': c.background } },
+    { id: 'fondo', type: 'background', paint: { 'background-color': M.tierra } },
     {
       id: 'verde',
       type: 'fill',
       source: 'openmaptiles',
       'source-layer': 'landcover',
       filter: deClase('wood', 'grass', 'farmland'),
-      paint: { 'fill-color': c.primarySoft, 'fill-opacity': 0.5 },
+      paint: { 'fill-color': M.campo },
     },
     {
       id: 'parques',
       type: 'fill',
       source: 'openmaptiles',
       'source-layer': 'park',
-      paint: { 'fill-color': c.primarySoft, 'fill-opacity': 0.8 },
+      paint: { 'fill-color': M.parque },
     },
     {
       id: 'barrios',
@@ -196,14 +214,14 @@ function capasDeBase(c: (typeof Colors)['light' | 'dark']): LayerSpecification[]
       source: 'openmaptiles',
       'source-layer': 'landuse',
       filter: deClase('residential', 'suburb', 'neighbourhood'),
-      paint: { 'fill-color': c.backgroundElement, 'fill-opacity': 0.4 },
+      paint: { 'fill-color': M.barrio },
     },
     {
       id: 'agua',
       type: 'fill',
       source: 'openmaptiles',
       'source-layer': 'water',
-      paint: { 'fill-color': c.borderStrong, 'fill-opacity': 0.35 },
+      paint: { 'fill-color': M.agua },
     },
     {
       id: 'rios',
@@ -212,8 +230,7 @@ function capasDeBase(c: (typeof Colors)['light' | 'dark']): LayerSpecification[]
       'source-layer': 'waterway',
       minzoom: 8,
       paint: {
-        'line-color': c.borderStrong,
-        'line-opacity': 0.35,
+        'line-color': M.agua,
         'line-width': ancho([8, 0.5], [14, 2], [18, 6]),
       },
     },
@@ -223,7 +240,7 @@ function capasDeBase(c: (typeof Colors)['light' | 'dark']): LayerSpecification[]
       source: 'openmaptiles',
       'source-layer': 'building',
       minzoom: 15,
-      paint: { 'fill-color': c.backgroundSelected, 'fill-opacity': 0.7 },
+      paint: { 'fill-color': M.edificio },
     },
     {
       id: 'limites',
@@ -232,10 +249,19 @@ function capasDeBase(c: (typeof Colors)['light' | 'dark']): LayerSpecification[]
       'source-layer': 'boundary',
       filter: ['all', ['<=', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]],
       paint: {
-        'line-color': c.borderStrong,
+        'line-color': M.limite,
         'line-dasharray': [3, 2],
         'line-width': ancho([3, 0.5], [10, 1.5]),
       },
+    },
+    {
+      id: 'trenes',
+      type: 'line',
+      source: 'openmaptiles',
+      'source-layer': 'transportation',
+      minzoom: 11,
+      filter: deClase('rail', 'transit'),
+      paint: { 'line-color': M.tren, 'line-width': ancho([11, 0.5], [18, 3]) },
     },
     ...bordes,
     ...calles,
@@ -252,8 +278,8 @@ function capasDeBase(c: (typeof Colors)['light' | 'dark']): LayerSpecification[]
         'text-size': 12,
       },
       paint: {
-        'text-color': c.textSecondary,
-        'text-halo-color': c.background,
+        'text-color': M.nombreSuave,
+        'text-halo-color': M.halo,
         'text-halo-width': 1.5,
       },
     },
@@ -266,8 +292,8 @@ function capasDeBase(c: (typeof Colors)['light' | 'dark']): LayerSpecification[]
       filter: deClase('suburb', 'neighbourhood', 'quarter'),
       layout: { 'text-field': NOMBRE, 'text-font': LETRA, 'text-size': 12 },
       paint: {
-        'text-color': c.textSecondary,
-        'text-halo-color': c.background,
+        'text-color': M.nombreSuave,
+        'text-halo-color': M.halo,
         'text-halo-width': 1.5,
       },
     },
@@ -279,7 +305,7 @@ function capasDeBase(c: (typeof Colors)['light' | 'dark']): LayerSpecification[]
       minzoom: 8,
       filter: deClase('town', 'village'),
       layout: { 'text-field': NOMBRE, 'text-font': LETRA, 'text-size': 13 },
-      paint: { 'text-color': c.text, 'text-halo-color': c.background, 'text-halo-width': 1.5 },
+      paint: { 'text-color': M.nombre, 'text-halo-color': M.halo, 'text-halo-width': 1.5 },
     },
     {
       id: 'nombres-de-ciudades',
@@ -289,15 +315,15 @@ function capasDeBase(c: (typeof Colors)['light' | 'dark']): LayerSpecification[]
       minzoom: 4,
       filter: deClase('city'),
       layout: { 'text-field': NOMBRE, 'text-font': LETRA_FUERTE, 'text-size': 15 },
-      paint: { 'text-color': c.text, 'text-halo-color': c.background, 'text-halo-width': 2 },
+      paint: { 'text-color': M.nombre, 'text-halo-color': M.halo, 'text-halo-width': 2 },
     },
   ];
 }
 
 /** Estilo completo para MapLibre, con la línea de la ruta y tu ubicación arriba de todo. */
-export function estiloDelMapa({ esquema, linea, ubicacion }: DatosDelMapa): StyleSpecification {
-  const c = Colors[esquema];
-  const lineaDeRuta = { 'line-color': c.primary, 'line-width': 4 } as const;
+export function estiloDelMapa({ linea, ubicacion }: DatosDelMapa): StyleSpecification {
+  const c = Colors.light;
+  const porCalles = linea.recta ? 'none' : 'visible';
 
   return {
     version: 8,
@@ -309,17 +335,20 @@ export function estiloDelMapa({ esquema, linea, ubicacion }: DatosDelMapa): Styl
       ubicacion: fuenteDeUbicacion(ubicacion),
     },
     layers: [
-      ...capasDeBase(c),
+      ...capasDeBase(),
+      {
+        id: 'linea-ruta-borde',
+        type: 'line',
+        source: 'linea',
+        layout: { visibility: porCalles, 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': M.calle, 'line-width': 9 },
+      },
       {
         id: 'linea-ruta',
         type: 'line',
         source: 'linea',
-        layout: {
-          visibility: linea.recta ? 'none' : 'visible',
-          'line-cap': 'round',
-          'line-join': 'round',
-        },
-        paint: lineaDeRuta,
+        layout: { visibility: porCalles, 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': c.primary, 'line-width': 5 },
       },
       {
         id: 'linea-recta',
@@ -327,7 +356,7 @@ export function estiloDelMapa({ esquema, linea, ubicacion }: DatosDelMapa): Styl
         source: 'linea',
         layout: { visibility: linea.recta ? 'visible' : 'none' },
         // En múltiplos del ancho: trazos y huecos de 8 px.
-        paint: { ...lineaDeRuta, 'line-dasharray': [2, 2] },
+        paint: { 'line-color': c.primary, 'line-width': 4, 'line-dasharray': [2, 2] },
       },
       {
         id: 'ubicacion-borde',

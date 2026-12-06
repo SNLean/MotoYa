@@ -1,7 +1,7 @@
 /**
  * Paradas de la pestaña Mapa: una lista en orden en la que la última es el
  * destino. Son funciones puras: la pantalla guarda la lista solo en memoria
- * (decisión docs/decisiones/0015).
+ * (decisión docs/decisiones/0016).
  */
 
 export type Coordenada = { latitude: number; longitude: number };
@@ -13,7 +13,7 @@ export type Parada = {
   coordenada: Coordenada;
 };
 
-/** Destino incluido. Más de 10 intermedias encarece la ruta de Google. */
+/** Destino incluido. Alcanza para un viaje con paradas y deja corta la lista del panel. */
 export const MAX_PARADAS = 10;
 
 /** Suma la parada al final (pasa a ser el destino). Si ya hay `MAX_PARADAS`, no cambia nada. */

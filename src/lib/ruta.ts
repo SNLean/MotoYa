@@ -1,13 +1,16 @@
 /**
  * Ruta por las calles entre las paradas de la pestaña Mapa. La pide la función
- * de Supabase `calcular-ruta`, que tiene la clave de Google y solo atiende a
- * quien tiene sesión (decisión docs/decisiones/0015). Las paradas viajan solo
- * cuando la persona toca «Trazar ruta», y no se guardan.
+ * de Supabase `calcular-ruta`, que tiene la clave de Stadia Maps y solo atiende a
+ * quien tiene sesión (decisión docs/decisiones/0016). La pantalla la pide sola
+ * cuando cambian las paradas; las paradas y tu ubicación no se guardan.
  */
 import { FunctionsHttpError } from '@supabase/supabase-js';
 
 import type { Coordenada, Tramos } from '@/lib/paradas';
 import { supabase } from '@/lib/supabase';
+
+/** En modo de prueba (sin Supabase) no hay ruta por las calles: van en línea recta. */
+export const hayRutaPorLasCalles = supabase !== null;
 
 export type Ruta = { puntos: Coordenada[]; distanciaMetros: number; duracionSegundos: number };
 

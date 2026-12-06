@@ -1,4 +1,12 @@
-import { Platform, Pressable, ScrollView, StyleSheet, View, type ViewProps } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type ViewProps,
+} from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
@@ -18,8 +26,12 @@ type Props = {
   ruta: Ruta | null;
   error: string | null;
   cargando: boolean;
+  /** Hay origen y destino para trazar la ruta. */
   puedeTrazar: boolean;
-  onTrazar: () => void;
+  /** Hay ruta por las calles (con Supabase); si no, las paradas van en línea recta. */
+  porLasCalles: boolean;
+  /** Solo después de una ruta que falló y vale la pena volver a pedir. */
+  onReintentar?: () => void;
   onMover: (id: string, direccion: -1 | 1) => void;
   onQuitar: (id: string) => void;
   onBorrarTodo: () => void;
@@ -31,14 +43,15 @@ const COMO_SUMAR =
     ? 'Hacé clic en el mapa para sumar una parada.'
     : 'Mantené apretado el mapa o buscá una dirección para sumar una parada.';
 
-/** Tarjeta de abajo de la pestaña Mapa: las paradas en orden y el botón para trazar la ruta. */
+/** Tarjeta de abajo de la pestaña Mapa: las paradas en orden y la ruta, que se traza sola. */
 export function PanelDeParadas({
   paradas,
   ruta,
   error,
   cargando,
   puedeTrazar,
-  onTrazar,
+  porLasCalles,
+  onReintentar,
   onMover,
   onQuitar,
   onBorrarTodo,
@@ -56,6 +69,12 @@ export function PanelDeParadas({
           <ThemedText type="small" themeColor="textSecondary">
             {COMO_SUMAR} La última es el destino.
           </ThemedText>
+          {porLasCalles ? (
+            <ThemedText type="caption" themeColor="textSecondary">
+              La ruta se traza sola por las calles. Para calcularla, tu ubicación y las paradas
+              pasan por Stadia Maps. No las guardamos.
+            </ThemedText>
+          ) : null}
         </View>
       ) : (
         <ScrollView style={styles.lista} contentContainerStyle={styles.contenidoLista}>
@@ -100,14 +119,21 @@ export function PanelDeParadas({
         </ScrollView>
       )}
 
-      {ruta ? (
+      {cargando ? (
+        <View style={styles.trazando} accessibilityLiveRegion="polite">
+          <ActivityIndicator size="small" color={c.primary} />
+          <ThemedText type="small" themeColor="textSecondary">
+            Trazando la ruta por las calles…
+          </ThemedText>
+        </View>
+      ) : ruta ? (
         <Animated.View entering={APARECE} style={styles.resumen}>
           <ThemedText type="price">
             {formatearDistancia(ruta.distanciaMetros)} · {formatearDuracion(ruta.duracionSegundos)}
           </ThemedText>
-          {/* Google pide avisar que la ruta para moto todavía está en prueba. */}
+          {/* El perfil de moto de Valhalla todavía es beta. */}
           <ThemedText type="caption" themeColor="textSecondary">
-            Ruta para moto de Google, todavía en prueba: revisá el camino antes de salir.
+            Ruta en moto de Stadia Maps, todavía en prueba: revisá el camino antes de salir.
           </ThemedText>
         </Animated.View>
       ) : null}
@@ -122,24 +148,26 @@ export function PanelDeParadas({
 
       {paradas.length > 0 ? (
         <>
+          {!puedeTrazar ? (
+            <ThemedText type="caption" themeColor="textSecondary">
+              Sumá otra parada, o dejá usar tu ubicación, para trazar la ruta.
+            </ThemedText>
+          ) : !porLasCalles ? (
+            <ThemedText type="caption" themeColor="textSecondary">
+              En modo de prueba, las paradas van en línea recta.
+            </ThemedText>
+          ) : null}
           <View style={styles.botones}>
-            <Button
-              titulo="Trazar ruta"
-              icono="ruta"
-              onPress={onTrazar}
-              cargando={cargando}
-              deshabilitado={!puedeTrazar}
-              style={styles.trazar}
-            />
+            {onReintentar ? (
+              <Button
+                titulo="Probar de nuevo"
+                icono="ruta"
+                onPress={onReintentar}
+                style={styles.reintentar}
+              />
+            ) : null}
             <Button titulo="Borrar todo" variante="texto" onPress={onBorrarTodo} />
           </View>
-          {ruta ? null : (
-            <ThemedText type="caption" themeColor="textSecondary">
-              {puedeTrazar
-                ? 'Para trazarla, tu ubicación y las paradas pasan por Google. No las guardamos.'
-                : 'Sumá otra parada, o dejá usar tu ubicación, para trazar la ruta.'}
-            </ThemedText>
-          )}
         </>
       ) : null}
     </View>
@@ -213,7 +241,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.two,
   },
-  trazar: {
+  trazando: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  reintentar: {
     flex: 1,
   },
   botonChico: {

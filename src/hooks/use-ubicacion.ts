@@ -7,7 +7,7 @@ import type { Coordenada } from '@/lib/paradas';
 /**
  * Tu ubicación mientras la pestaña Mapa está a la vista. Usa solo el permiso
  * «mientras usás la app», deja de seguirte al salir de la pestaña y no se guarda
- * en ningún lado (decisión docs/decisiones/0015).
+ * en ningún lado (decisión docs/decisiones/0016).
  */
 export function useUbicacion() {
   const [permiso, pedirPermiso] = Location.useForegroundPermissions();

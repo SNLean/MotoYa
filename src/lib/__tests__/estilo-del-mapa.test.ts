@@ -1,11 +1,10 @@
 import { describe, expect, it } from '@jest/globals';
 import type { LayerSpecification } from 'maplibre-gl';
 
-import { Colors } from '@/constants/theme';
+import { Colors, ColoresDelMapa } from '@/constants/theme';
 import { CALLES, estiloDelMapa, LETRAS, type DatosDelMapa } from '@/lib/estilo-del-mapa';
 
 const BASE: DatosDelMapa = {
-  esquema: 'light',
   linea: { puntos: [], recta: true },
   ubicacion: null,
 };
@@ -33,22 +32,43 @@ describe('estiloDelMapa', () => {
     expect(JSON.stringify(estiloDelMapa(BASE)).toLowerCase()).not.toContain('google');
   });
 
-  it('pinta el fondo con la paleta del esquema', () => {
-    const claro = capa(estiloDelMapa(BASE).layers, 'fondo');
-    const oscuro = capa(estiloDelMapa({ ...BASE, esquema: 'dark' }).layers, 'fondo');
-    expect(claro.paint).toMatchObject({ 'background-color': Colors.light.background });
-    expect(oscuro.paint).toMatchObject({ 'background-color': Colors.dark.background });
+  it('es siempre claro: el fondo es la tierra del mapa', () => {
+    expect(capa(estiloDelMapa(BASE).layers, 'fondo').paint).toMatchObject({
+      'background-color': ColoresDelMapa.tierra,
+    });
   });
 
-  it.each(['light', 'dark'] as const)('usa solo colores de la paleta (%s)', (esquema) => {
-    const paleta = Object.values(Colors[esquema]) as string[];
-    const colores = estiloDelMapa({ ...BASE, esquema }).layers.flatMap((c) =>
+  it('pinta el agua celeste y los parques verdes', () => {
+    const capas = estiloDelMapa(BASE).layers;
+    expect(capa(capas, 'agua').paint).toMatchObject({ 'fill-color': ColoresDelMapa.agua });
+    expect(capa(capas, 'parques').paint).toMatchObject({ 'fill-color': ColoresDelMapa.parque });
+  });
+
+  it('resalta las autopistas y las avenidas principales; las demás calles van blancas', () => {
+    const capas = estiloDelMapa(BASE).layers;
+    expect(capa(capas, 'calle-ruta').paint).toMatchObject({
+      'line-color': ColoresDelMapa.autopista,
+    });
+    expect(capa(capas, 'calle-principal').paint).toMatchObject({
+      'line-color': ColoresDelMapa.avenida,
+    });
+    for (const id of ['calle-media', 'calle-menor', 'calle-servicio']) {
+      expect(capa(capas, id).paint).toMatchObject({ 'line-color': ColoresDelMapa.calle });
+    }
+  });
+
+  it('usa solo colores del mapa y de la paleta clara', () => {
+    const permitidos = [
+      ...Object.values(ColoresDelMapa),
+      ...Object.values(Colors.light),
+    ] as string[];
+    const colores = estiloDelMapa(BASE).layers.flatMap((c) =>
       Object.entries((c.paint ?? {}) as Record<string, unknown>)
         .filter(([clave, valor]) => clave.endsWith('-color') && typeof valor === 'string')
         .map(([, valor]) => valor as string),
     );
     expect(colores.length).toBeGreaterThan(0);
-    for (const color of colores) expect(paleta).toContain(color);
+    for (const color of colores) expect(permitidos).toContain(color);
   });
 
   it('muestra los nombres en castellano cuando los hay', () => {
@@ -93,12 +113,25 @@ describe('estiloDelMapa', () => {
     expect(visibilidad(capa(recta.layers, 'linea-recta'))).toBe('visible');
     expect(capa(recta.layers, 'linea-recta').paint).toHaveProperty('line-dasharray');
 
-    for (const id of ['linea-ruta', 'linea-recta']) {
-      expect(capa(recta.layers, id).paint).toMatchObject({
-        'line-color': Colors.light.primary,
-        'line-width': 4,
-      });
-    }
+    expect(capa(recta.layers, 'linea-ruta').paint).toMatchObject({
+      'line-color': Colors.light.primary,
+      'line-width': 5,
+    });
+    expect(capa(recta.layers, 'linea-recta').paint).toMatchObject({
+      'line-color': Colors.light.primary,
+      'line-width': 4,
+    });
+  });
+
+  it('pone un borde blanco debajo de la ruta, para que se lea sobre cualquier calle', () => {
+    const estilo = estiloDelMapa({ ...BASE, linea: { puntos: [a, b], recta: false } });
+    const ids = estilo.layers.map((c) => c.id);
+    expect(ids.indexOf('linea-ruta-borde')).toBe(ids.indexOf('linea-ruta') - 1);
+    const borde = capa(estilo.layers, 'linea-ruta-borde');
+    expect(borde.paint).toMatchObject({ 'line-color': ColoresDelMapa.calle, 'line-width': 9 });
+    expect(visibilidad(borde)).toBe('visible');
+    const recta = estiloDelMapa({ ...BASE, linea: { puntos: [a, b], recta: true } });
+    expect(visibilidad(capa(recta.layers, 'linea-ruta-borde'))).toBe('none');
   });
 
   it('no dibuja línea con menos de dos puntos', () => {
@@ -126,13 +159,5 @@ describe('estiloDelMapa', () => {
     expect(capa(estilo.layers, 'ubicacion-punto').paint).toMatchObject({
       'circle-color': Colors.light.primary,
     });
-  });
-
-  it('cambiar de esquema no pierde la línea ni la ubicación', () => {
-    const datos: DatosDelMapa = { ...BASE, linea: { puntos: [a, b], recta: false }, ubicacion: a };
-    const claro = estiloDelMapa(datos);
-    const oscuro = estiloDelMapa({ ...datos, esquema: 'dark' });
-    expect(oscuro.sources.linea).toEqual(claro.sources.linea);
-    expect(oscuro.sources.ubicacion).toEqual(claro.sources.ubicacion);
   });
 });

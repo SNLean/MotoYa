@@ -1,5 +1,5 @@
 import type { LocationPermissionResponse } from 'expo-location';
-import { useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { APARECE, DESAPARECE } from '@/constants/movimiento';
 import { Radius, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { useUbicacion } from '@/hooks/use-ubicacion';
 import { nombrarPunto } from '@/lib/direcciones';
@@ -26,36 +25,48 @@ import {
   type Coordenada,
   type Parada,
 } from '@/lib/paradas';
-import { ErrorDeRuta, pedirRuta, type Ruta } from '@/lib/ruta';
+import { ErrorDeRuta, hayRutaPorLasCalles, pedirRuta, type Ruta } from '@/lib/ruta';
+
+/**
+ * Lo que espera después del último cambio de paradas para pedir la ruta: sumar
+ * varias seguidas hace un solo pedido.
+ */
+const ESPERA_PARA_TRAZAR_MS = 600;
 
 /**
  * Pestaña Mapa: tu ubicación, las paradas en orden (la última es el destino) y
- * la ruta en moto entre ellas. Todo vive en memoria mientras la app está abierta:
- * nada se guarda en el teléfono ni en Supabase (decisión docs/decisiones/0016).
+ * la ruta en moto entre ellas, que se traza sola. Todo vive en memoria mientras
+ * la app está abierta: nada se guarda en el teléfono ni en Supabase (decisión
+ * docs/decisiones/0016).
  */
 export default function MapaScreen() {
   const { permiso, pedirPermiso, ubicacion } = useUbicacion();
-  const esquema = useColorScheme() === 'dark' ? 'dark' : 'light';
   const sinMovimiento = useReducedMotion();
   const [paradas, setParadas] = useState<Parada[]>([]);
   const [ruta, setRuta] = useState<Ruta | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reintentable, setReintentable] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [margenAbajo, setMargenAbajo] = useState(0);
   const [avisoCerrado, setAvisoCerrado] = useState(false);
   // Sube con cada cambio de paradas: una ruta que llega tarde, de paradas viejas, se descarta.
   const version = useRef(0);
+  const [cambios, setCambios] = useState(0);
 
   const cambiarParadas = (cambio: (actuales: Parada[]) => Parada[]) => {
     version.current += 1;
+    setCambios(version.current);
     setParadas(cambio);
     setRuta(null);
     setError(null);
+    setReintentable(false);
+    setCargando(false);
   };
 
   const sumarParada = (nombre: string, coordenada: Coordenada) => {
     if (paradas.length >= MAX_PARADAS) {
       setError(`Ya tenés ${MAX_PARADAS} paradas. Quitá alguna para sumar otra.`);
+      setReintentable(false);
       return null;
     }
     const id = nuevoId('parada');
@@ -78,17 +89,30 @@ export default function MapaScreen() {
     const pedida = version.current;
     setCargando(true);
     setError(null);
+    setReintentable(false);
     try {
       const nueva = await pedirRuta(tramos);
       if (pedida === version.current) setRuta(nueva);
     } catch (e) {
       if (pedida === version.current) {
         setError(e instanceof ErrorDeRuta ? e.message : new ErrorDeRuta('red').message);
+        setReintentable(true);
       }
     } finally {
-      setCargando(false);
+      if (pedida === version.current) setCargando(false);
     }
   };
+
+  // La ruta se traza sola: un momento después del último cambio de paradas, o
+  // cuando llega tu ubicación por primera vez. Que te muevas no la vuelve a pedir.
+  const trazarSola = useEffectEvent(() => {
+    if (hayRutaPorLasCalles) void trazar();
+  });
+  const hayUbicacion = ubicacion !== null;
+  useEffect(() => {
+    const espera = setTimeout(trazarSola, ESPERA_PARA_TRAZAR_MS);
+    return () => clearTimeout(espera);
+  }, [cambios, hayUbicacion]);
 
   const mostrarAviso = permiso !== null && !permiso.granted && !avisoCerrado;
 
@@ -98,7 +122,6 @@ export default function MapaScreen() {
         ubicacion={ubicacion}
         paradas={paradas}
         ruta={ruta?.puntos ?? null}
-        esquema={esquema}
         sinMovimiento={sinMovimiento}
         onElegirPunto={sumarPunto}
         margenAbajo={margenAbajo}
@@ -120,7 +143,8 @@ export default function MapaScreen() {
         error={error}
         cargando={cargando}
         puedeTrazar={tramos !== null}
-        onTrazar={trazar}
+        porLasCalles={hayRutaPorLasCalles}
+        onReintentar={reintentable ? trazar : undefined}
         onMover={(id, direccion) => cambiarParadas((ps) => moverParada(ps, id, direccion))}
         onQuitar={(id) => cambiarParadas((ps) => quitarParada(ps, id))}
         onBorrarTodo={() => cambiarParadas(() => [])}

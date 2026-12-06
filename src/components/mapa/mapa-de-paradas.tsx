@@ -6,7 +6,7 @@ import { useFonts } from 'expo-font';
 import { Map as MapaBase, Marker, type LngLat, type MapTouchEvent } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 
-import { Colors, Fuentes } from '@/constants/theme';
+import { Colors, ColoresDelMapa, Fuentes } from '@/constants/theme';
 import { estiloDelMapa } from '@/lib/estilo-del-mapa';
 import { encuadreDeLaRuta } from '@/lib/paradas';
 import { crearToqueLargo } from '@/lib/toque-largo';
@@ -17,8 +17,9 @@ import { CENTRO_INICIAL, puntosDeLaLinea, ZOOM_EN_TU_UBICACION, type PropsDelMap
  * Mapa propio de la pestaña Mapa (decisión docs/decisiones/0016): MapLibre con
  * el estilo de `src/lib/estilo-del-mapa.ts` sobre las calles de OpenFreeMap. Es
  * un componente DOM: en la web se muestra tal cual y en el teléfono corre dentro
- * de una vista web, también en Expo Go. Lo que se ve sale del estilo; acá solo
- * se le pasan los datos, se ponen las paradas y se mueve la cámara.
+ * de una vista web, también en Expo Go. Es siempre claro, aunque el teléfono
+ * esté en oscuro. Lo que se ve sale del estilo; acá solo se le pasan los datos,
+ * se ponen las paradas y se mueve la cámara.
  */
 
 /** Definida solo dentro de la vista web del teléfono; en la web no existe. */
@@ -40,7 +41,6 @@ export default function MapaDeParadas({
   ubicacion,
   paradas,
   ruta,
-  esquema,
   sinMovimiento,
   margenAbajo,
   onElegirPunto,
@@ -83,8 +83,8 @@ export default function MapaDeParadas({
   useEffect(() => {
     if (!mapa) return;
     const linea = puntosDeLaLinea(ubicacion, paradas, ruta);
-    mapa.setStyle(estiloDelMapa({ esquema, linea, ubicacion }), { diff: true });
-  }, [mapa, esquema, ubicacion, paradas, ruta]);
+    mapa.setStyle(estiloDelMapa({ linea, ubicacion }), { diff: true });
+  }, [mapa, ubicacion, paradas, ruta]);
 
   // Elegir un punto: en el teléfono, mantener apretado; en la web, un clic.
   useEffect(() => {
@@ -129,7 +129,7 @@ export default function MapaDeParadas({
   // Las paradas: el círculo numerado de docs/identidad-visual.md.
   useEffect(() => {
     if (!mapa) return;
-    const c = Colors[esquema];
+    const c = Colors.light;
     const marcadores = paradas.map((parada, i) =>
       new Marker({
         element: circuloDeParada(i + 1, i === paradas.length - 1, parada.nombre, c),
@@ -138,7 +138,7 @@ export default function MapaDeParadas({
         .addTo(mapa),
     );
     return () => marcadores.forEach((m) => m.remove());
-  }, [mapa, paradas, esquema]);
+  }, [mapa, paradas]);
 
   // El panel de abajo tapa el mapa: el centro y los encuadres quedan por encima.
   useEffect(() => {
@@ -175,7 +175,7 @@ export default function MapaDeParadas({
       style={{
         position: 'absolute',
         inset: 0,
-        backgroundColor: Colors[esquema].background,
+        backgroundColor: ColoresDelMapa.tierra,
         // Mantener apretado no tiene que seleccionar texto ni abrir el menú del sistema.
         WebkitUserSelect: 'none',
         userSelect: 'none',
@@ -190,7 +190,7 @@ function circuloDeParada(
   numero: number,
   destino: boolean,
   nombre: string,
-  c: (typeof Colors)['light' | 'dark'],
+  c: (typeof Colors)['light'],
 ): HTMLElement {
   const circulo = document.createElement('div');
   circulo.textContent = String(numero);
