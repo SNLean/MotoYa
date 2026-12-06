@@ -12,6 +12,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { hayErrores, soloDigitos, validarPrecio, validarRequerido } from '@/lib/validacion';
+import { vibrarExito } from '@/lib/vibracion';
 import { useAppStore } from '@/store/app-store';
 import type { TipoPedido } from '@/types/models';
 
@@ -228,10 +229,13 @@ function ParaLlevar() {
         <PedidoCard key={pedido.id} pedido={pedido} mostrarSolicitante>
           {pedido.estado === 'buscando' ? (
             <Button
-              titulo="Aceptar"
+              titulo={pedido.tipo === 'viaje' ? 'Te llevo' : 'Lo llevo'}
               icono="check"
               compacto
-              onPress={() => aceptarPedido(pedido.id)}
+              onPress={() => {
+                aceptarPedido(pedido.id);
+                vibrarExito();
+              }}
             />
           ) : (
             <Button

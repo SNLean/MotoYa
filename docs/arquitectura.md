@@ -7,6 +7,7 @@
 - **Zustand** para el estado, guardado en el teléfono con **AsyncStorage**, salvo el perfil propio, que va a **expo-secure-store**. La sesión de Supabase se guarda cifrada con **expo-crypto**.
 - **Supabase** (`@supabase/supabase-js`) para las cuentas: registro, ingreso con mail o Google y el perfil. Ver [cuentas-y-login.md](cuentas-y-login.md).
 - **expo-symbols** para los íconos (SF Symbols en iOS, Material Symbols en Android y web).
+- **expo-font** para la letra (Archivo, con los archivos en `assets/fonts/`), **Reanimated** para el movimiento y **expo-haptics** para la vibración.
 - Pruebas con **Jest** (`jest-expo`), estilo con **ESLint** y **Prettier**.
 - Experimentos activados en `app.json`: rutas tipadas (`typedRoutes`) y React Compiler.
 
@@ -29,11 +30,18 @@ src/
     (app)/vender, nuevo-grupo, editar-moto   Formularios en ventana modal
   components/             Componentes de pantalla (tarjetas, formularios)
     ui/                   Piezas base: botón, campo de texto, chip, avatar, íconos
-  constants/theme.ts      Colores (claro y oscuro) y espaciados
+    logotipo.tsx          El logotipo «motoya», escrito con la letra de la marca
+  constants/theme.ts      Colores (claro y oscuro), cortes de letra (Fuentes) y espaciados
+  hooks/                  Tema, esquema de color y el achique al tocar (use-presion)
   data/semilla.ts         Datos de prueba de la comunidad
-  lib/                    Validaciones, formatos, cliente de Supabase, cuenta, sesión y almacenamiento
+  lib/                    Validaciones, formatos, cliente de Supabase, cuenta, sesión, almacenamiento y vibración
   store/app-store.ts      Estado de la app y todas las acciones
   types/models.ts         Modelo de datos (pensado para las tablas de Supabase)
+assets/
+  fonts/                  Los cinco cortes de Archivo y su licencia (OFL.txt)
+  images/, expo.icon/     Íconos y pantalla de carga, generados con `npm run iconos`
+  marca/                  El ícono en SVG, para usar fuera de la app
+scripts/                  Revisión de la documentación y generador de íconos
 ```
 
 ## Navegación
@@ -114,6 +122,8 @@ Cuando llegue Supabase, este store es el punto donde se reemplazan los datos loc
 
 ## Interfaz
 
-- Estilos con `StyleSheet` y colores del hook `useTheme()`, que lee la paleta clara u oscura de `src/constants/theme.ts` según el teléfono. El color principal es naranja (`#C2410C` en claro, `#FB923C` en oscuro).
-- Las piezas base viven en `src/components/ui/`.
+- Cómo se ve y cómo habla la app (ícono, logotipo, colores, letra, piezas, movimiento y tono) está en [identidad-visual.md](identidad-visual.md), y por qué se eligió así en la [decisión 0011](decisiones/0011-identidad-visual-el-saludo.md).
+- Estilos con `StyleSheet` y colores del hook `useTheme()`, que lee la paleta clara u oscura de `src/constants/theme.ts` según el teléfono. El color principal es el verde taller (`#0F6B45` en claro, `#47C58C` en oscuro) y el de acento, el lima chaleco (`accent`).
+- La letra es Archivo, en cinco cortes que nombra la constante `Fuentes` del mismo archivo. El diseño raíz los carga antes de sacar la pantalla de carga; si fallan, sigue con la letra del sistema. Los textos van con `ThemedText` y el logotipo con `Logotipo` (`src/components/logotipo.tsx`).
+- Las piezas base viven en `src/components/ui/`. El botón y el chip se achican al tocarlos (`src/hooks/use-presion.ts`); el «me gusta» y aceptar un pedido vibran (`src/lib/vibracion.ts`).
 - Los íconos se usan por nombre a través de `src/components/ui/icon.tsx`. Para un ícono nuevo se agrega el par iOS/Android a ese mapa.

@@ -1,10 +1,11 @@
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { ThemeColor } from '@/constants/theme';
+import { Fuentes, ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'defaultBold' | 'title' | 'subtitle' | 'small' | 'smallBold' | 'caption';
+  type?:
+    'default' | 'defaultBold' | 'title' | 'subtitle' | 'price' | 'small' | 'smallBold' | 'caption';
   themeColor?: ThemeColor;
 };
 
@@ -14,40 +15,47 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
   return <Text style={[{ color: theme[themeColor ?? 'text'] }, styles[type], style]} {...rest} />;
 }
 
+/** Escala de letra: ver docs/identidad-visual.md. El peso lo da `fontFamily`, nunca `fontWeight`. */
 const styles = StyleSheet.create({
   title: {
-    fontSize: 30,
+    fontFamily: Fuentes.titulo,
+    fontSize: 34,
     lineHeight: 36,
-    fontWeight: 800,
   },
   subtitle: {
+    fontFamily: Fuentes.titulo,
+    fontSize: 24,
+    lineHeight: 28,
+  },
+  price: {
+    fontFamily: Fuentes.titulo,
     fontSize: 20,
-    lineHeight: 26,
-    fontWeight: 700,
+    lineHeight: 24,
+    fontVariant: ['tabular-nums'],
   },
   default: {
+    fontFamily: Fuentes.regular,
     fontSize: 16,
-    lineHeight: 22,
-    fontWeight: 400,
+    lineHeight: 23,
   },
   defaultBold: {
+    fontFamily: Fuentes.bold,
     fontSize: 16,
-    lineHeight: 22,
-    fontWeight: 700,
+    lineHeight: 23,
   },
   small: {
+    fontFamily: Fuentes.regular,
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: 400,
   },
   smallBold: {
+    fontFamily: Fuentes.semibold,
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: 700,
   },
   caption: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: 500,
+    fontFamily: Fuentes.semibold,
+    fontSize: 13,
+    lineHeight: 18,
   },
 });

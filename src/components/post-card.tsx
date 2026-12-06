@@ -1,5 +1,12 @@
 import { Link, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
@@ -8,6 +15,7 @@ import { Icon, type NombreIcono } from '@/components/ui/icon';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { tiempoRelativo } from '@/lib/formato';
+import { vibrarSuave } from '@/lib/vibracion';
 import { useAppStore, usePerfil } from '@/store/app-store';
 import type { Publicacion } from '@/types/models';
 
@@ -66,7 +74,11 @@ export function PostCard({ publicacion, enDetalle = false }: Props) {
           texto={String(objetivo.meGusta.length)}
           etiqueta={meGusta ? 'Quitar me gusta' : 'Me gusta'}
           color={meGusta ? c.primary : c.textSecondary}
-          onPress={() => alternarMeGusta(objetivo.id)}
+          latir={!meGusta}
+          onPress={() => {
+            if (!meGusta) vibrarSuave();
+            alternarMeGusta(objetivo.id);
+          }}
         />
         <Accion
           icono="comentar"
@@ -133,23 +145,41 @@ function Accion({
   texto,
   etiqueta,
   color,
+  latir = false,
   onPress,
 }: {
   icono: NombreIcono;
   texto: string;
   etiqueta: string;
   color: string;
+  /** El ícono late una vez al tocarlo (el «me gusta» cuando se marca, no cuando se desmarca). */
+  latir?: boolean;
   onPress?: () => void;
 }) {
+  const escala = useSharedValue(1);
+  const estilo = useAnimatedStyle(() => ({ transform: [{ scale: escala.get() }] }));
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${etiqueta} (${texto})`}
       disabled={!onPress}
-      onPress={onPress}
+      onPress={() => {
+        if (latir) {
+          escala.set(
+            withSequence(
+              withTiming(1.25, { duration: 110, easing: Easing.out(Easing.quad) }),
+              withTiming(1, { duration: 130, easing: Easing.out(Easing.quad) }),
+            ),
+          );
+        }
+        onPress?.();
+      }}
       hitSlop={8}
       style={({ pressed }) => [styles.accion, pressed && { opacity: 0.6 }]}>
-      <Icon nombre={icono} color={color} size={20} />
+      <Animated.View style={estilo}>
+        <Icon nombre={icono} color={color} size={20} />
+      </Animated.View>
       <ThemedText type="smallBold" style={{ color }}>
         {texto}
       </ThemedText>

@@ -1,17 +1,22 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { Fuentes } from '@/constants/theme';
 import { iniciales } from '@/lib/formato';
 
-/** Fondos con buen contraste para texto blanco. */
+/**
+ * Colores de la calle (verde taller, petróleo, azul colectivo, ladrillo, ciruela,
+ * oliva, tierra y pizarra), todos con 4,5:1 o más para la letra blanca.
+ * Cada persona tiene siempre el mismo, así se la reconoce en el muro.
+ */
 const FONDOS = [
-  '#C2410C',
-  '#0F766E',
-  '#1D4ED8',
-  '#7E22CE',
-  '#BE123C',
-  '#4D7C0F',
-  '#A16207',
-  '#0E7490',
+  '#0F6B45',
+  '#155E6E',
+  '#1E4E8C',
+  '#9A3A1E',
+  '#6B2E5F',
+  '#4F5B1F',
+  '#7A4B1E',
+  '#3F4A44',
 ];
 
 function colorPara(id: string): string {
@@ -51,6 +56,6 @@ const styles = StyleSheet.create({
   },
   texto: {
     color: '#FFFFFF',
-    fontWeight: 700,
+    fontFamily: Fuentes.bold,
   },
 });

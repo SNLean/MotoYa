@@ -1,43 +1,64 @@
 /**
- * Colores y espaciados de MotoYa (modo claro y oscuro).
+ * Colores, letra y espaciados de MotoYa (modo claro y oscuro).
  * Los componentes leen la paleta con el hook `useTheme()`.
+ * Las reglas de uso están en docs/identidad-visual.md.
  */
 
 export const Colors = {
   light: {
-    text: '#1C1917',
-    textSecondary: '#57534E',
-    background: '#F5F5F4',
-    card: '#FFFFFF',
-    backgroundElement: '#EFEDEB',
-    backgroundSelected: '#E7E5E4',
-    border: '#E2DFDC',
-    primary: '#C2410C',
+    text: '#18201B',
+    textSecondary: '#56605A',
+    background: '#F2EEE3',
+    card: '#FBF8F0',
+    backgroundElement: '#E8E2D2',
+    backgroundSelected: '#DDD6C6',
+    border: '#DDD6C6',
+    borderStrong: '#7E867D',
+    primary: '#0F6B45',
     onPrimary: '#FFFFFF',
-    primarySoft: '#FFEDD5',
-    onPrimarySoft: '#9A3412',
-    danger: '#B91C1C',
-    success: '#15803D',
+    primarySoft: '#DFE8D8',
+    onPrimarySoft: '#0B4F33',
+    accent: '#C6EC3F',
+    onAccent: '#18201B',
+    danger: '#B42318',
+    success: '#0F6B45',
   },
   dark: {
-    text: '#FAFAF9',
-    textSecondary: '#A8A29E',
-    background: '#0C0A09',
-    card: '#1C1917',
-    backgroundElement: '#292524',
-    backgroundSelected: '#44403C',
-    border: '#33302D',
-    primary: '#FB923C',
-    onPrimary: '#1C1917',
-    primarySoft: '#431407',
-    onPrimarySoft: '#FDBA74',
-    danger: '#F87171',
-    success: '#4ADE80',
+    text: '#EDE9DD',
+    textSecondary: '#A3ABA2',
+    background: '#141714',
+    card: '#1E231F',
+    backgroundElement: '#252B26',
+    backgroundSelected: '#2E352F',
+    border: '#2E352F',
+    borderStrong: '#687169',
+    primary: '#47C58C',
+    onPrimary: '#141714',
+    primarySoft: '#1F3A2B',
+    onPrimarySoft: '#8FD9B4',
+    accent: '#D4F25A',
+    onAccent: '#141714',
+    danger: '#F97066',
+    success: '#47C58C',
   },
 } as const;
 
 export type Palette = { [K in keyof typeof Colors.light]: string };
 export type ThemeColor = keyof Palette;
+
+/**
+ * Cortes de Archivo. En React Native cada corte es una familia aparte: el peso
+ * se elige con `fontFamily`, no con `fontWeight` (en Android no elige el archivo).
+ */
+export const Fuentes = {
+  regular: 'Archivo-Regular',
+  semibold: 'Archivo-SemiBold',
+  bold: 'Archivo-Bold',
+  /** Angosta: solo títulos y precios. */
+  titulo: 'ArchivoCondensed-ExtraBold',
+  /** Ancha: solo el logotipo. */
+  marca: 'ArchivoSemiExpanded-Black',
+} as const;
 
 export const Spacing = {
   half: 2,
