@@ -3,15 +3,29 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 import { useFonts } from 'expo-font';
-import { Map as MapaBase, Marker, type LngLat, type MapTouchEvent } from 'maplibre-gl';
+import {
+  Map as MapaBase,
+  Marker,
+  type LngLat,
+  type MapMouseEvent,
+  type MapTouchEvent,
+} from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 
 import { Colors, ColoresDelMapa, Fuentes } from '@/constants/theme';
-import { estiloDelMapa } from '@/lib/estilo-del-mapa';
-import { encuadreDeLaRuta } from '@/lib/paradas';
+import { crearClicSimple } from '@/lib/clic-simple';
+import { CREDITOS, estiloDelMapa } from '@/lib/estilo-del-mapa';
 import { crearToqueLargo } from '@/lib/toque-largo';
 
-import { CENTRO_INICIAL, puntosDeLaLinea, ZOOM_EN_TU_UBICACION, type PropsDelMapa } from './comun';
+import {
+  CENTRO_INICIAL,
+  encuadrar,
+  enElTelefono,
+  mismoContenido,
+  puntosDeLaLinea,
+  ZOOM_EN_TU_UBICACION,
+  type PropsDelMapa,
+} from './comun';
 
 /**
  * Mapa propio de la pestaña Mapa (decisión docs/decisiones/0016): MapLibre con
@@ -22,40 +36,43 @@ import { CENTRO_INICIAL, puntosDeLaLinea, ZOOM_EN_TU_UBICACION, type PropsDelMap
  * se ponen las paradas y se mueve la cámara.
  */
 
-/** Definida solo dentro de la vista web del teléfono; en la web no existe. */
-const EN_EL_TELEFONO = Boolean(process.env.EXPO_DOM_HOST_OS);
-
 /** Lo que dura el movimiento de la cámara (docs/identidad-visual.md, Movimiento). */
 const DURACION_MS = 250;
 
-/** Aire alrededor de la ruta al encuadrarla. */
-const MARGEN = 24;
-
-/** Hasta dónde se acerca al encuadrar una ruta muy corta. */
-const ZOOM_MAXIMO_DE_LA_RUTA = 16;
+/** El crédito que MapLibre pone solo; se repite porque al pasarle los nuestros deja de ponerlo. */
+const CREDITO_DE_MAPLIBRE = '<a href="https://maplibre.org/" target="_blank">MapLibre</a>';
 
 /** Estilo vacío para arrancar: el de verdad llega con los datos, en cuanto el mapa está listo. */
 const SIN_ESTILO = { version: 8 as const, sources: {}, layers: [] };
 
 export default function MapaDeParadas({
-  ubicacion,
-  paradas,
-  ruta,
+  ubicacion: ubicacionQueLlega,
+  paradas: paradasQueLlegan,
+  ruta: rutaQueLlega,
   sinMovimiento,
   margenAbajo,
   onElegirPunto,
+  onAbrirEnlace,
 }: PropsDelMapa) {
+  // En el teléfono llegan listas nuevas en cada render de la pantalla, aunque
+  // nada haya cambiado: sin esto, la cámara volvía a encuadrar la ruta cada vez
+  // que te movías y las paradas se rehacían.
+  const ubicacion = useMismoContenido(ubicacionQueLlega);
+  const paradas = useMismoContenido(paradasQueLlegan);
+  const ruta = useMismoContenido(rutaQueLlega);
   const contenedor = useRef<HTMLDivElement>(null);
   const [mapa, setMapa] = useState<MapaBase | null>(null);
   const yaCentrado = useRef(false);
   const elegir = useRef(onElegirPunto);
+  const abrir = useRef(onAbrirEnlace);
 
   // El número de las paradas va en Archivo, como en el resto de la app.
   useFonts({ [Fuentes.bold]: require('@/assets/fonts/Archivo-Bold.ttf') });
 
   useEffect(() => {
     elegir.current = onElegirPunto;
-  }, [onElegirPunto]);
+    abrir.current = onAbrirEnlace;
+  }, [onElegirPunto, onAbrirEnlace]);
 
   // Se crea una sola vez.
   useEffect(() => {
@@ -65,8 +82,9 @@ export default function MapaDeParadas({
       style: SIN_ESTILO,
       center: [CENTRO_INICIAL.longitude, CENTRO_INICIAL.latitude],
       zoom: 11,
-      // Los créditos de las calles quedan siempre a la vista, no detrás de un botón.
-      attributionControl: { compact: false },
+      // Los créditos de las calles quedan siempre a la vista, no detrás de un
+      // botón, y fijos: sin conexión también se ven (src/lib/estilo-del-mapa.ts).
+      attributionControl: { compact: false, customAttribution: [CREDITO_DE_MAPLIBRE, CREDITOS] },
       dragRotate: false,
       pitchWithRotate: false,
       touchPitch: false,
@@ -86,17 +104,21 @@ export default function MapaDeParadas({
     mapa.setStyle(estiloDelMapa({ linea, ubicacion }), { diff: true });
   }, [mapa, ubicacion, paradas, ruta]);
 
-  // Elegir un punto: en el teléfono, mantener apretado; en la web, un clic.
+  // Elegir un punto: en el teléfono, mantener apretado; en la web, un clic (el
+  // doble clic acerca el mapa y no suma nada). Se pregunta acá si es el
+  // teléfono: al cargar el archivo, Expo todavía no lo dijo.
   useEffect(() => {
     if (!mapa) return;
     const avisar = ({ lat, lng }: LngLat) => {
       void elegir.current({ latitude: lat, longitude: lng });
     };
 
-    if (!EN_EL_TELEFONO) {
-      const alHacerClic = (e: { lngLat: LngLat }) => avisar(e.lngLat);
+    if (!enElTelefono()) {
+      const clic = crearClicSimple({ onClicSimple: avisar });
+      const alHacerClic = (e: MapMouseEvent) => clic.clic(e.lngLat, e.originalEvent.detail);
       mapa.on('click', alHacerClic);
       return () => {
+        clic.cancelar();
         mapa.off('click', alHacerClic);
       };
     }
@@ -126,6 +148,21 @@ export default function MapaDeParadas({
     };
   }, [mapa]);
 
+  // En el teléfono, los enlaces de los créditos los abre la app: la vista web
+  // no los abre (iPhone) o los carga encima del mapa (Android).
+  useEffect(() => {
+    if (!mapa || !enElTelefono()) return;
+    const contenedorDelMapa = mapa.getContainer();
+    const alTocar = (e: MouseEvent) => {
+      const enlace = e.target instanceof Element ? e.target.closest('a') : null;
+      if (!enlace) return;
+      e.preventDefault();
+      void abrir.current(enlace.href);
+    };
+    contenedorDelMapa.addEventListener('click', alTocar);
+    return () => contenedorDelMapa.removeEventListener('click', alTocar);
+  }, [mapa]);
+
   // Las paradas: el círculo numerado de docs/identidad-visual.md.
   useEffect(() => {
     if (!mapa) return;
@@ -140,9 +177,19 @@ export default function MapaDeParadas({
     return () => marcadores.forEach((m) => m.remove());
   }, [mapa, paradas]);
 
-  // El panel de abajo tapa el mapa: el centro y los encuadres quedan por encima.
+  // La tarjeta de abajo tapa el mapa: el centro y el encuadre de la ruta quedan
+  // por encima, y la ruta se vuelve a encuadrar cuando la tarjeta cambia de alto.
   useEffect(() => {
-    mapa?.setPadding({ top: 0, right: 0, bottom: margenAbajo, left: 0 });
+    if (!mapa) return;
+    encuadrar(mapa, ruta, margenAbajo, !sinMovimiento);
+  }, [mapa, ruta, margenAbajo, sinMovimiento]);
+
+  // Los créditos van justo encima de la tarjeta, donde no los tapa nada.
+  useEffect(() => {
+    const creditos = mapa
+      ?.getContainer()
+      .querySelector<HTMLElement>('.maplibregl-ctrl-bottom-right');
+    if (creditos) creditos.style.bottom = `${margenAbajo}px`;
   }, [mapa, margenAbajo]);
 
   // La primera vez que se sabe dónde estás, el mapa va ahí.
@@ -156,18 +203,6 @@ export default function MapaDeParadas({
     if (sinMovimiento) mapa.jumpTo(destino);
     else mapa.flyTo({ ...destino, duration: DURACION_MS });
   }, [mapa, ubicacion, sinMovimiento]);
-
-  // Cuando llega el camino, se encuadra entero.
-  useEffect(() => {
-    if (!mapa || !ruta) return;
-    const caja = encuadreDeLaRuta(ruta);
-    if (!caja) return;
-    mapa.fitBounds(caja, {
-      padding: MARGEN,
-      maxZoom: ZOOM_MAXIMO_DE_LA_RUTA,
-      animate: !sinMovimiento,
-    });
-  }, [mapa, ruta, sinMovimiento]);
 
   return (
     <div
@@ -183,6 +218,17 @@ export default function MapaDeParadas({
       }}
     />
   );
+}
+
+/**
+ * Devuelve el mismo valor mientras su contenido no cambie, para que los efectos
+ * que dependen de él no se repitan con una lista nueva igual a la anterior.
+ */
+function useMismoContenido<T>(valor: T): T {
+  const [guardado, setGuardado] = useState(valor);
+  if (mismoContenido(guardado, valor)) return guardado;
+  setGuardado(valor);
+  return valor;
 }
 
 /** Círculo de 30 px con el número en Archivo Bold 14; el destino, en lima. */

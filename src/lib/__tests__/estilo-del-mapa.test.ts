@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import type { LayerSpecification } from 'maplibre-gl';
 
 import { Colors, ColoresDelMapa } from '@/constants/theme';
-import { CALLES, estiloDelMapa, LETRAS, type DatosDelMapa } from '@/lib/estilo-del-mapa';
+import { CALLES, CREDITOS, estiloDelMapa, LETRAS, type DatosDelMapa } from '@/lib/estilo-del-mapa';
 
 const BASE: DatosDelMapa = {
   linea: { puntos: [], recta: true },
@@ -24,8 +24,17 @@ const visibilidad = (c: LayerSpecification) =>
 describe('estiloDelMapa', () => {
   it('usa las calles y las letras de OpenFreeMap', () => {
     const estilo = estiloDelMapa(BASE);
-    expect(estilo.sources.openmaptiles).toEqual({ type: 'vector', url: CALLES });
+    expect(estilo.sources.openmaptiles).toMatchObject({ type: 'vector', url: CALLES });
     expect(estilo.glyphs).toBe(LETRAS);
+  });
+
+  it('fija los créditos de los datos, para que no dependan de lo que mande OpenFreeMap', () => {
+    expect(estiloDelMapa(BASE).sources.openmaptiles).toHaveProperty('attribution', CREDITOS);
+    // La licencia de OpenStreetMap (ODbL) pide nombrarlo y enlazar sus derechos.
+    expect(CREDITOS).toContain('© OpenStreetMap');
+    expect(CREDITOS).toContain('href="https://www.openstreetmap.org/copyright"');
+    expect(CREDITOS).toContain('OpenFreeMap');
+    expect(CREDITOS).toContain('OpenMapTiles');
   });
 
   it('no pide nada de Google', () => {

@@ -9,13 +9,7 @@
  */
 import { withSupabase } from 'npm:@supabase/server@1';
 
-import {
-  esSinCamino,
-  leerPedido,
-  leerRespuestaDeStadia,
-  pedidoParaStadia,
-  URL_DE_STADIA,
-} from './ruta.ts';
+import { esSinCamino, leerPedido, leerRespuestaDeStadia, pedirAStadia } from './ruta.ts';
 
 const responder = (estado: number, cuerpo: unknown) => Response.json(cuerpo, { status: estado });
 
@@ -31,21 +25,17 @@ Deno.serve(
     const tramos = leerPedido(await req.json().catch(() => null));
     if (!tramos) return responder(400, { error: 'pedido-invalido' });
 
-    const respuesta = await fetch(URL_DE_STADIA, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Stadia-Auth ${clave}` },
-      body: JSON.stringify(pedidoParaStadia(tramos)),
-    }).catch(() => null);
+    // `null` sin conexión o si Stadia no termina de contestar en 10 s.
+    const respuesta = await pedirAStadia(tramos, clave);
 
     if (!respuesta?.ok) {
-      const cuerpo: unknown = await respuesta?.json().catch(() => null);
-      if (esSinCamino(cuerpo)) return responder(404, { error: 'sin-ruta' });
+      if (esSinCamino(respuesta?.cuerpo)) return responder(404, { error: 'sin-ruta' });
       // Solo el estado: el cuerpo de Stadia puede repetir las coordenadas.
-      console.error('calcular-ruta: Stadia respondió', respuesta?.status ?? 'sin conexión');
+      console.error('calcular-ruta: Stadia respondió', respuesta?.estado ?? 'sin respuesta');
       return responder(502, { error: 'proveedor' });
     }
 
-    const ruta = leerRespuestaDeStadia(await respuesta.json().catch(() => null));
+    const ruta = leerRespuestaDeStadia(respuesta.cuerpo);
     if (!ruta) return responder(404, { error: 'sin-ruta' });
     return responder(200, ruta);
   }),

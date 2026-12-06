@@ -1,5 +1,6 @@
 import type { LocationPermissionResponse } from 'expo-location';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import * as WebBrowser from 'expo-web-browser';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { Linking, LogBox, Platform, StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
@@ -25,7 +26,7 @@ import {
   type Coordenada,
   type Parada,
 } from '@/lib/paradas';
-import { ErrorDeRuta, hayRutaPorLasCalles, pedirRuta, type Ruta } from '@/lib/ruta';
+import { crearTurnos, ErrorDeRuta, hayRutaPorLasCalles, pedirRuta, type Ruta } from '@/lib/ruta';
 
 /**
  * Error conocido de Expo 58 en el iPhone (expo/expo#52503 y #54028): al montar
@@ -57,13 +58,14 @@ export default function MapaScreen() {
   const [cargando, setCargando] = useState(false);
   const [margenAbajo, setMargenAbajo] = useState(0);
   const [avisoCerrado, setAvisoCerrado] = useState(false);
-  // Sube con cada cambio de paradas: una ruta que llega tarde, de paradas viejas, se descarta.
-  const version = useRef(0);
+  // Cada cambio de paradas y cada pedido de ruta sacan un turno: solo vale la
+  // respuesta del último. Una que llega tarde, de paradas viejas o de antes de
+  // saber dónde estás, se descarta.
+  const [turnos] = useState(crearTurnos);
   const [cambios, setCambios] = useState(0);
 
   const cambiarParadas = (cambio: (actuales: Parada[]) => Parada[]) => {
-    version.current += 1;
-    setCambios(version.current);
+    setCambios(turnos.nuevo());
     setParadas(cambio);
     setRuta(null);
     setError(null);
@@ -94,20 +96,20 @@ export default function MapaScreen() {
 
   const trazar = async () => {
     if (!tramos) return;
-    const pedida = version.current;
+    const turno = turnos.nuevo();
     setCargando(true);
     setError(null);
     setReintentable(false);
     try {
       const nueva = await pedirRuta(tramos);
-      if (pedida === version.current) setRuta(nueva);
+      if (turnos.esElUltimo(turno)) setRuta(nueva);
     } catch (e) {
-      if (pedida === version.current) {
+      if (turnos.esElUltimo(turno)) {
         setError(e instanceof ErrorDeRuta ? e.message : new ErrorDeRuta('red').message);
         setReintentable(true);
       }
     } finally {
-      if (pedida === version.current) setCargando(false);
+      if (turnos.esElUltimo(turno)) setCargando(false);
     }
   };
 
@@ -132,6 +134,7 @@ export default function MapaScreen() {
         ruta={ruta?.puntos ?? null}
         sinMovimiento={sinMovimiento}
         onElegirPunto={sumarPunto}
+        onAbrirEnlace={abrirEnlace}
         margenAbajo={margenAbajo}
         dom={{ style: StyleSheet.absoluteFill, scrollEnabled: false }}
       />
@@ -160,6 +163,14 @@ export default function MapaScreen() {
       />
     </View>
   );
+}
+
+/**
+ * Los créditos del mapa, tocados en el teléfono: se abren en el navegador del
+ * sistema. Solo páginas `https`, que es lo único que tienen los créditos.
+ */
+async function abrirEnlace(direccion: string) {
+  if (direccion.startsWith('https://')) await WebBrowser.openBrowserAsync(direccion);
 }
 
 /** Pide la ubicación con el motivo a la vista, antes del cartel del sistema. */

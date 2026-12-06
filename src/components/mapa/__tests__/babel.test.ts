@@ -1,5 +1,6 @@
 import { loadPartialConfig, transformSync } from '@babel/core';
 import { describe, expect, it } from '@jest/globals';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const RAIZ = path.resolve(__dirname, '../../../..');
@@ -42,5 +43,12 @@ describe('babel.config.js', () => {
 
   it('sigue convirtiendo el código de la app', () => {
     expect(convertir('src/components/mapa/mapa-de-paradas.tsx')).not.toBeNull();
+  });
+
+  it('el preset que usa está en package.json, no llega solo como parte de expo', () => {
+    const paquete = JSON.parse(readFileSync(path.join(RAIZ, 'package.json'), 'utf8')) as {
+      devDependencies?: Record<string, string>;
+    };
+    expect(paquete.devDependencies).toHaveProperty('babel-preset-expo');
   });
 });
