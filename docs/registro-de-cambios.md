@@ -2,6 +2,20 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-06 — Diagramas del modelo de datos
+
+- **[modelo-de-datos.md](modelo-de-datos.md), sección nueva *Cómo se relacionan*:** tres diagramas de entidad y relación en Mermaid, uno por área:
+  - perfil y publicaciones;
+  - amistades y chats;
+  - market y pedidos.
+- **Qué muestran:** cada entidad de `src/types/models.ts` con sus campos, qué campo guarda el id de otra (`FK`) y cuántos puede haber de cada lado de cada relación.
+  - Marcan como **privado** el DNI, el teléfono, el mail y la patente, los datos que nunca pasan a `PerfilPublico`. Así el diagrama también ayuda a identificar los datos personales que guarda la app (control 5.34 de ISO/IEC 27001 y los de privacidad de ISO/IEC 27701).
+  - Una tabla corta explica cómo leer las puntas de las líneas.
+  - Una nota aclara qué va dentro de otra entidad y qué está hoy en Supabase.
+- **Por qué tres diagramas y no uno:** con las nueve entidades juntas, Mermaid las pone en una sola fila de más de 2000 px. GitHub y Obsidian la achican hasta que no se lee. Partido, ninguno pasa de unos 1000 px de ancho.
+- **Cómo se probó:** se dibujaron con Mermaid 10 y 11. Ninguno dio error, y no hay etiquetas encimadas entre sí ni sobre las cajas. También se comprobó que el texto del documento es idéntico al que se probó.
+- **Documentos:** actualizado [README.md](README.md): el índice dice que `modelo-de-datos.md` tiene los diagramas.
+
 ## 2026-12-06 — Regla principal: cumplir las normas ISO para poder certificar
 
 - **Regla nueva del proyecto:** toda la app tiene que cumplir ISO/IEC 27001:2022 (con la Enmienda 1:2024) e ISO/IEC 27701:2025 para poder certificar. La Ley 25.326 sigue siendo el mínimo que obliga la ley. Cada cambio se revisa contra los controles que le aplican y nunca debilita uno que ya se cumple.

@@ -15,7 +15,7 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 | --- | --- |
 | [producto.md](producto.md) | Qué es MotoYa, para quién es y qué se puede hacer en cada sección. |
 | [arquitectura.md](arquitectura.md) | Tecnología, navegación, estado de la app y piezas de interfaz. |
-| [modelo-de-datos.md](modelo-de-datos.md) | Entidades, campos, reglas de negocio y qué datos son privados. |
+| [modelo-de-datos.md](modelo-de-datos.md) | Entidades, campos, diagramas de cómo se relacionan, reglas de negocio y qué datos son privados. |
 | [validaciones.md](validaciones.md) | Reglas de los formularios (nombre, DNI, mail, teléfono, contraseña, patente, año, precio) y formatos de presentación. |
 | [cuentas-y-login.md](cuentas-y-login.md) | Crear cuenta, ingresar con mail o Google, y cómo configurar Supabase y Google. |
 | [desarrollo.md](desarrollo.md) | Entorno de trabajo: versiones de Node y npm, dependencias, variables, revisión automática (CI), pruebas, configuración, editor y archivos para agentes de IA. |
