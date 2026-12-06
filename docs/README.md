@@ -47,4 +47,9 @@ La carpeta se lee igual en GitHub y en [Obsidian](https://obsidian.md):
 - En **Configuración → Archivos y enlaces**: desactivar **Usar [[Wikilinks]]**, elegir **Ruta relativa al archivo** como formato de enlaces y activar **Actualizar enlaces internos automáticamente**.
 - Usar solo sintaxis que también se vea en GitHub: enlaces `[texto](archivo.md)`, tablas, diagramas `mermaid` y avisos `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` o `[!CAUTION]`. Nada de `[[wikilinks]]`, `![[notas incrustadas]]`, `==resaltado==` ni `%%comentarios%%`.
 - [decisiones/decisiones.base](decisiones/decisiones.base) muestra en Obsidian la tabla de decisiones a partir de sus propiedades, filtrable y agrupada por estado.
-- [roadmap/roadmap.base](roadmap/roadmap.base) hace lo mismo con el roadmap. Tiene tres vistas: todos los puntos agrupados por grupo, solo los pendientes y todos agrupados por estado.
+- [roadmap/roadmap.base](roadmap/roadmap.base) hace lo mismo con el roadmap. Tiene cuatro vistas:
+  - todos los puntos, agrupados por grupo;
+  - solo los pendientes, con el estado de su spec;
+  - los que tienen la spec lista para implementar;
+  - todos, agrupados por estado.
+- **Plantillas:** en **Configuración → Complementos principales**, activar **Plantillas**, y en sus opciones poner `plantillas` como carpeta de plantillas. Después, con una nota del roadmap abierta, el comando **Plantillas: Insertar plantilla** → *spec-del-roadmap* suma las secciones de la spec y la propiedad `spec: Borrador` (ver [Specs](roadmap.md#specs)).

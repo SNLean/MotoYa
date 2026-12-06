@@ -2,6 +2,45 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-06 — Specs en las notas del roadmap
+
+- **Cómo se trabaja ahora:** cada punto del roadmap puede llevar su spec en la misma nota. Cuando la spec está lista, alcanza con pedir "implementá `roadmap/<nota>.md`".
+- **[roadmap.md](roadmap.md), sección nueva *Specs*:** cómo se escribe una spec, sus secciones y cuándo pasa de `Borrador` a `Lista`. Solo quien lleva el proyecto la pasa a `Lista`.
+- **Propiedad nueva `spec`** en las notas del roadmap: `Borrador` o `Lista`. Sin la propiedad, el punto no tiene spec.
+- **Plantilla nueva:** [plantillas/spec-del-roadmap.md](plantillas/spec-del-roadmap.md), con las siete secciones:
+  - *Qué hace*;
+  - *Casos*;
+  - *Fuera de alcance*;
+  - *Datos que toca*;
+  - *Controles ISO y ley*;
+  - *Cómo se prueba*;
+  - *Preguntas abiertas*.
+- **Specs en borrador** para los nueve puntos pendientes que terminan en cambios en la app:
+  - [etapa 1](roadmap/etapa-1-supabase.md), con una propuesta de orden en seis pasos;
+  - etapas [2](roadmap/etapa-2-fotos.md), [3](roadmap/etapa-3-mapa-y-ubicacion.md), [4](roadmap/etapa-4-notificaciones-push.md) y [5](roadmap/etapa-5-tiendas.md);
+  - [seguridad por fila (RLS)](roadmap/seguridad-por-fila-rls.md);
+  - [política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md);
+  - [pedidos de acceso](roadmap/pedidos-de-acceso-rectificacion-y-supresion.md);
+  - [borrar la cuenta](roadmap/borrar-la-cuenta.md).
+- **Qué traen las specs:** salen del código, del [modelo de datos](modelo-de-datos.md) y del [informe ISO](informe-normas-iso.md). Lo que falta decidir quedó en *Preguntas abiertas*, a veces con una propuesta. Por ejemplo:
+  - el perfil público en una tabla aparte o en una vista;
+  - denunciar y bloquear, que piden las tiendas;
+  - qué pasa con los mensajes de una cuenta borrada;
+  - qué se hace con la patente en las fotos de motos;
+  - la edad mínima.
+- **[roadmap/roadmap.base](roadmap/roadmap.base):**
+  - la columna *Spec* en la vista *Pendiente*;
+  - una vista nueva, *Para implementar*, con los puntos que tienen la spec `Lista` y no están hechos.
+- **[README.md](README.md), *Leerla en Obsidian*:**
+  - las cuatro vistas de la tabla del roadmap;
+  - cómo activar el complemento Plantillas para insertar la spec.
+- **`CLAUDE.md`:** cómo implementar un punto a partir de su spec:
+  - leerla antes de programar;
+  - si no está `Lista`, hacer primero las preguntas abiertas;
+  - hacer exactamente sus casos y nada de lo que está fuera de alcance;
+  - escribir specs nuevas solo como `Borrador`.
+- **Documentos:** actualizado [desarrollo.md](desarrollo.md): la fila de `CLAUDE.md`.
+
 ## 2026-12-06 — El roadmap, una nota por punto y tabla en Obsidian
 
 - **Carpeta nueva `docs/roadmap/` con 22 notas**, una por punto: las 6 etapas y los 16 puntos del camino hacia la certificación ISO.

@@ -4,6 +4,20 @@ Cada punto del roadmap es una nota en la carpeta `roadmap/`. Al principio de la 
 
 Cuando un punto cambia de estado, hay que actualizar el `estado` de su nota y su renglón en esta página, y anotarlo en [registro-de-cambios.md](registro-de-cambios.md). Un punto nuevo es una nota nueva en `roadmap/` con las mismas propiedades, y se suma a esta lista.
 
+## Specs
+
+Antes de pedir el código de un punto, se escribe su spec en la misma nota: qué hace, qué casos cubre, qué datos toca y qué controles ISO le aplican. Cuando está lista, alcanza con pedirle a Claude "implementá `roadmap/<nota>.md`".
+
+- **La propiedad `spec` dice en qué está:**
+  - `Borrador`: falta revisarla o le quedan preguntas abiertas;
+  - `Lista`: está revisada y no le quedan preguntas, así que se puede implementar;
+  - sin la propiedad: el punto todavía no tiene spec.
+- **Siempre las mismas secciones:** *Qué hace*, *Casos*, *Fuera de alcance*, *Datos que toca*, *Controles ISO y ley*, *Cómo se prueba* y *Preguntas abiertas*. La plantilla está en [plantillas/spec-del-roadmap.md](plantillas/spec-del-roadmap.md). En Obsidian se inserta con el complemento Plantillas (ver [Leerla en Obsidian](README.md#leerla-en-obsidian)).
+- **Una spec pasa a `Lista`** cuando se respondieron sus preguntas abiertas. Lo decide quien lleva el proyecto, no Claude.
+- **Al terminar el punto,** la spec queda como registro de lo que se pidió. Si algo cambió en el camino, se corrige en el mismo cambio.
+- **Qué puntos tienen spec:** los pendientes que terminan en cambios en la app, por ahora en borrador. Los trámites y los documentos del SGSI pueden sumarla cuando haga falta.
+- **En Obsidian,** la vista *Para implementar* de [roadmap/roadmap.base](roadmap/roadmap.base) muestra los puntos con la spec `Lista` que todavía no están hechos.
+
 ## Etapas
 
 | Etapa | Estado |
