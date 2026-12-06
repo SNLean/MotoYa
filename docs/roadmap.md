@@ -51,6 +51,7 @@ Es la regla principal del proyecto: toda la app tiene que cumplir ISO/IEC 27001 
 - [ ] [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md)
 - [ ] [Plan Pro, entornos separados y backups](roadmap/plan-pro-entornos-y-backups.md)
 - [ ] [Procedimiento de incidentes](roadmap/procedimiento-de-incidentes.md)
+- [x] [PKCE con S256 en el teléfono](roadmap/pkce-s256.md)
 
 **SGSI y certificación** (sistema de gestión)
 
