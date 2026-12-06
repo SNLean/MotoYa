@@ -26,3 +26,4 @@ En Obsidian, [decisiones.base](decisiones.base) arma esta misma tabla sola a par
 | [0010](0010-cumplir-iso-27001-y-27701.md) | Toda la app cumple ISO/IEC 27001 y 27701 para poder certificar | Aceptada |
 | [0011](0011-identidad-visual-el-saludo.md) | Identidad visual «El saludo»: Archivo, verde taller y lima | Aceptada |
 | [0012](0012-webcrypto-con-expo-crypto-para-pkce.md) | WebCrypto mínima con `expo-crypto` para el PKCE en el teléfono | Aceptada |
+| [0014](0014-isla-dinamica-con-expo-widgets.md) | Isla dinámica con una Live Activity de `expo-widgets` | Aceptada |
