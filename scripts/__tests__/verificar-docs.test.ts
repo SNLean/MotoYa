@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   anclasDe,
   estadoEnIndice,
+  existeControl,
   SECCIONES_SPEC,
   slug,
   verificarDocs,
@@ -50,6 +51,15 @@ describe('estadoEnIndice', () => {
     expect(estadoEnIndice('- [ ] [Algo](roadmap/algo.md)')).toBe('sin-marcar');
     expect(estadoEnIndice('| [1. Algo](roadmap/algo.md) | 🚧 En curso |')).toBe('En curso');
     expect(estadoEnIndice('- [Algo](roadmap/algo.md)')).toBeNull();
+  });
+});
+
+describe('existeControl', () => {
+  it('acepta los 93 controles del Anexo A y nada más', () => {
+    expect(['5.1', '5.37', '6.8', '7.14', '8.10', '8.34'].every(existeControl)).toBe(true);
+    expect(['5.0', '5.38', '6.9', '7.15', '8.35', '9.1', '5', 'A.5.1'].some(existeControl)).toBe(
+      false,
+    );
   });
 });
 
@@ -275,6 +285,138 @@ describe('verificarDocs', () => {
       const punto = conSpec('Lista');
       const linea = punto.split('\n').indexOf('## Preguntas abiertas') + 1;
       expect(resumen(revisarSpec(punto))).toEqual([`roadmap/punto.md:${linea} spec`]);
+    });
+  });
+
+  describe('sgsi', () => {
+    /** Una nota con estas propiedades, en este orden: la primera queda en el renglón 2. */
+    const nota = (propiedades: Record<string, string>) =>
+      `---\n${Object.entries(propiedades)
+        .map(([clave, valor]) => `${clave}: ${valor}`)
+        .join('\n')}\n---\n# Nota\n`;
+    const proveedor = {
+      tipo: 'proveedor',
+      servicio: 'Base de datos',
+      datos: '"Nombre, mail"',
+      region: 'Brasil',
+      transferencia: 'Pendiente',
+      certificaciones: '"ISO/IEC 27001, SOC 2 Type 2"',
+      contrato: 'Pendiente',
+      revisado: '2026-12-06',
+    };
+    const dato = {
+      tipo: 'dato-personal',
+      donde: 'Tabla perfiles',
+      proveedores: '"Supabase, AWS"',
+      visibilidad: 'Solo la persona',
+      finalidad: 'Identificar la cuenta',
+      conservacion: 'Mientras exista la cuenta',
+      obligatorio: 'Sí',
+      sensible: 'No',
+      'base-legal': 'Por decidir',
+      revisado: '2026-12-06',
+    };
+    const riesgo = {
+      tipo: 'riesgo',
+      probabilidad: '2',
+      impacto: '3',
+      tratamiento: 'Reducir',
+      controles: '"5.15, 8.3"',
+      estado: 'Pendiente',
+      revisado: '2026-12-06',
+    };
+    const indice = [
+      '# SGSI',
+      '- [Supabase](proveedores/supabase.md)',
+      '- [AWS](proveedores/aws.md)',
+      '- [DNI](datos-personales/dni.md)',
+      '- [RLS](riesgos/rls.md)',
+    ].join('\n');
+    const revisarRegistros = (cambios: Record<string, string> = {}) =>
+      revisar({
+        'sgsi/README.md': indice,
+        'sgsi/proveedores/supabase.md': nota(proveedor),
+        'sgsi/proveedores/aws.md': nota(proveedor),
+        'sgsi/datos-personales/dni.md': nota(dato),
+        'sgsi/riesgos/rls.md': nota(riesgo),
+        ...cambios,
+      });
+
+    it('acepta notas completas de los tres registros, enlazadas en el índice', () => {
+      expect(revisarRegistros()).toEqual([]);
+    });
+
+    it('acepta `Ninguno` en los proveedores de un dato y en los controles de un riesgo aceptado', () => {
+      const problemas = revisarRegistros({
+        'sgsi/datos-personales/dni.md': nota({ ...dato, proveedores: 'Ninguno' }),
+        'sgsi/riesgos/rls.md': nota({ ...riesgo, tratamiento: 'Aceptar', controles: 'Ninguno' }),
+      });
+      expect(problemas).toEqual([]);
+    });
+
+    it('avisa la nota fuera de su carpeta y la nota de la carpeta sin su tipo', () => {
+      const problemas = revisarRegistros({
+        'riesgos/suelto.md': nota(riesgo),
+        'sgsi/riesgos/sin-tipo.md': '# Sin propiedades',
+        'sgsi/proveedores/otro-tipo.md': nota(riesgo),
+      });
+      expect(resumen(problemas)).toEqual([
+        'riesgos/suelto.md:1 sgsi',
+        'sgsi/proveedores/otro-tipo.md:1 sgsi',
+        'sgsi/riesgos/sin-tipo.md:1 sgsi',
+      ]);
+      expect(problemas[0].mensaje).toContain('van en `sgsi/riesgos/`');
+      expect(problemas[1].mensaje).toContain('llevan `tipo: proveedor`');
+    });
+
+    it('avisa la propiedad que falta, el valor desconocido, el nivel fuera de rango y la fecha inválida', () => {
+      const sinEstado: Record<string, string> = {
+        ...riesgo,
+        probabilidad: '4',
+        tratamiento: 'Mitigar',
+        revisado: '2026-13-01',
+      };
+      delete sinEstado.estado;
+      const problemas = revisarRegistros({ 'sgsi/riesgos/rls.md': nota(sinEstado) });
+      expect(resumen(problemas)).toEqual([
+        'sgsi/riesgos/rls.md:1 sgsi',
+        'sgsi/riesgos/rls.md:3 sgsi',
+        'sgsi/riesgos/rls.md:5 sgsi',
+        'sgsi/riesgos/rls.md:7 sgsi',
+      ]);
+      expect(problemas[0].mensaje).toContain('`estado`');
+      expect(problemas[2].mensaje).toContain('Reducir, Aceptar, Evitar, Compartir');
+    });
+
+    it('avisa los controles que no existen, el riesgo sin controles y los controles sin comillas', () => {
+      const problemas = revisarRegistros({
+        'sgsi/README.md': `${indice}\n- [Otro](riesgos/otro.md)\n- [Número](riesgos/numero.md)`,
+        'sgsi/riesgos/rls.md': nota({ ...riesgo, controles: '"5.38, 8.3, 9.1"' }),
+        'sgsi/riesgos/otro.md': nota({ ...riesgo, controles: 'Ninguno' }),
+        'sgsi/riesgos/numero.md': nota({ ...riesgo, controles: '8.10' }),
+      });
+      expect(resumen(problemas)).toEqual([
+        'sgsi/riesgos/numero.md:6 sgsi',
+        'sgsi/riesgos/otro.md:6 sgsi',
+        'sgsi/riesgos/rls.md:6 sgsi',
+      ]);
+      expect(problemas[0].mensaje).toContain('entre comillas');
+      expect(problemas[1].mensaje).toContain('al menos un control');
+      expect(problemas[2].mensaje).toContain('5.38, 9.1');
+    });
+
+    it('avisa el proveedor de un dato que no tiene nota en el registro', () => {
+      const problemas = revisarRegistros({
+        'sgsi/datos-personales/dni.md': nota({ ...dato, proveedores: '"supabase, Mapbox"' }),
+      });
+      expect(resumen(problemas)).toEqual(['sgsi/datos-personales/dni.md:4 sgsi']);
+      expect(problemas[0].mensaje).toContain(': Mapbox.');
+    });
+
+    it('avisa la nota que falta en el índice', () => {
+      const problemas = revisarRegistros({ 'sgsi/proveedores/expo.md': nota(proveedor) });
+      expect(resumen(problemas)).toEqual(['sgsi/proveedores/expo.md:1 sgsi']);
+      expect(problemas[0].mensaje).toContain('sgsi/README.md');
     });
   });
 });

@@ -1,7 +1,7 @@
 ---
 tipo: roadmap
 grupo: SGSI y certificación
-estado: Pendiente
+estado: En curso
 orden: 1
 spec: Lista
 ---
@@ -59,6 +59,7 @@ El sistema de gestión (SGSI) queda escrito en una carpeta nueva, `docs/sgsi/`, 
     - lo que manda Google al ingresar con Google;
     - la sesión;
     - los datos del registro en `user_metadata.registro`, que se borran cuando se crea el perfil;
+    - el id de la cuenta y la fecha de alta, que son columnas de `perfiles`;
   - **del perfil:** la moto (marca, modelo y año), la patente, la ciudad y la bio;
   - **de la comunidad,** que hoy solo están en el teléfono:
     - publicaciones, comentarios y "me gusta";
@@ -111,7 +112,7 @@ El sistema de gestión (SGSI) queda escrito en una carpeta nueva, `docs/sgsi/`, 
   - están las propiedades obligatorias, y las de valores fijos tienen uno de su lista. Las listas van al principio del script, como `ESTADOS_ROADMAP`;
   - `revisado` es una fecha `AAAA-MM-DD` válida, con la misma validación que la `fecha` de las decisiones;
   - `probabilidad` e `impacto` son enteros de 1 a 3;
-  - cada número de `controles` existe en el Anexo A: de 5.1 a 5.37, de 6.1 a 6.8, de 7.1 a 7.14 y de 8.1 a 8.34. Hace falta al menos uno, salvo con `tratamiento: Aceptar`;
+  - cada número de `controles` existe en el Anexo A: de 5.1 a 5.37, de 6.1 a 6.8, de 7.1 a 7.14 y de 8.1 a 8.34. Hace falta al menos uno, salvo con `tratamiento: Aceptar`, que admite `controles: Ninguno`. Un solo control sin comillas también se avisa, porque YAML lee `8.10` como el número 8.1;
   - cada nombre en `proveedores` de un dato es una nota del registro de proveedores, así un dato no puede ir a un proveedor que no está registrado;
   - cada nota aparece en `docs/sgsi/README.md`, como las decisiones en su índice.
 

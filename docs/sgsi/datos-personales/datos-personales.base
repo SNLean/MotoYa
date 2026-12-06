@@ -1,0 +1,83 @@
+# Inventario de datos personales del SGSI para Obsidian (complemento Bases).
+# Toma las notas con `tipo: dato-personal` (una por dato, en esta carpeta).
+filters:
+  and:
+    - 'tipo == "dato-personal"'
+
+properties:
+  file.name:
+    displayName: Dato
+  note.donde:
+    displayName: Dónde
+  note.proveedores:
+    displayName: Proveedores
+  note.visibilidad:
+    displayName: Quién lo ve
+  note.finalidad:
+    displayName: Para qué
+  note.conservacion:
+    displayName: Cuánto se guarda
+  note.obligatorio:
+    displayName: Obligatorio
+  note.sensible:
+    displayName: Sensible
+  note.base-legal:
+    displayName: Base legal
+  note.revisado:
+    displayName: Revisado
+
+views:
+  - type: table
+    name: Todos
+    order:
+      - file.name
+      - donde
+      - proveedores
+      - visibilidad
+      - finalidad
+      - obligatorio
+      - sensible
+    sort:
+      - property: file.name
+        direction: ASC
+
+  - type: table
+    name: Por visibilidad
+    groupBy:
+      property: visibilidad
+      direction: ASC
+    order:
+      - file.name
+      - donde
+      - finalidad
+    sort:
+      - property: file.name
+        direction: ASC
+
+  # Lo que preguntan el formulario de seguridad de los datos de Google Play
+  # y los detalles de privacidad de Apple.
+  - type: table
+    name: Para las tiendas
+    order:
+      - file.name
+      - finalidad
+      - obligatorio
+      - proveedores
+      - conservacion
+      - sensible
+    sort:
+      - property: file.name
+        direction: ASC
+
+  # Revisados hace más de un año.
+  - type: table
+    name: Para revisar
+    filters:
+      and:
+        - 'date(revisado) < today() - "1 year"'
+    order:
+      - file.name
+      - revisado
+    sort:
+      - property: revisado
+        direction: ASC

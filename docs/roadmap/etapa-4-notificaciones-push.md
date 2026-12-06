@@ -49,7 +49,7 @@ El teléfono avisa cuando:
 ## Controles ISO y ley
 
 - **Privacidad:** control 5.34 (privacidad y protección de datos personales) e ISO/IEC 27701. El token es un dato personal, y el aviso lleva lo mínimo.
-- **Proveedores:** los avisos pasan por Expo, Apple y Google, que se suman al registro de proveedores y a la [política de privacidad](politica-de-privacidad-y-consentimiento.md). Controles 5.14 (transferencia de información) y 5.19 a 5.22 (proveedores).
+- **Proveedores:** los avisos pasan por Expo, Apple y Google, que ya están en el [registro de proveedores](../sgsi/README.md#proveedores): se actualizan sus datos y su contrato, y se suman a la [política de privacidad](politica-de-privacidad-y-consentimiento.md). Controles 5.14 (transferencia de información) y 5.19 a 5.22 (proveedores).
 - **Secretos:** el token de acceso de Expo queda solo en Supabase. Control 5.17 (información de autenticación).
 - **Acceso:** RLS en la tabla de dispositivos. Control 8.3 (restricción del acceso a la información).
 

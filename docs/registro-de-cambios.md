@@ -2,6 +2,30 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-06 — SGSI: alcance, política y tres registros
+
+Primer PR de [Armar el SGSI](roadmap/armar-el-sgsi.md), hecho a partir de su spec. El punto pasa a `En curso`; la Declaración de Aplicabilidad queda para el segundo PR.
+
+- **Carpeta nueva [sgsi/](sgsi/README.md):**
+  - el índice, que explica cada propiedad y sus valores, cómo se evalúan los riesgos, cómo se mantienen los registros y qué falta aprobar;
+  - el [alcance](sgsi/alcance.md) y la [política de seguridad](sgsi/politica-de-seguridad.md), con los roles, las reglas básicas y qué hacer ante un incidente. La política queda pendiente de aprobación por la persona responsable de seguridad.
+- **Tres registros, con una nota por fila y una tabla de Obsidian (`.base`) cada uno:**
+  - **proveedores:** Supabase, AWS, Google, Expo, Apple, GitHub y Anthropic, con sus certificaciones, su región, su contrato y sus cuentas. Los datos salen de las páginas oficiales de cada uno, citadas en cada nota;
+  - **datos personales:** 19 datos, con dónde se guardan, quién los ve, para qué, cuánto se guardan y qué proveedores los reciben. Describe lo que la app hace hoy. El teléfono y la patente quedan con una pregunta, porque no tienen una finalidad clara;
+  - **riesgos:** 12 amenazas, con probabilidad, impacto, tratamiento, controles del Anexo A y estado, cada una con el punto del roadmap que la trata. La tabla calcula el nivel.
+- **`npm run docs:check`** suma la regla `sgsi`: los tipos `proveedor`, `dato-personal` y `riesgo` en su carpeta, sus propiedades y valores, las fechas, los niveles, los controles que existen en el Anexo A, los proveedores registrados y el índice. Está en `scripts/verificar-docs.ts`, con 8 pruebas nuevas en `scripts/__tests__/verificar-docs.test.ts`.
+  - La validación de fechas, que ahora comparten las decisiones y los registros, ya no se rompe con un mes inexistente como `2026-13-01`.
+  - Un comentario de `estadoEnIndice` que había quedado arriba de otra función vuelve a su lugar.
+- **Títulos de las columnas en las tablas de Obsidian:** Obsidian solo usa el `displayName` de una propiedad de las notas si va con el prefijo `note.` (por ejemplo, `note.estado`). Sin él, las tablas de [decisiones](decisiones/decisiones.base) y del [roadmap](roadmap/roadmap.base) mostraban "estado" en vez de "Estado". Se corrigió en esas dos y se usa en las tres nuevas.
+- **[Decisión 0012](decisiones/0012-registros-del-sgsi-en-docs.md):** los registros del SGSI son notas con tablas de Obsidian dentro de `docs/`, públicas, con los riesgos escritos al nivel del informe ISO y con roles en vez de personas.
+- **`CLAUDE.md`:** pide mantener los registros al día en el mismo cambio y describe la regla nueva del chequeo.
+- **Documentos actualizados:**
+  - [README.md](README.md): el SGSI en el índice, la regla de mantener los registros y sus tres tablas en *Leerla en Obsidian*;
+  - [desarrollo.md](desarrollo.md): qué revisa el chequeo y el cambio en `CLAUDE.md`;
+  - [roadmap.md](roadmap.md) y la nota del punto: `En curso`, y la spec con el dato que se sumó al inventario (el id y la fecha de alta de la cuenta) y cómo se escriben los controles de un riesgo aceptado;
+  - [Borrar la cuenta](roadmap/borrar-la-cuenta.md) y las etapas [3](roadmap/etapa-3-mapa-y-ubicacion.md) y [4](roadmap/etapa-4-notificaciones-push.md): enlazan los registros que antes solo nombraban.
+- **Cómo se probó:** `npm run docs:check`, `npm run lint`, `npm run typecheck` y `npx jest --ci` sin problemas, y las tres tablas probadas en Obsidian con su CLI.
+
 ## 2026-12-06 — Spec de "Armar el SGSI"
 
 - **[roadmap/armar-el-sgsi.md](roadmap/armar-el-sgsi.md)** tiene su spec, con `spec: Lista`. Es el primer punto del grupo *SGSI y certificación* con spec, y la primera spec `Lista`. Todavía no se implementa nada: la spec es el pedido.
