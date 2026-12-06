@@ -3,8 +3,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 
 import {
+  almacenamientoDeSesion,
   almacenamientoDelEstado,
+  bytesATexto,
   separarPerfil,
+  textoABytes,
   tienePerfilAdentro,
   unirPerfil,
 } from '@/lib/almacenamiento';
@@ -116,5 +119,55 @@ describe('almacenamiento del estado', () => {
     expect(enAsyncStorage).not.toContain(yo.dni);
     expect(await SecureStore.getItemAsync('motoya.perfil')).toContain(yo.dni);
     useAppStore.getState().cerrarSesion();
+  });
+});
+
+describe('texto y bytes UTF-8', () => {
+  it('ida y vuelta con acentos, eñes y emojis', () => {
+    const texto = '{"nombre":"Ana López Muñoz 🏍️","ok":true}';
+    expect(bytesATexto(textoABytes(texto))).toBe(texto);
+  });
+
+  it('codifica igual que el estándar', () => {
+    const texto = 'Ñandú 🏍️ — 100 $';
+    expect(Array.from(textoABytes(texto))).toEqual(Array.from(new TextEncoder().encode(texto)));
+  });
+});
+
+describe('almacenamiento de la sesión de Supabase', () => {
+  const CLAVE = 'sb-proyecto-auth-token';
+  const sesion = JSON.stringify({
+    access_token: 'eyJhbGciOiJIUzI1NiJ9.token-de-acceso',
+    refresh_token: 'token-de-renovacion',
+    user: { id: 'u1', user_metadata: { full_name: 'Ana López' } },
+  });
+
+  it('la guarda cifrada: los tokens no quedan legibles en AsyncStorage', async () => {
+    await almacenamientoDeSesion.setItem(CLAVE, sesion);
+    const enAsyncStorage = (await AsyncStorage.getItem(CLAVE)) ?? '';
+    expect(enAsyncStorage.startsWith('cifrado-v1:')).toBe(true);
+    expect(enAsyncStorage).not.toContain('token-de-acceso');
+    expect(enAsyncStorage).not.toContain('token-de-renovacion');
+    expect(await SecureStore.getItemAsync('motoya.clave-sesion')).toMatch(/^[0-9a-f]{64}$/);
+    expect(await almacenamientoDeSesion.getItem(CLAVE)).toBe(sesion);
+  });
+
+  it('cifra lo guardado sin cifrar por una versión anterior', async () => {
+    await AsyncStorage.setItem(CLAVE, sesion);
+    expect(await almacenamientoDeSesion.getItem(CLAVE)).toBe(sesion);
+    expect(await AsyncStorage.getItem(CLAVE)).not.toContain('token-de-acceso');
+    expect(await almacenamientoDeSesion.getItem(CLAVE)).toBe(sesion);
+  });
+
+  it('una sesión dañada se borra y hay que volver a ingresar', async () => {
+    await AsyncStorage.setItem(CLAVE, 'cifrado-v1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+    expect(await almacenamientoDeSesion.getItem(CLAVE)).toBeNull();
+    expect(await AsyncStorage.getItem(CLAVE)).toBeNull();
+  });
+
+  it('cerrar sesión la borra', async () => {
+    await almacenamientoDeSesion.setItem(CLAVE, sesion);
+    await almacenamientoDeSesion.removeItem(CLAVE);
+    expect(await almacenamientoDeSesion.getItem(CLAVE)).toBeNull();
   });
 });

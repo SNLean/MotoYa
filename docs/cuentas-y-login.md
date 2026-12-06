@@ -23,10 +23,10 @@ Si faltan las variables de Supabase, la app funciona como antes: el registro cre
 
 | Archivo | Qué hace |
 | --- | --- |
-| `src/lib/supabase.ts` | Crea el cliente de Supabase con las variables `EXPO_PUBLIC_…`. Sin ellas, `supabase` es `null` (modo de prueba). |
+| `src/lib/supabase.ts` | Crea el cliente de Supabase con las variables `EXPO_PUBLIC_…`. Sin ellas, `supabase` es `null` (modo de prueba). En el teléfono guarda la sesión cifrada (`almacenamientoDeSesion`); en la web, en `localStorage`. |
 | `src/lib/cuenta.ts` | Crear cuenta, ingresar, Google, pedir el mail de recuperación (`pedirRecuperacion`), cambiar la contraseña (`cambiarContrasena`), cerrar sesión, cargar y guardar el perfil. Traduce los errores de Supabase a mensajes en español (`traducir`). |
 | `src/lib/sesion.ts` | Sigue la sesión de Supabase y decide qué se ve: bienvenida, *Completá tu perfil*, *Elegí una contraseña nueva*, un error de conexión o la app. |
-| `src/lib/almacenamiento.ts` | Guarda el perfil propio en el almacenamiento seguro del teléfono, aparte del resto de los datos de la app. |
+| `src/lib/almacenamiento.ts` | Guarda el perfil propio en el almacenamiento seguro del teléfono, aparte del resto de los datos de la app, y la sesión de Supabase cifrada con una clave guardada ahí. |
 | `src/app/(auth)/` | Bienvenida, `registro`, `ingresar`, `confirmar-mail` y `recuperar-contrasena` (pedir el mail para elegir una contraseña nueva). |
 | `src/app/completar-perfil.tsx` | Datos que faltan después de Google (o si el DNI ya estaba usado). |
 | `src/app/nueva-contrasena.tsx` | *Elegí una contraseña nueva*, después del enlace de recuperación. *Cancelar* cierra la sesión del enlace y deja la contraseña de antes. |
@@ -52,7 +52,7 @@ Casos especiales:
 - **Recuperación a medias:** la app recuerda que la sesión vino del enlace solo mientras está abierta. Si se cierra la app (o se recarga la página) antes de elegir la contraseña nueva, al volver entra con la sesión del enlace; para cambiar la contraseña hay que pedir otro mail.
 - Si llegan dos cambios de sesión seguidos, solo cuenta el último.
 - La renovación automática de la sesión no repite este proceso. La sesión la recuerda Supabase; el estado de `sesion.ts` no se guarda en el teléfono.
-- El perfil que queda en el teléfono va al almacenamiento seguro del sistema, no a AsyncStorage (ver [arquitectura.md](arquitectura.md#estado-de-la-app)). Los tokens de la sesión de Supabase todavía van a AsyncStorage.
+- El perfil que queda en el teléfono va al almacenamiento seguro del sistema, no a AsyncStorage (ver [arquitectura.md](arquitectura.md#estado-de-la-app)). La sesión de Supabase se guarda cifrada en el teléfono. Si la clave se pierde (por ejemplo, al restaurar un backup en otro teléfono), hay que volver a ingresar. En la web va a `localStorage`.
 
 ### Limpiar los datos del registro de cuentas viejas
 
