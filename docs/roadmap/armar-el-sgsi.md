@@ -28,7 +28,13 @@ El sistema de gestión (SGSI) queda escrito en una carpeta nueva, `docs/sgsi/`, 
   - quiénes le piden algo y qué: quienes usan la app, la AAIP, las tiendas y los proveedores.
 - **Política de seguridad, `docs/sgsi/politica-de-seguridad.md`:**
   - objetivos de seguridad, roles y reglas básicas: verificación en dos pasos, cuentas personales y nunca compartidas, datos de prueba fuera de producción, cómo se avisa un incidente;
-  - quién la aprobó y cuándo.
+  - cuándo la aprobó la dirección.
+- **Roles:** una sola persona es a la vez la dirección, que pide ISO/IEC 27001, y la responsable de seguridad, que recomienda la Res. 47/2018:
+  - aprueba la política y el tratamiento de los riesgos, y acepta el riesgo que queda;
+  - es dueña de todos los riesgos;
+  - es titular de las cuentas de desarrollador, o representa a la empresa titular ([etapa 5](etapa-5-tiendas.md)).
+
+  Los documentos nombran solo el rol, nunca a la persona. Quién ocupa el rol y la constancia de cada aprobación quedan fuera del repositorio.
 - **Registro de proveedores, una nota por proveedor:** se arranca con seis, completados con lo que ya dice el [informe ISO](../informe-normas-iso.md#supabase-ya-tiene-iso-27001-pero-la-rls-las-claves-la-región-y-el-teléfono-quedan-del-lado-de-motoya). Lo demás se verifica en el sitio de cada proveedor, y la fuente queda en la nota.
   - **Supabase:** base de datos y Auth, y más adelante Storage, Realtime y Edge Functions. Recibe todos los datos de la cuenta. Tiene ISO/IEC 27001:2022 y SOC 2 Type 2. La transferencia y el contrato quedan `Pendiente` hasta resolver la [región](region-de-supabase.md) y el [DPA](dpa-de-supabase.md).
   - **AWS:** la infraestructura de Supabase, en la misma región. Tiene ISO/IEC 27001, 27017, 27018 y 27701. Su contrato es el de Supabase: `Subencargado`.
@@ -67,7 +73,7 @@ El sistema de gestión (SGSI) queda escrito en una carpeta nueva, `docs/sgsi/`, 
 - **Cómo se evalúa un riesgo:**
   - el nivel es la probabilidad por el impacto, de 1 a 9;
   - el impacto cuenta el daño a las personas y a MotoYa, y se toma el mayor;
-  - Claude propone los valores, y quien lleva el proyecto los revisa y aprueba el tratamiento y el riesgo que queda;
+  - Claude propone los valores, y la persona responsable de seguridad los revisa y aprueba el tratamiento y el riesgo que queda;
   - el criterio para aceptar un riesgo está en las preguntas abiertas.
 - **Todo va en `docs/`, aunque el repositorio es público:**
   - los proveedores y los datos personales dicen lo mismo que va a decir la política de privacidad;
@@ -189,7 +195,7 @@ Todos los registros llevan `tipo` y `revisado` (fecha `AAAA-MM-DD`). Las propied
   - [roadmap.md](../roadmap.md) y esta nota: el estado;
   - [Borrar la cuenta](borrar-la-cuenta.md) y las etapas [3](etapa-3-mapa-y-ubicacion.md) y [4](etapa-4-notificaciones-push.md): enlazar los registros que hoy solo nombran;
   - [registro-de-cambios.md](../registro-de-cambios.md).
-- **Datos personales:** los registros describen datos personales, pero no tienen ninguno. Los nombres de las personas del equipo dependen de una de las preguntas abiertas.
+- **Datos personales:** los registros describen datos personales, pero no tienen ninguno. Tampoco nombran a las personas del equipo: solo su rol.
 
 ## Controles ISO y ley
 
@@ -234,13 +240,10 @@ Todos los registros llevan `tipo` y `revisado` (fecha `AAAA-MM-DD`). Las propied
   - cada servicio externo del código y de `app.json` figura en el registro de proveedores;
   - los `datos` de cada proveedor coinciden con los datos que lo nombran.
 - **En Obsidian,** con los cambios ya en `main`, porque la CLI no ve los worktrees: `obsidian base:query path=sgsi/riesgos/riesgos.base format=md` y las otras dos tablas, con todas sus vistas.
-- **Quien lleva el proyecto** revisa y aprueba la política, los niveles de los riesgos y su tratamiento.
+- **La persona responsable de seguridad** revisa y aprueba la política, los niveles de los riesgos y su tratamiento.
 
 ## Preguntas abiertas
 
-- **¿Quién aprueba la política y el tratamiento de los riesgos, y quién es responsable de seguridad?** La norma pide que los apruebe la dirección, y la Res. 47/2018 recomienda nombrar un responsable.
-  - Propuesta: una sola persona responsable de seguridad, dueña de todos los riesgos. Tendría que coincidir con quien es titular de las cuentas de desarrollador ([etapa 5](etapa-5-tiendas.md)).
-  - En un repositorio público, ¿va su nombre o solo el rol? Propuesta: el rol, y el nombre solo si esa persona está de acuerdo.
 - **¿Hace falta un inventario de activos aparte?** Además de los datos y los proveedores, hay cuentas, claves de firma, el dominio y las computadoras del equipo (control 5.9). Propuesta: sin un cuarto registro.
   - Cada proveedor suma las cuentas que MotoYa tiene ahí y quién las maneja.
   - La política cubre las computadoras.
