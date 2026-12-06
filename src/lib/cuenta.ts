@@ -225,6 +225,22 @@ export async function guardarMoto(moto: Moto | null): Promise<void> {
   useAppStore.getState().actualizarMoto(moto);
 }
 
+/**
+ * Borra de la cuenta los datos del registro (DNI, teléfono y moto) cuando el
+ * perfil ya existe: en `perfiles` los protege la RLS, mientras que en los
+ * metadatos de la cuenta viajan dentro del token de sesión. Si falla (por
+ * ejemplo, sin conexión), se vuelve a intentar en el próximo ingreso.
+ */
+export async function borrarDatosDeRegistro(usuario: User): Promise<void> {
+  if (!supabase || usuario.user_metadata?.registro === undefined) return;
+  try {
+    // `null` borra solo esa clave: el resto de los metadatos (los de Google, por ejemplo) queda.
+    await supabase.auth.updateUser({ data: { registro: null } });
+  } catch {
+    // Queda para el próximo ingreso.
+  }
+}
+
 /** Lee los datos de registro guardados con la cuenta, si son válidos. */
 export function datosDeRegistro(usuario: User): DatosPerfil | null {
   const registro = usuario.user_metadata?.registro as Partial<DatosPerfil> | undefined;

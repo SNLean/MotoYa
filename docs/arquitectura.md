@@ -4,7 +4,7 @@
 
 - **Expo SDK 58** con React Native 0.88, React 19 y TypeScript estricto: un solo código para Android, iOS y web.
 - **Expo Router** para la navegación: cada archivo de `src/app/` es una pantalla.
-- **Zustand** para el estado, guardado en el teléfono con **AsyncStorage**.
+- **Zustand** para el estado, guardado en el teléfono con **AsyncStorage**, salvo el perfil propio, que va a **expo-secure-store**. La sesión de Supabase se guarda cifrada con **expo-crypto**.
 - **Supabase** (`@supabase/supabase-js`) para las cuentas: registro, ingreso con mail o Google y el perfil. Ver [cuentas-y-login.md](cuentas-y-login.md).
 - **expo-symbols** para los íconos (SF Symbols en iOS, Material Symbols en Android y web).
 - Pruebas con **Jest** (`jest-expo`), estilo con **ESLint** y **Prettier**.
@@ -31,7 +31,7 @@ src/
     ui/                   Piezas base: botón, campo de texto, chip, avatar, íconos
   constants/theme.ts      Colores (claro y oscuro) y espaciados
   data/semilla.ts         Datos de prueba de la comunidad
-  lib/                    Validaciones, formatos, cliente de Supabase, cuenta y sesión
+  lib/                    Validaciones, formatos, cliente de Supabase, cuenta, sesión y almacenamiento
   store/app-store.ts      Estado de la app y todas las acciones
   types/models.ts         Modelo de datos (pensado para las tablas de Supabase)
 ```
@@ -56,6 +56,15 @@ Un único store de Zustand en `src/store/app-store.ts`:
 - Guarda el perfil propio (`yo`) y todos los datos de la comunidad: usuarios, publicaciones, artículos, chats, amigos, solicitudes y pedidos.
 - Contiene **todas** las acciones que modifican datos (publicar, comentar, aceptar un pedido, etc.). Las pantallas no modifican datos por su cuenta.
 - Se guarda en el teléfono con AsyncStorage bajo la clave `motoya`, versión `2` (la v2 trajo nombre completo, teléfono y mail; los perfiles de la v1 se descartan). Si cambia la forma de los datos guardados, hay que subir la versión y agregar una migración.
+- El perfil propio (`yo`, con DNI, teléfono, mail y patente) **no** va a AsyncStorage. `src/lib/almacenamiento.ts` lo separa al guardar y lo vuelve a juntar al cargar:
+  - En el teléfono va a `expo-secure-store` (clave `motoya.perfil`).
+  - En la web va a `sessionStorage`.
+  - En AsyncStorage queda `yo: null` y el id del perfil (`perfilId`); si al cargar no coinciden, no hay sesión.
+  - Ver [decisiones/0008-perfil-en-almacenamiento-seguro.md](decisiones/0008-perfil-en-almacenamiento-seguro.md).
+- La sesión de Supabase tampoco vive en este store. En el teléfono, `src/lib/supabase.ts` la guarda con `almacenamientoDeSesion` (del mismo archivo):
+  - Se cifra con AES-256-GCM y va a AsyncStorage con el prefijo `cifrado-v1:`.
+  - La clave está en `expo-secure-store` (`motoya.clave-sesion`).
+  - En la web va sin cifrar a `localStorage`.
 - Al registrarse o ingresar (`registrar` en modo de prueba, `iniciarSesion` con Supabase) se carga una comunidad de prueba (`src/data/semilla.ts`) con fechas relativas al momento del registro.
 - Sin sesión, las acciones no hacen nada (o dan error las que tienen que devolver un id).
 - Exporta hooks derivados: `usePerfil(id)`, `useRelacion(personaId)` y `useHidratado()`.

@@ -1,9 +1,9 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMemo, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { crearSemilla, type DatosComunidad } from '@/data/semilla';
+import { almacenamientoDelEstado } from '@/lib/almacenamiento';
 import { nuevoId } from '@/lib/ids';
 import type {
   Articulo,
@@ -298,7 +298,8 @@ export const useAppStore = create<AppStore>()(
       // v2: nombre completo, teléfono y mail. Los perfiles de prueba de la v1 no
       // tienen esos datos, así que se vuelve a empezar desde la bienvenida.
       version: 2,
-      storage: createJSONStorage(() => AsyncStorage),
+      // El perfil propio (`yo`) no va a AsyncStorage: ver `src/lib/almacenamiento.ts`.
+      storage: createJSONStorage(() => almacenamientoDelEstado),
       migrate: (guardado, version) => (version < 2 ? ESTADO_INICIAL : guardado) as AppStore,
     },
   ),
