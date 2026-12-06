@@ -6,6 +6,7 @@ import {
   normalizarNombreCompleto,
   normalizarTelefono,
   normalizarPatente,
+  quitarErroresEditados,
   validarAnio,
   validarContrasena,
   validarContrasenaNueva,
@@ -19,6 +20,7 @@ import {
   validarPatente,
   validarPrecio,
   validarTelefono,
+  validarTieneMoto,
 } from '@/lib/validacion';
 
 describe('validarDni', () => {
@@ -204,5 +206,36 @@ describe('formularios completos', () => {
     const errores = validarMoto({ marca: '', modelo: 'XR', anio: '20', patente: 'X' }, 2026);
     expect(Object.keys(errores).sort()).toEqual(['anio', 'marca', 'patente']);
     expect(hayErrores(errores)).toBe(true);
+  });
+});
+
+describe('validarTieneMoto', () => {
+  it('pide elegir una respuesta', () => {
+    expect(validarTieneMoto(null)).toBe('Elegí si tenés moto o todavía no.');
+    expect(validarTieneMoto(true)).toBeNull();
+    expect(validarTieneMoto(false)).toBeNull();
+  });
+});
+
+describe('quitarErroresEditados', () => {
+  const antes = { nombreCompleto: '', dni: '123', telefono: '' };
+  const errores = {
+    nombreCompleto: 'Ingresá tu nombre y apellido.',
+    dni: 'El DNI tiene 7 u 8 números.',
+    telefono: 'Ingresá tu teléfono.',
+  };
+
+  it('saca solo el error del campo que cambió', () => {
+    const despues = { ...antes, dni: '1234' };
+    expect(quitarErroresEditados(errores, antes, despues)).toEqual({
+      nombreCompleto: 'Ingresá tu nombre y apellido.',
+      telefono: 'Ingresá tu teléfono.',
+    });
+  });
+
+  it('no toca los errores si no cambió nada y no modifica el original', () => {
+    expect(quitarErroresEditados(errores, antes, { ...antes })).toEqual(errores);
+    quitarErroresEditados(errores, antes, { ...antes, dni: '' });
+    expect(errores.dni).toBe('El DNI tiene 7 u 8 números.');
   });
 });

@@ -10,7 +10,7 @@ MotoYa es una app comunitaria para Android, iOS y web, para quienes andan en mot
 
 | Sección | Qué se puede hacer |
 | --- | --- |
-| **Registro e ingreso** | Crear cuenta en 4 pasos: nombre completo, DNI y teléfono; mail y contraseña; si tenés moto (marca, modelo, año y patente); y revisar. Ingresar con mail y contraseña o con Google (la primera vez con Google se completan DNI, teléfono y moto). Recuperar la contraseña por mail si te la olvidaste. DNI, teléfono, mail y patente son privados. Ver [cuentas-y-login.md](cuentas-y-login.md). |
+| **Registro e ingreso** | Crear cuenta en 4 pasos: nombre completo, DNI y teléfono; mail y contraseña; si tenés moto (marca, modelo, año y patente, con sugerencias de las marcas y los modelos más patentados mientras escribís); y revisar. Ingresar con mail y contraseña o con Google (la primera vez con Google se completan DNI, teléfono y moto). Recuperar la contraseña por mail si te la olvidaste. DNI, teléfono, mail y patente son privados. Ver [cuentas-y-login.md](cuentas-y-login.md). |
 | **Inicio** | Muro estilo red social: publicar, me gusta, comentarios y compartir (repost). |
 | **Perfiles** | Ver el perfil de cualquier persona, sus publicaciones y su moto. Agregar amigos o mandarle un mensaje. |
 | **Market** | Compra y venta entre personas: búsqueda, categorías, detalle del artículo, publicar un artículo y contactar al vendedor por chat. |

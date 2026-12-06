@@ -67,7 +67,10 @@ export default function RecuperarContrasenaScreen() {
         etiqueta="Mail"
         placeholder="Ej.: lucia@gmail.com"
         value={email}
-        onChangeText={setEmail}
+        onChangeText={(texto) => {
+          setEmail(texto);
+          setError(undefined);
+        }}
         error={error}
         keyboardType="email-address"
         autoCapitalize="none"
