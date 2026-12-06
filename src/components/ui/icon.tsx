@@ -8,6 +8,7 @@ const ICONOS = {
   inicio: { ios: 'house.fill', android: 'home' },
   market: { ios: 'storefront.fill', android: 'storefront' },
   moto: { ios: 'motorcycle', android: 'two_wheeler' },
+  aPie: { ios: 'figure.walk', android: 'directions_walk' },
   chats: { ios: 'bubble.left.and.bubble.right.fill', android: 'forum' },
   perfil: { ios: 'person.crop.circle.fill', android: 'account_circle' },
   meGusta: { ios: 'heart', android: 'favorite_border' },

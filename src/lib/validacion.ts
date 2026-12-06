@@ -198,8 +198,29 @@ export function validarMoto(datos: MotoForm, anioActual?: number): Errores<keyof
   });
 }
 
+/** «¿Tenés moto?» se contesta antes de seguir: sí o todavía no. */
+export function validarTieneMoto(tieneMoto: boolean | null): string | null {
+  return tieneMoto === null ? 'Elegí si tenés moto o todavía no.' : null;
+}
+
 export function hayErrores(errores: Record<string, string | undefined>): boolean {
   return Object.values(errores).some(Boolean);
+}
+
+/**
+ * Saca el error de los campos que cambiaron: mientras corregís, el campo deja de
+ * marcarse en rojo. Se vuelve a validar al tocar el botón del formulario.
+ */
+export function quitarErroresEditados<F extends Record<string, string>>(
+  errores: Errores<Extract<keyof F, string>>,
+  antes: F,
+  despues: F,
+): Errores<Extract<keyof F, string>> {
+  const quedan = { ...errores };
+  for (const campo of Object.keys(errores) as Extract<keyof F, string>[]) {
+    if (antes[campo] !== despues[campo]) delete quedan[campo];
+  }
+  return quedan;
 }
 
 function limpiar<T extends string>(resultado: Record<T, string | null>): Errores<T> {

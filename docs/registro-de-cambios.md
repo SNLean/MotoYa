@@ -51,6 +51,34 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
   - la tabla del roadmap no se abrió en Obsidian, porque la CLI no ve los worktrees.
 - **Documentos:** actualizados [desarrollo.md](desarrollo.md) (la fila de `CLAUDE.md` y qué revisa el chequeo) y [README.md](README.md) (*Cómo mantener esta carpeta*).
 
+## 2026-12-06 — Formularios del registro: «¿Tenés moto?» nuevo, animaciones y sugerencias de moto
+
+Los formularios del registro se veían raros, sobre todo «¿Tenés moto?», que se contestaba con dos chips chicos. Ahora la pregunta tiene dos opciones grandes, los pasos y las respuestas se animan según la [identidad visual](identidad-visual.md#movimiento), la marca y el modelo se sugieren y se completan solos, y se arreglaron defectos que se vieron al recorrer el registro en la web.
+
+- **Pieza nueva, Opción** (`src/components/ui/opcion.tsx`): tarjeta grande con ícono, título, una frase y un círculo para marcar. Elegida, el borde y el círculo pasan a verde y aparece el punto. Se achica al tocarla (`usePresion`) y se lee como «radio» en los lectores de pantalla. Ícono nuevo `aPie` (una persona caminando) en `src/components/ui/icon.tsx`.
+- **«¿Tenés moto?»** (`src/components/pregunta-moto.tsx`): «Sí, tengo moto» y «Todavía no» como opciones, cada una con lo que pasa si la elegís; el texto de «¡No hay problema!…» pasó a la frase de «Todavía no», sin el signo de exclamación. Los datos de la moto aparecen con una animación y se van con otra. Si se quiere seguir sin contestar aparece «Elegí si tenés moto o todavía no.» (`validarTieneMoto`, nueva en `src/lib/validacion.ts`), en vez de dejar el botón apagado sin explicar por qué: en el registro («Siguiente») y en `completar-perfil` («Guardar y entrar»). `editar-moto`, que tenía la misma pregunta con chips, ahora usa esta pieza.
+- **Marca y modelo** (`src/components/moto-form.tsx`): las marcas van en una sola fila que se desliza de costado y llega hasta los bordes de la pantalla; debajo del modelo aparece otra fila con los modelos de la marca elegida. Mientras escribís, las filas muestran lo que coincide y, si queda una sola opción, el campo se completa solo (desde 2 letras y nunca al borrar). La elegida va primera.
+  - `src/data/motos.ts`, nuevo: 24 marcas con sus modelos, primero los más patentados según los rankings de ACARA publicados por [La Capital](https://www.lacapital.com.ar/motores/las-ventas-motos-siguen-creciendo-los-modelos-mas-vendidos-del-ano-n10205357.html/amp), [Parabrisas](https://parabrisas.perfil.com/noticias/novedades/la-gilera-smash-fue-la-moto-mas-vendida-de-argentina-en-2025.phtml) e [iProfesional](https://www.iprofesional.com/autos/422036-cuales-son-las-motos-mas-vendidas-en-argentina-2025). Reemplaza la lista `MARCAS_POPULARES`.
+  - `src/lib/sugerencias.ts`, nuevo, y sus pruebas en `src/lib/__tests__/sugerencias.test.ts`: `normalizarBusqueda`, `coincide`, `modelosDe`, `sugerir` y `autocompletar`.
+  - Los ejemplos de año y patente dicen «Ej.: 2021» y «Ej.: A123BCD», como los demás campos: antes parecían datos ya cargados.
+- **Animaciones** (Reanimated, curva que frena al llegar):
+  - `src/constants/movimiento.ts`, nuevo: la curva y las animaciones de entrada y salida.
+  - Registro (`src/app/(auth)/registro.tsx`): cada paso entra desde la derecha al avanzar y desde la izquierda al volver; la barra del indicador se llena en 250 ms.
+  - Los errores de los campos y de la pregunta aparecen con un fundido.
+  - Las transiciones de estilo (opciones y barra) no se hacen si el teléfono pide reducir movimiento; las de entrada y salida ya lo respetaban.
+- **Defectos arreglados:**
+  - El error de un campo seguía en rojo después de corregirlo, hasta tocar el botón. Ahora se borra al editar el campo (`quitarErroresEditados`, nueva en `src/lib/validacion.ts`, con pruebas) en el registro, `completar-perfil`, `ingresar`, `recuperar-contrasena`, `nueva-contrasena` y `editar-moto`.
+  - En la web, al enfocar un campo aparecía el contorno naranja del navegador encima del borde. Ahora el foco lo marca solo el borde del campo, que además engorda a 2 px (`src/components/ui/text-field.tsx`), así también se ve con un error.
+  - Con un error, el aviso de privacidad del DNI y del teléfono desaparecía. Ahora el error se muestra arriba de la ayuda.
+  - En modo oscuro las barras de los pasos pendientes casi no se veían: pasan de `backgroundSelected` a `borderStrong`.
+- **Comprobado** en la web a 390 px, en claro y en oscuro: los cuatro pasos del registro, los errores que se borran, las animaciones (duración y curva medidas en el navegador), las sugerencias y el autocompletado («ya» → Yamaha, «xtz 2» → XTZ 250) y «Mi moto». Probado y aprobado por el dueño en un iPhone con Expo Go. No cambia qué datos personales se piden ni dónde se guardan.
+- **Documentación:**
+  - [identidad-visual.md](identidad-visual.md): piezas nuevas (opción, sugerencias, indicador de pasos), el campo de texto con error y ayuda y el foco de 2 px, el uso de `borderStrong` y `backgroundSelected`, y el movimiento de los pasos, las opciones, lo que aparece por una respuesta y los errores.
+  - [validaciones.md](validaciones.md): «¿Tenés moto?», cuándo se borran los errores y una sección nueva sobre las sugerencias de marca y modelo.
+  - [producto.md](producto.md) y [arquitectura.md](arquitectura.md): las sugerencias, los archivos nuevos y cómo se anima.
+  - `CLAUDE.md` y [desarrollo.md](desarrollo.md#agentes-de-ia): la pieza `opcion`, cómo se anima con Reanimated, `quitarErroresEditados`, `PreguntaMoto` y las sugerencias.
+  - [desarrollo.md](desarrollo.md#variables-de-entorno): para probar en el teléfono una rama de una carpeta de `.claude/worktrees/`, hay que copiarle el archivo de variables y arrancar Expo desde esa carpeta; si no, el teléfono sigue viendo `main`.
+
 ## 2026-12-06 — Primer proyecto real de Supabase
 
 La app deja de depender solo del modo de prueba: hay un proyecto de Supabase con la tabla `perfiles`, y el `.env.local` de la computadora de desarrollo apunta a él. El detalle está en [cuentas-y-login.md](cuentas-y-login.md#proyecto-actual).
