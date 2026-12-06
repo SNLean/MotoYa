@@ -2,6 +2,20 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-06 — Primer proyecto real de Supabase
+
+La app deja de depender solo del modo de prueba: hay un proyecto de Supabase con la tabla `perfiles`, y el `.env.local` de la computadora de desarrollo apunta a él. El detalle está en [cuentas-y-login.md](cuentas-y-login.md#proyecto-actual).
+
+- **Proyecto `MotoYa`** (organización `MotoYa`, región `us-east-1`, plan gratis), configurado desde Claude con el conector de Supabase.
+  - Migración `crear_perfiles`: el contenido de `supabase/schemas/perfiles.sql`.
+  - Migración `ajustar_permisos`: el proyecto les daba a `anon` y `authenticated` todos los permisos sobre `perfiles`, también `DELETE` y `TRUNCATE`. Se sacaron y quedaron solo `SELECT`, `INSERT` y `UPDATE` para `authenticated`. Además se cerró la función `rls_auto_enable()`, que Supabase crea con RLS automático y que cualquiera podía llamar desde la API.
+  - Comprobado con la publishable key y sin sesión: leer `perfiles` y llamar `rls_auto_enable()` responden «permission denied», RLS automático sigue andando y el Security Advisor no muestra avisos.
+- **`supabase/schemas/perfiles.sql`:** antes del `grant` saca todos los permisos de `anon` y `authenticated`, así el archivo deja los mismos permisos en cualquier proyecto. Se corrige el comentario que decía que las tablas nuevas no quedan expuestas solas.
+- **Documentación:**
+  - [cuentas-y-login.md](cuentas-y-login.md): el paso 1 avisa de la región y explica los permisos y `rls_auto_enable()`. Sección nueva *Proyecto actual*, con lo hecho y lo que falta en el panel (direcciones de regreso, Google y confirmación de mail).
+  - [desarrollo.md](desarrollo.md#agentes-de-ia): el conector de Supabase de la cuenta de Claude y sus permisos.
+  - Roadmap: [Región de Supabase y transferencia internacional](roadmap/region-de-supabase.md) anota que el proyecto está en EE.UU. y los dos caminos antes de cargar datos reales; [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md) suma limitar o desconectar el conector. Los dos siguen pendientes.
+
 ## 2026-12-06 — Identidad visual «El saludo»
 
 MotoYa deja el ícono de ejemplo de Expo y el naranja genérico, y pasa a tener identidad propia: «es de acá, entre pares». Todo junto en una sola entrega, para que la app nunca quede mitad vieja y mitad nueva. El detalle está en [identidad-visual.md](identidad-visual.md) y el porqué en la [decisión 0011](decisiones/0011-identidad-visual-el-saludo.md).

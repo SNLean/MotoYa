@@ -71,8 +71,16 @@ where raw_user_meta_data ? 'registro'
 
 ### 1. Proyecto de Supabase
 
-1. Crear un proyecto gratis en [supabase.com](https://supabase.com).
-2. En **SQL Editor**, pegar el contenido de `supabase/schemas/perfiles.sql` y tocar **Run**.
+1. Crear un proyecto gratis en [supabase.com](https://supabase.com). Antes, ver la región en [Región de Supabase y transferencia internacional](roadmap/region-de-supabase.md): no se puede cambiar después.
+2. En **SQL Editor**, pegar el contenido de `supabase/schemas/perfiles.sql` y tocar **Run**. El archivo saca los permisos que Supabase da por defecto a `anon` y `authenticated` y deja solo leer, crear y editar con sesión.
+   - Si el proyecto se creó con **RLS automático**, Supabase agrega la función `public.rls_auto_enable()`, que prende RLS en cada tabla nueva, y el **Security Advisor** avisa que cualquiera la puede llamar desde la API. Se cierra con:
+
+     ```sql
+     revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+     ```
+
+     RLS automático sigue andando igual.
+   - Al terminar, el **Security Advisor** (en **Advisors**) no tiene que mostrar avisos.
 3. En **Project Settings → API Keys** copiar la **publishable key** (`sb_publishable_…`), y en **Data API** la **URL** del proyecto.
 4. En la raíz del proyecto, copiar `.env.example` como `.env.local` (no se sube a GitHub) y completar los dos valores:
 
@@ -114,6 +122,16 @@ No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recup
 - El servidor de mails que trae Supabase manda muy pocos mails por hora: alcanza para probar, pero para publicar la app hay que configurar un servidor de mails propio (SMTP) en Supabase.
 - Si se pide el mail dos veces seguidas para la misma cuenta, Supabase frena el segundo pedido. La app lo responde igual que un envío, para no revelar que la cuenta existe.
 - Se probó en la versión web contra un servidor que imita a Supabase. Todavía no se probó con un proyecto real (mail de verdad) ni en el teléfono.
+
+### Proyecto actual
+
+- **Proyecto `MotoYa`**, en la organización `MotoYa`, región `us-east-1` (EE.UU.), creado el 2026-12-06 y con plan gratis. Es para desarrollar y probar con datos inventados: antes de cargar datos reales falta decidir la región ([Región de Supabase y transferencia internacional](roadmap/region-de-supabase.md)).
+- **Paso 1 hecho** el 2026-12-06 desde Claude, con el conector de Supabase (ver [desarrollo.md](desarrollo.md#agentes-de-ia)), en dos migraciones:
+  - `crear_perfiles`: la tabla `perfiles` con sus reglas.
+  - `ajustar_permisos`: saca los permisos que el proyecto les había dado a `anon` y `authenticated` sobre `perfiles` (todos, también borrar y vaciar la tabla) y cierra `rls_auto_enable()`.
+- **Comprobado:** sin sesión, la API responde «permission denied» al leer `perfiles` y al llamar `rls_auto_enable()`, y el Security Advisor no muestra avisos.
+- **Falta, en el panel de Supabase:** las direcciones de regreso (paso 2), Google (paso 3) y, si se quiere, apagar la confirmación de mail (paso 4).
+- La clave vieja `anon` sigue habilitada. La app no la usa (usa la publishable key); deshabilitarla está en [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md).
 
 ## Pendiente
 
