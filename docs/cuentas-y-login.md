@@ -24,6 +24,7 @@ Si faltan las variables de Supabase, la app funciona como antes: el registro cre
 | Archivo | Qué hace |
 | --- | --- |
 | `src/lib/supabase.ts` | Crea el cliente de Supabase con las variables `EXPO_PUBLIC_…`. Sin ellas, `supabase` es `null` (modo de prueba). En el teléfono guarda la sesión cifrada (`almacenamientoDeSesion`); en la web, en `localStorage`. |
+| `src/lib/cripto-web.ts` | Antes de crear el cliente, completa en el teléfono lo que usa el PKCE de WebCrypto (`getRandomValues` y SHA-256) con `expo-crypto`, para que el código de Google y de los mails viaje con `S256` y no con `plain` ([decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md)). |
 | `src/lib/cuenta.ts` | Crear cuenta, ingresar, Google, pedir el mail de recuperación (`pedirRecuperacion`), cambiar la contraseña (`cambiarContrasena`), cerrar sesión, cargar y guardar el perfil. Traduce los errores de Supabase a mensajes en español (`traducir`). |
 | `src/lib/sesion.ts` | Sigue la sesión de Supabase y decide qué se ve: bienvenida, *Completá tu perfil*, *Elegí una contraseña nueva*, un error de conexión o la app. |
 | `src/lib/almacenamiento.ts` | Guarda el perfil propio en el almacenamiento seguro del teléfono, aparte del resto de los datos de la app, y la sesión de Supabase cifrada con una clave guardada ahí. |
@@ -155,5 +156,4 @@ No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recup
 - Perfiles públicos en Supabase (nombre y moto, sin DNI, teléfono ni patente) para que otras personas los vean.
 - Cambiar el mail o el teléfono desde *Mi perfil*.
 - Publicar la app de Google (sacarla del modo de prueba) antes del lanzamiento.
-- En el teléfono, supabase-js no encuentra WebCrypto y arma el PKCE con el método `plain` en vez de `S256` (avisa «WebCrypto API is not supported»): ver [PKCE con S256 en el teléfono](roadmap/pkce-s256.md).
-- supabase-js 2.120 avisa que la opción `lock` (`processLock`, en `src/lib/supabase.ts`) quedó vieja y se va a sacar en la versión 3: ya no hace falta pasarla.
+- Comprobar en los registros de Supabase que el teléfono ya manda `code_challenge_method=s256` ([PKCE con S256 en el teléfono](roadmap/pkce-s256.md)).

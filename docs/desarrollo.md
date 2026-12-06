@@ -13,7 +13,7 @@ Cómo está armado el entorno de trabajo: versiones, dependencias, variables, re
 - Para agregar una librería se usa siempre `npx expo install <paquete>`: elige la versión compatible con Expo SDK 58. Nunca `npm install <paquete>` a secas.
 - `npx expo-doctor` revisa problemas de dependencias y de configuración; `npx expo install --fix` corrige versiones incompatibles.
 - Una librería con código nativo no funciona en Expo Go: necesita un *development build* (`npx expo run:android`, `npx expo run:ios` o `eas build --profile development`).
-- `expo-secure-store` (Keychain en iOS, Keystore en Android) guarda el perfil propio y la clave de la sesión. `expo-crypto` cifra la sesión de Supabase (AES-GCM) y no necesita complemento en `app.json`. Las dos vienen incluidas en Expo Go. Ver [decisión 0008](decisiones/0008-perfil-en-almacenamiento-seguro.md).
+- `expo-secure-store` (Keychain en iOS, Keystore en Android) guarda el perfil propio y la clave de la sesión. `expo-crypto` cifra la sesión de Supabase (AES-GCM), da el SHA-256 y los números aleatorios del PKCE (`src/lib/cripto-web.ts`, [decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md)) y no necesita complemento en `app.json`. Las dos vienen incluidas en Expo Go. Ver [decisión 0008](decisiones/0008-perfil-en-almacenamiento-seguro.md).
 - `expo-haptics` hace vibrar el teléfono al marcar un «me gusta» y al aceptar un pedido. Es un módulo oficial de Expo, viene en Expo Go y no pide permisos.
 - `@resvg/resvg-js` (solo de desarrollo, licencia MPL-2.0) dibuja los PNG del ícono a partir del SVG; no viaja en la app. Ver [Íconos y fuentes](#íconos-y-fuentes) y la [decisión 0011](decisiones/0011-identidad-visual-el-saludo.md).
 - Los `overrides` de `package.json` fuerzan versiones corregidas de `glob` y `minimatch` ([decisión 0005](decisiones/0005-overrides-de-dependencias-por-seguridad.md)) y `test-exclude` 7, para que la cobertura de Jest no use `glob` 7 ([decisión 0009](decisiones/0009-test-exclude-7-sin-glob-7.md)). No se quitan sin revisar esas decisiones. No se usa `npm audit fix --force`, porque cambia versiones mayores de Expo y React Native.
@@ -71,7 +71,7 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 
 - `npm test` corre todas. Un archivo: `npx jest src/lib/__tests__/validacion.test.ts`. Por nombre: `npx jest -t "cerrar sesión"`.
 - Viven en carpetas `__tests__/` al lado del código (`src/lib`, `src/store` y `scripts`). Importan `describe`, `it` y `expect` desde `@jest/globals`, porque TypeScript 6 ya no carga solo los tipos de `@types/`.
-- `jest.setup.js` reemplaza AsyncStorage y `expo-secure-store` por versiones de prueba en memoria, y `expo-crypto` por una que cifra con AES-GCM de verdad usando el `crypto` de Node.
+- `jest.setup.js` reemplaza AsyncStorage y `expo-secure-store` por versiones de prueba en memoria, y `expo-crypto` por una que cifra con AES-GCM de verdad, calcula SHA y genera números aleatorios usando el `crypto` de Node.
 - Las del store usan `useAppStore.getState()` y antes de cada prueba lo vuelven a cero con la acción `cerrarSesion()` del store.
 - No hay una versión de prueba de Supabase: solo se prueban funciones que no lo llaman (por ejemplo `datosDeRegistro` y `nombreDeLaCuenta` de `src/lib/cuenta.ts`). Por eso conviene dejar esa lógica en funciones aparte.
 
@@ -83,7 +83,7 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 | `tsconfig.json` | TypeScript estricto y los alias `@/*` → `src/*` y `@/assets/*` → `assets/*`. |
 | `eslint.config.js` | Reglas de `eslint-config-expo` (`npm run lint`). |
 | `.prettierrc.json` | Comillas simples, 100 columnas, comas finales y `bracketSameLine`. `npm run format` formatea `src/` y `scripts/`. |
-| `jest.setup.js` | Preparación de las pruebas (AsyncStorage, `expo-secure-store` y `expo-crypto` de prueba). |
+| `jest.setup.js` | Preparación de las pruebas (AsyncStorage, `expo-secure-store` y `expo-crypto` de prueba, con AES-GCM, SHA y `getRandomValues`). |
 | `.env.example` | Plantilla de las variables de entorno, con los valores vacíos (ver *Variables de entorno*). |
 | `.gitignore` | Deja afuera, entre otros, `node_modules/`, `.expo/`, `.env*.local`, `ios/`, `android/` y `.obsidian/`. |
 

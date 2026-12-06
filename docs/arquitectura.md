@@ -4,7 +4,7 @@
 
 - **Expo SDK 58** con React Native 0.88, React 19 y TypeScript estricto: un solo código para Android, iOS y web.
 - **Expo Router** para la navegación: cada archivo de `src/app/` es una pantalla.
-- **Zustand** para el estado, guardado en el teléfono con **AsyncStorage**, salvo el perfil propio, que va a **expo-secure-store**. La sesión de Supabase se guarda cifrada con **expo-crypto**.
+- **Zustand** para el estado, guardado en el teléfono con **AsyncStorage**, salvo el perfil propio, que va a **expo-secure-store**. La sesión de Supabase se guarda cifrada con **expo-crypto**, que también da el SHA-256 y los números aleatorios del PKCE en el teléfono ([decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md)).
 - **Supabase** (`@supabase/supabase-js`) para las cuentas: registro, ingreso con mail o Google y el perfil. Ver [cuentas-y-login.md](cuentas-y-login.md).
 - **expo-symbols** para los íconos (SF Symbols en iOS, Material Symbols en Android y web).
 - **expo-font** para la letra (Archivo, con los archivos en `assets/fonts/`), **Reanimated** para el movimiento y **expo-haptics** para la vibración.
