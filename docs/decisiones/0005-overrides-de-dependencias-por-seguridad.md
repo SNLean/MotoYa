@@ -18,5 +18,5 @@ Usar `overrides` en `package.json` para que npm instale `glob` ^14.0.6 en lugar 
 ## Consecuencias
 
 - Se cierran las alertas de `minimatch` y la de `glob` sobre patrones de `ignore`; las pruebas, la cobertura, el lint, el typecheck, `@expo/fingerprint` y `expo-doctor` siguen funcionando.
-- Queda abierta la alerta de `glob` 7.2.3 (la usa Jest a través de `@react-native/jest-preset` para medir cobertura): actualizarla rompería esa herramienta y el código con el fallo no existe en esa versión. Se puede descartar en GitHub como "el código vulnerable no se usa".
+- Queda abierta la alerta de `glob` 7.2.3 (la usa Jest a través de `@react-native/jest-preset` para medir cobertura): actualizarla rompería esa herramienta y el código con el fallo no existe en esa versión. Se puede descartar en GitHub como "el código vulnerable no se usa". *(Agregado después, en la [0009](0009-test-exclude-7-sin-glob-7.md): la alerta se cerró forzando `test-exclude` 7, que ya no usa `glob` 7.)*
 - Al subir de SDK de Expo o de Jest hay que revisar si estos `overrides` siguen haciendo falta y quitarlos cuando las dependencias ya traigan las versiones corregidas.

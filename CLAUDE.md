@@ -28,7 +28,7 @@ Run lint and typecheck before declaring a task done. CI (`.github/workflows/ci.y
 
 `npm run web` serves on `http://localhost:8081`, which is also the redirect URL registered in Supabase for web sign-in.
 
-**Dependencies:** regenerate `package-lock.json` only with npm 11 (Node 24) — npm 10 resolves the `overrides` in `package.json` differently. Those overrides force patched `glob`/`minimatch` (decision `docs/decisiones/0005`); don't remove them or run `npm audit fix --force`, and re-check whether they're still needed when upgrading the Expo SDK or Jest.
+**Dependencies:** regenerate `package-lock.json` only with npm 11 (Node 24) — npm 10 resolves the `overrides` in `package.json` differently. Those overrides force patched `glob`/`minimatch` (decision `docs/decisiones/0005`) and `test-exclude` 7, so Jest coverage no longer pulls in `glob` 7 (decision `0009`); don't remove them or run `npm audit fix --force`, and re-check whether they're still needed when upgrading the Expo SDK or Jest.
 
 ## Expo-specific rules (from AGENTS.md)
 
