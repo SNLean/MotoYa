@@ -1,0 +1,57 @@
+# Tabla del roadmap para Obsidian (complemento Bases).
+# Toma las notas con la propiedad `tipo: roadmap` (una por punto, en esta carpeta).
+filters:
+  and:
+    - 'tipo == "roadmap"'
+
+properties:
+  file.name:
+    displayName: Punto
+  grupo:
+    displayName: Grupo
+  estado:
+    displayName: Estado
+  orden:
+    displayName: Orden
+
+views:
+  - type: table
+    name: Por grupo
+    groupBy:
+      property: grupo
+      direction: ASC
+    order:
+      - file.name
+      - estado
+    sort:
+      - property: orden
+        direction: ASC
+
+  - type: table
+    name: Pendiente
+    filters:
+      and:
+        - 'estado != "Hecho"'
+    groupBy:
+      property: grupo
+      direction: ASC
+    order:
+      - file.name
+      - estado
+    sort:
+      - property: orden
+        direction: ASC
+
+  - type: table
+    name: Por estado
+    groupBy:
+      property: estado
+      direction: ASC
+    order:
+      - file.name
+      - grupo
+    sort:
+      - property: grupo
+        direction: ASC
+      - property: orden
+        direction: ASC
