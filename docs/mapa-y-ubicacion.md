@@ -89,6 +89,10 @@ npx expo start --tunnel -c
 
 Con la [app de prueba propia](desarrollo.md#app-de-prueba-propia-development-build) instalada (y `expo-dev-client` en el proyecto), `npx expo start --dev-client --tunnel`. Desde entonces, para volver a Expo Go hay que sumar `--go`.
 
+## Errores conocidos
+
+- **«Unable to find the 'DomWebView' view with tag…» en el iPhone.** Es un error de Expo 58, no del mapa ([expo/expo#52503](https://github.com/expo/expo/issues/52503) y [#54028](https://github.com/expo/expo/issues/54028), abiertos): al montar un componente DOM, Expo le manda los datos a la vista web antes de que el iPhone la registre y no atrapa el error. Los vuelve a mandar cuando la vista está lista, así que el mapa anda igual. `mapa.tsx` oculta ese aviso, y solo ese, con `LogBox.ignoreLogs`. Hay que sacarlo cuando Expo publique el arreglo.
+
 ## Pendiente
 
 - Claves de producción limitadas, cuotas, alertas y Map ID propio: [Claves de Google Maps](roadmap/claves-de-google-maps.md).

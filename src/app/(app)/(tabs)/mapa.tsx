@@ -1,6 +1,6 @@
 import type { LocationPermissionResponse } from 'expo-location';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { Linking, Platform, StyleSheet, View } from 'react-native';
+import { Linking, LogBox, Platform, StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { BuscadorDeDirecciones } from '@/components/mapa/buscador-de-direcciones';
@@ -26,6 +26,14 @@ import {
   type Parada,
 } from '@/lib/paradas';
 import { ErrorDeRuta, hayRutaPorLasCalles, pedirRuta, type Ruta } from '@/lib/ruta';
+
+/**
+ * Error conocido de Expo 58 en el iPhone (expo/expo#52503 y #54028): al montar
+ * un componente DOM le manda los datos a la vista web antes de que exista, no
+ * atrapa el error y los vuelve a mandar cuando la vista está lista. El mapa anda
+ * igual; solo se oculta ese aviso, y solo ese. Sacarlo cuando Expo lo arregle.
+ */
+LogBox.ignoreLogs(["Unable to find the 'DomWebView' view with tag"]);
 
 /**
  * Lo que espera después del último cambio de paradas para pedir la ruta: sumar
