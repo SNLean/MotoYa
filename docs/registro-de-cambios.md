@@ -2,6 +2,17 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-06 — Diagrama de los estados de la sesión
+
+- En [arquitectura.md](arquitectura.md#navegación), el esquema de texto de *Navegación* pasa a ser un diagrama `mermaid`. Muestra:
+  - los estados de `useSesion` (`src/lib/sesion.ts`);
+  - las dos preguntas de `procesar()`: primero la sesión y el enlace de recuperación, después el perfil;
+  - los botones que cierran la sesión.
+- Se suma una tabla con lo que se ve en cada estado. El esquema anterior solo mostraba `(auth)` y `(app)`. Ahora aparecen también *Completá tu perfil*, *Elegí una contraseña nueva* y *No pudimos entrar*.
+- [cuentas-y-login.md](cuentas-y-login.md#qué-pasa-al-entrar) enlaza al diagrama.
+- El código no cambia.
+- **Cómo se probó:** el diagrama se dibujó con mermaid 10 y 11, sin errores ni etiquetas encimadas.
+
 ## 2026-12-06 — Sin `glob` 7: se cierra la alerta de Dependabot que quedaba
 
 - GitHub (Dependabot) seguía marcando `glob` 7.2.3 (alerta 5, GHSA-c6wh-w8c3-cv3g). Llegaba a la cobertura de Jest por `babel-plugin-istanbul` 6.1.1 y `test-exclude` 6. La [decisión 0005](decisiones/0005-overrides-de-dependencias-por-seguridad.md) la había dejado abierta porque forzar `glob` 14 rompía esa herramienta.
