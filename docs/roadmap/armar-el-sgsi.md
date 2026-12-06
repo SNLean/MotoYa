@@ -36,13 +36,16 @@ El sistema de gestión (SGSI) queda escrito en una carpeta nueva, `docs/sgsi/`, 
   - es titular de las cuentas de desarrollador, o representa a la empresa titular ([etapa 5](etapa-5-tiendas.md)).
 
   Los documentos nombran solo el rol, nunca a la persona. Quién ocupa el rol y la constancia de cada aprobación quedan fuera del repositorio.
-- **Registro de proveedores, una nota por proveedor:** se arranca con seis, completados con lo que ya dice el [informe ISO](../informe-normas-iso.md#supabase-ya-tiene-iso-27001-pero-la-rls-las-claves-la-región-y-el-teléfono-quedan-del-lado-de-motoya). Lo demás se verifica en el sitio de cada proveedor, y la fuente queda en la nota.
+- **Registro de proveedores, una nota por proveedor:** se arranca con siete, completados con lo que ya dice el [informe ISO](../informe-normas-iso.md#supabase-ya-tiene-iso-27001-pero-la-rls-las-claves-la-región-y-el-teléfono-quedan-del-lado-de-motoya). Lo demás se verifica en el sitio de cada proveedor, y la fuente queda en la nota.
   - **Supabase:** base de datos y Auth, y más adelante Storage, Realtime y Edge Functions. Recibe todos los datos de la cuenta. Tiene ISO/IEC 27001:2022 y SOC 2 Type 2. La transferencia y el contrato quedan `Pendiente` hasta resolver la [región](region-de-supabase.md) y el [DPA](dpa-de-supabase.md).
   - **AWS:** la infraestructura de Supabase, en la misma región. Tiene ISO/IEC 27001, 27017, 27018 y 27701. Su contrato es el de Supabase: `Subencargado`.
   - **Google:** el ingreso con Google, Google Play y, desde la [etapa 4](etapa-4-notificaciones-push.md), los avisos en Android.
   - **Expo:** EAS para armar y subir la app y, desde la etapa 4, el servicio de avisos. Hoy no recibe datos de usuarios.
   - **Apple:** el App Store y, desde la etapa 4, los avisos en iPhone. Hoy no recibe datos de usuarios.
   - **GitHub:** el código, la documentación y el CI. No recibe datos de usuarios: los datos de prueba son inventados.
+  - **Anthropic:** Claude Code, que lee el código y corre comandos en las computadoras del equipo. No recibe datos de usuarios: `datos: Ninguno`.
+
+  El registro incluye también a los proveedores que no reciben datos de usuarios pero tocan el código o las cuentas, porque el control 5.19 abarca a todos.
 - **Inventario de activos, sin un registro aparte** (control 5.9):
   - cada nota de proveedor tiene una sección *Cuentas*, con las cuentas que MotoYa tiene ahí, qué rol las maneja y si tienen verificación en dos pasos;
   - las claves de firma de la app van en la nota de Expo, porque las guarda EAS ([etapa 5](etapa-5-tiendas.md));
@@ -82,7 +85,10 @@ El sistema de gestión (SGSI) queda escrito en una carpeta nueva, `docs/sgsi/`, 
   - el nivel es la probabilidad por el impacto, de 1 a 9;
   - el impacto cuenta el daño a las personas y a MotoYa, y se toma el mayor;
   - Claude propone los valores, y la persona responsable de seguridad los revisa y aprueba el tratamiento y el riesgo que queda;
-  - el criterio para aceptar un riesgo está en las preguntas abiertas.
+  - criterio para aceptar un riesgo, según su nivel:
+    - hasta 2, se puede aceptar;
+    - 3 o 4, se trata, o se acepta con la razón escrita;
+    - 6 o 9, se trata siempre.
 - **Todo va en `docs/`, aunque el repositorio es público:**
   - los proveedores y los datos personales dicen lo mismo que va a decir la política de privacidad;
   - los riesgos se escriben al nivel del informe ISO, que ya es público. Nunca llevan un detalle que sirva para atacar algo que todavía no se arregló.
@@ -93,11 +99,12 @@ El sistema de gestión (SGSI) queda escrito en una carpeta nueva, `docs/sgsi/`, 
   - cada nota tiene la fecha de su última revisión;
   - la vista *Para revisar* de cada tabla muestra las que tienen más de un año;
   - el chequeo no frena por una fecha vieja, porque el CI fallaría solo con el paso del tiempo.
-- **Declaración de Aplicabilidad, en el segundo PR.** Propuesta (ver *Preguntas abiertas*):
+- **Declaración de Aplicabilidad, en el segundo PR:**
   - un cuarto registro, `docs/sgsi/controles/`, con una nota por cada uno de los 93 controles del Anexo A;
   - por cada control: si aplica, por qué y en qué está;
   - su `.base` es la Declaración de Aplicabilidad;
-  - cada riesgo enlaza los controles que lo tratan, así la Declaración no queda desconectada de los riesgos, que es un hallazgo común en las auditorías.
+  - cada riesgo enlaza los controles que lo tratan, así la Declaración no queda desconectada de los riesgos, que es un hallazgo común en las auditorías;
+  - el chequeo suma el tipo `control`, con su carpeta y sus propiedades, igual que los otros registros.
 - **El chequeo de la documentación** (`npm run docs:check`) suma una regla, `sgsi`:
   - `proveedor`, `dato-personal` y `riesgo` se suman a los tipos de nota conocidos;
   - cada tipo vive en su carpeta, y cada nota de esas carpetas tiene su tipo, como pasa con el roadmap;
@@ -120,7 +127,7 @@ El sistema de gestión (SGSI) queda escrito en una carpeta nueva, `docs/sgsi/`, 
 
 ## Datos que toca
 
-Todos los registros llevan `tipo` y `revisado` (fecha `AAAA-MM-DD`). Las propiedades de texto con comas van entre comillas, porque el chequeo solo acepta `clave: valor` en un renglón.
+Todos los registros llevan `tipo` y `revisado` (fecha `AAAA-MM-DD`). Las propiedades con varios valores (`datos`, `proveedores` y `controles`) son texto en un renglón, entre comillas, porque el chequeo solo acepta `clave: valor`. El detalle va en el cuerpo de la nota.
 
 **Proveedores** (`docs/sgsi/proveedores/<proveedor>.md`, `tipo: proveedor`):
 
@@ -157,6 +164,7 @@ Todos los registros llevan `tipo` y `revisado` (fecha `AAAA-MM-DD`). Las propied
 | `conservacion` | Por cuánto tiempo se guarda, con los backups | Texto |
 | `obligatorio` | Si hace falta para tener cuenta (art. 6) | `Sí` o `No` |
 | `sensible` | Si es un dato sensible del art. 2 | `Sí`, `No` o `Puede` |
+| `base-legal` | Por qué se puede tratar el dato (art. 5) | `Consentimiento`, `Relación contractual`, `Obligación legal` o `Por decidir` |
 
 - **`visibilidad`:**
   - `Participantes`: las personas de un chat o de un pedido;
@@ -165,6 +173,7 @@ Todos los registros llevan `tipo` y `revisado` (fecha `AAAA-MM-DD`). Las propied
 
   Quien administra Supabase ve todo desde el panel. Eso va en la política, no en cada dato.
 - **`sensible: Puede`:** la app no lo pide, pero la gente lo puede escribir, como la salud en un mensaje.
+- **`base-legal`:** se decide con el abogado, junto con la [política de privacidad](politica-de-privacidad-y-consentimiento.md). Hasta entonces, todos los datos llevan `Por decidir`.
 - **Vistas de `datos-personales.base`:**
   - *Todos*;
   - *Por visibilidad*;
@@ -223,10 +232,11 @@ Todos los registros llevan `tipo` y `revisado` (fecha `AAAA-MM-DD`). Las propied
   - 5.31 (requisitos legales, reglamentarios y contractuales);
   - 5.34 (privacidad y protección de datos personales).
 - **ISO/IEC 27701:**
-  - el inventario es el registro de los tratamientos: qué datos, para qué, quién los recibe, a qué país van y cuánto se guardan;
+  - el inventario es el registro de los tratamientos: qué datos, para qué, con qué base legal, quién los recibe, a qué país van y cuánto se guardan;
   - los riesgos cuentan el daño a las personas, no solo a MotoYa.
 - **Ley 25.326:**
   - art. 4 (datos adecuados y no excesivos, que no se guardan más de lo necesario): `finalidad` y `conservacion`;
+  - art. 5 (consentimiento y sus excepciones): `base-legal`;
   - art. 9 y Res. AAIP 47/2018 (seguridad): el análisis de riesgos justifica las medidas;
   - art. 12 (transferencia internacional): `transferencia`;
   - Decreto 1558/2001, art. 25 (contrato con quien trata los datos): `contrato`;
@@ -254,13 +264,6 @@ Todos los registros llevan `tipo` y `revisado` (fecha `AAAA-MM-DD`). Las propied
 
 ## Preguntas abiertas
 
-- **¿Las propiedades con varios valores** (`datos`, `proveedores` y `controles`) van como texto o como listas de YAML? Las listas se ven mejor en Obsidian, pero el chequeo hoy solo acepta `clave: valor` en un renglón. Propuesta: texto en un renglón, y el detalle en el cuerpo de la nota.
-- **¿Con qué criterio se acepta un riesgo?** Propuesta, con el nivel de 1 a 9:
-  - hasta 2, se puede aceptar;
-  - 3 o 4, se trata, o se acepta con la razón escrita;
-  - 6 o 9, se trata siempre.
-- **¿Cómo se arma la Declaración de Aplicabilidad?** Propuesta: el cuarto registro de *Casos*, con 93 notas. La otra opción es una tabla en una sola nota, más simple pero sin vistas ni chequeo.
-- **¿Se registra la base legal de cada dato?** ISO/IEC 27701 pide identificarla y documentarla: consentimiento o relación contractual (art. 5 de la ley). Propuesta: una propiedad `base-legal`, que se decide con el abogado junto con la [política de privacidad](politica-de-privacidad-y-consentimiento.md).
-- **¿Entran los proveedores que no reciben datos de usuarios, pero sí tocan el código o las cuentas?** Por ejemplo, Anthropic, por Claude Code. El control 5.19 abarca a todos. Propuesta: sí, con `datos: Ninguno`.
+Ninguna.
 
 Parte del [camino hacia la certificación ISO](../roadmap.md#camino-hacia-la-certificación-iso).

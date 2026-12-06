@@ -8,8 +8,8 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
 - **Qué propone:**
   - una carpeta nueva, `docs/sgsi/`, con el alcance, la política de seguridad y un índice;
   - tres registros como tablas de Obsidian Bases, con una nota por fila y un `.base` por registro, como las decisiones y el roadmap:
-    - proveedores: Supabase, AWS, Google, Expo, Apple y GitHub (controles 5.19 a 5.23);
-    - datos personales: qué dato, dónde se guarda, quién lo ve, para qué y por cuánto tiempo (ISO/IEC 27701 y control 5.34). También es la fuente de los formularios de privacidad de las tiendas;
+    - proveedores: Supabase, AWS, Google, Expo, Apple, GitHub y Anthropic (controles 5.19 a 5.23);
+    - datos personales: qué dato, dónde se guarda, quién lo ve, para qué, con qué base legal y por cuánto tiempo (ISO/IEC 27701 y control 5.34). También es la fuente de los formularios de privacidad de las tiendas;
     - riesgos: probabilidad, impacto, tratamiento, controles del Anexo A y estado, con un enlace al punto del roadmap que trata cada uno;
   - qué propiedades lleva cada registro y qué valores permite;
   - la Declaración de Aplicabilidad en un segundo PR, como un cuarto registro con los 93 controles;
@@ -17,11 +17,13 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
 - **Ya decidido:**
   - todo va en `docs/`, aunque el repositorio es público. Los riesgos se escriben al nivel del informe ISO, sin detalles que sirvan para atacar algo que todavía no se arregló;
   - una sola persona es la dirección y la responsable de seguridad: aprueba la política y el tratamiento de los riesgos, y es dueña de todos. Los documentos nombran solo el rol; quién lo ocupa queda fuera del repositorio;
-  - el inventario de activos no es un registro aparte: cada nota de proveedor suma sus cuentas, las claves de firma van en la de Expo y la política cubre las computadoras del equipo.
-- **Preguntas abiertas,** entre otras:
-  - con qué criterio se acepta un riesgo;
-  - cómo se arma la Declaración de Aplicabilidad;
-  - si se registra la base legal de cada dato.
+  - el inventario de activos no es un registro aparte: cada nota de proveedor suma sus cuentas, las claves de firma van en la de Expo y la política cubre las computadoras del equipo;
+  - las propiedades con varios valores (`datos`, `proveedores` y `controles`) son texto en un renglón, con el detalle en el cuerpo de la nota;
+  - un riesgo de nivel 1 o 2 se puede aceptar; uno de 3 o 4 se trata, o se acepta con la razón escrita; uno de 6 o 9 se trata siempre;
+  - la Declaración de Aplicabilidad es el cuarto registro, `docs/sgsi/controles/`, con 93 notas, en el segundo PR;
+  - los datos personales llevan una propiedad `base-legal`, cuyo valor se decide con el abogado junto con la política de privacidad;
+  - el registro incluye a los proveedores que no reciben datos de usuarios, como Anthropic por Claude Code, con `datos: Ninguno`.
+- **Preguntas abiertas:** ninguna. La spec sigue en `Borrador` hasta que quien lleva el proyecto la pase a `Lista`.
 - **Cómo se probó:** lint, typecheck y `npm run docs:check` sin problemas.
 
 ## 2026-12-06 — Specs en las notas del roadmap
