@@ -54,6 +54,6 @@ Es la regla principal del proyecto: toda la app tiene que cumplir ISO/IEC 27001 
 
 **SGSI y certificación** (sistema de gestión)
 
-- [ ] [Armar el SGSI](roadmap/armar-el-sgsi.md)
+- [ ] [Armar el SGSI](roadmap/armar-el-sgsi.md) (en curso: falta la Declaración de Aplicabilidad)
 - [ ] [SGSI en marcha y auditoría interna](roadmap/sgsi-en-marcha-y-auditoria-interna.md)
 - [ ] [Certificar 27001 y 27701](roadmap/certificar-27001-y-27701.md)

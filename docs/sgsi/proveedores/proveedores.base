@@ -1,0 +1,68 @@
+# Registro de proveedores del SGSI para Obsidian (complemento Bases).
+# Toma las notas con `tipo: proveedor` (una por proveedor, en esta carpeta).
+filters:
+  and:
+    - 'tipo == "proveedor"'
+
+properties:
+  file.name:
+    displayName: Proveedor
+  note.servicio:
+    displayName: Servicio
+  note.datos:
+    displayName: Datos que recibe
+  note.region:
+    displayName: Región
+  note.transferencia:
+    displayName: Transferencia
+  note.certificaciones:
+    displayName: Certificaciones
+  note.contrato:
+    displayName: Contrato
+  note.revisado:
+    displayName: Revisado
+
+views:
+  - type: table
+    name: Todos
+    order:
+      - file.name
+      - servicio
+      - datos
+      - region
+      - transferencia
+      - contrato
+      - certificaciones
+    sort:
+      - property: file.name
+        direction: ASC
+
+  # Los que todavía no tienen resuelta la transferencia o el contrato.
+  - type: table
+    name: Pendientes
+    filters:
+      or:
+        - 'transferencia == "Pendiente"'
+        - 'contrato == "Pendiente"'
+    order:
+      - file.name
+      - datos
+      - region
+      - transferencia
+      - contrato
+    sort:
+      - property: file.name
+        direction: ASC
+
+  # Revisados hace más de un año.
+  - type: table
+    name: Para revisar
+    filters:
+      and:
+        - 'date(revisado) < today() - "1 year"'
+    order:
+      - file.name
+      - revisado
+    sort:
+      - property: revisado
+        direction: ASC

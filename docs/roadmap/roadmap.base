@@ -7,13 +7,13 @@ filters:
 properties:
   file.name:
     displayName: Punto
-  grupo:
+  note.grupo:
     displayName: Grupo
-  estado:
+  note.estado:
     displayName: Estado
-  orden:
+  note.orden:
     displayName: Orden
-  spec:
+  note.spec:
     displayName: Spec
 
 views:

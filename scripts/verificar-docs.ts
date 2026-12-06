@@ -3,8 +3,9 @@
 /**
  * Revisa que la documentación de `docs/` se lea bien en GitHub y en Obsidian:
  * enlaces y anclas que existen, nada de sintaxis que solo entiende Obsidian,
- * propiedades bien escritas, el índice de decisiones y del roadmap al día y
- * las specs de los puntos del roadmap completas.
+ * propiedades bien escritas, el índice de decisiones y del roadmap al día,
+ * las specs de los puntos del roadmap completas y los registros del SGSI
+ * con valores válidos.
  *
  * Uso: `npm run docs:check` (también corre en el CI). Termina con error si
  * encuentra algún problema.
@@ -19,7 +20,8 @@ export type Regla =
   | 'propiedades'
   | 'decisiones'
   | 'roadmap'
-  | 'spec';
+  | 'spec'
+  | 'sgsi';
 
 export type Problema = {
   /** Ruta relativa a `docs/`, con `/`. */
@@ -53,12 +55,87 @@ export const SECCIONES_SPEC = [
   'Cómo se prueba',
   'Preguntas abiertas',
 ];
+
+// Registros del SGSI (`sgsi/`): los valores que acepta cada propiedad, en `sgsi/README.md`.
+export const TRANSFERENCIAS = ['Adecuada', 'Con garantías', 'Pendiente', 'No aplica'];
+export const CONTRATOS = ['DPA', 'Subencargado', 'Solo términos', 'Pendiente', 'No aplica'];
+export const VISIBILIDADES = ['Solo la persona', 'Participantes', 'Comunidad', 'Nadie'];
+export const BASES_LEGALES = [
+  'Consentimiento',
+  'Relación contractual',
+  'Obligación legal',
+  'Por decidir',
+];
+export const TRATAMIENTOS = ['Reducir', 'Aceptar', 'Evitar', 'Compartir'];
+/** Cuántos controles tiene cada tema del Anexo A de ISO/IEC 27001:2022: 93 en total. */
+const CONTROLES_POR_TEMA = new Map([
+  ['5', 37],
+  ['6', 8],
+  ['7', 14],
+  ['8', 34],
+]);
+
+/** Texto libre, una fecha `AAAA-MM-DD`, un nivel (entero de 1 a 3) o uno de los valores de la lista. */
+type Valor = 'texto' | 'fecha' | 'nivel' | string[];
+type Registro = { carpeta: string; propiedades: Record<string, Valor> };
+
+/** Cada registro del SGSI: su `tipo`, su carpeta y sus propiedades obligatorias. */
+export const REGISTROS_SGSI = new Map<string, Registro>([
+  [
+    'proveedor',
+    {
+      carpeta: 'sgsi/proveedores',
+      propiedades: {
+        servicio: 'texto',
+        datos: 'texto',
+        region: 'texto',
+        transferencia: TRANSFERENCIAS,
+        certificaciones: 'texto',
+        contrato: CONTRATOS,
+        revisado: 'fecha',
+      },
+    },
+  ],
+  [
+    'dato-personal',
+    {
+      carpeta: 'sgsi/datos-personales',
+      propiedades: {
+        donde: 'texto',
+        proveedores: 'texto',
+        visibilidad: VISIBILIDADES,
+        finalidad: 'texto',
+        conservacion: 'texto',
+        obligatorio: ['Sí', 'No'],
+        sensible: ['Sí', 'No', 'Puede'],
+        'base-legal': BASES_LEGALES,
+        revisado: 'fecha',
+      },
+    },
+  ],
+  [
+    'riesgo',
+    {
+      carpeta: 'sgsi/riesgos',
+      propiedades: {
+        probabilidad: 'nivel',
+        impacto: 'nivel',
+        tratamiento: TRATAMIENTOS,
+        controles: 'texto',
+        estado: ESTADOS_ROADMAP,
+        revisado: 'fecha',
+      },
+    },
+  ],
+]);
+
 const ESTADO_DECISION = /^(Propuesta|Aceptada|Reemplazada por \d{4})$/;
-const TIPOS = ['decision', 'roadmap'];
+const TIPOS = ['decision', 'roadmap', ...REGISTROS_SGSI.keys()];
 const PLANTILLA_DECISION = 'decisiones/0000-plantilla.md';
 const INDICE_DECISIONES = 'decisiones/README.md';
 const INDICE_ROADMAP = 'roadmap.md';
 const PLANTILLA_SPEC = 'plantillas/spec-del-roadmap.md';
+const INDICE_SGSI = 'sgsi/README.md';
 
 type Propiedad = { valor: string | number; linea: number };
 
@@ -134,6 +211,32 @@ function numeroDeLinea(texto: string, posicion: number): number {
   let linea = 1;
   for (let i = 0; i < posicion; i++) if (texto[i] === '\n') linea++;
   return linea;
+}
+
+/** `AAAA-MM-DD`, y una fecha que existe: `2026-02-30` y `2026-13-01` no pasan. */
+function esFecha(valor: string | number | undefined): boolean {
+  const texto = String(valor ?? '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
+  const fecha = new Date(`${texto}T00:00:00Z`);
+  return !Number.isNaN(fecha.getTime()) && fecha.toISOString().startsWith(texto);
+}
+
+/** Los valores de una propiedad de texto separados por comas. `Ninguno` es la lista vacía. */
+function listaDe(valor: string | number): string[] {
+  const texto = String(valor).trim();
+  if (texto === 'Ninguno') return [];
+  return texto
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean);
+}
+
+/** Si el número de control existe en el Anexo A: `5.15` sí, `5.38` y `9.1` no. */
+export function existeControl(numero: string): boolean {
+  const partes = /^([5-8])\.(\d{1,2})$/.exec(numero);
+  if (!partes) return false;
+  const control = Number(partes[2]);
+  return control >= 1 && control <= (CONTROLES_POR_TEMA.get(partes[1]) ?? 0);
 }
 
 function valorDe(crudo: string): string | number {
@@ -324,6 +427,7 @@ export function verificarDocs(notas: Notas, existe: Existe): Problema[] {
   verificarDecisiones(leidas, enlaces, avisar);
   verificarRoadmap(leidas, enlaces, avisar);
   verificarSpecs(leidas, avisar);
+  verificarSgsi(leidas, enlaces, avisar);
   return problemas.sort((a, b) => a.archivo.localeCompare(b.archivo) || a.linea - b.linea);
 }
 
@@ -366,11 +470,7 @@ function verificarDecisiones(
     if (archivo === PLANTILLA_DECISION) continue;
 
     const fecha = nota.propiedades.get('fecha');
-    const valida =
-      fecha &&
-      /^\d{4}-\d{2}-\d{2}$/.test(String(fecha.valor)) &&
-      new Date(`${fecha.valor}T00:00:00Z`).toISOString().startsWith(String(fecha.valor));
-    if (!valida) {
+    if (!esFecha(fecha?.valor)) {
       avisar(
         archivo,
         fecha?.linea ?? 1,
@@ -504,7 +604,6 @@ function verificarRoadmap(
   }
 }
 
-/** Cómo figura un punto en su renglón de `roadmap.md`: casilla, columna de estado o nada. */
 /**
  * Specs de los puntos del roadmap (y su plantilla): `spec` con un valor conocido, las siete
  * secciones, y ninguna pregunta abierta si la spec está `Lista`.
@@ -569,6 +668,112 @@ function seccionesDe(cuerpo: string): Map<string, { linea: number; items: number
   return secciones;
 }
 
+/**
+ * Registros del SGSI: cada nota en la carpeta de su tipo, con sus propiedades y valores
+ * válidos, controles que existen en el Anexo A, proveedores con nota propia y enlazada
+ * en el índice `sgsi/README.md`.
+ */
+function verificarSgsi(leidas: Map<string, Nota>, enlaces: Map<string, Enlace[]>, avisar: Avisar) {
+  const enlazadas = new Set((enlaces.get(INDICE_SGSI) ?? []).map((e) => e.ruta));
+  const proveedores = new Set<string>();
+  for (const [archivo, nota] of leidas) {
+    if (nota.propiedades.get('tipo')?.valor === 'proveedor')
+      proveedores.add(path.posix.basename(archivo, '.md').toLowerCase());
+  }
+
+  for (const [archivo, nota] of leidas) {
+    const tipo = String(nota.propiedades.get('tipo')?.valor ?? '');
+    const carpeta = path.posix.dirname(archivo);
+    const deLaCarpeta = [...REGISTROS_SGSI].find(([, r]) => r.carpeta === carpeta)?.[0];
+    if (deLaCarpeta && deLaCarpeta !== tipo) {
+      avisar(archivo, 1, 'sgsi', `Las notas de \`${carpeta}/\` llevan \`tipo: ${deLaCarpeta}\`.`);
+      continue;
+    }
+    const registro = REGISTROS_SGSI.get(tipo);
+    if (!registro) continue;
+    if (!deLaCarpeta) {
+      avisar(
+        archivo,
+        1,
+        'sgsi',
+        `Las notas con \`tipo: ${tipo}\` van en \`${registro.carpeta}/\`.`,
+      );
+      continue;
+    }
+
+    for (const [clave, valor] of Object.entries(registro.propiedades)) {
+      const propiedad = nota.propiedades.get(clave);
+      if (!propiedad) {
+        avisar(archivo, 1, 'sgsi', `Falta la propiedad \`${clave}\`.`);
+        continue;
+      }
+      const problema = problemaDeValor(propiedad.valor, valor);
+      if (problema) avisar(archivo, propiedad.linea, 'sgsi', `\`${clave}\` ${problema}.`);
+    }
+
+    const controles = nota.propiedades.get('controles');
+    if (tipo === 'riesgo' && controles) {
+      if (typeof controles.valor === 'number') {
+        avisar(
+          archivo,
+          controles.linea,
+          'sgsi',
+          '`controles` va entre comillas, como `"8.10"`: sin comillas, YAML lo lee como un número.',
+        );
+      } else {
+        const lista = listaDe(controles.valor);
+        const noExisten = lista.filter((c) => !existeControl(c));
+        if (noExisten.length > 0) {
+          avisar(
+            archivo,
+            controles.linea,
+            'sgsi',
+            `Estos controles no existen en el Anexo A: ${noExisten.join(', ')}.`,
+          );
+        }
+        if (lista.length === 0 && nota.propiedades.get('tratamiento')?.valor !== 'Aceptar') {
+          avisar(
+            archivo,
+            controles.linea,
+            'sgsi',
+            'Un riesgo que no se acepta necesita al menos un control que lo trate.',
+          );
+        }
+      }
+    }
+
+    const deDato = nota.propiedades.get('proveedores');
+    if (tipo === 'dato-personal' && deDato) {
+      const sinNota = listaDe(deDato.valor).filter((p) => !proveedores.has(p.toLowerCase()));
+      if (sinNota.length > 0) {
+        avisar(
+          archivo,
+          deDato.linea,
+          'sgsi',
+          `Estos proveedores no tienen nota en \`${REGISTROS_SGSI.get('proveedor')?.carpeta}/\`: ${sinNota.join(', ')}.`,
+        );
+      }
+    }
+
+    if (!enlazadas.has(archivo)) {
+      avisar(archivo, 1, 'sgsi', `No aparece en \`${INDICE_SGSI}\`.`);
+    }
+  }
+}
+
+/** Qué tiene de malo un valor para lo que pide su propiedad, o `null` si está bien. */
+function problemaDeValor(valor: string | number, pide: Valor): string | null {
+  if (pide === 'texto') return null;
+  if (pide === 'fecha') return esFecha(valor) ? null : 'tiene que ser una fecha `AAAA-MM-DD`';
+  if (pide === 'nivel') {
+    return typeof valor === 'number' && Number.isInteger(valor) && valor >= 1 && valor <= 3
+      ? null
+      : 'tiene que ser 1, 2 o 3';
+  }
+  return pide.includes(String(valor)) ? null : `tiene que ser uno de: ${pide.join(', ')}`;
+}
+
+/** Cómo figura un punto en su renglón de `roadmap.md`: casilla, columna de estado o nada. */
 export function estadoEnIndice(renglon: string): 'marcado' | 'sin-marcar' | string | null {
   if (/^\s*[-*+] \[[xX]\]/.test(renglon)) return 'marcado';
   if (/^\s*[-*+] \[ \]/.test(renglon)) return 'sin-marcar';

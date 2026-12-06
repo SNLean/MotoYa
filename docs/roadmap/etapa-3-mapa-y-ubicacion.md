@@ -50,7 +50,7 @@ El origen y el destino de los viajes y los envíos se eligen en un mapa. Quien t
   - Se usa solo para los pedidos.
 - **Acceso:** la dirección exacta la leen solo las dos personas del pedido, por RLS. Control 8.3 (restricción del acceso a la información).
 - **Ley 25.326:** arts. 4 (datos adecuados y no excesivos) y 6. La [política de privacidad](politica-de-privacidad-y-consentimiento.md) suma la ubicación.
-- **Proveedores:** el proveedor de mapas recibe las búsquedas de direcciones. Se suma al registro de proveedores (controles 5.19 a 5.22).
+- **Proveedores:** el proveedor de mapas recibe las búsquedas de direcciones. Se suma al [registro de proveedores](../sgsi/README.md#proveedores) (controles 5.19 a 5.22), y la ubicación al [inventario de datos personales](../sgsi/README.md#datos-personales).
 - **Tiendas:** la ubicación se declara en sus formularios de privacidad ([Borrar la cuenta y formularios](borrar-la-cuenta.md)).
 
 ## Cómo se prueba
