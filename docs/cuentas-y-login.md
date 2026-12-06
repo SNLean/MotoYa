@@ -115,7 +115,7 @@ Después de **Add URL** hay que tocar **Save URLs**, y la lista tiene que mostra
 npx expo start --tunnel
 ```
 
-Con SDK 58 no hace falta instalar nada más: el túnel es de Expo y sale con la misma cuenta de `npx expo login`. Con un *development build* o la app de las tiendas no hace falta: vuelve por `motoya://`.
+Con SDK 58 no hace falta instalar nada más: el túnel es de Expo y sale con la misma cuenta de `npx expo login`. Cada vez que se levanta, la dirección cambia: hay que escanear el QR nuevo con la cámara, porque *Recently opened* de Expo Go guarda la dirección vieja y puede abrir una copia vieja de la app. Con un *development build* o la app de las tiendas no hace falta: vuelve por `motoya://`.
 
 ### 3. Google
 
@@ -149,6 +149,7 @@ No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recup
 - **Confirmación de mail prendida**, como viene por defecto (paso 4).
 - **Paso 3 hecho** el 2026-12-06: proyecto `MotoYa` de Google Cloud (ID `motoya-516915`), en modo de prueba, con un usuario de prueba, y cliente web «MotoYa Supabase». Claude lo armó en el navegador integrado y activó Google en Supabase con el Client ID; el Client secret lo pegó a mano el dueño de la cuenta. Comprobado: Supabase tiene Google activo y manda a Google con ese cliente. El primer ingreso desde el iPhone creó la cuenta en Supabase, pero el teléfono terminó en `localhost` en vez de volver a Expo Go (la regla de las IP del paso 2).
 - **Ingreso con Google comprobado** el 2026-12-06, en un iPhone con Expo Go y `npx expo start --tunnel`: volvió a la app, pidió completar el perfil y lo guardó. En Supabase quedaron una cuenta de Google con su fila en `perfiles` y ninguna cuenta con datos de registro pendientes (se miró solo con conteos, sin leer datos personales).
+- **PKCE con `S256` comprobado** el 2026-12-06, después de sumar `cripto-web.ts`: el pedido de Google desde el iPhone llega a Supabase con `code_challenge_method=s256` (antes, `plain`).
 - La clave vieja `anon` sigue habilitada. La app no la usa (usa la publishable key); deshabilitarla está en [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md).
 
 ## Pendiente
@@ -156,4 +157,3 @@ No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recup
 - Perfiles públicos en Supabase (nombre y moto, sin DNI, teléfono ni patente) para que otras personas los vean.
 - Cambiar el mail o el teléfono desde *Mi perfil*.
 - Publicar la app de Google (sacarla del modo de prueba) antes del lanzamiento.
-- Comprobar en los registros de Supabase que el teléfono ya manda `code_challenge_method=s256` ([PKCE con S256 en el teléfono](roadmap/pkce-s256.md)).
