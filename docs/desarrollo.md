@@ -35,6 +35,14 @@ Cómo está armado el entorno de trabajo: versiones, dependencias, variables, re
 
 Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección de `main` exige para fusionar. Si se le cambia el nombre, la protección queda esperando un check que ya no existe. Si llega un cambio nuevo a la misma rama, la revisión anterior se cancela.
 
+## Ramas y pull requests
+
+- **Cuando se mergea un PR, su rama se borra.**
+  - En GitHub se borra sola: el repositorio tiene activada la opción *Automatically delete head branches* (en GitHub, *Settings → General → Pull Requests*).
+  - La copia local se borra a mano con `git fetch --prune` y `git branch -d <rama>`.
+  - Si la rama está abierta en otra carpeta de trabajo de git (un *worktree*, como las de `.claude/worktrees/`), no se puede borrar hasta cerrar esa carpeta.
+- Una rama borrada por error se recupera desde la página de su PR, con *Restore branch*.
+
 ## Pruebas
 
 - `npm test` corre todas. Un archivo: `npx jest src/lib/__tests__/validacion.test.ts`. Por nombre: `npx jest -t "cerrar sesión"`.
