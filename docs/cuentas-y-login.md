@@ -105,9 +105,10 @@ En **Authentication → URL Configuration → Redirect URLs** agregar:
 
 ### 3. Google
 
-1. En [Google Cloud Console](https://console.cloud.google.com) crear un proyecto y, en **Google Auth Platform → Clients**, un cliente OAuth de tipo **Web application**.
-2. En **Authorized redirect URIs** poner la dirección que muestra Supabase en **Authentication → Providers → Google** (`https://TU-PROYECTO.supabase.co/auth/v1/callback`).
-3. Copiar el **Client ID** y el **Client secret** de Google en ese mismo panel de Supabase y activar Google.
+1. En [Google Cloud Console](https://console.cloud.google.com) crear un proyecto y, en **Google Auth Platform**, tocar **Comenzar**: nombre de la app, mail de soporte (lo ve la gente en la pantalla de permisos de Google), público **Usuarios externos**, mail de contacto y aceptar la política de datos de Google.
+2. La app queda en **modo de prueba**: solo entran con Google las cuentas cargadas en **Público → Usuarios de prueba** (hasta 100). Antes de lanzar hay que tocar **Publicar app**; con los permisos que pide Supabase (mail y perfil) Google no exige revisión.
+3. En **Clients**, crear un cliente OAuth de tipo **Aplicación web**. En **URIs de redireccionamiento autorizados** poner la dirección que muestra Supabase en **Authentication → Sign In / Providers → Google** (`https://TU-PROYECTO.supabase.co/auth/v1/callback`).
+4. En ese mismo panel de Supabase, activar Google y pegar el **Client ID** y el **Client secret**. Google muestra el secreto completo una sola vez, al crear el cliente; si se pierde, se agrega otro desde el cliente. El secreto va solo en el panel de Supabase: nunca en `.env`, en la app ni en el repositorio.
 
 El ingreso con Google se hace en el navegador del teléfono (no hace falta una librería nativa), así que en principio también anda en Expo Go. Todavía no se probó con un proyecto real de Supabase. Para publicar en las tiendas conviene un *development build* (ver la skill `expo-dev-client`).
 
@@ -132,10 +133,11 @@ No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recup
 - **Comprobado:** sin sesión, la API responde «permission denied» al leer `perfiles` y al llamar `rls_auto_enable()`, y el Security Advisor no muestra avisos.
 - **Paso 2 hecho** a mano en el panel el 2026-12-06: las tres direcciones de regreso.
 - **Confirmación de mail prendida**, como viene por defecto (paso 4).
-- **Falta:** Google (paso 3). Hasta entonces, *Continuar con Google* no anda.
+- **Paso 3 hecho** el 2026-12-06: proyecto `MotoYa` de Google Cloud (ID `motoya-516915`), en modo de prueba, con un usuario de prueba, y cliente web «MotoYa Supabase». Claude lo armó en el navegador integrado y activó Google en Supabase con el Client ID; el Client secret lo pegó a mano el dueño de la cuenta. Comprobado: Supabase tiene Google activo y manda a Google con ese cliente y la dirección de regreso correcta. Falta probar un ingreso completo desde el teléfono.
 - La clave vieja `anon` sigue habilitada. La app no la usa (usa la publishable key); deshabilitarla está en [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md).
 
 ## Pendiente
 
 - Perfiles públicos en Supabase (nombre y moto, sin DNI, teléfono ni patente) para que otras personas los vean.
 - Cambiar el mail o el teléfono desde *Mi perfil*.
+- Publicar la app de Google (sacarla del modo de prueba) antes del lanzamiento.
