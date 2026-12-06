@@ -19,7 +19,7 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 | [validaciones.md](validaciones.md) | Reglas de los formularios (nombre, DNI, mail, teléfono, contraseña, patente, año, precio) y formatos de presentación. |
 | [cuentas-y-login.md](cuentas-y-login.md) | Crear cuenta, ingresar con mail o Google, y cómo configurar Supabase y Google. |
 | [desarrollo.md](desarrollo.md) | Entorno de trabajo: versiones de Node y npm, dependencias, variables, revisión automática (CI), pruebas, configuración, editor y archivos para agentes de IA. |
-| [roadmap.md](roadmap.md) | Etapas del proyecto, dónde estamos y qué sigue, y el camino hacia la certificación ISO. |
+| [roadmap.md](roadmap.md) | Etapas del proyecto, dónde estamos y qué sigue, y el camino hacia la certificación ISO. Cada punto es una nota en `roadmap/`. |
 | [informe-normas-iso.md](informe-normas-iso.md) | Investigación sobre normas ISO de seguridad de la información y la Ley 25.326: qué normas certifican, costos y plazos, obligaciones legales y prioridades para MotoYa. |
 | [decisiones/](decisiones/README.md) | Registro de decisiones técnicas (por qué se eligió cada cosa). |
 | [registro-de-cambios.md](registro-de-cambios.md) | Qué se agregó o cambió en cada entrega. |
@@ -33,6 +33,7 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 
 - **Cada cambio que se entrega** suma una entrada en [registro-de-cambios.md](registro-de-cambios.md), arriba de todo.
 - **Cada decisión técnica importante** (elegir una librería, cambiar cómo se guardan los datos, una regla de privacidad) se escribe como un documento nuevo en [decisiones/](decisiones/README.md), copiando la plantilla. La fecha y el estado van en las propiedades del principio del archivo (`tipo`, `estado`, `fecha`).
+- **Cada punto del roadmap** (una etapa o un pendiente de las normas ISO) es una nota en `roadmap/`, con las propiedades `tipo: roadmap`, `grupo`, `estado` y `orden`. Si un punto cambia de estado, se actualizan su `estado` y su renglón en [roadmap.md](roadmap.md). Un punto nuevo es una nota nueva y se suma a esa lista.
 - **Si un cambio vuelve viejo un documento** (una pantalla nueva, un campo nuevo en el modelo, una validación distinta), se actualiza ese documento en el mismo cambio.
 - **Cambios de entorno o herramientas** (una dependencia, una versión de Node, la configuración, el CI, el editor, los archivos para agentes de IA) se anotan en [desarrollo.md](desarrollo.md).
 - Todo se escribe en español, en Markdown, y con enlaces relativos entre documentos.
@@ -46,3 +47,4 @@ La carpeta se lee igual en GitHub y en [Obsidian](https://obsidian.md):
 - En **Configuración → Archivos y enlaces**: desactivar **Usar [[Wikilinks]]**, elegir **Ruta relativa al archivo** como formato de enlaces y activar **Actualizar enlaces internos automáticamente**.
 - Usar solo sintaxis que también se vea en GitHub: enlaces `[texto](archivo.md)`, tablas, diagramas `mermaid` y avisos `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` o `[!CAUTION]`. Nada de `[[wikilinks]]`, `![[notas incrustadas]]`, `==resaltado==` ni `%%comentarios%%`.
 - [decisiones/decisiones.base](decisiones/decisiones.base) muestra en Obsidian la tabla de decisiones a partir de sus propiedades, filtrable y agrupada por estado.
+- [roadmap/roadmap.base](roadmap/roadmap.base) hace lo mismo con el roadmap. Tiene tres vistas: todos los puntos agrupados por grupo, solo los pendientes y todos agrupados por estado.

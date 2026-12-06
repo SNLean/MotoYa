@@ -2,6 +2,33 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-06 — El roadmap, una nota por punto y tabla en Obsidian
+
+- **Carpeta nueva `docs/roadmap/` con 22 notas**, una por punto: las 6 etapas y los 16 puntos del camino hacia la certificación ISO.
+  - Cada nota lleva las propiedades `tipo: roadmap`, `grupo`, `estado` y `orden`:
+    - `grupo` puede ser `Etapas`, `Ley y tiendas`, `Seguridad técnica` o `SGSI y certificación`;
+    - `estado` puede ser `Hecho`, `En curso` o `Pendiente`;
+    - `orden` es la posición dentro del grupo.
+  - El texto de cada nota es el que ya estaba en `roadmap.md`. Los puntos con varias partes quedan en una lista.
+  - Los tres puntos ISO ya hechos pasan al grupo *Seguridad técnica*.
+- **Nuevo [roadmap/roadmap.base](roadmap/roadmap.base)** (Obsidian Bases) con tres vistas: *Por grupo*, *Pendiente* y *Por estado*.
+- **[roadmap.md](roadmap.md) pasa a ser el índice para GitHub:**
+  - las etapas, en una tabla con enlace y estado;
+  - los puntos ISO, en listas con casilla agrupadas como en la base;
+  - arriba, cómo se mantiene: si un punto cambia de estado, se actualizan la nota y su renglón; un punto nuevo es una nota nueva.
+- **`CLAUDE.md`:**
+  - explica cómo se llevan las notas del roadmap y qué propiedades usan;
+  - lo que un cambio no pueda cumplir de las normas ISO se anota como nota pendiente;
+  - la lista de documentos a mantener al día suma `roadmap/`.
+- **Cómo se probó:** un script revisó lo siguiente, sin problemas:
+  - el YAML de la base y de las 22 notas;
+  - que los valores de `grupo` y `estado` sean los permitidos y que no se repita un `orden` dentro de un grupo;
+  - que cada nota aparezca una sola vez en `roadmap.md`, con el mismo estado;
+  - los enlaces y las anclas.
+
+  La base no se abrió en Obsidian. Usa la misma estructura que [decisiones.base](decisiones/decisiones.base).
+- **Documentos:** actualizados [README.md](README.md) (índice, *Cómo mantener esta carpeta* y *Leerla en Obsidian*) y [desarrollo.md](desarrollo.md) (fila de `CLAUDE.md`).
+
 ## 2026-12-06 — Diagrama de los estados de la sesión
 
 - En [arquitectura.md](arquitectura.md#navegación), el esquema de texto de *Navegación* pasa a ser un diagrama `mermaid`. Muestra:
