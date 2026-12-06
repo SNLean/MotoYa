@@ -2,6 +2,26 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-06 — Spec de "Armar el SGSI"
+
+- **[roadmap/armar-el-sgsi.md](roadmap/armar-el-sgsi.md)** tiene su spec, con `spec: Borrador`. Es el primer punto del grupo *SGSI y certificación* con spec. Todavía no se implementa nada: la spec es el pedido.
+- **Qué propone:**
+  - una carpeta nueva, `docs/sgsi/`, con el alcance, la política de seguridad y un índice;
+  - tres registros como tablas de Obsidian Bases, con una nota por fila y un `.base` por registro, como las decisiones y el roadmap:
+    - proveedores: Supabase, AWS, Google, Expo, Apple y GitHub (controles 5.19 a 5.23);
+    - datos personales: qué dato, dónde se guarda, quién lo ve, para qué y por cuánto tiempo (ISO/IEC 27701 y control 5.34). También es la fuente de los formularios de privacidad de las tiendas;
+    - riesgos: probabilidad, impacto, tratamiento, controles del Anexo A y estado, con un enlace al punto del roadmap que trata cada uno;
+  - qué propiedades lleva cada registro y qué valores permite;
+  - la Declaración de Aplicabilidad en un segundo PR, como un cuarto registro con los 93 controles;
+  - una regla nueva, `sgsi`, en `npm run docs:check`, con sus pruebas: tipos de nota nuevos, valores permitidos, fechas, números de control que existen en el Anexo A y proveedores registrados.
+- **Preguntas abiertas,** entre otras:
+  - si el registro de riesgos va en este repositorio, que es público;
+  - quién aprueba la política y quién es responsable de seguridad;
+  - con qué criterio se acepta un riesgo;
+  - cómo se arma la Declaración de Aplicabilidad;
+  - si se registra la base legal de cada dato.
+- **Cómo se probó:** lint, typecheck y `npm run docs:check` sin problemas.
+
 ## 2026-12-06 — Specs en las notas del roadmap
 
 - **Cómo se trabaja ahora:** cada punto del roadmap puede llevar su spec en la misma nota. Cuando la spec está lista, alcanza con pedir "implementá `roadmap/<nota>.md`".
