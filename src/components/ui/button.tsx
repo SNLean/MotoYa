@@ -7,8 +7,10 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import Animated from 'react-native-reanimated';
 
-import { Radius, Spacing } from '@/constants/theme';
+import { Fuentes, Radius, Spacing } from '@/constants/theme';
+import { usePresion } from '@/hooks/use-presion';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Icon, type NombreIcono } from './icon';
@@ -24,6 +26,7 @@ type Props = {
   /** Muestra una ruedita y no deja tocar el botón mientras espera. */
   cargando?: boolean;
   compacto?: boolean;
+  /** Ubicación del botón (márgenes, flex, alineación). */
   style?: StyleProp<ViewStyle>;
 };
 
@@ -38,6 +41,7 @@ export function Button({
   style,
 }: Props) {
   const c = useTheme();
+  const presion = usePresion();
   const colores: Record<Variante, { fondo: string; texto: string; borde: string }> = {
     primario: { fondo: c.primary, texto: c.onPrimary, borde: c.primary },
     secundario: { fondo: c.card, texto: c.text, borde: c.border },
@@ -45,39 +49,42 @@ export function Button({
     peligro: { fondo: 'transparent', texto: c.danger, borde: c.border },
   };
   const { fondo, texto, borde } = colores[variante];
+  const inactivo = deshabilitado || cargando;
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled: deshabilitado || cargando, busy: cargando }}
-      disabled={deshabilitado || cargando}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.base,
-        compacto && styles.compacto,
-        { backgroundColor: fondo, borderColor: borde },
-        pressed && styles.presionado,
-        deshabilitado && styles.deshabilitado,
-        style,
-      ]}>
-      <View style={styles.contenido}>
-        {cargando ? (
-          <ActivityIndicator color={texto} size="small" />
-        ) : icono ? (
-          <Icon nombre={icono} color={texto} size={compacto ? 16 : 20} />
-        ) : null}
-        <Text style={[styles.texto, compacto && styles.textoCompacto, { color: texto }]}>
-          {titulo}
-        </Text>
-      </View>
-    </Pressable>
+    <Animated.View style={[presion.estilo, style]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: inactivo, busy: cargando }}
+        disabled={inactivo}
+        onPress={onPress}
+        onPressIn={presion.alApretar}
+        onPressOut={presion.alSoltar}
+        style={[
+          styles.base,
+          compacto && styles.compacto,
+          { backgroundColor: fondo, borderColor: borde },
+          deshabilitado && styles.deshabilitado,
+        ]}>
+        <View style={styles.contenido}>
+          {cargando ? (
+            <ActivityIndicator color={texto} size="small" />
+          ) : icono ? (
+            <Icon nombre={icono} color={texto} size={compacto ? 16 : 20} />
+          ) : null}
+          <Text style={[styles.texto, compacto && styles.textoCompacto, { color: texto }]}>
+            {titulo}
+          </Text>
+        </View>
+      </Pressable>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 50,
-    paddingHorizontal: Spacing.four,
+    minHeight: 46,
+    paddingHorizontal: Spacing.three,
     borderRadius: Radius.medium,
     borderWidth: 1,
     alignItems: 'center',
@@ -85,8 +92,6 @@ const styles = StyleSheet.create({
   },
   compacto: {
     minHeight: 36,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Radius.small,
   },
   contenido: {
     flexDirection: 'row',
@@ -94,14 +99,11 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   texto: {
+    fontFamily: Fuentes.bold,
     fontSize: 16,
-    fontWeight: 700,
   },
   textoCompacto: {
     fontSize: 14,
-  },
-  presionado: {
-    opacity: 0.8,
   },
   deshabilitado: {
     opacity: 0.45,

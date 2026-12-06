@@ -51,6 +51,54 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
   - la tabla del roadmap no se abrió en Obsidian, porque la CLI no ve los worktrees.
 - **Documentos:** actualizados [desarrollo.md](desarrollo.md) (la fila de `CLAUDE.md` y qué revisa el chequeo) y [README.md](README.md) (*Cómo mantener esta carpeta*).
 
+## 2026-12-06 — Identidad visual «El saludo»
+
+MotoYa deja el ícono de ejemplo de Expo y el naranja genérico, y pasa a tener identidad propia: «es de acá, entre pares». Todo junto en una sola entrega, para que la app nunca quede mitad vieja y mitad nueva. El detalle está en [identidad-visual.md](identidad-visual.md) y el porqué en la [decisión 0011](decisiones/0011-identidad-visual-el-saludo.md).
+
+- **Ícono:** la Y de MotoYa dada vuelta, que dibuja el saludo motoquero de dos dedos hacia abajo, en lima sobre verde taller.
+  - `scripts/generar-iconos.ts`, nuevo, se corre con `npm run iconos`. Define el dibujo y genera `icon.png`, el frente y el monocromo de Android, la pantalla de carga, el favicon, el ícono de iOS (`assets/expo.icon/icon.json` y `Assets/saludo.svg`) y el SVG de `assets/marca/` (`icono.svg` y `simbolo.svg`).
+  - Se borran las piezas del ícono de ejemplo: `assets/expo.icon/Assets/expo-symbol 2.svg`, `assets/expo.icon/Assets/grid.png` y `assets/images/android-icon-background.png`.
+  - `app.json`: el fondo del ícono de Android y de la pantalla de carga pasa a verde `#0F6B45`, ya no usa `backgroundImage` y la Y de la pantalla de carga mide 120 en vez de 76.
+- **Colores** (`src/constants/theme.ts`): papel de boleta y tinta en claro, asfalto y tiza en oscuro, verde taller para hacer y lima chaleco para mirar.
+  - Claves nuevas: `accent`, `onAccent` y `borderStrong`.
+  - Los campos de texto y el buscador del Market pasan a tener un borde de 3:1 o más (antes, 1,25:1).
+- **Letra:** Archivo, de Omnibus-Type (Buenos Aires), en cinco cortes fijos en `assets/fonts/` con su licencia (`OFL.txt`).
+  - Bajados de la descarga oficial de Google Fonts; sus huellas SHA-256 están en [desarrollo.md](desarrollo.md#íconos-y-fuentes).
+  - La constante `Fuentes` nombra cada corte. `src/app/_layout.tsx` los carga con `useFonts` antes de sacar la pantalla de carga; si fallan, sigue con la letra del sistema. El tema de navegación usa los mismos cortes.
+  - `ThemedText` tiene la escala nueva y un tipo nuevo, `price`, para los precios. Las piezas, las pestañas, los encabezados y los campos dejan `fontWeight` y usan `fontFamily`.
+- **Logotipo:** `src/components/logotipo.tsx`, nuevo. «motoya» en minúscula, en Archivo semiexpandida; va en el encabezado del muro y en la bienvenida.
+- **Pantallas y piezas:**
+  - **Bienvenida:** rediseñada con el ícono, el logotipo grande, la frase, una línea por sección y los botones abajo.
+  - **Pestañas:** la activa lleva el ícono sobre una píldora lima, y la barra es más alta para que entre.
+  - **Botón:** 46 de alto, con 16 de margen a los costados, y se achica al tocarlo.
+  - **Chip:** elegido, se invierte como un cartel pintado, y también se achica al tocarlo.
+  - **Estado vacío:** el ícono va en un círculo y el título más grande.
+  - **Avatares:** colores de la calle, todos con 6,5:1 o más.
+  - **«Buscando moto»:** va en lima.
+  - **Botón «Vender» del Market:** pierde la sombra y gana un borde del color del fondo.
+- **Movimiento:** `src/hooks/use-presion.ts`, nuevo, es el achique de 120 ms al tocar. El corazón del «me gusta» late una vez al marcarlo. Con «reducir movimiento» activado no se anima.
+- **Vibración:** `src/lib/vibracion.ts`, nuevo, con `expo-haptics`: un toque suave al marcar un «me gusta» y uno de éxito al aceptar un pedido. En la web no vibra.
+- **Textos:**
+  - «Publicar» pasa a «Subilo», en el muro y en el Market.
+  - El muro vacío dice «Está tranqui el muro. Contá por dónde anduviste y arrancá la ronda.»
+  - Aceptar un pedido dice «Te llevo» si es un viaje y «Lo llevo» si es un paquete.
+- **Dependencias:** `expo-haptics` (módulo oficial de Expo, viene en Expo Go) y `@resvg/resvg-js` (solo de desarrollo, licencia MPL-2.0) en `package.json` y `package-lock.json`. El script nuevo `iconos` también va en `package.json`.
+- **Pruebas:** 8 nuevas en `scripts/__tests__/generar-iconos.test.ts`.
+- **Cómo se probó:** con la versión web en el navegador integrado, en claro y en oscuro:
+  - se recorrieron la bienvenida, el registro completo, el muro (con un «me gusta»), el Market y los pedidos para llevar;
+  - no hubo errores en la consola;
+  - los contrastes se midieron con la fórmula de WCAG 2.1.
+
+  No se probó en un teléfono: falta ver la vibración, la pantalla de carga y el ícono de Android y de iOS.
+- **ISO/IEC 27001 y 27701:** las dependencias y las fuentes nuevas quedan registradas, con su origen, su licencia y la huella de cada fuente (control 8.30 y proveedores, 5.19–5.23). Este cambio no junta ni muestra datos personales nuevos.
+- **Documentos:**
+  - Nuevos: [identidad-visual.md](identidad-visual.md) y la [decisión 0011](decisiones/0011-identidad-visual-el-saludo.md).
+  - Actualizados:
+    - [arquitectura.md](arquitectura.md): tecnología, estructura de carpetas e interfaz;
+    - [desarrollo.md](desarrollo.md): dependencias, la sección nueva *Íconos y fuentes*, `app.json` y `CLAUDE.md`;
+    - [README.md](README.md) y [decisiones/README.md](decisiones/README.md): los índices.
+  - `CLAUDE.md` suma el comando `npm run iconos`, la carga de fuentes del diseño raíz y las reglas de la identidad visual.
+
 ## 2026-12-06 — Diagramas del modelo de datos
 
 - **[modelo-de-datos.md](modelo-de-datos.md), sección nueva *Cómo se relacionan*:** tres diagramas de entidad y relación en Mermaid, uno por área:

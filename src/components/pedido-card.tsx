@@ -25,12 +25,12 @@ export function PedidoCard({ pedido, mostrarSolicitante = false, children }: Pro
 
   const estado =
     pedido.estado === 'buscando'
-      ? { texto: 'Buscando moto', fondo: c.primarySoft, color: c.onPrimarySoft }
+      ? { texto: 'Buscando moto', fondo: c.accent, color: c.onAccent }
       : pedido.estado === 'aceptado'
         ? {
             texto: conductor ? `Lo lleva ${primerNombre(conductor)}` : 'Aceptado',
-            fondo: c.backgroundElement,
-            color: c.success,
+            fondo: c.primarySoft,
+            color: c.onPrimarySoft,
           }
         : { texto: 'Cancelado', fondo: c.backgroundElement, color: c.textSecondary };
 
@@ -78,7 +78,7 @@ export function PedidoCard({ pedido, mostrarSolicitante = false, children }: Pro
         </ThemedText>
       ) : null}
 
-      <ThemedText type="subtitle">{formatearPrecio(pedido.precioOfrecido)}</ThemedText>
+      <ThemedText type="price">{formatearPrecio(pedido.precioOfrecido)}</ThemedText>
 
       {children}
     </Card>

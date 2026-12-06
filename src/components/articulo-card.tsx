@@ -42,7 +42,7 @@ export function ArticuloCard({ articulo }: { articulo: Articulo }) {
       ]}>
       <FotoArticulo categoria={articulo.categoria} alto={110} />
       <View style={styles.textos}>
-        <ThemedText type="defaultBold">{formatearPrecio(articulo.precio)}</ThemedText>
+        <ThemedText type="price">{formatearPrecio(articulo.precio)}</ThemedText>
         <ThemedText type="small" numberOfLines={2}>
           {articulo.titulo}
         </ThemedText>

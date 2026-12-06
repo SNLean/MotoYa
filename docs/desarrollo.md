@@ -14,7 +14,31 @@ Cómo está armado el entorno de trabajo: versiones, dependencias, variables, re
 - `npx expo-doctor` revisa problemas de dependencias y de configuración; `npx expo install --fix` corrige versiones incompatibles.
 - Una librería con código nativo no funciona en Expo Go: necesita un *development build* (`npx expo run:android`, `npx expo run:ios` o `eas build --profile development`).
 - `expo-secure-store` (Keychain en iOS, Keystore en Android) guarda el perfil propio y la clave de la sesión. `expo-crypto` cifra la sesión de Supabase (AES-GCM) y no necesita complemento en `app.json`. Las dos vienen incluidas en Expo Go. Ver [decisión 0008](decisiones/0008-perfil-en-almacenamiento-seguro.md).
+- `expo-haptics` hace vibrar el teléfono al marcar un «me gusta» y al aceptar un pedido. Es un módulo oficial de Expo, viene en Expo Go y no pide permisos.
+- `@resvg/resvg-js` (solo de desarrollo, licencia MPL-2.0) dibuja los PNG del ícono a partir del SVG; no viaja en la app. Ver [Íconos y fuentes](#íconos-y-fuentes) y la [decisión 0011](decisiones/0011-identidad-visual-el-saludo.md).
 - Los `overrides` de `package.json` fuerzan versiones corregidas de `glob` y `minimatch` ([decisión 0005](decisiones/0005-overrides-de-dependencias-por-seguridad.md)) y `test-exclude` 7, para que la cobertura de Jest no use `glob` 7 ([decisión 0009](decisiones/0009-test-exclude-7-sin-glob-7.md)). No se quitan sin revisar esas decisiones. No se usa `npm audit fix --force`, porque cambia versiones mayores de Expo y React Native.
+
+## Íconos y fuentes
+
+Cómo se usan está en [identidad-visual.md](identidad-visual.md); acá, de dónde salen.
+
+- **Ícono:** `npm run iconos` corre `scripts/generar-iconos.ts`, que define la Y y escribe:
+  - los PNG de `assets/images/` (`icon.png`, `android-icon-foreground.png`, `android-icon-monochrome.png`, `splash-icon.png` y `favicon.png`);
+  - el ícono de iOS (`assets/expo.icon/icon.json` y la capa `Assets/saludo.svg`);
+  - el dibujo en SVG de `assets/marca/`.
+
+  Para cambiar el ícono se cambia el script y se vuelve a correr; nunca se edita un PNG a mano. Las pruebas de `scripts/__tests__/generar-iconos.test.ts` revisan lo que no se tiene que romper: el ícono general lleno hasta el borde, el monocromo blanco y sin sombra, y el frente de Android dentro de la zona segura.
+- **Fuentes:** `assets/fonts/` tiene los cinco cortes de Archivo que usa la app y su licencia (`OFL.txt`, SIL Open Font License 1.1). Salen de la descarga oficial de Google Fonts (familia Archivo, versión `v25` de `fonts.gstatic.com`), que trae cada corte como un archivo fijo. Para controlar que no cambien, estas son sus huellas SHA-256:
+
+  | Archivo | SHA-256 |
+  | --- | --- |
+  | `Archivo-Regular.ttf` | `36ce8e83756505d014a7353ae332abc19740448fba9a67007b54923ed2899bfd` |
+  | `Archivo-SemiBold.ttf` | `6e897cf60256b823bd1c69d62aab9c2950a5ad08ca4f4effd47cc911ce7b54c4` |
+  | `Archivo-Bold.ttf` | `fb0d3a7cf205466ed1147911f81dc80788b8e42b8b3b7602f25937a9224654f6` |
+  | `ArchivoCondensed-ExtraBold.ttf` | `575a2168870593473008210220eb12d12ba2f81507b2ace8c553ba257d45ce26` |
+  | `ArchivoSemiExpanded-Black.ttf` | `1ca76384a64fe7bf97b512aecabb0db83b3d09b0798cc243a781706102c317d1` |
+
+  No se usa `@expo-google-fonts/archivo` porque solo trae el ancho normal, y la marca y los títulos usan otros anchos.
 
 ## Variables de entorno
 
@@ -55,7 +79,7 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 
 | Archivo | Para qué |
 | --- | --- |
-| `app.json` | Nombre, ícono, pantalla de inicio, esquema `motoya://`, tema automático, rutas tipadas (`typedRoutes`) y React Compiler. Lo nativo se configura acá: `ios/` y `android/` se generan solos. El complemento de `expo-secure-store` deja ese almacenamiento fuera de las copias de seguridad de Android. Lleva `faceIDPermission: false` porque la app no usa Face ID y así no pide ese permiso en iOS. |
+| `app.json` | Nombre, ícono (verde `#0F6B45` de fondo en Android y en la pantalla de inicio), pantalla de inicio, esquema `motoya://`, tema automático, rutas tipadas (`typedRoutes`) y React Compiler. Lo nativo se configura acá: `ios/` y `android/` se generan solos. El complemento de `expo-secure-store` deja ese almacenamiento fuera de las copias de seguridad de Android. Lleva `faceIDPermission: false` porque la app no usa Face ID y así no pide ese permiso en iOS. |
 | `tsconfig.json` | TypeScript estricto y los alias `@/*` → `src/*` y `@/assets/*` → `assets/*`. |
 | `eslint.config.js` | Reglas de `eslint-config-expo` (`npm run lint`). |
 | `.prettierrc.json` | Comillas simples, 100 columnas, comas finales y `bracketSameLine`. `npm run format` formatea `src/` y `scripts/`. |
@@ -72,7 +96,7 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 
 | Archivo | Para qué |
 | --- | --- |
-| `CLAUDE.md` | Guía para Claude Code: comandos, arquitectura y reglas del proyecto, incluida la regla principal de cumplir las normas ISO ([decisión 0010](decisiones/0010-cumplir-iso-27001-y-27701.md)). También explica cómo se llevan las decisiones y el roadmap como notas con propiedades para Obsidian, y cómo implementar un punto del roadmap a partir de su spec. |
+| `CLAUDE.md` | Guía para Claude Code: comandos, arquitectura y reglas del proyecto, incluida la regla principal de cumplir las normas ISO ([decisión 0010](decisiones/0010-cumplir-iso-27001-y-27701.md)). También explica cómo se llevan las decisiones y el roadmap como notas con propiedades para Obsidian, y cómo implementar un punto del roadmap a partir de su spec. Además resume las reglas de [identidad-visual.md](identidad-visual.md) que hay que seguir en cada pantalla nueva. |
 | `AGENTS.md` | Reglas de Expo para cualquier agente: leer la documentación de la versión de Expo antes de tocar sus APIs, agregar dependencias con `npx expo install` y no editar `ios/` ni `android/`. |
 | `.claude/settings.json` | Activa el complemento `expo` de Claude Code. |
 | `.claude/launch.json` | Le dice a Claude (app de escritorio) cómo levantar la versión web (`npm run web`, puerto 8081) para verla en su navegador integrado. |

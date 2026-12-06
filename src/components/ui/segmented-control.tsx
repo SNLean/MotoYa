@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Radius, Spacing } from '@/constants/theme';
+import { Fuentes, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type Opcion<T extends string> = { valor: T; etiqueta: string; contador?: number };
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   texto: {
+    fontFamily: Fuentes.semibold,
     fontSize: 14,
-    fontWeight: 600,
   },
 });

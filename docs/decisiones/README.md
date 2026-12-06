@@ -24,3 +24,4 @@ En Obsidian, [decisiones.base](decisiones.base) arma esta misma tabla sola a par
 | [0008](0008-perfil-en-almacenamiento-seguro.md) | Perfil y sesión en el almacenamiento seguro, y DNI fuera de la cuenta | Aceptada |
 | [0009](0009-test-exclude-7-sin-glob-7.md) | Forzar `test-exclude` 7 para dejar de usar `glob` 7 | Aceptada |
 | [0010](0010-cumplir-iso-27001-y-27701.md) | Toda la app cumple ISO/IEC 27001 y 27701 para poder certificar | Aceptada |
+| [0011](0011-identidad-visual-el-saludo.md) | Identidad visual «El saludo»: Archivo, verde taller y lima | Aceptada |

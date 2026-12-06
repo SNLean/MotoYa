@@ -6,7 +6,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
-import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { Fuentes, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { primerNombre } from '@/lib/formato';
 import { useAppStore } from '@/store/app-store';
@@ -26,8 +26,8 @@ export default function InicioScreen() {
       ListEmptyComponent={
         <EmptyState
           icono="inicio"
-          titulo="Todavía no hay publicaciones"
-          descripcion="¡Escribí la primera!"
+          titulo="Está tranqui el muro"
+          descripcion="Contá por dónde anduviste y arrancá la ronda."
         />
       }
       contentContainerStyle={styles.lista}
@@ -62,13 +62,7 @@ function Composer({ yo }: { yo: MiPerfil }) {
         />
       </View>
       {texto.trim() ? (
-        <Button
-          titulo="Publicar"
-          icono="enviar"
-          compacto
-          onPress={enviar}
-          style={styles.publicar}
-        />
+        <Button titulo="Subilo" icono="enviar" compacto onPress={enviar} style={styles.publicar} />
       ) : null}
     </Card>
   );
@@ -94,6 +88,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingTop: 10,
     paddingBottom: 10,
+    fontFamily: Fuentes.regular,
     fontSize: 16,
   },
   publicar: {
