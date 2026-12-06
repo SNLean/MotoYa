@@ -2,11 +2,11 @@
 tipo: roadmap
 grupo: Seguridad técnica
 estado: Pendiente
-orden: 9
+orden: 10
 ---
 # Claves de Google Maps limitadas y con cuota
 
-La pestaña Mapa usa cuatro claves de Google ([decisión 0013](../decisiones/0013-mapa-con-google-maps.md)). El código ya está listo; falta lo que se hace en Google Cloud y en Supabase, como dice [mapa-y-ubicacion.md](../mapa-y-ubicacion.md#configuración-una-sola-vez):
+La pestaña Mapa usa cuatro claves de Google ([decisión 0015](../decisiones/0015-mapa-con-google-maps.md)). El código ya está listo; falta lo que se hace en Google Cloud y en Supabase, como dice [mapa-y-ubicacion.md](../mapa-y-ubicacion.md#configuración-una-sola-vez):
 
 - Cada clave limitada a su app o su dominio y solo a su API. La del servidor, solo a Routes API y con un límite por día, porque no se puede atar a una app.
 - La clave del servidor solo en los secretos de Supabase (`GOOGLE_MAPS_SERVER_API_KEY`), nunca en la app ni en el repositorio.

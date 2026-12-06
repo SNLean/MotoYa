@@ -1,6 +1,6 @@
 # Mapa y ubicación
 
-La pestaña **Mapa**, el círculo del medio de la barra: tu ubicación, las paradas que elegís y la ruta en moto entre ellas. Por qué está armada así: [decisión 0013](decisiones/0013-mapa-con-google-maps.md).
+La pestaña **Mapa**, el círculo del medio de la barra: tu ubicación, las paradas que elegís y la ruta en moto entre ellas. Por qué está armada así: [decisión 0015](decisiones/0015-mapa-con-google-maps.md).
 
 ## Cómo funciona
 
@@ -14,7 +14,7 @@ En **modo de prueba** (sin Supabase), o si la función de la ruta no está publi
 | Dónde | Mapa | Buscar una dirección |
 | --- | --- | --- |
 | iPhone con Expo Go | Apple Maps | Sí, con el buscador de Apple |
-| iPhone con el development build | Google Maps | Sí, con el buscador de Apple |
+| iPhone con la app de prueba propia | Google Maps si se armó con la clave de iOS; si no, Apple Maps | Sí, con el buscador de Apple |
 | Android (Expo Go o build) | Google Maps | Sí, con el buscador de Google |
 | Web | Google Maps, con la clave de la web; sin ella, un aviso | No: se suma con un clic en el mapa |
 
@@ -67,8 +67,8 @@ Cuatro claves, en **APIs y servicios → Credenciales → Crear credenciales →
 
 | Clave | Restricción de aplicación | Restricción de API | Dónde va |
 | --- | --- | --- | --- |
-| iOS | Apps de iOS: `com.motoya.app` | Maps SDK for iOS | `GOOGLE_MAPS_IOS_API_KEY` |
-| Android | Apps de Android: `com.motoya.app` y la huella SHA-1 del certificado (la muestra `npx eas-cli@latest credentials -p android`) | Maps SDK for Android | `GOOGLE_MAPS_ANDROID_API_KEY` |
+| iOS | Apps de iOS: `com.motosargentina.app` | Maps SDK for iOS | `GOOGLE_MAPS_IOS_API_KEY` |
+| Android | Apps de Android: `com.motosargentina.app` y la huella SHA-1 del certificado (la muestra `npx eas-cli@latest credentials -p android`) | Maps SDK for Android | `GOOGLE_MAPS_ANDROID_API_KEY` |
 | Web | Sitios web: `http://localhost:8081/*` y el dominio de la app cuando exista | Maps JavaScript API | `EXPO_PUBLIC_GOOGLE_MAPS_WEB_API_KEY` |
 | Servidor | Ninguna (las funciones de Supabase no tienen una IP fija) | Solo Routes API | Secreto `GOOGLE_MAPS_SERVER_API_KEY` de Supabase |
 
@@ -91,7 +91,7 @@ GOOGLE_MAPS_IOS_API_KEY=
 GOOGLE_MAPS_ANDROID_API_KEY=
 ```
 
-Las dos del teléfono solo sirven para armar el development build en la computadora (`npx expo run:ios`). Para armarlo con EAS van en las variables de EAS (paso 6). Expo Go no las usa.
+Las dos del teléfono solo sirven para la app de prueba propia: en la computadora (`npx expo run:ios`) salen de acá, y con EAS, de sus variables (paso 6). Expo Go no las usa.
 
 ### 5. Función de Supabase
 
@@ -110,45 +110,27 @@ Las dos del teléfono solo sirven para armar el development build en la computad
 
 Hasta que esté publicada y con su secreto, *Trazar ruta* dice que las rutas todavía no están configuradas y las paradas siguen en línea recta. `src/lib/ruta.ts` lo distingue de «no hay camino» por el código que manda la función (`sin-ruta`, `sin-clave`).
 
-### 6. Development build (Google Maps en el iPhone)
+### 6. App de prueba propia (Google Maps en el iPhone)
 
-`eas.json` tiene el perfil `development`. Para armarlo:
+Es la misma app de prueba propia (development build) que pide la isla dinámica. Cómo armarla, con lo que hace falta (la cuenta paga de Apple Developer, instalar `expo-dev-client`, registrar el iPhone y compilar con EAS): [desarrollo.md](desarrollo.md#app-de-prueba-propia-development-build). Para el mapa se suma esto, antes de compilar:
 
-1. Entrar a EAS e iniciar el proyecto:
+1. En expo.dev, en el proyecto, **Environment variables**: crear `GOOGLE_MAPS_IOS_API_KEY` y `GOOGLE_MAPS_ANDROID_API_KEY`, con visibilidad *Secret*, en los entornos de EAS que se usen (`development` para la app de prueba; `preview` y `production` más adelante).
+2. Si `npx eas-cli@latest init` avisa que no puede escribir en `app.config.ts`, copiar el `projectId` que muestra en `app.json`, dentro de `expo.extra.eas.projectId`.
+3. Para Android, la huella SHA-1 que pide la restricción de la clave (paso 2) existe recién cuando EAS crea el certificado, en la primera compilación de Android. La clave se puede crear antes y sumarle la restricción después, con la huella que muestra `npx eas-cli@latest credentials -p android`.
 
-   ```powershell
-   npx eas-cli@latest login
-   ```
+Sin la clave de iOS, la app de prueba muestra Apple Maps, igual que Expo Go: `app.config.ts` le avisa a la app si se armó con la clave (`extra.mapaDeGoogleEnIos`). Sin la de Android, la compilación de Android se corta con un error que lo dice, porque ahí el mapa siempre es de Google y sin clave la pestaña se cerraría.
 
-   ```powershell
-   npx eas-cli@latest init
-   ```
-
-   `init` crea el proyecto en expo.dev y anota su `projectId`. Como la configuración es `app.config.ts`, puede pedir que se copie a mano: va en `app.json`, dentro de `expo.extra.eas.projectId`.
-2. En expo.dev, en el proyecto, **Environment variables**: crear `GOOGLE_MAPS_IOS_API_KEY` y `GOOGLE_MAPS_ANDROID_API_KEY` en el entorno `development`, con visibilidad *Secret*. Si falta la de la plataforma que se arma, `app.config.ts` corta el build con un error que lo dice.
-3. Registrar el iPhone (hace falta la cuenta paga de Apple Developer):
-
-   ```powershell
-   npx eas-cli@latest device:create
-   ```
-
-4. Armar e instalar:
-
-   ```powershell
-   npx eas-cli@latest build --profile development --platform ios
-   ```
-
-   Al terminar, EAS da un enlace y un código QR para instalarlo.
+Conviene tener las mismas claves en `.env.local` y en EAS: con la app de prueba, la configuración que lee la app sale de la computadora que corre Expo.
 
 ### 7. Arrancar Expo
 
-Con `expo-dev-client` instalado, `npx expo start` abre el **development build**. Para seguir con **Expo Go**, sumar `--go`:
+Mientras `expo-dev-client` no esté instalado, `npx expo start` abre **Expo Go**, como siempre:
 
 ```powershell
-npx expo start --tunnel -c --go
+npx expo start --tunnel -c
 ```
 
-Sin `--go` el QR abre el development build, que tiene que estar instalado. Con Expo Go corriendo, la tecla `s` de la terminal cambia de uno a otro.
+Con la app de prueba propia instalada (y `expo-dev-client` en el proyecto), `npx expo start --dev-client --tunnel`. Desde entonces, para volver a Expo Go hay que sumar `--go`.
 
 ## Pendiente
 

@@ -4,7 +4,7 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
 
 ## 2026-12-06 — Pestaña Mapa: Google Maps, varias paradas y ruta en moto
 
-La barra de pestañas suma **Mapa** en el medio, con un círculo más grande que sobresale. Muestra tu ubicación en Google Maps, deja elegir una o varias paradas en orden (la última es el destino) y traza la ruta en moto entre ellas. Es el primer paso de la [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md). Cómo funciona y cómo se configura: [mapa-y-ubicacion.md](mapa-y-ubicacion.md). Por qué así: [decisión 0013](decisiones/0013-mapa-con-google-maps.md).
+La barra de pestañas suma **Mapa** en el medio, con un círculo más grande que sobresale. Muestra tu ubicación en Google Maps, deja elegir una o varias paradas en orden (la última es el destino) y traza la ruta en moto entre ellas. Es el primer paso de la [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md). Cómo funciona y cómo se configura: [mapa-y-ubicacion.md](mapa-y-ubicacion.md). Por qué así: [decisión 0015](decisiones/0015-mapa-con-google-maps.md).
 
 - **Barra de pestañas** (`src/app/(app)/(tabs)/_layout.tsx`): pestaña `mapa` entre Market y Viajes, con su propio botón, `BotonMapa` (`src/components/boton-mapa.tsx`, nuevo): círculo de 56 px con un aro de 4 px del color de la barra, verde y lima cuando estás en el mapa, que se achica al tocarlo.
 - **Pantalla** (`src/app/(app)/(tabs)/mapa.tsx`, nueva) y sus piezas en `src/components/mapa/` (nuevas):
@@ -18,28 +18,88 @@ La barra de pestañas suma **Mapa** en el medio, con un círculo más grande que
   - `src/lib/paradas.ts`: sumar (hasta 10), quitar y mover paradas, y armar los tramos de la ruta.
   - `src/lib/direcciones.ts`: buscar una dirección (en la Argentina si no se dice el país) y nombrar un punto («Av. Colón 1234, Córdoba»).
   - `src/lib/ruta.ts`: pide la ruta a la función de Supabase y traduce sus errores. Distingue «no hay camino» de «la función no está publicada o no tiene la clave» por el código que manda la función.
-  - `src/lib/formato.ts`: `formatearDistancia` («850 m», «12,3 km») y `formatearDuracion` («25 min», «1 h 20 min»).
+  - `src/lib/formato.ts`: `formatearDistancia` («850 m», «12,3 km»; 999,6 m ya es «1 km») y `formatearDuracion` («25 min», «1 h 20 min»).
 - **Función de Supabase `calcular-ruta`** (`supabase/functions/calcular-ruta/`, nueva): solo atiende a quien tiene sesión, le pide a la Routes API de Google la ruta en moto (`TWO_WHEELER`) con la clave del secreto `GOOGLE_MAPS_SERVER_API_KEY` y devuelve el camino, la distancia y el tiempo. `ruta.ts` revisa el pedido y arma y lee lo de Google; `index.ts` corre en Deno. Falta publicarla.
 - **Íconos** (`src/components/ui/icon.tsx`): `mapa`, `ruta`, `miUbicacion`, `subir` y `bajar`.
-- **Dependencias** (con `npx expo install`, `package-lock.json` con npm 11): `react-native-maps` 1.29.11, `@vis.gl/react-google-maps` ^1.10.2, `expo-location` ~58.0.24 y `expo-dev-client` ~58.0.22. Con `expo-dev-client`, `npx expo start` abre el development build: para Expo Go hay que sumar `--go`.
+- **Dependencias** (con `npx expo install`, `package-lock.json` con npm 11): `react-native-maps` 1.29.11, `@vis.gl/react-google-maps` ^1.10.2 y `expo-location` ~58.0.24. `expo-dev-client` sigue sin instalarse hasta la primera compilación ([decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md)), así `npx expo start` sigue abriendo Expo Go.
 - **Configuración:**
-  - `app.json`: identificador `com.motoya.app` en iOS (`bundleIdentifier`) y Android (`package`), y el complemento de `expo-location` con el texto del permiso, sin «siempre» ni movimiento.
-  - `app.config.ts`, nuevo: suma el complemento de `react-native-maps` con las claves del teléfono, que salen de variables de entorno, y corta un build de EAS si falta la de su plataforma.
-  - `eas.json`, nuevo: perfil `development` para el development build.
+  - `app.json`: el complemento de `expo-location` con el texto del permiso, sin «siempre» ni movimiento. Las claves de Google se limitan al identificador `com.motosargentina.app`.
+  - `app.config.ts`, nuevo: suma el complemento de `react-native-maps` con las claves del teléfono, que salen de variables de entorno. Le avisa a la app si se armó con la clave de iOS (`extra.mapaDeGoogleEnIos`): sin ella, el iPhone muestra Apple Maps y la compilación de la isla dinámica no se frena. En EAS corta la compilación de Android si falta su clave.
   - `.env.example`: `EXPO_PUBLIC_GOOGLE_MAPS_WEB_API_KEY`, `EXPO_PUBLIC_GOOGLE_MAPS_WEB_MAP_ID`, `GOOGLE_MAPS_IOS_API_KEY` y `GOOGLE_MAPS_ANDROID_API_KEY`, vacías.
   - `tsconfig.json` y `eslint.config.js`: dejan afuera los `index.ts` de `supabase/functions/`, que corren en Deno.
 - **Privacidad** (Ley 25.326, ISO/IEC 27701 y control 5.34): la ubicación, las paradas y la ruta viven solo en memoria, no van al teléfono ni a la base de Supabase. Al trazar la ruta pasan por Google, a través de la función, que no guarda nada y solo registra el código de error de Google. La clave de la ruta queda en el servidor (controles 8.24 y 5.23). La política de privacidad tiene que contarlo ([nota del roadmap](roadmap/politica-de-privacidad-y-consentimiento.md)).
-- **Pruebas:** `src/lib/__tests__/paradas.test.ts`, `direcciones.test.ts` y `ruta.test.ts`, nuevas; `formato.test.ts` suma distancia y duración; y `supabase/functions/calcular-ruta/__tests__/ruta.test.ts`, nueva. En total, 13 archivos y 175 pruebas.
-- **Comprobado** en la web, en modo de prueba y sin clave de Google, en oscuro y en claro y a 1024 px de ancho: el círculo del medio sobresale, pasa a lima al entrar, el aviso de ubicación y el del mapa de la web, el panel vacío y la consola sin errores. El paquete de iOS se arma (`npx expo export --platform ios`). **Sin comprobar:** el mapa de Google en la web (falta la clave), la ruta por las calles (falta publicar la función y su secreto), el development build y el iPhone, incluido si la parte del círculo que sobresale de la barra responde al toque.
+- **Pruebas:** `src/lib/__tests__/paradas.test.ts`, `direcciones.test.ts` y `ruta.test.ts`, nuevas; `formato.test.ts` suma distancia y duración; y `supabase/functions/calcular-ruta/__tests__/ruta.test.ts`, nueva. En total, con lo que ya estaba en `main`, 14 archivos y 193 pruebas.
+- **Comprobado** en la web, en modo de prueba y sin clave de Google, en oscuro y en claro y a 1024 px de ancho: el círculo del medio sobresale, pasa a lima al entrar, el aviso de ubicación y el del mapa de la web, el panel vacío y la consola sin errores. El paquete de iOS se arma (`npx expo export --platform ios`). **Sin comprobar:** el mapa de Google en la web (falta la clave), la ruta por las calles (falta publicar la función y su secreto), la app de prueba propia y el iPhone, incluido si la parte del círculo que sobresale de la barra responde al toque.
 - **Documentación:**
-  - [mapa-y-ubicacion.md](mapa-y-ubicacion.md), nueva: cómo funciona, piezas, privacidad y los pasos para las claves de Google, la función de Supabase y el development build. Sumada al [índice](README.md).
-  - [Decisión 0013](decisiones/0013-mapa-con-google-maps.md), nueva, y su renglón en [decisiones/README.md](decisiones/README.md).
+  - [mapa-y-ubicacion.md](mapa-y-ubicacion.md), nueva: cómo funciona, piezas, privacidad y los pasos para las claves de Google, la función de Supabase y la app de prueba propia. Sumada al [índice](README.md).
+  - [Decisión 0015](decisiones/0015-mapa-con-google-maps.md), nueva (la 0013 y la 0014 ya estaban tomadas), y su renglón en [decisiones/README.md](decisiones/README.md).
+  - [validaciones.md](validaciones.md#formatos-de-presentación): la distancia y la duración de una ruta.
   - [producto.md](producto.md): la sección Mapa y la ubicación en Privacidad. [modelo-de-datos.md](modelo-de-datos.md#privacidad): las paradas no se guardan.
   - [arquitectura.md](arquitectura.md): tecnología, carpetas, `app.config.ts`, el botón de la barra y los archivos `.web.tsx`.
-  - [desarrollo.md](desarrollo.md): las dependencias nuevas, las variables, la sección [Expo Go o development build](desarrollo.md#expo-go-o-development-build), las pruebas de `supabase/functions`, y `app.json`, `app.config.ts`, `eas.json`, `tsconfig.json` y `eslint.config.js` en la tabla de configuración.
+  - [desarrollo.md](desarrollo.md): las dependencias nuevas, las variables, las claves de Google en la [app de prueba propia](desarrollo.md#app-de-prueba-propia-development-build), las pruebas de `supabase/functions`, y `app.json`, `app.config.ts`, `tsconfig.json` y `eslint.config.js` en la tabla de configuración.
   - [identidad-visual.md](identidad-visual.md): piezas nuevas (botón del mapa, número de parada y mapa), su movimiento y dos textos nuevos en el tono.
   - Roadmap: la [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md) pasa a **En curso**; nota nueva [Claves de Google Maps limitadas y con cuota](roadmap/claves-de-google-maps.md) (Pendiente); la de [política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md) suma la ubicación. Actualizado [roadmap.md](roadmap.md).
-  - `CLAUDE.md`: la pestaña Mapa, `app.config.ts`, `--go` para Expo Go, `com.motoya.app` y las pruebas de las funciones de Supabase. `README.md` de la raíz: la sección Mapa, `npm start -- --go` y la etapa 3.
+  - `CLAUDE.md`: la pestaña Mapa, `app.config.ts` y las pruebas de las funciones de Supabase. `README.md` de la raíz: la sección Mapa y la etapa 3.
+
+## 2026-12-06 — Isla dinámica: el pedido que llevás, en el iPhone
+
+Quien lleva un viaje o un paquete lo ve en la isla dinámica del iPhone y en la pantalla bloqueada, como una Live Activity ([decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md)). Los iPhone sin isla lo muestran solo en la pantalla bloqueada. Queda todo listo para compilar la app de prueba propia, que hace falta para verla: Expo Go no la trae.
+
+- **Isla dinámica:**
+  - `src/widgets/viaje-en-curso.tsx`, nuevo: el diseño de la Live Activity `ViajeEnCurso` con las piezas de SwiftUI de `@expo/ui`. Tiene la pantalla bloqueada, la isla cerrada, la compartida y la abierta, con la paleta oscura y el ícono en un círculo lima.
+  - `src/lib/viaje-en-curso.ts`, nuevo:
+    - `viajeEnCurso` elige el pedido que estás llevando;
+    - `datosDeLaIsla` arma lo que se muestra: solo el primer nombre, el destino y el precio;
+    - `islaDisponible` y `mostrarEnLaIsla` la prenden, la actualizan o la apagan. Cargan `expo-widgets` con `import()`, solo en iOS y solo si está el módulo nativo, así Expo Go, Android y la web no se caen.
+  - `src/hooks/use-viaje-en-la-isla.ts`, nuevo, y el diseño raíz (`src/app/_layout.tsx`) lo llama. La isla aparece al aceptar un pedido y se apaga al terminarlo o al cerrar sesión. Espera a que carguen los datos guardados, para no apagar un viaje que sigue.
+  - `src/lib/__tests__/viaje-en-curso.test.ts`, nuevo: seis pruebas, entre ellas una que verifica que el apellido no llega a la isla.
+- **Pedidos terminados:**
+  - El estado `terminado` (`src/types/models.ts`) y la acción `terminarPedido` (`src/store/app-store.ts`): solo quien lleva el pedido lo termina, y solo si estaba `aceptado`. Tiene prueba nueva en `src/store/__tests__/app-store.test.ts`.
+  - En Viajes → Llevar (`src/app/(app)/(tabs)/viajes.tsx`), un pedido aceptado tiene «Abrir chat», ahora secundario, y «Llegamos» o «Lo entregué», que vibra.
+  - La etiqueta de estado (`src/components/pedido-card.tsx`) dice «Llegó» o «Entregado».
+- **Dependencia:** `expo-widgets` ~58.0.31, con `npx expo install` y npm 11. Sin vulnerabilidades. `expo-dev-client` se instala recién con la primera compilación, porque instalado hace que `npx expo start` deje de abrir Expo Go.
+- **Configuración:**
+  - `app.json`: el identificador `com.motosargentina.app` en iOS (`bundleIdentifier`) y en Android (`package`), elegido por el dueño a partir del dominio del proyecto ([decisión 0013](decisiones/0013-dominio-motosargentina-com.md)). También el complemento de `expo-widgets`.
+  - `eas.json`, nuevo, con los perfiles `development`, `preview` y `production`.
+- **Comprobado:**
+  - En la web, a 390 px y en oscuro, aceptar un viaje en Viajes → Llevar muestra «Llegamos», y al tocarlo queda «Llegó».
+  - La app carga con `expo-widgets` instalado.
+  - `npx expo config` arma la extensión (`com.motosargentina.app.ExpoWidgetsTarget`) y `npx expo-doctor` pasa sus 20 revisiones.
+  - Lint, tipos, 158 pruebas y `docs:check` pasan.
+  - **Falta:** ver la isla en un iPhone, que pide la cuenta paga de Apple Developer para compilar la app de prueba propia.
+  - No se guarda ni se manda ningún dato nuevo.
+- **Documentación:**
+  - [decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md), nueva, y su renglón en [decisiones/README.md](decisiones/README.md).
+  - [desarrollo.md](desarrollo.md#app-de-prueba-propia-development-build): sección nueva «App de prueba propia», `expo-widgets` en las dependencias, `eas.json` y el identificador en los archivos de configuración, y el renglón de `CLAUDE.md`.
+  - [arquitectura.md](arquitectura.md#interfaz): `expo-widgets`, las carpetas nuevas y cómo se prende la isla.
+  - [identidad-visual.md](identidad-visual.md#isla-dinámica): pieza «Isla dinámica», la etiqueta «Llegó» o «Entregado» y la vibración al terminar.
+  - [modelo-de-datos.md](modelo-de-datos.md): el estado `terminado` y su regla.
+  - [producto.md](producto.md): terminar pedidos y la isla.
+  - [Etapa 4](roadmap/etapa-4-notificaciones-push.md) pasa a «En curso», con lo hecho y lo que falta, también en [roadmap.md](roadmap.md).
+  - `CLAUDE.md`: los comandos de la app de prueba propia, la regla de no importar `expo-widgets` directo y la regla de los pedidos terminados.
+
+## 2026-12-06 — Dominio motosargentina.com
+
+El proyecto tiene dominio propio. El porqué está en la [decisión 0013](decisiones/0013-dominio-motosargentina-com.md).
+
+- **Dominio:** `motosargentina.com`, registrado el 2026-12-06 en Hostinger, por un año (vence el 2027-12-06).
+  - Antes se consultaron 165 nombres `.com` en el registro de Verisign (RDAP).
+  - `motoya.com` y `motoya.com.ar` están tomados.
+- **Correo:** la casilla `no-reply@motosargentina.com`, en Hostinger, para mandar los mails de la app. Todavía no está cargada en Supabase.
+- **Cómo quedó:** comprobado en el registro (RDAP) y en el DNS público:
+  - el bloqueo de transferencia está activo;
+  - DNSSEC está apagado;
+  - el SPF termina en `~all`;
+  - el DMARC está en `p=none`;
+  - no se encontró DKIM.
+- **ISO/IEC 27001 y 27701:** Hostinger es un proveedor nuevo, y el dominio y el correo son activos nuevos (controles 5.9 y 5.19 a 5.22).
+  - Lo que falta para protegerlos está en una nota nueva del roadmap, [Dominio y correo protegidos](roadmap/dominio-y-correo-protegidos.md).
+  - Este cambio no toca el código de la app.
+- **Documentos:**
+  - Nuevos: la decisión 0013 y la nota del roadmap.
+  - Actualizados:
+    - [roadmap.md](roadmap.md) y [decisiones/README.md](decisiones/README.md): los índices;
+    - [cuentas-y-login.md](cuentas-y-login.md): la casilla para el SMTP de Supabase, en el paso 5 y en los pendientes.
 
 ## 2026-12-06 — Formularios del registro: «¿Tenés moto?» nuevo, animaciones y sugerencias de moto
 

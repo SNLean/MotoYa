@@ -27,7 +27,7 @@ const aGoogle = ({ latitude, longitude }: Coordenada) => ({ lat: latitude, lng: 
 
 /**
  * Mapa de la web: Google Maps JavaScript. react-native-maps no anda en el
- * navegador (decisión docs/decisiones/0013). Se elige un punto con un clic.
+ * navegador (decisión docs/decisiones/0015). Se elige un punto con un clic.
  */
 export function MapaDeParadas(props: PropsDelMapa) {
   const esquema = useColorScheme();

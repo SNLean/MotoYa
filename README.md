@@ -28,12 +28,10 @@ npm install
 ```
 
 ```bash
-npm start -- --go
+npm start
 ```
 
 Escaneá el código QR que aparece en la terminal: en Android con Expo Go, en iPhone con la cámara. La computadora y el teléfono tienen que estar en la misma red wifi.
-
-Sin `--go`, el código abre el *development build* (la app armada con EAS, que trae Google Maps en el iPhone) y no Expo Go. Cómo armarlo: [docs/mapa-y-ubicacion.md](docs/mapa-y-ubicacion.md#6-development-build-google-maps-en-el-iphone).
 
 También podés verla en el navegador con `npm run web`.
 
@@ -41,7 +39,7 @@ También podés verla en el navegador con `npm run web`.
 
 | Comando | Para qué |
 | --- | --- |
-| `npm start` | Levanta el servidor de desarrollo (Expo) para el development build; con `npm start -- --go`, para Expo Go. |
+| `npm start` | Levanta el servidor de desarrollo (Expo). |
 | `npm run android` / `npm run ios` / `npm run web` | Abre la app en esa plataforma. |
 | `npm test` | Corre las pruebas automáticas (validaciones, formatos y lógica de la app). |
 | `npm run typecheck` | Revisa los tipos de TypeScript. |

@@ -30,7 +30,7 @@ import { ErrorDeRuta, pedirRuta, type Ruta } from '@/lib/ruta';
 /**
  * Pestaña Mapa: tu ubicación, las paradas en orden (la última es el destino) y
  * la ruta en moto entre ellas. Todo vive en memoria mientras la app está abierta:
- * nada se guarda en el teléfono ni en Supabase (decisión docs/decisiones/0013).
+ * nada se guarda en el teléfono ni en Supabase (decisión docs/decisiones/0015).
  */
 export default function MapaScreen() {
   const { permiso, pedirPermiso, ubicacion } = useUbicacion();

@@ -3,7 +3,7 @@ tipo: decision
 estado: Aceptada
 fecha: 2026-12-06
 ---
-# 0013 — Mapa con Google Maps, ruta por una función de Supabase y ubicación solo en memoria
+# 0015 — Mapa con Google Maps, ruta por una función de Supabase y ubicación solo en memoria
 
 ## Contexto
 
@@ -18,7 +18,7 @@ Lo que importa:
 
 ## Decisión
 
-- **Teléfono:** `react-native-maps` con el proveedor de Google, en un development build armado con EAS (`expo-dev-client`, `eas.json` y `app.config.ts`, que mete las claves de iOS y Android al armarlo). En Expo Go el iPhone muestra Apple Maps y Android, Google Maps, así se puede seguir probando sin armar nada.
+- **Teléfono:** `react-native-maps` con el proveedor de Google, en la app de prueba propia (development build) que arma EAS, la misma de la isla dinámica ([decisión 0014](0014-isla-dinamica-con-expo-widgets.md)). `app.config.ts` le mete las claves de iOS y Android al armarla. En Expo Go el iPhone muestra Apple Maps y Android, Google Maps, así se puede seguir probando sin armar nada. Si la app de prueba se armó sin la clave de iOS, también muestra Apple Maps: así la clave no frena la compilación de la isla.
 - **Web:** `@vis.gl/react-google-maps` (Maps JavaScript API), con una clave limitada a nuestros dominios y un Map ID. Sin clave, la pestaña muestra un aviso en lugar del mapa.
 - **Elegir paradas:** mantener apretado el mapa (en la web, un clic) o buscar una dirección con el buscador del propio sistema (`expo-location`, gratis; Apple en iOS y Google en Android). Hasta 10 paradas en orden, la última es el destino; se suben, se bajan y se quitan.
 - **Ruta:** la pide la función de Supabase `calcular-ruta`, que guarda la clave de Google como secreto y solo atiende a quien tiene sesión (`withSupabase({ auth: 'user' })` y la revisión del token de la plataforma, `verify_jwt`, que queda prendida). Usa el modo `TWO_WHEELER`, la ruta para moto, que Google todavía tiene en prueba: la app lo avisa debajo de la ruta. En modo de prueba, sin sesión o sin servidor, las paradas se unen con líneas rectas punteadas.
@@ -39,8 +39,8 @@ Se descartaron:
 ## Consecuencias
 
 - Hay cuatro claves de Google (iOS, Android, web y la del servidor), cada una limitada a su app o su dominio y a su API. Las de la app viajan dentro de ella y se pueden ver: por eso se limitan. La del servidor solo vive en los secretos de Supabase. Cómo sacarlas y limitarlas: [mapa-y-ubicacion.md](../mapa-y-ubicacion.md).
-- Para ver Google Maps en el iPhone hace falta armar el development build con EAS, y para instalarlo en un iPhone, la cuenta paga de Apple Developer.
-- Con `expo-dev-client` instalado, `npx expo start` abre el development build. Para seguir usando Expo Go hay que sumar `--go`.
+- Para ver Google Maps en el iPhone hace falta la app de prueba propia, armada con EAS y con la clave de iOS, y para instalarla en un iPhone, la cuenta paga de Apple Developer.
+- No suma `expo-dev-client`: se instala recién con la primera compilación, como dice la decisión 0014, así `npx expo start` sigue abriendo Expo Go.
 - Google cobra por uso, con un cupo gratis por mes. Antes de abrir la app a más gente hay que poner cuotas y alertas de presupuesto ([nota del roadmap](../roadmap/claves-de-google-maps.md)).
 - La ubicación y las paradas pasan por Google (mapa, ruta y buscador en Android) y por Apple (buscador y mapa en iOS), fuera del país. La [política de privacidad](../roadmap/politica-de-privacidad-y-consentimiento.md) tiene que decirlo.
 - La ruta en moto de Google puede mandar por caminos que no convienen mientras siga en prueba. Si cambia o se discontinúa, alcanza con cambiar `travelMode` en `supabase/functions/calcular-ruta/ruta.ts`.

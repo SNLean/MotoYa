@@ -1,4 +1,5 @@
 import { isRunningInExpoGo } from 'expo';
+import Constants from 'expo-constants';
 import { useEffect, useRef } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import MapView, { Marker, Polyline, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from 'react-native-maps';
@@ -13,10 +14,15 @@ import { NumeroDeParada } from './numero-de-parada';
 
 /**
  * Google Maps en Android y en el iPhone. Expo Go para iPhone no trae el SDK de
- * Google, así que ahí se ve el mapa de Apple; el development build sí lo trae
- * (decisión docs/decisiones/0013).
+ * Google, así que ahí se ve el mapa de Apple. La app de prueba propia lo trae
+ * solo si se armó con la clave de iOS, y eso lo avisa `app.config.ts`
+ * (decisión docs/decisiones/0015).
  */
-const PROVEEDOR = Platform.OS === 'ios' && isRunningInExpoGo() ? PROVIDER_DEFAULT : PROVIDER_GOOGLE;
+const CON_GOOGLE_EN_IOS = Constants.expoConfig?.extra?.mapaDeGoogleEnIos === true;
+const PROVEEDOR =
+  Platform.OS === 'ios' && (isRunningInExpoGo() || !CON_GOOGLE_EN_IOS)
+    ? PROVIDER_DEFAULT
+    : PROVIDER_GOOGLE;
 
 /** Lo que dura el movimiento de la cámara (docs/identidad-visual.md, Movimiento). */
 const DURACION_MS = 250;

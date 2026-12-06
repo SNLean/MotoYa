@@ -2,7 +2,7 @@ import { tramosDeLaRuta, type Coordenada, type Parada } from '@/lib/paradas';
 
 /** Lo mismo para el mapa del teléfono (`mapa-de-paradas.tsx`) y el de la web (`.web.tsx`). */
 export type PropsDelMapa = {
-  /** Dónde estás, si diste permiso. Vive solo en memoria (decisión 0013). */
+  /** Dónde estás, si diste permiso. Vive solo en memoria (decisión 0015). */
   ubicacion: Coordenada | null;
   paradas: Parada[];
   /** Camino por las calles. Sin él, las paradas se unen con una línea punteada recta. */

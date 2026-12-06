@@ -7,8 +7,9 @@
 - **Zustand** para el estado, guardado en el teléfono con **AsyncStorage**, salvo el perfil propio, que va a **expo-secure-store**. La sesión de Supabase se guarda cifrada con **expo-crypto**, que también da el SHA-256 y los números aleatorios del PKCE en el teléfono ([decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md)).
 - **Supabase** (`@supabase/supabase-js`) para las cuentas: registro, ingreso con mail o Google y el perfil. Ver [cuentas-y-login.md](cuentas-y-login.md).
 - **expo-symbols** para los íconos (SF Symbols en iOS, Material Symbols en Android y web).
-- **Google Maps** para la pestaña Mapa: **react-native-maps** en el teléfono y **@vis.gl/react-google-maps** en la web. **expo-location** da la ubicación y el buscador de direcciones del sistema, y la ruta en moto la pide una **función de Supabase** (`calcular-ruta`) a la Routes API. Google Maps en el iPhone necesita un *development build* (**expo-dev-client** y EAS). Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md) y la [decisión 0013](decisiones/0013-mapa-con-google-maps.md).
+- **Google Maps** para la pestaña Mapa: **react-native-maps** en el teléfono y **@vis.gl/react-google-maps** en la web. **expo-location** da la ubicación y el buscador de direcciones del sistema, y la ruta en moto la pide una **función de Supabase** (`calcular-ruta`) a la Routes API. Google Maps en el iPhone necesita la [app de prueba propia](desarrollo.md#app-de-prueba-propia-development-build), armada con la clave de iOS; si no, se ve Apple Maps. Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md) y la [decisión 0015](decisiones/0015-mapa-con-google-maps.md).
 - **expo-font** para la letra (Archivo, con los archivos en `assets/fonts/`), **Reanimated** para el movimiento y **expo-haptics** para la vibración.
+- **expo-widgets** para la isla dinámica del iPhone (una Live Activity dibujada con las piezas de SwiftUI de `@expo/ui`). No funciona en Expo Go: se ve con la app de prueba propia ([decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md)).
 - Pruebas con **Jest** (`jest-expo`), estilo con **ESLint** y **Prettier**.
 - Experimentos activados en `app.json`: rutas tipadas (`typedRoutes`) y React Compiler.
 
@@ -36,12 +37,13 @@ src/
     mapa/                 Mapa (teléfono y web), panel de paradas, buscador y número de parada
   constants/theme.ts      Colores (claro y oscuro), cortes de letra (Fuentes) y espaciados
   constants/movimiento.ts Curva y animaciones de entrada y salida
-  hooks/                  Tema, esquema de color, el achique al tocar (use-presion) y la ubicación (use-ubicacion)
+  hooks/                  Tema, esquema de color, el achique al tocar (use-presion), la ubicación (use-ubicacion) y la isla del viaje en curso (use-viaje-en-la-isla)
   data/semilla.ts         Datos de prueba de la comunidad
   data/motos.ts           Marcas y modelos que se sugieren al cargar una moto
-  lib/                    Validaciones, formatos, sugerencias, cliente de Supabase, cuenta, sesión, almacenamiento, vibración, y paradas, direcciones y ruta del mapa
+  lib/                    Validaciones, formatos, sugerencias, cliente de Supabase, cuenta, sesión, almacenamiento, vibración, viaje en curso, y paradas, direcciones y ruta del mapa
   store/app-store.ts      Estado de la app y todas las acciones
   types/models.ts         Modelo de datos (pensado para las tablas de Supabase)
+  widgets/viaje-en-curso.tsx  La isla dinámica del iPhone (Live Activity), que se compila aparte
 assets/
   fonts/                  Los cinco cortes de Archivo y su licencia (OFL.txt)
   images/, expo.icon/     Íconos y pantalla de carga, generados con `npm run iconos`
@@ -139,3 +141,4 @@ Cuando llegue Supabase, este store es el punto donde se reemplazan los datos loc
 - Los íconos se usan por nombre a través de `src/components/ui/icon.tsx`. Para un ícono nuevo se agrega el par iOS/Android a ese mapa.
 - La barra de pestañas usa su botón de serie, salvo la pestaña Mapa: su `tabBarButton` es `BotonMapa` (`src/components/boton-mapa.tsx`), el círculo que sobresale en el medio.
 - Lo que es distinto en la web va en un archivo con `.web.tsx` al lado del del teléfono, y Metro elige el que corresponde: así `src/components/mapa/mapa-de-paradas.tsx` usa `react-native-maps` y `mapa-de-paradas.web.tsx`, el mapa de Google para la web.
+- La isla dinámica sigue al pedido que estás llevando. El diseño raíz llama a `useViajeEnLaIsla` (`src/hooks/`), que busca ese pedido con `viajeEnCurso` y arma lo que se muestra con `datosDeLaIsla` (las dos, funciones puras en `src/lib/viaje-en-curso.ts`). Después `mostrarEnLaIsla` prende, actualiza o apaga la Live Activity de `src/widgets/viaje-en-curso.tsx`. Ese archivo se carga con `import()` y solo en iOS cuando está el módulo nativo (`islaDisponible`): en Expo Go, Android o la web, `expo-widgets` no se carga nunca, porque haría caer la app. Nunca se importa `expo-widgets` directo en otra parte.

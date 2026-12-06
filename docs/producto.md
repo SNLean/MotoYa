@@ -15,7 +15,7 @@ MotoYa es una app comunitaria para Android, iOS y web, para quienes andan en mot
 | **Perfiles** | Ver el perfil de cualquier persona, sus publicaciones y su moto. Agregar amigos o mandarle un mensaje. |
 | **Market** | Compra y venta entre personas: búsqueda, categorías, detalle del artículo, publicar un artículo y contactar al vendedor por chat. |
 | **Mapa** | El círculo del medio de la barra. Tu ubicación en Google Maps, una o varias paradas en orden (mantené apretado el mapa o buscá una dirección; la última es el destino) y la ruta en moto entre ellas, con distancia y tiempo. Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md). |
-| **Viajes y envíos** | Pedir un viaje o mandar un paquete ofreciendo un precio. Quien tiene moto puede aceptar pedidos de otros. |
+| **Viajes y envíos** | Pedir un viaje o mandar un paquete ofreciendo un precio. Quien tiene moto puede aceptar pedidos de otros y, al llegar, marcarlos como terminados («Llegamos» o «Lo entregué»). En el iPhone, el pedido que estás llevando se ve en la isla dinámica y en la pantalla bloqueada (con la app propia, no en Expo Go). |
 | **Chats** | Chats directos, grupos (crear grupo con amigos) y solicitudes de amistad. |
 | **Mi perfil** | Datos privados, editar o sumar la moto, mis publicaciones y cerrar sesión. |
 

@@ -66,7 +66,8 @@ export function tiempoRelativo(fechaIso: string, ahora: number = Date.now()): st
 
 /** 850 → "850 m", 12345 → "12,3 km", 123456 → "123 km". */
 export function formatearDistancia(metros: number): string {
-  if (metros < 1000) return `${Math.round(metros)} m`;
+  const redondeados = Math.round(metros);
+  if (redondeados < 1000) return `${redondeados} m`;
   const km = metros / 1000;
   if (km >= 100) return `${separarMiles(Math.round(km))} km`;
   return `${String(Math.round(km * 10) / 10).replace('.', ',')} km`;

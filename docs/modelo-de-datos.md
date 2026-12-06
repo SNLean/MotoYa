@@ -17,7 +17,7 @@ Todas las fechas se guardan como texto ISO 8601. Los ids hoy los genera el telé
 | **Chat** | tipo (`directo` o `grupo`), nombre (solo grupos), miembros, mensajes | |
 | **Mensaje** | autorId, texto, enviadoEn | Vive dentro del chat. |
 | **SolicitudAmistad** | deId, paraId, creadaEn | Al aceptarla se borra y la persona pasa a `amigos`. |
-| **Pedido** | tipo (`viaje` o `paquete`), solicitanteId, origen, destino, detalle, precioOfrecido, estado, conductorId | Estados: `buscando`, `aceptado`, `cancelado`. |
+| **Pedido** | tipo (`viaje` o `paquete`), solicitanteId, origen, destino, detalle, precioOfrecido, estado, conductorId | Estados: `buscando`, `aceptado`, `terminado`, `cancelado`. |
 
 ## Cómo se relacionan
 
@@ -143,7 +143,7 @@ erDiagram
         string destino
         string detalle
         number precioOfrecido "en pesos"
-        string estado "buscando, aceptado o cancelado"
+        string estado "buscando, aceptado, terminado o cancelado"
         FechaIso creadoEn
     }
 ```
@@ -178,4 +178,5 @@ Se aplican dentro de las acciones del store, no en las pantallas.
 **Pedidos (viajes y envíos)**
 - Solo quien **tiene moto** puede aceptar un pedido, y nunca uno propio.
 - Solo se puede aceptar un pedido que está `buscando`; al aceptarlo queda `aceptado` con el `conductorId`.
+- Solo quien lo lleva puede terminarlo («Llegamos» o «Lo entregué»), y solo si está `aceptado`; queda `terminado`. Mientras está aceptado, se ve en la isla dinámica de su iPhone ([decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md)).
 - Solo quien pidió puede cancelar, y solo mientras está `buscando`.

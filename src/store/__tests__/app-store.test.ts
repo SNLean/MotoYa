@@ -164,4 +164,15 @@ describe('viajes y envíos', () => {
     const pedido = estado().pedidos.find((p) => p.id === 'pd-1');
     expect(pedido).toMatchObject({ estado: 'aceptado', conductorId: estado().yo?.id });
   });
+
+  it('solo quien lleva el pedido lo termina, y solo si estaba aceptado', () => {
+    registrar(false);
+    estado().terminarPedido('pd-1');
+    expect(estado().pedidos.find((p) => p.id === 'pd-1')?.estado).toBe('buscando');
+
+    estado().actualizarMoto({ marca: 'Honda', modelo: 'Wave 110', anio: 2020, patente: '123ABC' });
+    estado().aceptarPedido('pd-1');
+    estado().terminarPedido('pd-1');
+    expect(estado().pedidos.find((p) => p.id === 'pd-1')?.estado).toBe('terminado');
+  });
 });

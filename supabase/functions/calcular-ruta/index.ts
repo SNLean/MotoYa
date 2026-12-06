@@ -2,7 +2,7 @@
  * Función de Supabase `calcular-ruta`: pide a Google la ruta en moto entre las
  * paradas de la pestaña Mapa. Existe para que la clave de Google quede en el
  * servidor y no en la app, y para que solo la use quien tiene sesión
- * (decisión docs/decisiones/0013). No guarda nada ni escribe las coordenadas
+ * (decisión docs/decisiones/0015). No guarda nada ni escribe las coordenadas
  * en los registros.
  *
  * Secreto: `GOOGLE_MAPS_SERVER_API_KEY` (ver docs/mapa-y-ubicacion.md).

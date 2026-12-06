@@ -1,7 +1,7 @@
 /**
  * Ruta por las calles entre las paradas de la pestaña Mapa. La pide la función
  * de Supabase `calcular-ruta`, que tiene la clave de Google y solo atiende a
- * quien tiene sesión (decisión docs/decisiones/0013). Las paradas viajan solo
+ * quien tiene sesión (decisión docs/decisiones/0015). Las paradas viajan solo
  * cuando la persona toca «Trazar ruta», y no se guardan.
  */
 import { FunctionsHttpError } from '@supabase/supabase-js';
