@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { StyleSheet, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BotonMapa } from '@/components/boton-mapa';
 import { Logotipo } from '@/components/logotipo';
 import { Icon, type NombreIcono } from '@/components/ui/icon';
 import { Fuentes, Radius, Spacing } from '@/constants/theme';
@@ -67,6 +68,8 @@ export default function TabsLayout() {
         options={{ title: 'Inicio', headerTitle: LogotipoDelMuro, tabBarIcon: iconoTab('inicio') }}
       />
       <Tabs.Screen name="market" options={{ title: 'Market', tabBarIcon: iconoTab('market') }} />
+      {/* En el medio, un círculo más grande que sobresale de la barra. */}
+      <Tabs.Screen name="mapa" options={{ title: 'Mapa', tabBarButton: BotonMapa }} />
       <Tabs.Screen
         name="viajes"
         options={{ title: 'Viajes', headerTitle: 'Viajes y envíos', tabBarIcon: iconoTab('moto') }}

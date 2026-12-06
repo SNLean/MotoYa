@@ -12,6 +12,7 @@ App comunitaria para Android e iOS, para quienes andan en moto y para quienes to
 | **Inicio** | Muro estilo red social: publicar, me gusta, comentarios y compartir (repost). |
 | **Perfiles** | Ver el perfil de cualquier persona, sus publicaciones y su moto. Agregar amigos o mandarle un mensaje. |
 | **Market** | Compra y venta entre personas: búsqueda, categorías, detalle del artículo, publicar un artículo y contactar al vendedor por chat. |
+| **Mapa** | El círculo del medio de la barra: tu ubicación en un mapa propio, una o varias paradas en orden y la ruta en moto por las calles. Configuración: [docs/mapa-y-ubicacion.md](docs/mapa-y-ubicacion.md). |
 | **Viajes y envíos** | Pedir un viaje o mandar un paquete ofreciendo un precio. Quien tiene moto puede aceptar pedidos de otros. |
 | **Chats** | Chats directos, grupos (crear grupo con amigos) y solicitudes de amistad. |
 | **Mi perfil** | Datos privados, editar o sumar la moto, mis publicaciones y cerrar sesión. |
@@ -58,7 +59,7 @@ También podés verla en el navegador con `npm run web`.
 src/
   app/                    Pantallas (rutas de Expo Router)
     (auth)/               Bienvenida, registro e ingreso (sin sesión)
-    (app)/(tabs)/         Pestañas: Inicio, Market, Viajes, Chats, Perfil
+    (app)/(tabs)/         Pestañas: Inicio, Market, Mapa (en el medio), Viajes, Chats, Perfil
     (app)/usuario/[id]    Perfil de otra persona
     (app)/publicacion/[id] Publicación con comentarios
     (app)/articulo/[id]   Artículo del market
@@ -86,6 +87,6 @@ src/
 
 1. **Supabase:** ✅ cuentas reales (mail y contraseña o Google, con recuperación de contraseña). Falta: base de datos para el resto de la app y chats en tiempo real.
 2. **Fotos:** perfil, publicaciones y artículos del market.
-3. **Mapa y ubicación** para viajes y envíos.
+3. **Mapa y ubicación:** ✅ pestaña Mapa con paradas y ruta en moto. Falta: usarlo en los viajes y envíos.
 4. **Notificaciones push** (mensajes, solicitudes y pedidos aceptados).
 5. **Publicación en las tiendas** con EAS Build (Google Play y App Store).

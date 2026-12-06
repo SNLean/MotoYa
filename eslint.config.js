@@ -5,6 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    // Las entradas de las funciones de Supabase corren en Deno (`npm:`, `Deno.serve`).
+    ignores: ['dist/*', 'supabase/functions/*/index.ts'],
   },
 ]);

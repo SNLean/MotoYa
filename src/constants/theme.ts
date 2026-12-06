@@ -43,6 +43,32 @@ export const Colors = {
   },
 } as const;
 
+/**
+ * Colores del mapa de la pestaña Mapa (docs/identidad-visual.md, Mapa). El mapa
+ * es siempre claro, aunque el teléfono esté en oscuro, y usa colores de mapa: el
+ * agua celeste, los parques verdes y las avenidas resaltadas. Lo que va encima
+ * (la ruta, las paradas y tu ubicación) sigue con la paleta clara de la app.
+ */
+export const ColoresDelMapa = {
+  tierra: '#F5F3EE',
+  barrio: '#EFECE5',
+  campo: '#E3EEDA',
+  parque: '#CDE6C0',
+  agua: '#AAD3F0',
+  edificio: '#E6E2D9',
+  calle: '#FFFFFF',
+  bordeDeCalle: '#D8D3C9',
+  avenida: '#FFF1BF',
+  bordeDeAvenida: '#E3C978',
+  autopista: '#FCD58A',
+  bordeDeAutopista: '#D6A650',
+  tren: '#C4BFB5',
+  limite: '#A9A499',
+  nombre: '#2F3631',
+  nombreSuave: '#666D68',
+  halo: '#FFFFFF',
+} as const;
+
 export type Palette = { [K in keyof typeof Colors.light]: string };
 export type ThemeColor = keyof Palette;
 

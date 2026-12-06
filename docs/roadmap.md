@@ -11,7 +11,7 @@ Cuando un punto cambia de estado, hay que actualizar el `estado` de su nota y su
 | [0. Base + pantallas](roadmap/etapa-0-base-y-pantallas.md) | ✅ Hecho |
 | [1. Supabase](roadmap/etapa-1-supabase.md) | 🚧 En curso |
 | [2. Fotos](roadmap/etapa-2-fotos.md) | Pendiente |
-| [3. Mapa y ubicación](roadmap/etapa-3-mapa-y-ubicacion.md) | Pendiente |
+| [3. Mapa y ubicación](roadmap/etapa-3-mapa-y-ubicacion.md) | 🚧 En curso |
 | [4. Notificaciones push](roadmap/etapa-4-notificaciones-push.md) | 🚧 En curso |
 | [5. Tiendas](roadmap/etapa-5-tiendas.md) | Pendiente |
 
@@ -27,6 +27,7 @@ Es la regla principal del proyecto: toda la app tiene que cumplir ISO/IEC 27001 
 - [ ] [Pedidos de acceso, rectificación y supresión](roadmap/pedidos-de-acceso-rectificacion-y-supresion.md)
 - [ ] [DPA de Supabase](roadmap/dpa-de-supabase.md)
 - [ ] [Borrar la cuenta y formularios de las tiendas](roadmap/borrar-la-cuenta.md)
+- [ ] [Condiciones del buscador de direcciones](roadmap/condiciones-del-buscador.md)
 
 **Seguridad técnica** (controles del Anexo A)
 
@@ -39,6 +40,7 @@ Es la regla principal del proyecto: toda la app tiene que cumplir ISO/IEC 27001 
 - [ ] [Procedimiento de incidentes](roadmap/procedimiento-de-incidentes.md)
 - [x] [PKCE con S256 en el teléfono](roadmap/pkce-s256.md)
 - [ ] [Dominio y correo protegidos](roadmap/dominio-y-correo-protegidos.md)
+- [ ] [Proveedores del mapa](roadmap/proveedores-del-mapa.md)
 
 **SGSI y certificación** (sistema de gestión)
 
