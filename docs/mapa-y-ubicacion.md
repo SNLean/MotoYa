@@ -49,7 +49,7 @@ La ubicación es un dato personal (Ley 25.326 y ISO/IEC 27701), así que:
 - Se sigue solo mientras la pestaña Mapa está a la vista, con precisión media y cada 25 m.
 - La ubicación, las paradas y la ruta viven en la memoria de la app. No van al almacenamiento del teléfono ni a la base de Supabase, y se pierden al cerrarla.
 - La ruta se pide sola cuando cambian las paradas: tu ubicación y las paradas pasan por la función de Supabase hacia Stadia Maps, que las procesa en la Unión Europea (destino adecuado para la Ley 25.326). Solo viajan las coordenadas. La función no las guarda y en sus registros solo anota el estado de la respuesta de Stadia. La tarjeta lo avisa antes de sumar la primera parada.
-- Para dibujar las calles, el mapa las pide a OpenFreeMap, que recibe la dirección IP y la zona del mapa que se mira (no tu ubicación ni las paradas).
+- Para dibujar las calles, el mapa las pide a OpenFreeMap, que recibe la dirección IP y la zona del mapa que se mira. No recibe tus coordenadas ni las paradas, pero como el mapa va a tu ubicación y encuadra la ruta, con la zona sabe más o menos dónde estás.
 - Al buscar una dirección o nombrar un punto, el texto o las coordenadas van al buscador del sistema (Apple en iOS, Google en Android).
 
 ## Configuración (una sola vez)
@@ -96,6 +96,23 @@ Con la [app de prueba propia](desarrollo.md#app-de-prueba-propia-development-bui
 
 ## Pendiente
 
+- **Arreglos de la revisión final del PR #23.** El dueño pidió mezclarlo así y hacerlos en el próximo cambio del mapa, cada uno con su prueba y comprobado en el iPhone arrancando la app de cero (una recarga en caliente puede esconder el primero):
+  - **En el teléfono, un toque simple suma una parada** y mantener apretado no hace nada. `mapa-de-paradas.tsx` decide si está en el teléfono (`EN_EL_TELEFONO`) al cargar el archivo, pero Expo define `process.env.EXPO_DOM_HOST_OS` recién después, en `registerDOMComponent`. Hay que decidirlo dentro del efecto.
+  - **En el teléfono, la cámara vuelve a encuadrar la ruta cada vez que te movés** (cada 25 m) y no deja acercarse a una parte. Expo le manda de nuevo todas las propiedades a la vista web en cada render, así que `ruta` y `paradas` llegan como listas nuevas: el encuadre y las paradas del mapa tienen que depender de su contenido, no de que la lista sea otra. Las paradas del mapa también se rehacen cada vez.
+  - **`setPadding` corta el encuadre de la ruta** cuando la tarjeta cambia de alto al llegar la ruta, sobre todo en la web: poner el margen y volver a encuadrar en un solo paso.
+  - **Los créditos del mapa pueden quedar tapados** en el teléfono por el círculo del medio de la barra y por la tarjeta, y la licencia de los datos (ODbL) pide que se vean. Confirmarlo con una captura y subirlos por encima de la tarjeta.
+  - Menores: dos pedidos de ruta pueden cruzarse cuando llega tu ubicación por primera vez; en la web, un doble clic suma dos paradas; los créditos salen del texto que manda OpenFreeMap (sin conexión desaparecen y dicen «Data from OpenStreetMap»), mejor fijarlos en el estilo con «© OpenStreetMap»; el pedido a Stadia no tiene tiempo límite; `babel.config.js` usa `babel-preset-expo` sin que esté en `package.json`; `numero-de-parada.tsx` usa `Text` en lugar de `ThemedText` y su comentario quedó viejo.
+  - Falta ver: qué pasa al tocar los créditos dentro de la vista web del teléfono, y si la función `calcular-ruta` publicada es igual a la del repositorio.
+- **Botón «Iniciar»: el recorrido en tiempo real hasta el destino.** Lo pidió el dueño el 2026-12-06; falta escribir el diseño. Pidió:
+  - un botón *Iniciar* para empezar el recorrido hasta el destino;
+  - que se vean la ruta y la flecha de hacia dónde vas;
+  - que el mapa gire con vos y se vea en perspectiva, siempre como si fueras el conductor.
+
+  Camino acordado con el dueño: un modo recorrido en este mismo mapa (MapLibre en el componente DOM, así sigue andando en Expo Go), con la cámara inclinada detrás de la flecha, la flecha en el tercio de abajo de la pantalla y el mapa girando según hacia dónde vas. Descartados: el MapLibre nativo, que necesita la app de prueba propia y la cuenta paga de Apple (queda de plan B si en la vista web no anda fluido), y abrir Google Maps o Waze, que te saca de MotoYa y deja de lado la ruta en moto de Stadia.
+
+  Propuestas que el dueño no objetó y hay que confirmar en el diseño: la pantalla queda prendida durante el recorrido y se pausa al bloquear el teléfono o salir de la app (sin permiso «siempre»); se ven la distancia y el tiempo que faltan y un botón *Terminar*; cada parada se marca como pasada a unos 30 m y al llegar al destino dice «Llegaste»; si te salís de la ruta, se pide de nuevo desde donde estás; sin voz ni indicaciones de giro por ahora; durante el recorrido la ubicación se pide más seguido y con más precisión, y sigue solo en memoria.
+
+  Próximos pasos: una prueba corta en el iPhone del mapa inclinado y girando (caminando o de acompañante, nunca manejando); la decisión 0017 con el diseño completo, leída antes por un revisor aparte; y un PR propio, después de los arreglos de arriba.
 - Plan, alertas de gasto, inventario y respaldo de los proveedores del mapa antes de abrir la app: [Proveedores del mapa](roadmap/proveedores-del-mapa.md).
 - Revisar si las condiciones de Apple y de Google permiten mostrar el buscador del teléfono sobre nuestro mapa: [Condiciones del buscador de direcciones](roadmap/condiciones-del-buscador.md).
 - Contar en la [política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md) que la ubicación y las paradas pasan por Stadia Maps, que OpenFreeMap ve la zona del mapa, y que el buscador es el del teléfono (Apple o Google).
