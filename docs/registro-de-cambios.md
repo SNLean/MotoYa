@@ -29,6 +29,17 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
   La base no se abrió en Obsidian. Usa la misma estructura que [decisiones.base](decisiones/decisiones.base).
 - **Documentos:** actualizados [README.md](README.md) (índice, *Cómo mantener esta carpeta* y *Leerla en Obsidian*) y [desarrollo.md](desarrollo.md) (fila de `CLAUDE.md`).
 
+## 2026-12-06 — Diagrama de los estados de la sesión
+
+- En [arquitectura.md](arquitectura.md#navegación), el esquema de texto de *Navegación* pasa a ser un diagrama `mermaid`. Muestra:
+  - los estados de `useSesion` (`src/lib/sesion.ts`);
+  - las dos preguntas de `procesar()`: primero la sesión y el enlace de recuperación, después el perfil;
+  - los botones que cierran la sesión.
+- Se suma una tabla con lo que se ve en cada estado. El esquema anterior solo mostraba `(auth)` y `(app)`. Ahora aparecen también *Completá tu perfil*, *Elegí una contraseña nueva* y *No pudimos entrar*.
+- [cuentas-y-login.md](cuentas-y-login.md#qué-pasa-al-entrar) enlaza al diagrama.
+- El código no cambia.
+- **Cómo se probó:** el diagrama se dibujó con mermaid 10 y 11, sin errores ni etiquetas encimadas.
+
 ## 2026-12-06 — Las ramas se borran al mergear el PR
 
 - **Regla nueva:** cada vez que se mergea un PR, se borra su rama.
