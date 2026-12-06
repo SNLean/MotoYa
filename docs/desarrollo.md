@@ -98,7 +98,7 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 ## Pruebas
 
 - `npm test` corre todas. Un archivo: `npx jest src/lib/__tests__/validacion.test.ts`. Por nombre: `npx jest -t "cerrar sesión"`.
-- Viven en carpetas `__tests__/` al lado del código (`src/lib`, `src/store`, `scripts` y `supabase/functions/calcular-ruta`). Importan `describe`, `it` y `expect` desde `@jest/globals`, porque TypeScript 6 ya no carga solo los tipos de `@types/`.
+- Viven en carpetas `__tests__/` al lado del código (`src/lib`, `src/store`, `src/components/mapa`, `scripts` y `supabase/functions/calcular-ruta`). Importan `describe`, `it` y `expect` desde `@jest/globals`, porque TypeScript 6 ya no carga solo los tipos de `@types/`.
 - `jest.setup.js` reemplaza AsyncStorage y `expo-secure-store` por versiones de prueba en memoria, y `expo-crypto` por una que cifra con AES-GCM de verdad, calcula SHA y genera números aleatorios usando el `crypto` de Node.
 - Las del store usan `useAppStore.getState()` y antes de cada prueba lo vuelven a cero con la acción `cerrarSesion()` del store.
 - No hay una versión de prueba de Supabase: solo se prueban funciones que no lo llaman (por ejemplo `datosDeRegistro` y `nombreDeLaCuenta` de `src/lib/cuenta.ts`). Por eso conviene dejar esa lógica en funciones aparte.
@@ -112,6 +112,7 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 | `eas.json` | Perfiles de compilación de EAS: `development` (la app de prueba propia, para los teléfonos registrados), `preview` (como la de la tienda, para probar) y `production` (para las tiendas). El número de compilación lo lleva EAS (`appVersionSource: remote`). Ver [App de prueba propia](#app-de-prueba-propia-development-build). |
 | `tsconfig.json` | TypeScript estricto y los alias `@/*` → `src/*` y `@/assets/*` → `assets/*`. Deja afuera los `index.ts` de `supabase/functions/`, que corren en Deno. |
 | `eslint.config.js` | Reglas de `eslint-config-expo` (`npm run lint`). Ignora `dist/` y los `index.ts` de `supabase/functions/` (Deno). |
+| `babel.config.js` | El preset de Expo (`babel-preset-expo`) para todo, menos para el archivo ya compilado de MapLibre (`node_modules/maplibre-gl/dist/`), que Metro usa tal cual. En los componentes DOM, el preset pasa el código a JavaScript viejo y suma funciones auxiliares arriba de cada archivo, y MapLibre arma sus hilos copiando sus propias funciones como texto, sin esas auxiliares. Ver [Errores conocidos](mapa-y-ubicacion.md#errores-conocidos). Su prueba: `src/components/mapa/__tests__/babel.test.ts`. Después de cambiarlo hay que arrancar Expo con `-c`, que borra lo que Metro ya convirtió. |
 | `.prettierrc.json` | Comillas simples, 100 columnas, comas finales y `bracketSameLine`. `npm run format` formatea `src/` y `scripts/`. |
 | `jest.setup.js` | Preparación de las pruebas (AsyncStorage, `expo-secure-store` y `expo-crypto` de prueba, con AES-GCM, SHA y `getRandomValues`). |
 | `.env.example` | Plantilla de las variables de entorno, con los valores vacíos (ver *Variables de entorno*). |
