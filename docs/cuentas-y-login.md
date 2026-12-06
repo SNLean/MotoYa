@@ -130,7 +130,9 @@ No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recup
   - `crear_perfiles`: la tabla `perfiles` con sus reglas.
   - `ajustar_permisos`: saca los permisos que el proyecto les había dado a `anon` y `authenticated` sobre `perfiles` (todos, también borrar y vaciar la tabla) y cierra `rls_auto_enable()`.
 - **Comprobado:** sin sesión, la API responde «permission denied» al leer `perfiles` y al llamar `rls_auto_enable()`, y el Security Advisor no muestra avisos.
-- **Falta, en el panel de Supabase:** las direcciones de regreso (paso 2), Google (paso 3) y, si se quiere, apagar la confirmación de mail (paso 4).
+- **Paso 2 hecho** a mano en el panel el 2026-12-06: las tres direcciones de regreso.
+- **Confirmación de mail prendida**, como viene por defecto (paso 4).
+- **Falta:** Google (paso 3). Hasta entonces, *Continuar con Google* no anda.
 - La clave vieja `anon` sigue habilitada. La app no la usa (usa la publishable key); deshabilitarla está en [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md).
 
 ## Pendiente
