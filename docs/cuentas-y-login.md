@@ -23,9 +23,10 @@ Si faltan las variables de Supabase, la app funciona como antes: el registro cre
 
 | Archivo | Qué hace |
 | --- | --- |
-| `src/lib/supabase.ts` | Crea el cliente de Supabase con las variables `EXPO_PUBLIC_…`. Sin ellas, `supabase` es `null` (modo de prueba). |
+| `src/lib/supabase.ts` | Crea el cliente de Supabase con las variables `EXPO_PUBLIC_…`. Sin ellas, `supabase` es `null` (modo de prueba). En el teléfono guarda la sesión cifrada (`almacenamientoDeSesion`); en la web, en `localStorage`. |
 | `src/lib/cuenta.ts` | Crear cuenta, ingresar, Google, pedir el mail de recuperación (`pedirRecuperacion`), cambiar la contraseña (`cambiarContrasena`), cerrar sesión, cargar y guardar el perfil. Traduce los errores de Supabase a mensajes en español (`traducir`). |
 | `src/lib/sesion.ts` | Sigue la sesión de Supabase y decide qué se ve: bienvenida, *Completá tu perfil*, *Elegí una contraseña nueva*, un error de conexión o la app. |
+| `src/lib/almacenamiento.ts` | Guarda el perfil propio en el almacenamiento seguro del teléfono, aparte del resto de los datos de la app, y la sesión de Supabase cifrada con una clave guardada ahí. |
 | `src/app/(auth)/` | Bienvenida, `registro`, `ingresar`, `confirmar-mail` y `recuperar-contrasena` (pedir el mail para elegir una contraseña nueva). |
 | `src/app/completar-perfil.tsx` | Datos que faltan después de Google (o si el DNI ya estaba usado). |
 | `src/app/nueva-contrasena.tsx` | *Elegí una contraseña nueva*, después del enlace de recuperación. *Cancelar* cierra la sesión del enlace y deja la contraseña de antes. |
@@ -38,7 +39,7 @@ Al abrir la app, la pantalla de inicio queda hasta que se cargan los datos guard
 
 1. **Sin sesión:** borra los datos de la app del teléfono y muestra la bienvenida.
 2. **Con sesión:** busca el perfil en `perfiles`.
-   - Si no existe pero la cuenta trae los datos del registro, crea el perfil con ellos. Al crear la cuenta con mail y contraseña, esos datos (nombre, DNI, teléfono y moto) se guardan junto con la cuenta en Supabase, porque si hay que confirmar el mail el perfil recién se puede crear en el primer ingreso.
+   - Si no existe pero la cuenta trae los datos del registro, crea el perfil con ellos. Al crear la cuenta con mail y contraseña, esos datos (nombre, DNI, teléfono y moto) se guardan junto con la cuenta en Supabase, porque si hay que confirmar el mail el perfil recién se puede crear en el primer ingreso. Cuando el perfil ya existe, la app los borra de la cuenta (`borrarDatosDeRegistro`): no hacen más falta y viajarían dentro del token de sesión. Si no puede borrarlos (por ejemplo, sin conexión), lo intenta de nuevo en el próximo ingreso.
    - Si tampoco hay datos del registro (primera vez con Google), muestra *Completá tu perfil*.
 3. **Con perfil:** entra a la app. Si es la misma cuenta que ya estaba en el teléfono, conserva sus datos; si es otra, carga una comunidad de prueba nueva.
 
@@ -51,6 +52,18 @@ Casos especiales:
 - **Recuperación a medias:** la app recuerda que la sesión vino del enlace solo mientras está abierta. Si se cierra la app (o se recarga la página) antes de elegir la contraseña nueva, al volver entra con la sesión del enlace; para cambiar la contraseña hay que pedir otro mail.
 - Si llegan dos cambios de sesión seguidos, solo cuenta el último.
 - La renovación automática de la sesión no repite este proceso. La sesión la recuerda Supabase; el estado de `sesion.ts` no se guarda en el teléfono.
+- El perfil que queda en el teléfono va al almacenamiento seguro del sistema, no a AsyncStorage (ver [arquitectura.md](arquitectura.md#estado-de-la-app)). La sesión de Supabase se guarda cifrada en el teléfono. Si la clave se pierde (por ejemplo, al restaurar un backup en otro teléfono), hay que volver a ingresar. En la web va a `localStorage`.
+
+### Limpiar los datos del registro de cuentas viejas
+
+Las cuentas creadas antes de este cambio que no vuelvan a abrir la app conservan el DNI y el teléfono en sus metadatos. Se pueden borrar una sola vez desde el **SQL Editor** de Supabase. La consulta solo toca las cuentas que ya tienen perfil:
+
+```sql
+update auth.users
+set raw_user_meta_data = raw_user_meta_data - 'registro'
+where raw_user_meta_data ? 'registro'
+  and id in (select id from public.perfiles);
+```
 
 ## Configuración (una sola vez)
 

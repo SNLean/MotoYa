@@ -21,6 +21,38 @@ Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si correspo
   - Actualizados [desarrollo.md](desarrollo.md) y [decisiones/README.md](decisiones/README.md).
   - [decisiones/0005](decisiones/0005-overrides-de-dependencias-por-seguridad.md) suma una nota.
 
+## 2026-12-05 — Datos privados y sesión protegidos en el teléfono, DNI fuera de la cuenta
+
+- **El perfil propio ya no se guarda en AsyncStorage.** El DNI, el teléfono, el mail y la patente van al almacenamiento seguro del sistema: Keychain en iOS y Keystore en Android, fuera de las copias de seguridad.
+  - En la web van a `sessionStorage`, que se borra al cerrar la pestaña.
+  - El resto de los datos de la app sigue en AsyncStorage.
+  - Archivo nuevo: `src/lib/almacenamiento.ts`. El store (`src/store/app-store.ts`) lo usa para guardar.
+- **La sesión de Supabase se guarda cifrada en el teléfono.** El token de acceso, el de renovación y el verificador de PKCE se cifran con AES-256-GCM (`expo-crypto`) antes de ir a AsyncStorage. La clave se genera una vez y va al almacenamiento seguro.
+  - Funciona como el ejemplo de Supabase para Expo, pero con el módulo oficial de Expo en lugar de `aes-js`.
+  - Está en `almacenamientoDeSesion` (`src/lib/almacenamiento.ts`), y `src/lib/supabase.ts` lo usa en Android e iOS.
+  - En la web la sesión sigue en `localStorage`: no hay almacenamiento seguro y los enlaces del mail se abren en otra pestaña.
+  - Si la clave se pierde o lo cifrado está dañado, se borra la sesión y hay que volver a ingresar.
+- **Lo guardado por la versión anterior se pasa solo al formato nuevo** al abrir la app: el perfil sale de AsyncStorage y la sesión se cifra, sin perder datos, sin cerrar la sesión y sin cambiar la versión del store.
+- **Los datos del registro se borran de la cuenta.** Con el perfil ya creado en `perfiles`, la app borra el DNI, el teléfono y la moto que quedaban en los metadatos de la cuenta de Supabase (`user_metadata.registro`). Funciones: `borrarDatosDeRegistro` en `src/lib/cuenta.ts`, llamada desde `src/lib/sesion.ts`.
+  - Para las cuentas viejas que no vuelvan a entrar hay una consulta de limpieza en [cuentas-y-login.md](cuentas-y-login.md).
+- **Dependencias nuevas**, con `npx expo install`: `expo-secure-store` (~58.0.3) y `expo-crypto` (~58.0.9, sin complemento).
+  - `app.json` suma su complemento con `faceIDPermission: false`, porque la app no usa Face ID.
+  - Actualizados `package.json` y `package-lock.json` (npm 11).
+- **Pruebas:**
+  - `jest.setup.js` suma una versión en memoria de `expo-secure-store` y una de `expo-crypto` que cifra con AES-GCM de verdad (el `crypto` de Node).
+  - Nuevo `src/lib/__tests__/almacenamiento.test.ts`: separar y volver a juntar el perfil, descartar uno de otra cuenta, migrar lo guardado antes y verificar que el DNI, el teléfono, el mail, la patente y los tokens no queden legibles en AsyncStorage. También prueba el paso de texto a UTF-8 y una sesión dañada.
+  - Los tokens de esas pruebas son textos inventados sin forma de token real: uno con forma de JWT hizo que GitGuardian lo marcara como secreto en el PR.
+  - Ese aviso (incidente 42766707 de GitGuardian, en el commit `1f12ff1`) se marcó en el panel de GitGuardian como falso positivo, porque no era un secreto real. No se reescribió la historia de la rama.
+- **Cómo se probó:** pruebas automáticas, typecheck, lint y `expo-doctor`, más la versión web en modo de prueba. En la web se verificó que:
+  - un perfil guardado con el formato anterior se pasa al nuevo (sale de `localStorage` y va a `sessionStorage`);
+  - al recargar, *Mi perfil* muestra los datos privados;
+  - al cerrar sesión se borran los dos.
+- **Qué no se probó:** en un teléfono (Keychain, Keystore y el cifrado nativo de `expo-crypto`) ni contra un proyecto real de Supabase, que todavía no existe. El cifrado de la sesión solo corre en el teléfono, así que por ahora lo cubren únicamente las pruebas automáticas.
+- `CLAUDE.md` describe cómo se guardan el perfil y la sesión, el borrado de los datos del registro y los nuevos mocks de las pruebas.
+- **Documentos:**
+  - Decisión nueva: [0008](decisiones/0008-perfil-en-almacenamiento-seguro.md).
+  - Actualizados [arquitectura.md](arquitectura.md), [cuentas-y-login.md](cuentas-y-login.md), [modelo-de-datos.md](modelo-de-datos.md), [desarrollo.md](desarrollo.md), [decisiones/README.md](decisiones/README.md) y [decisiones/0006](decisiones/0006-cuentas-con-supabase-auth.md), que suma una nota.
+
 ## 2026-12-05 — ¿Olvidaste tu contraseña?
 
 - *Ingresar* suma el enlace **¿Olvidaste tu contraseña?** (solo con Supabase configurado: en modo de prueba no hay contraseñas).

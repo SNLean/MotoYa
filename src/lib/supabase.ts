@@ -7,6 +7,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, processLock, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
+import { almacenamientoDeSesion } from '@/lib/almacenamiento';
+
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const clavePublica = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
@@ -14,7 +16,10 @@ export const supabase: SupabaseClient | null =
   url && clavePublica
     ? createClient(url, clavePublica, {
         auth: {
-          storage: AsyncStorage,
+          // En el teléfono, cifrada (ver `almacenamiento.ts`). En la web no hay
+          // almacenamiento seguro y la sesión tiene que verse desde otra pestaña
+          // (los enlaces del mail se abren en una nueva), así que va a `localStorage`.
+          storage: Platform.OS === 'web' ? AsyncStorage : almacenamientoDeSesion,
           autoRefreshToken: true,
           persistSession: true,
           // En la web, Google vuelve a la app con `?code=` en la dirección.

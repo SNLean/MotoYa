@@ -12,7 +12,7 @@ Hacía falta pasar del perfil guardado solo en el teléfono a cuentas reales: in
 ## Decisión
 
 - Las cuentas las maneja **Supabase Auth**. El perfil va en una tabla `perfiles` con una fila por cuenta, con reglas para que cada persona solo lea y edite la suya.
-- Los datos del registro con mail viajan con la cuenta (`user_metadata.registro`) y el perfil se crea **en el primer ingreso**. Así funciona igual con o sin confirmación de mail, sin funciones ni triggers en la base. Esos datos solo los usa la app para crear el perfil, nunca para decidir permisos.
+- Los datos del registro con mail viajan con la cuenta (`user_metadata.registro`) y el perfil se crea **en el primer ingreso**. Así funciona igual con o sin confirmación de mail, sin funciones ni triggers en la base. Esos datos solo los usa la app para crear el perfil, nunca para decidir permisos. *(Agregado después, en la [0008](0008-perfil-en-almacenamiento-seguro.md): una vez creado el perfil, se borran de la cuenta.)*
 - **Google se hace por el navegador** (`expo-web-browser` + PKCE) y no con la librería nativa de Google Sign-In: no suma código nativo, sirve igual en la web y en el teléfono (en principio también en Expo Go), y solo necesita un cliente de Google de tipo web.
 - El nombre pasa a ser un solo campo, `nombreCompleto` (antes `nombre` y `apellido`), como pide el registro y como lo da Google.
 - Si faltan las variables de Supabase, la app sigue en **modo de prueba**: el perfil se guarda solo en el teléfono, como antes.
