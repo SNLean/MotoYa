@@ -20,6 +20,17 @@ import type { Coordenada } from '@/lib/paradas';
 /** Calles de OpenStreetMap en el formato OpenMapTiles, servidas por OpenFreeMap: gratis y sin clave. */
 export const CALLES = 'https://tiles.openfreemap.org/planet';
 
+/**
+ * Créditos de los datos de las calles. Van fijos acá y no salen de lo que manda
+ * OpenFreeMap: así se ven aunque no haya conexión, y la licencia de OpenStreetMap
+ * (ODbL) pide que se vean siempre, con el enlace a sus derechos.
+ */
+export const CREDITOS = [
+  '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a>',
+  '<a href="https://www.openmaptiles.org/" target="_blank">© OpenMapTiles</a>',
+  '<a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>',
+].join(' ');
+
 /** Letras de los nombres. OpenFreeMap sirve Noto Sans; Archivo queda para más adelante. */
 export const LETRAS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 
@@ -330,7 +341,7 @@ export function estiloDelMapa({ linea, ubicacion }: DatosDelMapa): StyleSpecific
     name: 'MotoYa',
     glyphs: LETRAS,
     sources: {
-      openmaptiles: { type: 'vector', url: CALLES },
+      openmaptiles: { type: 'vector', url: CALLES, attribution: CREDITOS },
       linea: fuenteDeLinea(linea.puntos),
       ubicacion: fuenteDeUbicacion(ubicacion),
     },

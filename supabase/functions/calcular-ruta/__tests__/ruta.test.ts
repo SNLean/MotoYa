@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import {
   decodificarLinea,
@@ -7,7 +7,10 @@ import {
   leerRespuestaDeStadia,
   MAX_INTERMEDIAS,
   pedidoParaStadia,
+  pedirAStadia,
+  TIEMPO_LIMITE_MS,
   type Punto,
+  URL_DE_STADIA,
 } from '../ruta';
 
 const punto = (latitude: number, longitude: number) => ({ latitude, longitude });
@@ -156,3 +159,91 @@ function codificarLinea(puntos: Punto[]): string {
   }
   return texto;
 }
+
+describe('pedirAStadia', () => {
+  const tramos = { origen: punto(-31.4, -64.2), intermedias: [], destino: punto(-31.5, -64.3) };
+
+  /** Una respuesta como la de `fetch`, con el cuerpo que se le pase. */
+  const contestar = (estado: number, leer: () => Promise<unknown>) =>
+    ({ ok: estado >= 200 && estado < 300, status: estado, json: leer }) as unknown as Response;
+
+  /** Una promesa que no termina hasta que se corta el pedido. */
+  const hastaElCorte = <T>(opciones: RequestInit | undefined, alCortar: () => void) =>
+    new Promise<T>((_resolver, rechazar) => {
+      opciones?.signal?.addEventListener('abort', () => {
+        alCortar();
+        rechazar(new DOMException('Tiempo agotado', 'AbortError'));
+      });
+    });
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('manda el pedido de ruta en moto con la clave en el encabezado y lee la respuesta', async () => {
+    const pedidos: [string, RequestInit][] = [];
+    const buscar = async (url: string | URL | Request, opciones?: RequestInit) => {
+      pedidos.push([String(url), opciones ?? {}]);
+      return contestar(200, async () => ({ trip: { legs: [] } }));
+    };
+    await expect(pedirAStadia(tramos, 'clave-de-prueba', buscar)).resolves.toEqual({
+      ok: true,
+      estado: 200,
+      cuerpo: { trip: { legs: [] } },
+    });
+    expect(pedidos).toHaveLength(1);
+    const [url, opciones] = pedidos[0];
+    expect(url).toBe(URL_DE_STADIA);
+    expect(opciones.method).toBe('POST');
+    expect(opciones.headers).toMatchObject({ Authorization: 'Stadia-Auth clave-de-prueba' });
+    expect(JSON.parse(String(opciones.body))).toEqual(pedidoParaStadia(tramos));
+    // Contestó a tiempo: no queda esperando el tiempo límite.
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('un error que no es JSON igual devuelve el estado', async () => {
+    const buscar = async () =>
+      contestar(500, async () => {
+        throw new SyntaxError('no es JSON');
+      });
+    await expect(pedirAStadia(tramos, 'clave-de-prueba', buscar)).resolves.toEqual({
+      ok: false,
+      estado: 500,
+      cuerpo: null,
+    });
+  });
+
+  it('sin conexión devuelve null', async () => {
+    const buscar = async () => {
+      throw new TypeError('sin red');
+    };
+    await expect(pedirAStadia(tramos, 'clave-de-prueba', buscar)).resolves.toBeNull();
+  });
+
+  it('corta a los 10 s si Stadia no contesta', async () => {
+    let cortado = false;
+    const buscar = (_url: string | URL | Request, opciones?: RequestInit) =>
+      hastaElCorte<Response>(opciones, () => (cortado = true));
+    const pedido = pedirAStadia(tramos, 'clave-de-prueba', buscar);
+    jest.advanceTimersByTime(TIEMPO_LIMITE_MS - 1);
+    expect(cortado).toBe(false);
+    jest.advanceTimersByTime(1);
+    await expect(pedido).resolves.toBeNull();
+    expect(cortado).toBe(true);
+    expect(TIEMPO_LIMITE_MS).toBe(10_000);
+  });
+
+  it('corta también si el cuerpo no termina de llegar', async () => {
+    let cortado = false;
+    const buscar = async (_url: string | URL | Request, opciones?: RequestInit) =>
+      contestar(200, () => hastaElCorte(opciones, () => (cortado = true)));
+    const pedido = pedirAStadia(tramos, 'clave-de-prueba', buscar);
+    await jest.advanceTimersByTimeAsync(TIEMPO_LIMITE_MS);
+    await expect(pedido).resolves.toBeNull();
+    expect(cortado).toBe(true);
+  });
+});
