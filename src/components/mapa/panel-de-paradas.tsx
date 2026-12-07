@@ -87,7 +87,7 @@ export function PanelDeParadas({
                 entering={APARECE}
                 exiting={DESAPARECE}
                 style={styles.fila}>
-                <NumeroDeParada numero={i + 1} destino={destino} chico />
+                <NumeroDeParada numero={i + 1} destino={destino} />
                 <View style={styles.nombre}>
                   <ThemedText type="smallBold" numberOfLines={1}>
                     {parada.nombre}

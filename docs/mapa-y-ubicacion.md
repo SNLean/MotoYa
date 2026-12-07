@@ -5,9 +5,11 @@ La pestaña **Mapa**, el círculo del medio de la barra: tu ubicación, las para
 ## Cómo funciona
 
 1. Al entrar, si todavía no diste la ubicación, arriba aparece **Usá tu ubicación** con para qué se usa. *Usar mi ubicación* abre el cartel del sistema; *Ahora no* lo cierra hasta la próxima vez que abras la app. Si la negaste, ofrece *Abrir ajustes*. Sin ubicación el mapa anda igual: arranca en el Obelisco y la ruta sale de la primera parada.
-2. Para sumar una parada: **mantené apretado el mapa** (en la web, un clic) o **buscá una dirección** arriba (calle, número y ciudad; si no decís el país, busca en la Argentina). La parada aparece enseguida con sus coordenadas y después toma el nombre de la calle.
+2. Para sumar una parada: **mantené apretado el mapa** (en la web, un clic; el doble clic solo acerca el mapa) o **buscá una dirección** arriba (calle, número y ciudad; si no decís el país, busca en la Argentina). La parada aparece enseguida con sus coordenadas y después toma el nombre de la calle.
 3. La tarjeta de abajo lista las paradas en orden. La última es el **destino** y va en lima; las otras, en verde. Cada una se puede subir, bajar o quitar, y *Borrar todo* las saca todas. Hasta 10.
 4. **La ruta se traza sola.** Un momento después de sumar, mover o quitar una parada (o cuando llega tu ubicación por primera vez), la pide en moto desde tu ubicación (o desde la primera parada) pasando por todas, la dibuja por las calles y muestra la distancia y el tiempo. Mientras la pide, la tarjeta dice *Trazando la ruta por las calles…*; con la ruta, avisa que la ruta en moto de Stadia Maps todavía está en prueba. Si falla, dice por qué y ofrece *Probar de nuevo*. Que te muevas no la vuelve a pedir, y sumar varias paradas seguidas hace un solo pedido.
+
+Abajo a la derecha, justo encima de la tarjeta, van siempre los créditos de los datos de las calles (OpenFreeMap, OpenMapTiles y OpenStreetMap), también sin conexión. En el teléfono, tocar uno abre su página en el navegador sin salir del mapa.
 
 En **modo de prueba** (sin Supabase) las paradas se unen con líneas rectas punteadas y la tarjeta lo dice. Si la función de la ruta no está publicada o le falta su clave, también van en recta y la tarjeta dice que las rutas todavía no están configuradas.
 
@@ -23,22 +25,23 @@ En **modo de prueba** (sin Supabase) las paradas se unen con líneas rectas punt
 | --- | --- |
 | `src/app/(app)/(tabs)/mapa.tsx` | La pantalla: las paradas, la ruta, el aviso de ubicación y el armado de todo. |
 | `src/components/boton-mapa.tsx` | El círculo del medio de la barra (ver [identidad-visual.md](identidad-visual.md#piezas)). |
-| `src/components/mapa/mapa-de-paradas.tsx` | El mapa: un componente DOM (`'use dom'`) con MapLibre (`maplibre-gl`). En la web se muestra tal cual y en el teléfono, dentro de una vista web. Le pasa los datos al estilo, pone las paradas, mueve la cámara y avisa el punto elegido. |
+| `src/components/mapa/mapa-de-paradas.tsx` | El mapa: un componente DOM (`'use dom'`) con MapLibre (`maplibre-gl`). En la web se muestra tal cual y en el teléfono, dentro de una vista web. Le pasa los datos al estilo, pone las paradas, mueve la cámara, avisa el punto elegido, sube los créditos encima de la tarjeta y, en el teléfono, manda sus enlaces a la app. Las paradas, la ruta y tu ubicación pasan por `useMismoContenido`, que deja la anterior si llega una igual. |
 | `src/components/mapa/panel-de-paradas.tsx` | La tarjeta de abajo: lista, cómo va la ruta, errores, *Probar de nuevo* y *Borrar todo*. |
 | `src/components/mapa/buscador-de-direcciones.tsx` | El buscador de arriba, solo en el teléfono. |
 | `src/components/mapa/numero-de-parada.tsx` | El círculo con el número de la parada en la lista del panel. En el mapa, el mismo círculo lo pone `mapa-de-paradas.tsx`. |
-| `src/components/mapa/comun.ts` | Las propiedades del mapa, el centro inicial, el zoom al ir a tu ubicación y qué línea dibujar. |
-| `src/lib/estilo-del-mapa.ts` | El estilo propio, siempre claro, con `ColoresDelMapa` de `src/constants/theme.ts`: tierra, agua, parques, calles, avenidas y autopistas, trenes y nombres, más la línea de la ruta y tu ubicación. Las calles salen de OpenFreeMap. |
+| `src/components/mapa/comun.ts` | Las propiedades del mapa, el centro inicial, el zoom al ir a tu ubicación y qué línea dibujar. También `enElTelefono` (si el mapa corre en la vista web del teléfono), `mismoContenido` (si lo que llega es igual a lo que había) y `encuadrar` (el margen de la tarjeta y el encuadre de la ruta, en un solo paso). |
+| `src/lib/estilo-del-mapa.ts` | El estilo propio, siempre claro, con `ColoresDelMapa` de `src/constants/theme.ts`: tierra, agua, parques, calles, avenidas y autopistas, trenes y nombres, más la línea de la ruta y tu ubicación. Las calles salen de OpenFreeMap. Los créditos de los datos (`CREDITOS`) van fijos acá. |
 | `src/lib/toque-largo.ts` | Mantener apretado el mapa en el teléfono: avisa a los 500 ms si el dedo no se movió más de 10 px y no hay dos dedos. |
+| `src/lib/clic-simple.ts` | El clic en el mapa de la web: espera 300 ms por si es un doble clic, que solo acerca el mapa. |
 | `src/hooks/use-ubicacion.ts` | El permiso y tu ubicación, solo mientras la pestaña está a la vista. |
 | `src/lib/paradas.ts` | Sumar, quitar y mover paradas, armar los tramos de la ruta (origen, intermedias y destino) y la caja que la encierra para encuadrarla. |
 | `src/lib/direcciones.ts` | Buscar una dirección y ponerle nombre a un punto con el buscador del sistema. |
-| `src/lib/ruta.ts` | Pide la ruta a la función `calcular-ruta`, traduce sus errores al español y dice si hay ruta por las calles (`hayRutaPorLasCalles`: no en modo de prueba). |
+| `src/lib/ruta.ts` | Pide la ruta a la función `calcular-ruta`, traduce sus errores al español y dice si hay ruta por las calles (`hayRutaPorLasCalles`: no en modo de prueba). `crearTurnos` numera los pedidos: solo vale la respuesta del último. |
 | `src/lib/formato.ts` | `formatearDistancia` («12,3 km») y `formatearDuracion` («1 h 20 min»). |
 | `supabase/functions/calcular-ruta/index.ts` | La función de Supabase (corre en Deno): revisa la sesión y le pide la ruta a Stadia Maps. |
-| `supabase/functions/calcular-ruta/ruta.ts` | Lo que la función hace sin red: revisar el pedido, armar el de Stadia (Valhalla, perfil de moto), decodificar la línea, juntar los tramos y reconocer cuando no hay camino. Lo prueba Jest. |
+| `supabase/functions/calcular-ruta/ruta.ts` | Lo que la función hace con los datos: revisar el pedido, armar el de Stadia (Valhalla, perfil de moto), decodificar la línea, juntar los tramos y reconocer cuando no hay camino. También `pedirAStadia`, que corta el pedido si Stadia no termina de contestar en 10 s; recibe el `fetch` de afuera para que las pruebas no salgan a la red. Lo prueba Jest. |
 
-Las pruebas están en `src/lib/__tests__/` (`paradas`, `direcciones`, `ruta`, `formato`, `estilo-del-mapa` y `toque-largo`) y en `supabase/functions/calcular-ruta/__tests__/`.
+Las pruebas están en `src/lib/__tests__/` (`paradas`, `direcciones`, `ruta`, `formato`, `estilo-del-mapa`, `toque-largo` y `clic-simple`), en `src/components/mapa/__tests__/` (`comun` y `babel`) y en `supabase/functions/calcular-ruta/__tests__/`.
 
 ## Privacidad
 
@@ -75,7 +78,7 @@ Sin nada de esto la pestaña ya anda: el mapa no pide ninguna clave y las parada
    npx supabase functions deploy calcular-ruta --project-ref <ref-del-proyecto>
    ```
 
-   La revisión del token (`verify_jwt`) queda prendida, como viene: solo llega a la función quien tiene sesión. También se le puede pedir a Claude, que la publica con el conector de Supabase.
+   La revisión del token (`verify_jwt`) queda prendida, como viene: solo llega a la función quien tiene sesión. También se le puede pedir a Claude, que la publica con el conector de Supabase. Cada cambio en `supabase/functions/calcular-ruta/` se publica de nuevo de la misma forma.
 
 Hasta que esté publicada y con su secreto, la tarjeta dice que las rutas todavía no están configuradas, ofrece *Probar de nuevo* y las paradas siguen en línea recta. `src/lib/ruta.ts` lo distingue de «no hay camino» por el código que manda la función (`sin-ruta`, `sin-clave`). En la web, mientras la función no esté publicada, dice «No pudimos trazar la ruta. Revisá la conexión…»: Supabase contesta sin los permisos de CORS y el navegador no deja leer la respuesta. Publicada, la función ya los manda.
 
@@ -93,16 +96,16 @@ Con la [app de prueba propia](desarrollo.md#app-de-prueba-propia-development-bui
 
 - **«Unable to find the 'DomWebView' view with tag…» en el iPhone.** Es un error de Expo 58, no del mapa ([expo/expo#52503](https://github.com/expo/expo/issues/52503) y [#54028](https://github.com/expo/expo/issues/54028), abiertos): al montar un componente DOM, Expo le manda los datos a la vista web antes de que el iPhone la registre y no atrapa el error. Los vuelve a mandar cuando la vista está lista, así que el mapa anda igual. `mapa.tsx` oculta ese aviso, y solo ese, con `LogBox.ignoreLogs`. Hay que sacarlo cuando Expo publique el arreglo.
 - **El mapa sin calles en el iPhone, con `DOM  ERROR  null` en la terminal (arreglado).** En los componentes DOM, el preset de Babel de Expo pasa todo a JavaScript viejo, también `node_modules`, para las vistas web viejas de Android, y suma funciones auxiliares arriba de cada archivo. MapLibre arma el código de sus hilos de trabajo, los que convierten los datos de OpenFreeMap en calles, copiando dos de sus funciones como texto, y esas auxiliares quedaban afuera: los hilos se caían al arrancar con «Can't find variable: _wrapNativeSuper». Expo pasa a la terminal todo error que llega a la vista web, y estos llegan sin el objeto del error, por eso decía `null`. En la web no pasaba, porque ahí no se convierten las clases. Arreglo: `babel.config.js` deja el archivo de MapLibre como viene, ya compilado para navegadores, y su prueba (`src/components/mapa/__tests__/babel.test.ts`) lo cuida. Con eso, MapLibre tampoco anda en las vistas web muy viejas de Android, pero MapLibre 5 ya pide WebGL 2 para funcionar.
+- **En el teléfono, un toque simple sumaba una parada (arreglado).** `mapa-de-paradas.tsx` se fijaba si estaba en el teléfono al cargar el archivo, pero Expo define `process.env.EXPO_DOM_HOST_OS` recién después, al montar el componente DOM (`registerDOMComponent`): el mapa creía estar en la web y escuchaba clics. Ahora pregunta `enElTelefono()` dentro del efecto, cuando el mapa ya está armado.
+- **En el teléfono, la cámara volvía a encuadrar la ruta cada vez que te movías (arreglado).** Expo le manda a la vista web todas las propiedades de nuevo en cada render de la pantalla, y las listas llegan nuevas aunque sean iguales. Los efectos del mapa dependían de que la lista fuera otra; ahora `useMismoContenido` deja la anterior mientras el contenido no cambie.
 
 ## Pendiente
 
-- **Arreglos de la revisión final del PR #23.** El dueño pidió mezclarlo así y hacerlos en el próximo cambio del mapa, cada uno con su prueba y comprobado en el iPhone arrancando la app de cero (una recarga en caliente puede esconder el primero):
-  - **En el teléfono, un toque simple suma una parada** y mantener apretado no hace nada. `mapa-de-paradas.tsx` decide si está en el teléfono (`EN_EL_TELEFONO`) al cargar el archivo, pero Expo define `process.env.EXPO_DOM_HOST_OS` recién después, en `registerDOMComponent`. Hay que decidirlo dentro del efecto.
-  - **En el teléfono, la cámara vuelve a encuadrar la ruta cada vez que te movés** (cada 25 m) y no deja acercarse a una parte. Expo le manda de nuevo todas las propiedades a la vista web en cada render, así que `ruta` y `paradas` llegan como listas nuevas: el encuadre y las paradas del mapa tienen que depender de su contenido, no de que la lista sea otra. Las paradas del mapa también se rehacen cada vez.
-  - **`setPadding` corta el encuadre de la ruta** cuando la tarjeta cambia de alto al llegar la ruta, sobre todo en la web: poner el margen y volver a encuadrar en un solo paso.
-  - **Los créditos del mapa pueden quedar tapados** en el teléfono por el círculo del medio de la barra y por la tarjeta, y la licencia de los datos (ODbL) pide que se vean. Confirmarlo con una captura y subirlos por encima de la tarjeta.
-  - Menores: dos pedidos de ruta pueden cruzarse cuando llega tu ubicación por primera vez; en la web, un doble clic suma dos paradas; los créditos salen del texto que manda OpenFreeMap (sin conexión desaparecen y dicen «Data from OpenStreetMap»), mejor fijarlos en el estilo con «© OpenStreetMap»; el pedido a Stadia no tiene tiempo límite; `babel.config.js` usa `babel-preset-expo` sin que esté en `package.json`; `numero-de-parada.tsx` usa `Text` en lugar de `ThemedText` y su comentario quedó viejo.
-  - Falta ver: qué pasa al tocar los créditos dentro de la vista web del teléfono, y si la función `calcular-ruta` publicada es igual a la del repositorio.
+- **Confirmar en el iPhone los arreglos de la revisión final del PR #23** (hechos el 2026-12-06, ver el [registro de cambios](registro-de-cambios.md)). En la web ya se comprobaron; en el teléfono hay que arrancar la app de cero, porque una recarga en caliente puede esconder el primero:
+  - un toque simple no suma nada y mantener apretado medio segundo sí suma una parada;
+  - con una ruta trazada, acercarse a una parte y caminar unos metros: la cámara se queda donde la dejaste;
+  - al llegar la ruta, se ve entera por encima de la tarjeta;
+  - los créditos se leen encima de la tarjeta, y tocar «© OpenStreetMap» abre su página en el navegador y al volver el mapa sigue ahí (también en Android, donde antes la página tapaba el mapa).
 - **Botón «Iniciar»: el recorrido en tiempo real hasta el destino.** Lo pidió el dueño el 2026-12-06; falta escribir el diseño. Pidió:
   - un botón *Iniciar* para empezar el recorrido hasta el destino;
   - que se vean la ruta y la flecha de hacia dónde vas;

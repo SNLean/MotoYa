@@ -71,6 +71,44 @@ export function pedidoParaStadia(tramos: Tramos) {
   };
 }
 
+/** Lo que se espera a Stadia: después, la app dice que no se pudo trazar y ofrece probar de nuevo. */
+export const TIEMPO_LIMITE_MS = 10_000;
+
+/** Lo que contestó Stadia, ya leído. */
+export type RespuestaDeStadia = { ok: boolean; estado: number; cuerpo: unknown };
+
+/**
+ * Pide la ruta a Stadia y lee la respuesta. `null` si no hay conexión o si no
+ * termina de contestar a tiempo. Recibe `buscar` (el `fetch` de siempre) para
+ * que las pruebas no salgan a la red.
+ */
+export async function pedirAStadia(
+  tramos: Tramos,
+  clave: string,
+  buscar: typeof fetch = fetch,
+): Promise<RespuestaDeStadia | null> {
+  const corte = new AbortController();
+  const espera = setTimeout(() => corte.abort(), TIEMPO_LIMITE_MS);
+  try {
+    const respuesta = await buscar(URL_DE_STADIA, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Stadia-Auth ${clave}` },
+      body: JSON.stringify(pedidoParaStadia(tramos)),
+      signal: corte.signal,
+    });
+    // Un cuerpo que no es JSON queda en `null`; uno que no termina de llegar corta el pedido.
+    const cuerpo: unknown = await respuesta.json().catch((error: unknown) => {
+      if (corte.signal.aborted) throw error;
+      return null;
+    });
+    return { ok: respuesta.ok, estado: respuesta.status, cuerpo };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(espera);
+  }
+}
+
 /** Polilínea codificada (el formato de Google, que usa Valhalla) a puntos, con 6 decimales. */
 export function decodificarLinea(codificada: string, precision = 6): Punto[] {
   const divisor = 10 ** precision;

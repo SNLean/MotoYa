@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { ErrorDeRuta, motivoDeRespuesta, pedirRuta } from '@/lib/ruta';
+import { crearTurnos, ErrorDeRuta, motivoDeRespuesta, pedirRuta } from '@/lib/ruta';
 
 describe('ruta', () => {
   it('usa el código que manda la función', () => {
@@ -27,5 +27,15 @@ describe('ruta', () => {
     };
     await expect(pedirRuta(tramos)).rejects.toEqual(new ErrorDeRuta('sin-servidor'));
     await expect(pedirRuta(tramos)).rejects.toHaveProperty('motivo', 'sin-servidor');
+  });
+
+  it('solo vale la respuesta del último pedido', () => {
+    const turnos = crearTurnos();
+    const primero = turnos.nuevo();
+    expect(turnos.esElUltimo(primero)).toBe(true);
+    // Llega tu ubicación y sale otro pedido antes de que vuelva el primero.
+    const segundo = turnos.nuevo();
+    expect(turnos.esElUltimo(primero)).toBe(false);
+    expect(turnos.esElUltimo(segundo)).toBe(true);
   });
 });

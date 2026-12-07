@@ -33,6 +33,18 @@ const MENSAJES: Record<MotivoDeRuta, string> = {
 };
 
 /**
+ * Numera los pedidos de ruta: solo vale la respuesta del último. Una que llega
+ * tarde, de paradas viejas o de antes de saber dónde estás, se descarta.
+ */
+export function crearTurnos() {
+  let ultimo = 0;
+  return {
+    nuevo: () => ++ultimo,
+    esElUltimo: (turno: number) => turno === ultimo,
+  };
+}
+
+/**
  * Motivo de una respuesta con error: manda el código de la función
  * (supabase/functions/calcular-ruta) y, si el pedido no llegó a ella, el estado.
  */
