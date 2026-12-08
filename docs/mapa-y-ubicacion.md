@@ -1,15 +1,15 @@
 # Mapa y ubicación
 
-La pestaña **Mapa**, el círculo del medio de la barra: tu ubicación, las paradas que elegís y la ruta en moto entre ellas. El mapa es propio y siempre claro: lo dibuja MapLibre con un estilo nuestro sobre las calles de OpenStreetMap. Por qué está armada así: [decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md), que reemplazó a la [0015](decisiones/0015-mapa-con-google-maps.md).
+La pestaña **Mapa**, el círculo del medio de la barra: tu ubicación, las paradas que elegís y la ruta en moto entre ellas. El mapa es propio y siempre claro: lo dibuja MapLibre con un estilo nuestro sobre las calles de OpenStreetMap, con el aspecto de las apps de navegación. Por qué está armada así: [decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md), que reemplazó a la [0015](decisiones/0015-mapa-con-google-maps.md); su aspecto, [decisión 0017](decisiones/0017-mapa-con-aspecto-de-navegacion.md).
 
 ## Cómo funciona
 
 1. Al entrar, si todavía no diste la ubicación, arriba aparece **Usá tu ubicación** con para qué se usa. *Usar mi ubicación* abre el cartel del sistema; *Ahora no* lo cierra hasta la próxima vez que abras la app. Si la negaste, ofrece *Abrir ajustes*. Sin ubicación el mapa anda igual: arranca en el Obelisco y la ruta sale de la primera parada.
 2. Para sumar una parada: **mantené apretado el mapa** (en la web, un clic; el doble clic solo acerca el mapa) o **buscá una dirección** arriba (calle, número y ciudad; si no decís el país, busca en la Argentina). La parada aparece enseguida con sus coordenadas y después toma el nombre de la calle.
-3. La tarjeta de abajo lista las paradas en orden. La última es el **destino** y va en lima; las otras, en verde. Cada una se puede subir, bajar o quitar, y *Borrar todo* las saca todas. Hasta 10.
+3. Con la primera parada aparece la tarjeta de abajo; sin paradas, el mapa queda libre. La tarjeta lista las paradas en orden. La última es el **destino** y va en lima; las otras, en verde. Cada una se puede subir, bajar o quitar, y *Borrar todo* las saca todas. Hasta 10.
 4. **La ruta se traza sola.** Un momento después de sumar, mover o quitar una parada (o cuando llega tu ubicación por primera vez), la pide en moto desde tu ubicación (o desde la primera parada) pasando por todas, la dibuja por las calles y muestra la distancia y el tiempo. Mientras la pide, la tarjeta dice *Trazando la ruta por las calles…*; con la ruta, avisa que la ruta en moto de Stadia Maps todavía está en prueba. Si falla, dice por qué y ofrece *Probar de nuevo*. Que te muevas no la vuelve a pedir, y sumar varias paradas seguidas hace un solo pedido.
 
-Abajo a la derecha, justo encima de la tarjeta, van siempre los créditos de los datos de las calles (OpenFreeMap, OpenMapTiles y OpenStreetMap), también sin conexión. En el teléfono, tocar uno abre su página en el navegador sin salir del mapa.
+Abajo a la derecha, justo encima de la tarjeta (o abajo de todo, sin paradas), van siempre los créditos de los datos de las calles (OpenFreeMap, OpenMapTiles y OpenStreetMap), también sin conexión. En el teléfono, tocar uno abre su página en el navegador sin salir del mapa.
 
 En **modo de prueba** (sin Supabase) las paradas se unen con líneas rectas punteadas y la tarjeta lo dice. Si la función de la ruta no está publicada o le falta su clave, también van en recta y la tarjeta dice que las rutas todavía no están configuradas.
 
@@ -26,11 +26,11 @@ En **modo de prueba** (sin Supabase) las paradas se unen con líneas rectas punt
 | `src/app/(app)/(tabs)/mapa.tsx` | La pantalla: las paradas, la ruta, el aviso de ubicación y el armado de todo. |
 | `src/components/boton-mapa.tsx` | El círculo del medio de la barra (ver [identidad-visual.md](identidad-visual.md#piezas)). |
 | `src/components/mapa/mapa-de-paradas.tsx` | El mapa: un componente DOM (`'use dom'`) con MapLibre (`maplibre-gl`). En la web se muestra tal cual y en el teléfono, dentro de una vista web. Le pasa los datos al estilo, pone las paradas, mueve la cámara, avisa el punto elegido, sube los créditos encima de la tarjeta y, en el teléfono, manda sus enlaces a la app. Las paradas, la ruta y tu ubicación pasan por `useMismoContenido`, que deja la anterior si llega una igual. |
-| `src/components/mapa/panel-de-paradas.tsx` | La tarjeta de abajo: lista, cómo va la ruta, errores, *Probar de nuevo* y *Borrar todo*. |
+| `src/components/mapa/panel-de-paradas.tsx` | La tarjeta de abajo, que aparece con la primera parada: lista, cómo va la ruta, el aviso de que la ubicación y las paradas pasan por Stadia Maps, errores, *Probar de nuevo* y *Borrar todo*. |
 | `src/components/mapa/buscador-de-direcciones.tsx` | El buscador de arriba, solo en el teléfono. |
 | `src/components/mapa/numero-de-parada.tsx` | El círculo con el número de la parada en la lista del panel. En el mapa, el mismo círculo lo pone `mapa-de-paradas.tsx`. |
 | `src/components/mapa/comun.ts` | Las propiedades del mapa, el centro inicial, el zoom al ir a tu ubicación y qué línea dibujar. También `enElTelefono` (si el mapa corre en la vista web del teléfono), `mismoContenido` (si lo que llega es igual a lo que había) y `encuadrar` (el margen de la tarjeta y el encuadre de la ruta, en un solo paso). |
-| `src/lib/estilo-del-mapa.ts` | El estilo propio, siempre claro, con `ColoresDelMapa` de `src/constants/theme.ts`: tierra, agua, parques, calles, avenidas y autopistas, trenes y nombres, más la línea de la ruta y tu ubicación. Las calles salen de OpenFreeMap. Los créditos de los datos (`CREDITOS`) van fijos acá. |
+| `src/lib/estilo-del-mapa.ts` | El estilo propio, siempre claro, con el aspecto de las apps de navegación ([decisión 0017](decisiones/0017-mapa-con-aspecto-de-navegacion.md)) y `ColoresDelMapa` de `src/constants/theme.ts`: tierra, agua, parques y plazas, calles, avenidas y autopistas, flechas de mano única, trenes y nombres (calles, barrios, plazas y algunos lugares, sin íconos), más la línea de la ruta y tu ubicación. Las calles salen de OpenFreeMap. Los créditos de los datos (`CREDITOS`) van fijos acá. |
 | `src/lib/toque-largo.ts` | Mantener apretado el mapa en el teléfono: avisa a los 500 ms si el dedo no se movió más de 10 px y no hay dos dedos. |
 | `src/lib/clic-simple.ts` | El clic en el mapa de la web: espera 300 ms por si es un doble clic, que solo acerca el mapa. |
 | `src/hooks/use-ubicacion.ts` | El permiso y tu ubicación, solo mientras la pestaña está a la vista. |
@@ -51,7 +51,7 @@ La ubicación es un dato personal (Ley 25.326 y ISO/IEC 27701), así que:
 - Antes del cartel del sistema, la app dice para qué la usa y que no la guarda. Sin darla, el mapa anda igual.
 - Se sigue solo mientras la pestaña Mapa está a la vista, con precisión media y cada 25 m.
 - La ubicación, las paradas y la ruta viven en la memoria de la app. No van al almacenamiento del teléfono ni a la base de Supabase, y se pierden al cerrarla.
-- La ruta se pide sola cuando cambian las paradas: tu ubicación y las paradas pasan por la función de Supabase hacia Stadia Maps, que las procesa en la Unión Europea (destino adecuado para la Ley 25.326). Solo viajan las coordenadas. La función no las guarda y en sus registros solo anota el estado de la respuesta de Stadia. La tarjeta lo avisa antes de sumar la primera parada.
+- La ruta se pide sola cuando cambian las paradas: tu ubicación y las paradas pasan por la función de Supabase hacia Stadia Maps, que las procesa en la Unión Europea (destino adecuado para la Ley 25.326). Solo viajan las coordenadas. La función no las guarda y en sus registros solo anota el estado de la respuesta de Stadia. La tarjeta lo avisa en cuanto sumás la primera parada, antes de que salga el pedido, que espera 600 ms. Antes lo decía la tarjeta vacía, antes de la primera parada, pero el dueño pidió sacarla (2026-12-08).
 - Para dibujar las calles, el mapa las pide a OpenFreeMap, que recibe la dirección IP y la zona del mapa que se mira. No recibe tus coordenadas ni las paradas, pero como el mapa va a tu ubicación y encuadra la ruta, con la zona sabe más o menos dónde estás.
 - Al buscar una dirección o nombrar un punto, el texto o las coordenadas van al buscador del sistema (Apple en iOS, Google en Android).
 
@@ -115,7 +115,7 @@ Con la [app de prueba propia](desarrollo.md#app-de-prueba-propia-development-bui
 
   Propuestas que el dueño no objetó y hay que confirmar en el diseño: la pantalla queda prendida durante el recorrido y se pausa al bloquear el teléfono o salir de la app (sin permiso «siempre»); se ven la distancia y el tiempo que faltan y un botón *Terminar*; cada parada se marca como pasada a unos 30 m y al llegar al destino dice «Llegaste»; si te salís de la ruta, se pide de nuevo desde donde estás; sin voz ni indicaciones de giro por ahora; durante el recorrido la ubicación se pide más seguido y con más precisión, y sigue solo en memoria.
 
-  Próximos pasos: una prueba corta en el iPhone del mapa inclinado y girando (caminando o de acompañante, nunca manejando); la decisión 0017 con el diseño completo, leída antes por un revisor aparte; y un PR propio, después de los arreglos de arriba.
+  Próximos pasos: una prueba corta en el iPhone del mapa inclinado y girando (caminando o de acompañante, nunca manejando); una decisión propia con el diseño completo, leída antes por un revisor aparte; y un PR propio, después de los arreglos de arriba.
 - Plan, alertas de gasto, inventario y respaldo de los proveedores del mapa antes de abrir la app: [Proveedores del mapa](roadmap/proveedores-del-mapa.md).
 - Revisar si las condiciones de Apple y de Google permiten mostrar el buscador del teléfono sobre nuestro mapa: [Condiciones del buscador de direcciones](roadmap/condiciones-del-buscador.md).
 - Contar en la [política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md) que la ubicación y las paradas pasan por Stadia Maps, que OpenFreeMap ve la zona del mapa, y que el buscador es el del teléfono (Apple o Google).
