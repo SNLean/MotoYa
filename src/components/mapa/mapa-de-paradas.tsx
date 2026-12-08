@@ -18,9 +18,11 @@ import { crearToqueLargo } from '@/lib/toque-largo';
 
 import {
   CENTRO_INICIAL,
+  CREDITOS_A_LA_VISTA_MS,
   encuadrar,
   enElTelefono,
   mismoContenido,
+  plegarCreditos,
   puntosDeLaLinea,
   ZOOM_EN_TU_UBICACION,
   type PropsDelMapa,
@@ -76,10 +78,10 @@ export default function MapaDeParadas({
       style: SIN_ESTILO,
       center: [CENTRO_INICIAL.longitude, CENTRO_INICIAL.latitude],
       zoom: 11,
-      // Los créditos de las calles se ven al abrir el mapa y, en cuanto lo
-      // movés, se pliegan en un botón ⓘ que los vuelve a mostrar, como permite
-      // la guía de OpenStreetMap (decisión 0018). Van fijos: sin conexión
-      // también se ven (src/lib/estilo-del-mapa.ts).
+      // Los créditos de las calles se ven al abrir el mapa y se pliegan en un
+      // botón ⓘ que los vuelve a mostrar: en cuanto lo movés o, si no, a los
+      // tres segundos (decisión 0018 y docs/roadmap/creditos-del-mapa.md).
+      // Van fijos: sin conexión también se ven (src/lib/estilo-del-mapa.ts).
       attributionControl: { compact: true, customAttribution: CREDITOS },
       dragRotate: false,
       pitchWithRotate: false,
@@ -87,7 +89,9 @@ export default function MapaDeParadas({
     });
     nuevo.touchZoomRotate.disableRotation();
     nuevo.on('load', () => setMapa(nuevo));
+    const plegar = setTimeout(() => plegarCreditos(nuevo.getContainer()), CREDITOS_A_LA_VISTA_MS);
     return () => {
+      clearTimeout(plegar);
       setMapa(null);
       nuevo.remove();
     };

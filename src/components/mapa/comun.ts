@@ -39,6 +39,26 @@ export const CENTRO_INICIAL: Coordenada = { latitude: -34.6037, longitude: -58.3
 /** Zoom al ir a tu ubicación: se ven las calles del barrio. */
 export const ZOOM_EN_TU_UBICACION = 14;
 
+/**
+ * Lo que los créditos de las calles quedan desplegados al abrir el mapa, antes
+ * de plegarse solos en el botón ⓘ. Si movés el mapa antes, MapLibre los pliega
+ * en ese momento. Tres segundos, por pedido del dueño: la guía de créditos de
+ * OpenStreetMap permite plegarlos solos recién a los cinco. Es un desvío
+ * anotado en docs/roadmap/creditos-del-mapa.md (decisión 0018).
+ */
+export const CREDITOS_A_LA_VISTA_MS = 3000;
+
+/**
+ * Pliega los créditos en el botón ⓘ, igual que hace MapLibre cuando movés el
+ * mapa (`_updateCompactMinimize` de su `AttributionControl`). Tocar el ⓘ los
+ * vuelve a mostrar.
+ */
+export function plegarCreditos(contenedor: Pick<ParentNode, 'querySelector'>): void {
+  contenedor
+    .querySelector('.maplibregl-ctrl-attrib.maplibregl-compact')
+    ?.classList.remove('maplibregl-compact-show');
+}
+
 /** Aire alrededor de la ruta al encuadrarla. */
 const MARGEN_DE_LA_RUTA = 24;
 

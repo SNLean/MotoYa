@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it } from '@jest/globals';
 
-import { encuadrar, enElTelefono, mismoContenido, puntosDeLaLinea } from '@/components/mapa/comun';
+import {
+  CREDITOS_A_LA_VISTA_MS,
+  encuadrar,
+  enElTelefono,
+  mismoContenido,
+  plegarCreditos,
+  puntosDeLaLinea,
+} from '@/components/mapa/comun';
 import { encuadreDeLaRuta } from '@/lib/paradas';
 
 const punto = (latitude: number, longitude: number) => ({ latitude, longitude });
@@ -106,5 +113,34 @@ describe('puntosDeLaLinea', () => {
 
   it('con la ruta, dibuja el camino por las calles', () => {
     expect(puntosDeLaLinea(yo, destino, true, ruta)).toEqual({ puntos: ruta, recta: false });
+  });
+});
+
+describe('plegarCreditos', () => {
+  it('deja los créditos a la vista al menos tres segundos, lo que eligió el dueño', () => {
+    // La guía de OpenStreetMap pide cinco: desvío anotado en docs/roadmap/creditos-del-mapa.md.
+    expect(CREDITOS_A_LA_VISTA_MS).toBeGreaterThanOrEqual(3000);
+  });
+
+  it('los pliega en el ⓘ como MapLibre al mover el mapa: solo saca la clase que los muestra', () => {
+    const clases = new Set([
+      'maplibregl-ctrl-attrib',
+      'maplibregl-compact',
+      'maplibregl-compact-show',
+    ]);
+    let buscado = '';
+    const contenedor = {
+      querySelector: (selector: string) => {
+        buscado = selector;
+        return { classList: { remove: (clase: string) => clases.delete(clase) } };
+      },
+    };
+    plegarCreditos(contenedor as unknown as ParentNode);
+    expect(buscado).toBe('.maplibregl-ctrl-attrib.maplibregl-compact');
+    expect([...clases]).toEqual(['maplibregl-ctrl-attrib', 'maplibregl-compact']);
+  });
+
+  it('sin el control de créditos no hace nada', () => {
+    expect(() => plegarCreditos({ querySelector: () => null })).not.toThrow();
   });
 });
