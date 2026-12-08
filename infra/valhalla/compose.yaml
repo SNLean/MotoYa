@@ -1,0 +1,61 @@
+# Servidor de rutas propio de MotoYa (decisión docs/decisiones/0019): Valhalla con
+# los datos de OpenStreetMap de la Argentina, detrás de Caddy, que pone HTTPS y
+# pide un token. Solo la función de Supabase `calcular-ruta` conoce el token.
+#
+# Instalación, actualización de los datos y operación: docs/motoya-maps.md
+#
+#   cp .env.example .env    # completar DOMINIO y VALHALLA_TOKEN
+#   docker compose up -d
+#
+# En un servidor de prueba que comparte la máquina con otros sitios, se le suma
+# compose.prueba.yaml (docs/motoya-maps.md#servidor-de-prueba).
+#
+# Las versiones van fijas: subirlas es un cambio más, con su entrada en el
+# registro de cambios.
+
+services:
+  valhalla:
+    image: ghcr.io/valhalla/valhalla-scripted:3.9.3
+    restart: unless-stopped
+    environment:
+      # Geofabrik actualiza el extracto de la Argentina todos los días (unos 420 MB).
+      tile_urls: https://download.geofabrik.de/south-america/argentina/argentina-latest.osm.pbf
+      serve_tiles: 'True'
+      # Límites de países y husos horarios: los usan las reglas de tránsito y las horas.
+      build_admins: 'True'
+      build_time_zones: 'True'
+      # Sin relieve: no cambia la ruta en moto y suma varios GB.
+      build_elevation: 'False'
+      # Al reiniciar, usa las calles ya armadas en lugar de volver a armarlas.
+      use_tiles_ignore_pbf: 'True'
+      server_threads: '2'
+    volumes:
+      - ./datos:/custom_files
+    # Sin puertos publicados: solo Caddy llega a Valhalla, por la red interna.
+    logging: &registros
+      # Los registros quedan en el servidor y se borran solos: como mucho 3 archivos de 10 MB.
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+  caddy:
+    image: caddy:2.11.9
+    restart: unless-stopped
+    depends_on:
+      - valhalla
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      DOMINIO: ${DOMINIO:?Falta DOMINIO en .env}
+      VALHALLA_TOKEN: ${VALHALLA_TOKEN:?Falta VALHALLA_TOKEN en .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-datos:/data
+      - caddy-config:/config
+    logging: *registros
+
+volumes:
+  caddy-datos:
+  caddy-config:

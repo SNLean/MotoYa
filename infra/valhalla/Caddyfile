@@ -1,0 +1,18 @@
+# Caddy delante de Valhalla (decisión docs/decisiones/0019). Saca solo el
+# certificado HTTPS para DOMINIO y deja pasar únicamente pedidos de ruta con el
+# token que conoce la función `calcular-ruta`. Lo demás de la API de Valhalla
+# queda cerrado.
+{$DOMINIO} {
+	# Registro de accesos: fecha, dirección, estado y tiempo. Caddy no anota los
+	# cuerpos (donde van las coordenadas) y tapa el encabezado Authorization.
+	log
+
+	@sinToken not header Authorization "Bearer {$VALHALLA_TOKEN}"
+
+	# `route` respeta el orden escrito: primero el token, después la ruta.
+	route {
+		respond @sinToken 401
+		reverse_proxy /route valhalla:8002
+		respond 404
+	}
+}

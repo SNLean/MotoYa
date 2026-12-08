@@ -42,6 +42,8 @@ Es la regla principal del proyecto: toda la app tiene que cumplir ISO/IEC 27001 
 - [ ] [DPA de Supabase](roadmap/dpa-de-supabase.md)
 - [ ] [Borrar la cuenta y formularios de las tiendas](roadmap/borrar-la-cuenta.md)
 - [ ] [Condiciones del buscador de direcciones](roadmap/condiciones-del-buscador.md)
+- [ ] [Créditos del mapa plegados antes de lo que pide OpenStreetMap](roadmap/creditos-del-mapa.md)
+- [ ] [Avisos de licencias en la app](roadmap/avisos-de-licencias.md)
 
 **Seguridad técnica** (controles del Anexo A)
 
@@ -55,6 +57,7 @@ Es la regla principal del proyecto: toda la app tiene que cumplir ISO/IEC 27001 
 - [x] [PKCE con S256 en el teléfono](roadmap/pkce-s256.md)
 - [ ] [Dominio y correo protegidos](roadmap/dominio-y-correo-protegidos.md)
 - [ ] [Proveedores del mapa](roadmap/proveedores-del-mapa.md)
+- [ ] [Servidor de rutas de prueba compartido](roadmap/servidor-de-rutas-de-prueba.md)
 
 **SGSI y certificación** (sistema de gestión)
 

@@ -2,6 +2,247 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-08 — Valhalla de prueba en una VPS compartida
+
+El dueño pidió instalar el servidor de rutas en su VPS. Está en Brasil y ya tiene otros proyectos en producción detrás de nginx, así que se acordó usarla **solo para probar**: medir el Valhalla propio contra Stadia con recorridos fijos, sin datos de personas y sin cargarla en Supabase. La app sigue con Stadia.
+
+- **`infra/valhalla/compose.prueba.yaml`** (nuevo), que se suma a `compose.yaml`:
+  - Caddy escucha solo dentro del servidor (`127.0.0.1:8443`, con `ports: !override`), con `DOMINIO=localhost` y un certificado de su propia autoridad. No toca nginx, no abre puertos y no pide DNS: se llega por un túnel SSH;
+  - Valhalla con topes de 4 GB de memoria y 2 núcleos, para no frenar a los otros sitios mientras arma las calles.
+- **`infra/valhalla/.env.example`:** suma, comentada, `COMPOSE_FILE=compose.yaml:compose.prueba.yaml` para el servidor de prueba. **`compose.yaml`:** un comentario que lo nombra.
+- **`CLAUDE.md`:** describe `compose.prueba.yaml` y avisa que un servidor de prueba nunca va en los secretos de Supabase.
+- **Instalado en la VPS**, en `/opt/motoya-valhalla`, con un `.env` que solo lee `root` y un token al azar que no salió del servidor. Bajó la imagen de Valhalla 3.9.3 (170 MB), la de Caddy 2.11.9 (25 MB) y el extracto de la Argentina de Geofabrik (437 MB).
+- **Comprobado:**
+  - armó las calles en unos 15 minutos (4 de bajar y 10 de armar), sin pasar el tope de memoria; ocupa unos 3 GB de disco y, contestando, unos 135 MB de memoria;
+  - por el túnel: sin token o con uno falso, 401; con token, solo contesta `/route` (lo demás, 404); los registros de Caddy tapan el `Authorization`;
+  - `npm run rutas:comparar`, solo contra el propio: 12 de 12 rutas en moto, p50 77 ms y p95 295 ms desde la PC;
+  - los registros de Valhalla no muestran coordenadas.
+- **Clave SSH propia para Claude**, a pedido del dueño. Antes, Claude entraba con la clave del dueño, la misma de todos los proyectos:
+  - clave nueva `motoya_vps_claude` (ed25519, sin contraseña, porque el agente no puede escribirla) en la PC del dueño, agregada a `/root/.ssh/authorized_keys` en la VPS con el nombre `claude-motoya-valhalla`;
+  - antes de agregarla se hizo una copia del archivo y se revisó que terminara en un salto de línea, para no pegarla a la clave anterior. Solo se sumó esa línea, y la copia se borró después de probar;
+  - comprobado: entra con esa clave sola, la del dueño sigue entrando, y el registro de accesos muestra cada ingreso con la huella de su clave;
+  - sigue siendo `root`: lo que falta queda en el [pendiente del roadmap](roadmap/servidor-de-rutas-de-prueba.md).
+- **Falta:** la comparación con Stadia, que necesita su clave en la terminal del dueño.
+- **Documentación:**
+  - [motoya-maps.md](motoya-maps.md#servidor-de-prueba): sección nueva *Servidor de prueba*, con por qué nunca va en los secretos de Supabase, cómo se entra, cómo se instala, cómo se mide por el túnel y cómo se apaga. Además: el tamaño del servidor y el tiempo de la primera instalación ya medidos, lo de los registros de Valhalla, la medición en el [registro de mediciones](motoya-maps.md#registro-de-mediciones) y el estado de la etapa 1 en la [tabla de etapas](motoya-maps.md#etapas), también en la [etapa 3 del roadmap](roadmap/etapa-3-mapa-y-ubicacion.md);
+  - roadmap: nota nueva, pendiente, [Servidor de rutas de prueba compartido](roadmap/servidor-de-rutas-de-prueba.md) (comparte la máquina, se entra como `root` y está en Brasil), con su renglón en [roadmap.md](roadmap.md) y un enlace desde [Proveedores del mapa](roadmap/proveedores-del-mapa.md);
+  - [desarrollo.md](desarrollo.md): `compose.prueba.yaml` y `COMPOSE_FILE` en la plantilla y en la tabla de archivos, y lo nuevo de `CLAUDE.md`;
+  - [decisión 0019](decisiones/0019-motoya-maps-por-etapas.md#para-quien-lo-construye): la memoria, el tiempo de armado y los registros quedan confirmados en el servidor de prueba; falta el de la Unión Europea.
+
+## 2026-12-08 — Función `calcular-ruta` publicada con la etapa 1
+
+Después de mezclar la [etapa 1 de MotoYa Maps](#2026-12-08--motoya-maps-etapa-1-valhalla-propio-con-interruptor-y-precio-sugerido), el dueño pidió seguir con Supabase.
+
+- **Publicada** la función `calcular-ruta` (`index.ts`, `ruta.ts` y `cotizacion.ts`, tal como están en `main`), con el conector de Supabase. Queda como la versión 7, con la revisión del token (`verify_jwt`) prendida, como antes.
+- **El interruptor sigue apagado:** no se cargó `PROVEEDOR_DE_RUTAS`, así que todas las rutas siguen saliendo de Stadia ([el interruptor](motoya-maps.md#el-interruptor)).
+- **Lo nuevo que ya anda:**
+  - la respuesta trae `proveedor` y `precioSugerido`, así que *Calcular precio sugerido* (Viajes → Pedir) ya tiene de dónde sacar el precio en el teléfono;
+  - cada pedido deja su línea en los registros de la función, sin coordenadas.
+- **Comprobado:**
+  - sin sesión, Supabase contesta 401 antes de llegar a la función;
+  - con la clave pública `anon`, que no es una persona, contesta 401 la función misma: el paquete arranca (en 35 ms) y los archivos se encuentran entre sí;
+  - los registros no muestran errores.
+- **Falta:**
+  - probar en el teléfono, con una cuenta, una ruta del Mapa y el precio sugerido de un pedido;
+  - instalar el servidor propio y medir ([pruebas](motoya-maps.md#pruebas)).
+- **Documentación:** el estado de la etapa 1 en [motoya-maps.md](motoya-maps.md#etapas) y el pendiente cumplido en la [decisión 0019](decisiones/0019-motoya-maps-por-etapas.md#para-quien-lo-construye).
+
+## 2026-12-08 — MotoYa Maps, etapa 1: Valhalla propio con interruptor y precio sugerido
+
+El dueño pidió MotoYa Maps: los mapas en servidores propios (Valhalla, PMTiles, Photon), el seguimiento en vivo con Supabase, un precio automático por kilómetros y minutos, asignar los pedidos por tiempo de llegada, dejar Stadia detrás de un interruptor sin romper nada, pruebas en CABA y el GBA, la documentación para instalarlo y operarlo, VROOM en una segunda etapa y las licencias en regla. Pidió arrancar sin más preguntas. Queda planteado por etapas en la [decisión 0019](decisiones/0019-motoya-maps-por-etapas.md) y en [motoya-maps.md](motoya-maps.md). Este cambio hace la etapa 1; las demás quedan diseñadas.
+
+- **Función `calcular-ruta`** (`supabase/functions/calcular-ruta/`):
+  - **el interruptor** `PROVEEDOR_DE_RUTAS`: sin él, o con `stadia`, todo sigue en Stadia; con `propio`, primero el Valhalla propio (`VALHALLA_URL`, solo `https://`, con `VALHALLA_TOKEN`) y, si falla o no contesta, Stadia. Si el propio dice que no hay camino, no le pregunta a Stadia. Mal configurado, sigue con Stadia y lo anota (`proveedoresDeRuta`, `calcularRuta`);
+  - una línea de registro por pedido, con quién contestó, su estado y cuánto tardó, sin coordenadas (`lineaDeRegistro`). Antes solo se anotaban los errores;
+  - la respuesta suma `proveedor` y `precioSugerido` (`respuestaParaLaApp`); los errores son los mismos de antes;
+  - **la cotización**, nueva (`cotizacion.ts`): bajada, más un tanto por kilómetro y por minuto, con un mínimo, redondeado a la centena. La tarifa es provisoria, para probar;
+  - cambian de nombre, porque sirven para los dos proveedores: `pedirAStadia` → `pedirAlProveedor`, `pedidoParaStadia` → `pedidoParaValhalla`, `leerRespuestaDeStadia` → `leerRespuestaDeValhalla`.
+- **App:**
+  - `src/lib/ruta.ts`: la `Ruta` acepta `proveedor` y `precioSugerido` (opcionales, por la función de antes) y suma `nombreDelProveedor`;
+  - la hoja del Mapa (`panel-de-destino.tsx`) avisa que la ubicación y el destino pasan «por nuestro servidor de rutas o por el de Stadia Maps, los dos en la Unión Europea», y nombra a quien calculó la ruta;
+  - **Viajes → Pedir** suma *Calcular precio sugerido* (`src/components/sugerir-precio.tsx` y `src/lib/precio-sugerido.ts`): busca el «Desde» y el «Hasta» con el buscador del teléfono, pide la ruta y pone el precio en «¿Cuánto ofrecés?», que se puede cambiar. Solo en el teléfono y con Supabase; nada se guarda.
+- **Servidor de rutas propio** (`infra/valhalla/`, nuevo): `compose.yaml` con Valhalla 3.9.3 (datos de la Argentina de Geofabrik) y Caddy 2.11.9, con las versiones fijas y los registros de Docker limitados a 3 archivos de 10 MB; `Caddyfile`, que pone HTTPS y deja pasar solo `/route` con el token; y `.env.example`. No se pudo probar con Docker en esta PC: lo confirma la primera instalación.
+- **Comparación** (`scripts/comparar-rutas.ts`, nuevo, con `npm run rutas:comparar`): 12 recorridos fijos de CABA y el GBA contra cada proveedor, con el código de la función; da los tiempos (p50 y p95), las fallas y cuánto se parecen las rutas, en Markdown.
+- **Configuración:**
+  - `tsconfig.json` suma `allowImportingTsExtensions`, porque Deno y Node piden importar los `.ts` con su extensión;
+  - `package.json` suma el script `rutas:comparar`;
+  - `.gitignore` deja afuera `infra/valhalla/datos/`.
+- **Pruebas nuevas:**
+  - `supabase/functions/calcular-ruta/__tests__/cotizacion.test.ts`;
+  - más casos en `ruta.test.ts`: el interruptor, el respaldo, «no hay camino», la respuesta y el registro;
+  - `src/lib/__tests__/precio-sugerido.test.ts`;
+  - un caso en `src/lib/__tests__/ruta.test.ts`;
+  - `scripts/__tests__/comparar-rutas.test.ts`.
+- **Comprobado:**
+  - la comparación contra el Valhalla público de FOSSGIS: los 12 recorridos dieron ruta en moto con el mismo pedido y la misma lectura que usa la función (p50 272 ms, p95 1346 ms desde la PC);
+  - en la web, en modo de prueba: el formulario de pedidos sigue igual, sin el botón, que no aplica ahí, y crea el pedido; en el Mapa, elegir un punto muestra *Ir hacia* con el aviso del modo de prueba, sin errores en la consola.
+
+  Falta, después de mezclar este cambio:
+  - publicar la función;
+  - ver el precio sugerido en el teléfono;
+  - instalar el servidor propio y medir en la calle ([pruebas](motoya-maps.md#pruebas)).
+- **Documentación:**
+  - nuevas: [decisión 0019](decisiones/0019-motoya-maps-por-etapas.md), [motoya-maps.md](motoya-maps.md) (etapas, interruptor, instalación y operación del servidor, cotización, pruebas y métricas, licencias y diseño de las etapas 2 a 7) y la nota [avisos de licencias](roadmap/avisos-de-licencias.md), un pendiente que apareció al revisar las licencias: MapLibre (BSD) pide mostrar su aviso en la app publicada;
+  - actualizadas: [mapa-y-ubicacion.md](mapa-y-ubicacion.md), [producto.md](producto.md), [arquitectura.md](arquitectura.md), [modelo-de-datos.md](modelo-de-datos.md), [desarrollo.md](desarrollo.md), las notas de la [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md) y de los [proveedores del mapa](roadmap/proveedores-del-mapa.md), [roadmap.md](roadmap.md), los índices de [decisiones](decisiones/README.md) y de [docs](README.md), y `CLAUDE.md`.
+
+## 2026-12-08 — Mapa: «Cargando el mapa…» mientras arranca
+
+El dueño pidió que el Mapa dijera «Cargando el mapa…» mientras arranca, en lugar de un rectángulo vacío, y que el logo de la carga tuviera animación y movimiento siguiendo la forma de trabajar de Emil Kowalski (la habilidad `animate-expo`).
+
+- **Capa de carga** (`src/components/mapa/cargando-el-mapa.tsx`, nueva):
+  - tapa el mapa con el color de su tierra (siempre claro, como el mapa);
+  - en el medio, el círculo lima del botón Mapa con su ícono y, debajo, «Cargando el mapa…»;
+  - el círculo da un latido cada 1,6 s y larga una onda que crece y se desvanece. Son animaciones CSS de Reanimated: corren en el hilo de la interfaz y solo mueven escala y opacidad;
+  - espera 300 ms antes de mostrarse, así una carga corta no parpadea, y se va con un fundido de 150 ms;
+  - con «reducir movimiento» no late ni larga la onda: solo cambia de opacidad;
+  - para el lector de pantalla es un solo elemento, «Cargando el mapa», marcado como ocupado.
+- **Mapa** (`src/components/mapa/mapa-de-paradas.tsx` y `comun.ts`):
+  - nueva propiedad `onListo`, que avisa una sola vez cuando el mapa ya muestra las calles (el primer `idle` de MapLibre) o no pudo bajarlas (`error`);
+  - los créditos se pliegan solos tres segundos después de ese aviso, no desde que se crea el mapa, así la capa de carga no les resta tiempo a la vista ([decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md));
+  - en la web, el mapa aísla sus capas (`isolation: isolate`): los controles de MapLibre ya no se ven por encima de lo que la pantalla pone arriba.
+- **Pantalla Mapa** (`src/app/(app)/(tabs)/mapa.tsx`): muestra la capa hasta recibir `onListo`. La hoja y el aviso de ubicación quedan encima, así que se puede buscar mientras tanto.
+- **Documentación**:
+  - [mapa-y-ubicacion.md](mapa-y-ubicacion.md): cómo funciona, las piezas y la prueba pendiente en el teléfono;
+  - [identidad-visual.md](identidad-visual.md): la pieza *Cargando el mapa* y su movimiento, y la excepción de reducir movimiento;
+  - [decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md) y la nota de [créditos del mapa](roadmap/creditos-del-mapa.md): desde cuándo se cuentan los tres segundos;
+  - `CLAUDE.md`.
+- **Comprobado** en la web, en modo de prueba:
+  - la capa aparece al entrar al Mapa y se va cuando aparecen las calles, a los 0,9 s;
+  - las tres animaciones corren con los tiempos de arriba;
+  - el ⓘ no se ve por encima de la capa;
+  - los créditos siguen desplegados a los 2,5 s del aviso y plegados a los 3,5 s.
+
+  Falta probarlo en el teléfono ([mapa-y-ubicacion.md](mapa-y-ubicacion.md#pendiente)). No se probó «reducir movimiento», porque el navegador de prueba no lo deja simular.
+
+## 2026-12-08 — `npm run telefono` sin `--clear`
+
+El dueño notó que, en el teléfono, el Mapa tardaba bastante en cargar la primera vez. Se midió con el registro de eventos del servidor de Expo (`npx expo command:events`) y bajando el código del mapa por el túnel:
+
+- el servidor tardó 18 s en arrancar y 10 s en armar la app, con la caché vacía;
+- al entrar al Mapa, Expo armó la página del mapa (un componente DOM con MapLibre, 210 archivos) en 4,5 s, también de cero;
+- el teléfono la baja por el túnel: 3,4 MB, unos 750 KB comprimido, 1,3 s desde la PC;
+- las calles de OpenFreeMap responden en unos 0,1 s por pedido.
+
+Lo que más pesaba era el `--clear` de `npm run telefono`, que vaciaba la caché de Expo en cada arranque.
+
+- **`package.json`**: `telefono` pasa a ser `expo start --go --tunnel`.
+- **Documentación**:
+  - [desarrollo.md](desarrollo.md#probar-en-el-tel%C3%A9fono) dice por qué no lleva `--clear` y cuándo agregarlo (`npm run telefono -- --clear`, después de cambiar `babel.config.js` o el `.env.local`);
+  - también explica por qué la primera entrada al Mapa tarda en modo desarrollo y no en una compilación de la tienda;
+  - `CLAUDE.md` también.
+
+## 2026-12-08 — Mapa: el buscador «¿Adónde vas?» se abre arriba de todo
+
+Probado en el iPhone, al tocar «¿Adónde vas?» la hoja quedaba debajo del teclado y no se veía lo que escribías. El dueño pidió que el buscador fuera hasta arriba y mandó una captura del de Waze («algo así debería quedar»). Por qué falló y qué se eligió: [decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md).
+
+- **«¿Adónde vas?»** (`src/components/mapa/buscador-de-direcciones.tsx`):
+  - en la hoja, `CampoAdondeVas` parece un campo pero es un botón que se achica al tocarlo. En la web sigue el aviso de que se elige con un clic;
+  - `BuscadorDeDirecciones` ahora ocupa toda la pantalla de la pestaña, con el campo arriba y el teclado abierto. Tiene la flecha para volver, «Escribí calle, número y ciudad.» o el error, y la fila *Elegir en el mapa*, que vuelve al mapa para mantener apretado el punto;
+  - en Android, el botón de volver cierra el buscador. Entra y se va como el aviso de ubicación;
+  - lo escrito sigue sin guardarse.
+- **Pantalla Mapa** (`src/app/(app)/(tabs)/mapa.tsx`): abre y cierra el buscador, y mientras está abierto esconde el título «Mapa» con `<Tabs.Screen options>`. Una dirección encontrada cierra el buscador y la elige como destino, como antes.
+- **Hoja** (`src/components/mapa/hoja-del-mapa.tsx`): sale el `KeyboardAvoidingView`, porque ya no lleva nada que se escriba.
+- **Íconos** (`src/components/ui/icon.tsx`): `atras` (`chevron.left` / `chevron_left`).
+- **No se hizo**, y queda anotado en [mapa-y-ubicacion.md](mapa-y-ubicacion.md#pendiente):
+  - los guardados, Casa, Trabajo y los recientes de Waze: guardan destinos, y la app no los guarda (decisión 0016);
+  - las categorías: piden un proveedor de lugares;
+  - el micrófono.
+- **Comprobado** en la web, con el botón activado a mano solo para la prueba, porque en la web no hay buscador:
+  - se abre en toda la pantalla sin el título;
+  - muestra el error;
+  - la flecha y *Elegir en el mapa* vuelven al mapa con el título;
+  - se ve bien en claro y en oscuro.
+
+  En esa prueba el ⓘ del mapa se veía por encima del buscador: en la web el mapa no es una vista aparte. En el teléfono el mapa va en su propia vista y el buscador lo tapa entero. **Sin comprobar** en el teléfono: el teclado y el botón de volver de Android.
+- **Documentación:**
+  - [decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md): «El buscador, arriba de todo»;
+  - [mapa-y-ubicacion.md](mapa-y-ubicacion.md): cómo funciona, sus piezas, qué probar en el teléfono y lo que falta del buscador de Waze;
+  - [identidad-visual.md](identidad-visual.md#piezas): la pieza *Buscador del mapa* y su movimiento;
+  - `CLAUDE.md`.
+
+## 2026-12-08 — `npm run telefono` para probar en el teléfono con Expo Go
+
+El dueño pidió un comando corto para probar la app en el teléfono con Expo. Hasta ahora lo arrancaba con `npx expo start --tunnel -c`.
+
+- **`package.json`**: script nuevo `telefono`, que corre `expo start --go --tunnel --clear`.
+  - `--go` abre siempre Expo Go, también el día que se instale `expo-dev-client`.
+  - `--tunnel` usa el túnel propio de Expo, que en SDK 58 no pide ngrok, pero sí haber entrado con una cuenta de Expo (`npx expo login`).
+  - `--clear` arranca con la caché del empaquetador vacía.
+- **Documentación:**
+  - sección nueva [Probar en el teléfono](desarrollo.md#probar-en-el-tel%C3%A9fono) en `desarrollo.md`: cuándo usar `npm start` y cuándo `npm run telefono`, qué hace cada opción, la cuenta de Expo, y que la dirección del túnel es pública, así que hay que frenar Expo al terminar;
+  - la [app de prueba propia](desarrollo.md#app-de-prueba-propia-development-build) dice que para seguir con Expo Go se usa `npm run telefono`;
+  - el `README.md` de la raíz lo suma en «Cómo probarla en tu celular» y en la tabla de comandos;
+  - [docs/README.md](README.md) nombra la sección en la descripción de `desarrollo.md`;
+  - `CLAUDE.md` lo suma a los comandos.
+
+## 2026-12-08 — Mapa: los créditos se pliegan solos a los tres segundos
+
+El dueño preguntó si el ⓘ de los créditos podía arrancar plegado. No se puede: la guía de créditos de OpenStreetMap pide que se vean sin tocar nada. Pidió entonces que se plegaran solos a los tres segundos. Se le explicó que la guía permite plegarlos solos recién a los cinco, y lo pidió igual («sí o sí»). Quedan en tres, y el desvío queda anotado como pendiente en el roadmap, como pide la regla ISO del proyecto ([decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md)).
+
+- **Mapa** (`src/components/mapa/mapa-de-paradas.tsx`): al crearse, programa el plegado de los créditos a los tres segundos y lo cancela si el mapa se desarma. Si movés el mapa antes, MapLibre los pliega en ese momento, como ya pasaba.
+- **`src/components/mapa/comun.ts`**: `CREDITOS_A_LA_VISTA_MS` (3000) y `plegarCreditos`, que saca la clase `maplibregl-compact-show` del control, lo mismo que hace MapLibre al mover el mapa. Tocar el ⓘ los vuelve a mostrar.
+- **Pruebas** (`src/components/mapa/__tests__/comun.test.ts`): que los créditos queden a la vista al menos tres segundos, que plegarlos solo saque esa clase, y que sin el control no pase nada.
+- **Comprobado** en la web, en modo de prueba: los créditos aparecen y se pliegan solos a los 2,94 s sin tocar el mapa; tocar el ⓘ los vuelve a mostrar con «© OpenMapTiles © OpenStreetMap». **Sin comprobar** en el teléfono.
+- **Roadmap:** nota nueva [Créditos del mapa plegados antes de lo que pide OpenStreetMap](roadmap/creditos-del-mapa.md) (Ley y tiendas, pendiente), con las tres formas de cerrarla, y su línea en [roadmap.md](roadmap.md).
+- **Documentación:**
+  - la [decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md) cuenta lo de los tres segundos y que hasta cerrar el pendiente no cumple del todo;
+  - [mapa-y-ubicacion.md](mapa-y-ubicacion.md) y [identidad-visual.md](identidad-visual.md#piezas) dicen cuándo se pliegan y enlazan el pendiente;
+  - `CLAUDE.md` también.
+
+## 2026-12-08 — Mapa: la hoja «¿Adónde vas?», un solo destino y los créditos plegables
+
+El dueño pidió, con capturas de Waze, una hoja abajo deslizable con «¿Adónde vas?», sacar las paradas («lo consideraremos a futuro»), que mantener apretado el mapa ofrezca una sola opción, «Ir hacia», y después la ruta solo en moto. También pidió que la hoja tapara la línea de los créditos, y después que la tapara apenas. Eso no se hizo: un crédito tapado a medias no se lee y no cumple la licencia de OpenStreetMap. En su lugar, los créditos se pliegan en un botón ⓘ, como permite su guía. Por qué y qué se eligió: [decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md).
+
+- **La hoja de abajo** (`src/components/mapa/hoja-del-mapa.tsx`, nueva):
+  - pegada a la barra de pestañas, con una manija;
+  - se arrastra para esconderla (queda la manija) y para mostrarla, y tocar la manija hace lo mismo;
+  - el arrastre usa `usePanGesture` de react-native-gesture-handler 3, que ya estaba instalado y no se usaba, con Reanimated, en el hilo de la interfaz, y un resorte de hoja que sigue la velocidad del dedo y respeta «reducir movimiento»;
+  - sube con el teclado en iOS;
+  - le dice a la pantalla cuánto tapa del mapa (`onAltoVisible`).
+- **Gestos en toda la app** (`src/app/_layout.tsx`): la raíz envuelve todo en `GestureHandlerRootView`, que es lo que pide react-native-gesture-handler.
+- **«¿Adónde vas?»** (`src/components/mapa/buscador-de-direcciones.tsx`): el buscador pasa de arriba a la hoja, como un campo de píldora con la lupa, sin micrófono. En la web dice que se elige con un clic en el mapa.
+- **Un solo destino:**
+  - `src/components/mapa/panel-de-destino.tsx` (nuevo) muestra el punto elegido con una sola opción, *Ir hacia*, y el aviso de Stadia Maps; después, «Tu ubicación → destino», en moto, con el tiempo y la distancia, errores y *Probar de nuevo*;
+  - se borran `panel-de-paradas.tsx` y `numero-de-parada.tsx`;
+  - `src/lib/paradas.ts`: salen `agregarParada`, `quitarParada`, `moverParada` y `MAX_PARADAS`, y `Parada` ya no lleva `id`. `tramosDeLaRuta` sigue aceptando paradas intermedias, para más adelante.
+- **La pantalla** (`src/app/(app)/(tabs)/mapa.tsx`):
+  - el destino, «Ir hacia» y la hoja;
+  - la ruta se pide al tocar *Ir hacia* (o cuando después llega tu ubicación), ya no sola 600 ms después de cada cambio;
+  - `cargando` ya no es un estado: sale de si hay origen, destino, ruta y error;
+  - el estado cambia recién con la respuesta;
+  - la pantalla recorta lo que baja de su borde (`overflow: 'hidden'`).
+- **El mapa** (`src/components/mapa/mapa-de-paradas.tsx` y `src/components/mapa/comun.ts`):
+  - recibe `destino` y `yendo` en lugar de la lista de paradas;
+  - marca el destino con un círculo lima con un punto en el centro;
+  - va hasta una dirección buscada que quedó fuera de la vista;
+  - solo une tu ubicación con el destino después de *Ir hacia* (`puntosDeLaLinea`);
+  - ya no carga Archivo.
+- **Créditos:**
+  - `CREDITOS` (`src/lib/estilo-del-mapa.ts`) deja solo © OpenMapTiles y © OpenStreetMap, y salen OpenFreeMap y MapLibre;
+  - el control de MapLibre pasa a plegable (`compact: true`): se ven al abrir el mapa y se pliegan en un ⓘ al moverlo;
+  - siguen justo encima de la hoja.
+- **Textos** (`src/lib/ruta.ts`, comentarios de `src/constants/theme.ts` y `src/lib/estilo-del-mapa.ts`): los mensajes de error y los comentarios hablan del destino, no de las paradas.
+- **Pruebas:**
+  - `src/lib/__tests__/paradas.test.ts` pierde las de la lista;
+  - `src/components/mapa/__tests__/comun.test.ts` suma las de `puntosDeLaLinea`: nada antes de *Ir hacia*, recta después, nada sin ubicación y la ruta cuando llega;
+  - `src/lib/__tests__/estilo-del-mapa.test.ts` pide solo los créditos de las licencias.
+- **Comprobado** en la web, en modo de prueba:
+  - un clic elige el punto y la hoja ofrece *Ir hacia*;
+  - *Ir hacia* muestra «Tu ubicación →», en moto, y pide la ubicación;
+  - arrastrar la hoja la esconde y tocar la manija la muestra;
+  - los créditos dicen solo «© OpenMapTiles © OpenStreetMap», se pliegan en el ⓘ y van encima de la hoja.
+
+  **Sin comprobar** en el teléfono: el arrastre, el teclado y el tamaño del ⓘ ([qué mirar](mapa-y-ubicacion.md#pendiente)).
+- **Documentación:**
+  - [decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md) (nueva) y su línea en el [índice de decisiones](decisiones/README.md);
+  - la [decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md) enlaza a la 0018 en los créditos y las paradas;
+  - [mapa-y-ubicacion.md](mapa-y-ubicacion.md): cómo funciona, piezas, privacidad (la ruta y el aviso de Stadia van con *Ir hacia*) y pendiente (la hoja en el teléfono, *Ir ahora* en lugar de *Iniciar*, las paradas intermedias y la calle principal de la ruta);
+  - [identidad-visual.md](identidad-visual.md#piezas): el destino, la hoja, los créditos plegables y su movimiento;
+  - [arquitectura.md](arquitectura.md): `GestureHandlerRootView` y los gestos;
+  - [producto.md](producto.md), [modelo-de-datos.md](modelo-de-datos.md) y el [índice de la documentación](README.md);
+  - [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md), [política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md) y [proveedores del mapa](roadmap/proveedores-del-mapa.md);
+  - `CLAUDE.md`: la hoja, el destino único, los créditos y cuándo se pide la ruta.
+
 ## 2026-12-08 — Mapa: aspecto de app de navegación y sin la tarjeta vacía
 
 El dueño pidió que el mapa se viera como el de Waze y mandó una captura de Caballito. Se midieron sus colores y se pasaron a nuestro estilo, sin copiar los dibujos de Waze (sus muñequitos, íconos, botones y logo). Lo de encima sigue con la identidad de MotoYa. Por qué y qué se eligió: [decisión 0017](decisiones/0017-mapa-con-aspecto-de-navegacion.md).

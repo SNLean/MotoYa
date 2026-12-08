@@ -6,12 +6,18 @@ import { encuadreDeLaRuta, tramosDeLaRuta, type Coordenada, type Parada } from '
 export type PropsDelMapa = {
   /** Dónde estás, si diste permiso. Vive solo en memoria (decisión 0016). */
   ubicacion: Coordenada | null;
-  paradas: Parada[];
-  /** Camino por las calles. Sin él, las paradas se unen con una línea punteada recta. */
+  /** El punto elegido: se marca en el mapa. */
+  destino: Parada | null;
+  /**
+   * Se tocó «Ir hacia»: recién ahí se une tu ubicación con el destino, por las
+   * calles o, mientras no hay camino, con una línea punteada recta.
+   */
+  yendo: boolean;
+  /** Camino por las calles. */
   ruta: Coordenada[] | null;
   /** El teléfono pide reducir movimiento: la cámara salta en lugar de deslizarse. */
   sinMovimiento: boolean;
-  /** Alto del panel de paradas, que tapa la parte de abajo del mapa. */
+  /** Lo que se ve de la hoja de abajo, que tapa la parte de abajo del mapa. */
   margenAbajo: number;
   /**
    * Mantener apretado (teléfono) o hacer clic (web) en un punto del mapa. Es
@@ -23,6 +29,11 @@ export type PropsDelMapa = {
    * bien (en Android taparían el mapa), así que los abre la app.
    */
   onAbrirEnlace: (direccion: string) => Promise<void>;
+  /**
+   * El mapa ya muestra las calles (o no pudo bajarlas): la pantalla saca
+   * «Cargando el mapa…». Avisa una sola vez.
+   */
+  onListo: () => Promise<void>;
   /** Opciones de la vista web en el teléfono (`expo/dom`). */
   dom?: import('expo/dom').DOMProps;
 };
@@ -32,6 +43,26 @@ export const CENTRO_INICIAL: Coordenada = { latitude: -34.6037, longitude: -58.3
 
 /** Zoom al ir a tu ubicación: se ven las calles del barrio. */
 export const ZOOM_EN_TU_UBICACION = 14;
+
+/**
+ * Lo que los créditos de las calles quedan desplegados al abrir el mapa, antes
+ * de plegarse solos en el botón ⓘ. Si movés el mapa antes, MapLibre los pliega
+ * en ese momento. Tres segundos, por pedido del dueño: la guía de créditos de
+ * OpenStreetMap permite plegarlos solos recién a los cinco. Es un desvío
+ * anotado en docs/roadmap/creditos-del-mapa.md (decisión 0018).
+ */
+export const CREDITOS_A_LA_VISTA_MS = 3000;
+
+/**
+ * Pliega los créditos en el botón ⓘ, igual que hace MapLibre cuando movés el
+ * mapa (`_updateCompactMinimize` de su `AttributionControl`). Tocar el ⓘ los
+ * vuelve a mostrar.
+ */
+export function plegarCreditos(contenedor: Pick<ParentNode, 'querySelector'>): void {
+  contenedor
+    .querySelector('.maplibregl-ctrl-attrib.maplibregl-compact')
+    ?.classList.remove('maplibregl-compact-show');
+}
 
 /** Aire alrededor de la ruta al encuadrarla. */
 const MARGEN_DE_LA_RUTA = 24;
@@ -71,7 +102,7 @@ export function mismoContenido(a: unknown, b: unknown): boolean {
 }
 
 /**
- * Deja libre la parte que tapa la tarjeta de abajo y, si hay ruta, la encuadra
+ * Deja libre la parte que tapa la hoja de abajo y, si hay ruta, la encuadra
  * entera. Las dos cosas van juntas: si el margen cambiara después del
  * encuadre, la ruta quedaría cortada.
  */
@@ -91,14 +122,18 @@ export function encuadrar(
   });
 }
 
-/** Línea que une las paradas: punteada mientras no hay camino por las calles. */
+/**
+ * Línea de tu ubicación al destino, solo después de «Ir hacia»: punteada
+ * mientras no hay camino por las calles.
+ */
 export function puntosDeLaLinea(
   ubicacion: Coordenada | null,
-  paradas: Parada[],
+  destino: Parada | null,
+  yendo: boolean,
   ruta: Coordenada[] | null,
 ): { puntos: Coordenada[]; recta: boolean } {
   if (ruta) return { puntos: ruta, recta: false };
-  const tramos = tramosDeLaRuta(ubicacion, paradas);
+  const tramos = yendo && destino ? tramosDeLaRuta(ubicacion, [destino]) : null;
   if (!tramos) return { puntos: [], recta: true };
   return { puntos: [tramos.origen, ...tramos.intermedias, tramos.destino], recta: true };
 }

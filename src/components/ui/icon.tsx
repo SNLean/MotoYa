@@ -23,6 +23,7 @@ const ICONOS = {
   enviar: { ios: 'paperplane.fill', android: 'send' },
   agregar: { ios: 'plus', android: 'add' },
   siguiente: { ios: 'chevron.right', android: 'chevron_right' },
+  atras: { ios: 'chevron.left', android: 'chevron_left' },
   agregarAmigo: { ios: 'person.badge.plus', android: 'person_add' },
   amigos: { ios: 'person.2.fill', android: 'group' },
   grupo: { ios: 'person.3.fill', android: 'groups' },

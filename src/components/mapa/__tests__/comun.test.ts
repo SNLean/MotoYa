@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it } from '@jest/globals';
 
-import { encuadrar, enElTelefono, mismoContenido } from '@/components/mapa/comun';
+import {
+  CREDITOS_A_LA_VISTA_MS,
+  encuadrar,
+  enElTelefono,
+  mismoContenido,
+  plegarCreditos,
+  puntosDeLaLinea,
+} from '@/components/mapa/comun';
 import { encuadreDeLaRuta } from '@/lib/paradas';
 
 const punto = (latitude: number, longitude: number) => ({ latitude, longitude });
@@ -81,5 +88,59 @@ describe('encuadrar', () => {
     const { mapa, llamadas } = mapaFalso();
     encuadrar(mapa, null, 120, false);
     expect(llamadas).toEqual([['setPadding', { top: 0, right: 0, bottom: 120, left: 0 }]]);
+  });
+});
+
+describe('puntosDeLaLinea', () => {
+  const yo = punto(-34.6, -58.45);
+  const destino = { nombre: 'Av. Rivadavia 5000', coordenada: punto(-34.62, -58.44) };
+  const ruta = [yo, punto(-34.61, -58.445), destino.coordenada];
+
+  it('con el destino elegido no dibuja nada hasta tocar «Ir hacia»', () => {
+    expect(puntosDeLaLinea(yo, destino, false, null)).toEqual({ puntos: [], recta: true });
+  });
+
+  it('después de «Ir hacia» une tu ubicación con el destino en recta, mientras no hay ruta', () => {
+    expect(puntosDeLaLinea(yo, destino, true, null)).toEqual({
+      puntos: [yo, destino.coordenada],
+      recta: true,
+    });
+  });
+
+  it('sin tu ubicación no hay desde dónde salir', () => {
+    expect(puntosDeLaLinea(null, destino, true, null)).toEqual({ puntos: [], recta: true });
+  });
+
+  it('con la ruta, dibuja el camino por las calles', () => {
+    expect(puntosDeLaLinea(yo, destino, true, ruta)).toEqual({ puntos: ruta, recta: false });
+  });
+});
+
+describe('plegarCreditos', () => {
+  it('deja los créditos a la vista al menos tres segundos, lo que eligió el dueño', () => {
+    // La guía de OpenStreetMap pide cinco: desvío anotado en docs/roadmap/creditos-del-mapa.md.
+    expect(CREDITOS_A_LA_VISTA_MS).toBeGreaterThanOrEqual(3000);
+  });
+
+  it('los pliega en el ⓘ como MapLibre al mover el mapa: solo saca la clase que los muestra', () => {
+    const clases = new Set([
+      'maplibregl-ctrl-attrib',
+      'maplibregl-compact',
+      'maplibregl-compact-show',
+    ]);
+    let buscado = '';
+    const contenedor = {
+      querySelector: (selector: string) => {
+        buscado = selector;
+        return { classList: { remove: (clase: string) => clases.delete(clase) } };
+      },
+    };
+    plegarCreditos(contenedor as unknown as ParentNode);
+    expect(buscado).toBe('.maplibregl-ctrl-attrib.maplibregl-compact');
+    expect([...clases]).toEqual(['maplibregl-ctrl-attrib', 'maplibregl-compact']);
+  });
+
+  it('sin el control de créditos no hace nada', () => {
+    expect(() => plegarCreditos({ querySelector: () => null })).not.toThrow();
   });
 });

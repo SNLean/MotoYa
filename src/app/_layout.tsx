@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -91,30 +92,33 @@ export default function RootLayout() {
   };
 
   return (
-    <ThemeProvider value={temaNavegacion}>
-      <StatusBar style={esquema === 'dark' ? 'light' : 'dark'} />
-      {sesion.tipo === 'error' ? (
-        <ErrorDeSesion mensaje={sesion.mensaje} fondo={c.background} />
-      ) : (
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected
-            guard={!enApp && !completarPerfil && !nuevaContrasena}
-            redirectTo={destino}>
-            <Stack.Screen name="(auth)" />
-          </Stack.Protected>
-          <Stack.Protected guard={completarPerfil} redirectTo={destino}>
-            <Stack.Screen name="completar-perfil" />
-          </Stack.Protected>
-          <Stack.Protected guard={nuevaContrasena} redirectTo={destino}>
-            <Stack.Screen name="nueva-contrasena" />
-          </Stack.Protected>
-          <Stack.Protected guard={enApp} redirectTo={destino}>
-            <Stack.Screen name="(app)" />
-          </Stack.Protected>
-          <Stack.Screen name="auth-callback" />
-        </Stack>
-      )}
-    </ThemeProvider>
+    // Los gestos de react-native-gesture-handler (la hoja del mapa) solo andan adentro de esto.
+    <GestureHandlerRootView style={styles.raiz}>
+      <ThemeProvider value={temaNavegacion}>
+        <StatusBar style={esquema === 'dark' ? 'light' : 'dark'} />
+        {sesion.tipo === 'error' ? (
+          <ErrorDeSesion mensaje={sesion.mensaje} fondo={c.background} />
+        ) : (
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Protected
+              guard={!enApp && !completarPerfil && !nuevaContrasena}
+              redirectTo={destino}>
+              <Stack.Screen name="(auth)" />
+            </Stack.Protected>
+            <Stack.Protected guard={completarPerfil} redirectTo={destino}>
+              <Stack.Screen name="completar-perfil" />
+            </Stack.Protected>
+            <Stack.Protected guard={nuevaContrasena} redirectTo={destino}>
+              <Stack.Screen name="nueva-contrasena" />
+            </Stack.Protected>
+            <Stack.Protected guard={enApp} redirectTo={destino}>
+              <Stack.Screen name="(app)" />
+            </Stack.Protected>
+            <Stack.Screen name="auth-callback" />
+          </Stack>
+        )}
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -135,6 +139,9 @@ function ErrorDeSesion({ mensaje, fondo }: { mensaje: string; fondo: string }) {
 }
 
 const styles = StyleSheet.create({
+  raiz: {
+    flex: 1,
+  },
   error: {
     flex: 1,
     justifyContent: 'center',

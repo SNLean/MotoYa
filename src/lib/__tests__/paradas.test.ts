@@ -1,51 +1,13 @@
 import { describe, expect, it } from '@jest/globals';
 
-import {
-  agregarParada,
-  encuadreDeLaRuta,
-  MAX_PARADAS,
-  moverParada,
-  nombreDeCoordenada,
-  quitarParada,
-  tramosDeLaRuta,
-  type Parada,
-} from '@/lib/paradas';
+import { encuadreDeLaRuta, nombreDeCoordenada, tramosDeLaRuta, type Parada } from '@/lib/paradas';
 
-const parada = (id: string, latitude = -31.4, longitude = -64.2): Parada => ({
-  id,
-  nombre: id,
+const parada = (nombre: string, latitude = -31.4, longitude = -64.2): Parada => ({
+  nombre,
   coordenada: { latitude, longitude },
 });
 
-const ids = (paradas: Parada[]) => paradas.map((p) => p.id);
-
 describe('paradas', () => {
-  it('agrega al final, que es el destino', () => {
-    expect(ids(agregarParada([parada('a')], parada('b')))).toEqual(['a', 'b']);
-  });
-
-  it(`no pasa de ${MAX_PARADAS} paradas`, () => {
-    const llenas = Array.from({ length: MAX_PARADAS }, (_, i) => parada(`p${i}`));
-    expect(agregarParada(llenas, parada('otra'))).toBe(llenas);
-  });
-
-  it('quita por id y deja el resto en orden', () => {
-    expect(ids(quitarParada([parada('a'), parada('b'), parada('c')], 'b'))).toEqual(['a', 'c']);
-  });
-
-  it('mueve una parada un lugar para arriba o para abajo', () => {
-    const lista = [parada('a'), parada('b'), parada('c')];
-    expect(ids(moverParada(lista, 'b', -1))).toEqual(['b', 'a', 'c']);
-    expect(ids(moverParada(lista, 'b', 1))).toEqual(['a', 'c', 'b']);
-  });
-
-  it('no mueve más allá de las puntas', () => {
-    const lista = [parada('a'), parada('b')];
-    expect(moverParada(lista, 'a', -1)).toBe(lista);
-    expect(moverParada(lista, 'b', 1)).toBe(lista);
-    expect(moverParada(lista, 'x', 1)).toBe(lista);
-  });
-
   it('nombra un punto del mapa con sus coordenadas, con coma decimal', () => {
     expect(nombreDeCoordenada({ latitude: -31.41352, longitude: -64.18108 })).toBe(
       '-31,4135; -64,1811',

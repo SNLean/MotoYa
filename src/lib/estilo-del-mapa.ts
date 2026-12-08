@@ -21,12 +21,13 @@ import type { Coordenada } from '@/lib/paradas';
 export const CALLES = 'https://tiles.openfreemap.org/planet';
 
 /**
- * Créditos de los datos de las calles. Van fijos acá y no salen de lo que manda
- * OpenFreeMap: así se ven aunque no haya conexión, y la licencia de OpenStreetMap
- * (ODbL) pide que se vean siempre, con el enlace a sus derechos.
+ * Créditos de los datos de las calles, solo los que piden las licencias:
+ * OpenMapTiles (CC BY) y OpenStreetMap (ODbL), con el enlace a sus derechos.
+ * OpenFreeMap y MapLibre no lo piden y no van (decisión docs/decisiones/0018).
+ * Van fijos acá y no salen de lo que manda OpenFreeMap: así se ven aunque no
+ * haya conexión.
  */
 export const CREDITOS = [
-  '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a>',
   '<a href="https://www.openmaptiles.org/" target="_blank">© OpenMapTiles</a>',
   '<a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>',
 ].join(' ');
@@ -38,7 +39,10 @@ const LETRA = ['Noto Sans Regular'];
 const LETRA_FUERTE = ['Noto Sans Bold'];
 
 export type DatosDelMapa = {
-  /** Lo que une las paradas: el camino por las calles, o una recta punteada mientras no lo hay. */
+  /**
+   * Lo que une tu ubicación con el destino: el camino por las calles, o una recta
+   * punteada mientras no lo hay.
+   */
   linea: { puntos: Coordenada[]; recta: boolean };
   /** Dónde estás, si diste permiso. Vive solo en memoria. */
   ubicacion: Coordenada | null;

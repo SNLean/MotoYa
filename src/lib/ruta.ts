@@ -1,8 +1,10 @@
 /**
- * Ruta por las calles entre las paradas de la pestaña Mapa. La pide la función
- * de Supabase `calcular-ruta`, que tiene la clave de Stadia Maps y solo atiende a
- * quien tiene sesión (decisión docs/decisiones/0016). La pantalla la pide sola
- * cuando cambian las paradas; las paradas y tu ubicación no se guardan.
+ * Ruta en moto por las calles, desde tu ubicación hasta el destino de la
+ * pestaña Mapa, o entre el origen y el destino de un pedido. La pide la función
+ * de Supabase `calcular-ruta`, que tiene las claves de los proveedores (Stadia
+ * Maps o el Valhalla propio) y solo atiende a quien tiene sesión (decisiones
+ * docs/decisiones/0016 y 0019). La pantalla la pide al tocar «Ir hacia»
+ * (decisión docs/decisiones/0018); el destino y tu ubicación no se guardan.
  */
 import { FunctionsHttpError } from '@supabase/supabase-js';
 
@@ -12,7 +14,22 @@ import { supabase } from '@/lib/supabase';
 /** En modo de prueba (sin Supabase) no hay ruta por las calles: van en línea recta. */
 export const hayRutaPorLasCalles = supabase !== null;
 
-export type Ruta = { puntos: Coordenada[]; distanciaMetros: number; duracionSegundos: number };
+export type Ruta = {
+  puntos: Coordenada[];
+  distanciaMetros: number;
+  duracionSegundos: number;
+  /**
+   * Quién la calculó y el precio sugerido de un viaje así, en pesos. Opcionales:
+   * una función publicada antes de la decisión 0019 no los manda.
+   */
+  proveedor?: 'stadia' | 'propio';
+  precioSugerido?: number;
+};
+
+/** A quién nombrar como autor de la ruta. Sin el dato, es la función de antes: Stadia. */
+export function nombreDelProveedor(ruta: Pick<Ruta, 'proveedor'>): string {
+  return ruta.proveedor === 'propio' ? 'MotoYa' : 'Stadia Maps';
+}
 
 export type MotivoDeRuta = 'sin-servidor' | 'sin-sesion' | 'sin-ruta' | 'sin-configurar' | 'red';
 
@@ -25,16 +42,16 @@ export class ErrorDeRuta extends Error {
 
 const MENSAJES: Record<MotivoDeRuta, string> = {
   'sin-servidor':
-    'La ruta por las calles anda con una cuenta de MotoYa. En modo de prueba, las paradas van en línea recta.',
+    'La ruta por las calles anda con una cuenta de MotoYa. En modo de prueba, va en línea recta.',
   'sin-sesion': 'Tu sesión venció. Volvé a ingresar para trazar la ruta.',
-  'sin-ruta': 'No encontramos un camino en moto entre esas paradas. Probá moverlas.',
+  'sin-ruta': 'No encontramos un camino en moto hasta ese destino. Probá con otro punto.',
   'sin-configurar': 'Las rutas todavía no están configuradas en el servidor.',
   red: 'No pudimos trazar la ruta. Revisá la conexión y probá de nuevo.',
 };
 
 /**
  * Numera los pedidos de ruta: solo vale la respuesta del último. Una que llega
- * tarde, de paradas viejas o de antes de saber dónde estás, se descarta.
+ * tarde, de un destino viejo, se descarta.
  */
 export function crearTurnos() {
   let ultimo = 0;

@@ -2,7 +2,6 @@
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-import { useFonts } from 'expo-font';
 import {
   Map as MapaBase,
   Marker,
@@ -12,16 +11,18 @@ import {
 } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 
-import { Colors, ColoresDelMapa, Fuentes } from '@/constants/theme';
+import { Colors, ColoresDelMapa } from '@/constants/theme';
 import { crearClicSimple } from '@/lib/clic-simple';
 import { CREDITOS, estiloDelMapa } from '@/lib/estilo-del-mapa';
 import { crearToqueLargo } from '@/lib/toque-largo';
 
 import {
   CENTRO_INICIAL,
+  CREDITOS_A_LA_VISTA_MS,
   encuadrar,
   enElTelefono,
   mismoContenido,
+  plegarCreditos,
   puntosDeLaLinea,
   ZOOM_EN_TU_UBICACION,
   type PropsDelMapa,
@@ -33,46 +34,44 @@ import {
  * un componente DOM: en la web se muestra tal cual y en el teléfono corre dentro
  * de una vista web, también en Expo Go. Es siempre claro, aunque el teléfono
  * esté en oscuro. Lo que se ve sale del estilo; acá solo se le pasan los datos,
- * se ponen las paradas y se mueve la cámara.
+ * se marca el destino y se mueve la cámara.
  */
 
 /** Lo que dura el movimiento de la cámara (docs/identidad-visual.md, Movimiento). */
 const DURACION_MS = 250;
-
-/** El crédito que MapLibre pone solo; se repite porque al pasarle los nuestros deja de ponerlo. */
-const CREDITO_DE_MAPLIBRE = '<a href="https://maplibre.org/" target="_blank">MapLibre</a>';
 
 /** Estilo vacío para arrancar: el de verdad llega con los datos, en cuanto el mapa está listo. */
 const SIN_ESTILO = { version: 8 as const, sources: {}, layers: [] };
 
 export default function MapaDeParadas({
   ubicacion: ubicacionQueLlega,
-  paradas: paradasQueLlegan,
+  destino: destinoQueLlega,
+  yendo,
   ruta: rutaQueLlega,
   sinMovimiento,
   margenAbajo,
   onElegirPunto,
   onAbrirEnlace,
+  onListo,
 }: PropsDelMapa) {
   // En el teléfono llegan listas nuevas en cada render de la pantalla, aunque
   // nada haya cambiado: sin esto, la cámara volvía a encuadrar la ruta cada vez
-  // que te movías y las paradas se rehacían.
+  // que te movías y el destino se rehacía.
   const ubicacion = useMismoContenido(ubicacionQueLlega);
-  const paradas = useMismoContenido(paradasQueLlegan);
+  const destino = useMismoContenido(destinoQueLlega);
   const ruta = useMismoContenido(rutaQueLlega);
   const contenedor = useRef<HTMLDivElement>(null);
   const [mapa, setMapa] = useState<MapaBase | null>(null);
   const yaCentrado = useRef(false);
   const elegir = useRef(onElegirPunto);
   const abrir = useRef(onAbrirEnlace);
-
-  // El número de las paradas va en Archivo, como en el resto de la app.
-  useFonts({ [Fuentes.bold]: require('@/assets/fonts/Archivo-Bold.ttf') });
+  const avisarListo = useRef(onListo);
 
   useEffect(() => {
     elegir.current = onElegirPunto;
     abrir.current = onAbrirEnlace;
-  }, [onElegirPunto, onAbrirEnlace]);
+    avisarListo.current = onListo;
+  }, [onElegirPunto, onAbrirEnlace, onListo]);
 
   // Se crea una sola vez.
   useEffect(() => {
@@ -82,9 +81,12 @@ export default function MapaDeParadas({
       style: SIN_ESTILO,
       center: [CENTRO_INICIAL.longitude, CENTRO_INICIAL.latitude],
       zoom: 11,
-      // Los créditos de las calles quedan siempre a la vista, no detrás de un
-      // botón, y fijos: sin conexión también se ven (src/lib/estilo-del-mapa.ts).
-      attributionControl: { compact: false, customAttribution: [CREDITO_DE_MAPLIBRE, CREDITOS] },
+      // Los créditos de las calles se ven al abrir el mapa y se pliegan en un
+      // botón ⓘ que los vuelve a mostrar: en cuanto lo movés o, si no, a los
+      // tres segundos de que se vean las calles (decisión 0018 y
+      // docs/roadmap/creditos-del-mapa.md). Van fijos: sin conexión también se
+      // ven (src/lib/estilo-del-mapa.ts).
+      attributionControl: { compact: true, customAttribution: CREDITOS },
       dragRotate: false,
       pitchWithRotate: false,
       touchPitch: false,
@@ -100,12 +102,35 @@ export default function MapaDeParadas({
   // Con cada cambio el estilo se arma entero; MapLibre aplica solo la diferencia.
   useEffect(() => {
     if (!mapa) return;
-    const linea = puntosDeLaLinea(ubicacion, paradas, ruta);
+    const linea = puntosDeLaLinea(ubicacion, destino, yendo, ruta);
     mapa.setStyle(estiloDelMapa({ linea, ubicacion }), { diff: true });
-  }, [mapa, ubicacion, paradas, ruta]);
+  }, [mapa, ubicacion, destino, yendo, ruta]);
+
+  // La primera vez que el mapa queda quieto con las calles dibujadas, la
+  // pantalla saca «Cargando el mapa…». Va después del estilo: así espera sus
+  // calles, no el estilo vacío del arranque. Si no las puede bajar (sin
+  // conexión), avisa igual, para no quedar cargando para siempre. Recién ahí
+  // corren los tres segundos de los créditos: antes estaban tapados.
+  useEffect(() => {
+    if (!mapa) return;
+    let plegar: ReturnType<typeof setTimeout> | undefined;
+    const alEstarListo = () => {
+      mapa.off('idle', alEstarListo);
+      mapa.off('error', alEstarListo);
+      void avisarListo.current();
+      plegar = setTimeout(() => plegarCreditos(mapa.getContainer()), CREDITOS_A_LA_VISTA_MS);
+    };
+    mapa.on('idle', alEstarListo);
+    mapa.on('error', alEstarListo);
+    return () => {
+      mapa.off('idle', alEstarListo);
+      mapa.off('error', alEstarListo);
+      clearTimeout(plegar);
+    };
+  }, [mapa]);
 
   // Elegir un punto: en el teléfono, mantener apretado; en la web, un clic (el
-  // doble clic acerca el mapa y no suma nada). Se pregunta acá si es el
+  // doble clic solo acerca el mapa). Se pregunta acá si es el
   // teléfono: al cargar el archivo, Expo todavía no lo dijo.
   useEffect(() => {
     if (!mapa) return;
@@ -163,28 +188,32 @@ export default function MapaDeParadas({
     return () => contenedorDelMapa.removeEventListener('click', alTocar);
   }, [mapa]);
 
-  // Las paradas: el círculo numerado de docs/identidad-visual.md.
+  // El destino: el círculo lima de docs/identidad-visual.md. Si quedó fuera de
+  // la vista (por ejemplo, una dirección buscada), el mapa va hasta él.
   useEffect(() => {
-    if (!mapa) return;
-    const c = Colors.light;
-    const marcadores = paradas.map((parada, i) =>
-      new Marker({
-        element: circuloDeParada(i + 1, i === paradas.length - 1, parada.nombre, c),
-      })
-        .setLngLat([parada.coordenada.longitude, parada.coordenada.latitude])
-        .addTo(mapa),
-    );
-    return () => marcadores.forEach((m) => m.remove());
-  }, [mapa, paradas]);
+    if (!mapa || !destino) return;
+    const { latitude, longitude } = destino.coordenada;
+    const marcador = new Marker({ element: circuloDeDestino(destino.nombre, Colors.light) })
+      .setLngLat([longitude, latitude])
+      .addTo(mapa);
+    if (!mapa.getBounds().contains([longitude, latitude])) {
+      const centro = { center: [longitude, latitude] as [number, number] };
+      if (sinMovimiento) mapa.jumpTo(centro);
+      else mapa.easeTo({ ...centro, duration: DURACION_MS });
+    }
+    return () => {
+      marcador.remove();
+    };
+  }, [mapa, destino, sinMovimiento]);
 
-  // La tarjeta de abajo tapa el mapa: el centro y el encuadre de la ruta quedan
-  // por encima, y la ruta se vuelve a encuadrar cuando la tarjeta cambia de alto.
+  // La hoja de abajo tapa el mapa: el centro y el encuadre de la ruta quedan
+  // por encima, y la ruta se vuelve a encuadrar cuando la hoja cambia de alto.
   useEffect(() => {
     if (!mapa) return;
     encuadrar(mapa, ruta, margenAbajo, !sinMovimiento);
   }, [mapa, ruta, margenAbajo, sinMovimiento]);
 
-  // Los créditos van justo encima de la tarjeta, donde no los tapa nada.
+  // Los créditos van justo encima de la hoja, donde no los tapa nada.
   useEffect(() => {
     const creditos = mapa
       ?.getContainer()
@@ -211,6 +240,9 @@ export default function MapaDeParadas({
         position: 'absolute',
         inset: 0,
         backgroundColor: ColoresDelMapa.tierra,
+        // En la web, los controles de MapLibre (los créditos) quedan dentro del
+        // mapa: lo que va encima, como «Cargando el mapa…» o el buscador, los tapa.
+        isolation: 'isolate',
         // Mantener apretado no tiene que seleccionar texto ni abrir el menú del sistema.
         WebkitUserSelect: 'none',
         userSelect: 'none',
@@ -231,34 +263,30 @@ function useMismoContenido<T>(valor: T): T {
   return valor;
 }
 
-/** Círculo de 30 px con el número en Archivo Bold 14; el destino, en lima. */
-function circuloDeParada(
-  numero: number,
-  destino: boolean,
-  nombre: string,
-  c: (typeof Colors)['light'],
-): HTMLElement {
+/** Círculo lima de 30 px, con borde y un punto en el centro: el destino. */
+function circuloDeDestino(nombre: string, c: (typeof Colors)['light']): HTMLElement {
   const circulo = document.createElement('div');
-  circulo.textContent = String(numero);
   circulo.title = nombre;
-  circulo.setAttribute(
-    'aria-label',
-    destino ? `Destino: ${nombre}` : `Parada ${numero}: ${nombre}`,
-  );
+  circulo.setAttribute('role', 'img');
+  circulo.setAttribute('aria-label', `Destino: ${nombre}`);
   Object.assign(circulo.style, {
     width: '30px',
     height: '30px',
     boxSizing: 'border-box',
     borderRadius: '50%',
     border: `2px solid ${c.text}`,
-    backgroundColor: destino ? c.accent : c.primary,
-    color: destino ? c.onAccent : c.onPrimary,
-    fontFamily: Fuentes.bold,
-    fontSize: '14px',
-    lineHeight: '1',
+    backgroundColor: c.accent,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
   });
+  const punto = document.createElement('div');
+  Object.assign(punto.style, {
+    width: '8px',
+    height: '8px',
+    borderRadius: '50%',
+    backgroundColor: c.text,
+  });
+  circulo.appendChild(punto);
   return circulo;
 }

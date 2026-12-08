@@ -45,3 +45,6 @@ example
 
 # Obsidian (configuración personal de la bóveda, en la raíz o en docs/)
 .obsidian/
+
+# Calles del servidor de rutas propio, si se arma dentro del repo (docs/motoya-maps.md)
+/infra/valhalla/datos/

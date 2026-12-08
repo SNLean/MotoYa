@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { FormScreen } from '@/components/form-screen';
 import { PedidoCard } from '@/components/pedido-card';
+import { SugerirPrecio } from '@/components/sugerir-precio';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
@@ -128,6 +129,14 @@ function NuevoPedido({ onCreado }: { onCreado: () => void }) {
         error={errores.precio}
         ayuda="Quien tenga moto y le sirva el recorrido puede aceptarlo."
         keyboardType="number-pad"
+      />
+      <SugerirPrecio
+        origen={origen}
+        destino={destino}
+        onSugerido={(sugerido) => {
+          setPrecio(String(sugerido));
+          setErrores((anteriores) => ({ ...anteriores, precio: undefined }));
+        }}
       />
       <Button titulo={tipo === 'viaje' ? 'Pedir viaje' : 'Enviar paquete'} onPress={solicitar} />
       <ThemedText type="caption" themeColor="textSecondary">

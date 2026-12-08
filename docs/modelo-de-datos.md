@@ -156,7 +156,7 @@ erDiagram
 - Hay una prueba automática que verifica que el perfil público no tenga DNI, teléfono, mail ni patente.
 - En el teléfono, el perfil propio se guarda en el almacenamiento seguro del sistema, no en AsyncStorage; en la web, en `sessionStorage`. Otra prueba verifica que el DNI, el teléfono, el mail y la patente no queden en AsyncStorage. Ver [arquitectura.md](arquitectura.md#estado-de-la-app).
 - Los datos del registro que viajan con la cuenta (`user_metadata.registro`) se borran cuando el perfil ya existe en `perfiles`.
-- La ubicación y las paradas de la pestaña Mapa (`Coordenada` y `Parada`, en `src/lib/paradas.ts`) no son parte del modelo: viven en la memoria de la pantalla y no se guardan en el teléfono ni en Supabase. Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md#privacidad).
+- La ubicación y el destino de la pestaña Mapa (`Coordenada` y `Parada`, en `src/lib/paradas.ts`) no son parte del modelo: viven en la memoria de la pantalla y no se guardan en el teléfono ni en Supabase. Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md#privacidad).
 
 ## Reglas de negocio
 
@@ -180,3 +180,4 @@ Se aplican dentro de las acciones del store, no en las pantallas.
 - Solo se puede aceptar un pedido que está `buscando`; al aceptarlo queda `aceptado` con el `conductorId`.
 - Solo quien lo lleva puede terminarlo («Llegamos» o «Lo entregué»), y solo si está `aceptado`; queda `terminado`. Mientras está aceptado, se ve en la isla dinámica de su iPhone ([decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md)).
 - Solo quien pidió puede cancelar, y solo mientras está `buscando`.
+- El precio (`precioOfrecido`) lo elige quien pide. Puede partir del **precio sugerido**, que calcula el servidor por los kilómetros y los minutos de la ruta en moto ([cotización](motoya-maps.md#cotización)). El sugerido, las coordenadas y la ruta no se guardan en el pedido.
