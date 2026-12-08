@@ -28,6 +28,7 @@ Es la regla principal del proyecto: toda la app tiene que cumplir ISO/IEC 27001 
 - [ ] [DPA de Supabase](roadmap/dpa-de-supabase.md)
 - [ ] [Borrar la cuenta y formularios de las tiendas](roadmap/borrar-la-cuenta.md)
 - [ ] [Condiciones del buscador de direcciones](roadmap/condiciones-del-buscador.md)
+- [ ] [Créditos del mapa plegados antes de lo que pide OpenStreetMap](roadmap/creditos-del-mapa.md)
 
 **Seguridad técnica** (controles del Anexo A)
 

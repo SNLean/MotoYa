@@ -2,6 +2,20 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-08 — Mapa: los créditos se pliegan solos a los tres segundos
+
+El dueño preguntó si el ⓘ de los créditos podía arrancar plegado. No se puede: la guía de créditos de OpenStreetMap pide que se vean sin tocar nada. Pidió entonces que se plegaran solos a los tres segundos. Se le explicó que la guía permite plegarlos solos recién a los cinco, y lo pidió igual («sí o sí»). Quedan en tres, y el desvío queda anotado como pendiente en el roadmap, como pide la regla ISO del proyecto ([decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md)).
+
+- **Mapa** (`src/components/mapa/mapa-de-paradas.tsx`): al crearse, programa el plegado de los créditos a los tres segundos y lo cancela si el mapa se desarma. Si movés el mapa antes, MapLibre los pliega en ese momento, como ya pasaba.
+- **`src/components/mapa/comun.ts`**: `CREDITOS_A_LA_VISTA_MS` (3000) y `plegarCreditos`, que saca la clase `maplibregl-compact-show` del control, lo mismo que hace MapLibre al mover el mapa. Tocar el ⓘ los vuelve a mostrar.
+- **Pruebas** (`src/components/mapa/__tests__/comun.test.ts`): que los créditos queden a la vista al menos tres segundos, que plegarlos solo saque esa clase, y que sin el control no pase nada.
+- **Comprobado** en la web, en modo de prueba: los créditos aparecen y se pliegan solos a los 2,94 s sin tocar el mapa; tocar el ⓘ los vuelve a mostrar con «© OpenMapTiles © OpenStreetMap». **Sin comprobar** en el teléfono.
+- **Roadmap:** nota nueva [Créditos del mapa plegados antes de lo que pide OpenStreetMap](roadmap/creditos-del-mapa.md) (Ley y tiendas, pendiente), con las tres formas de cerrarla, y su línea en [roadmap.md](roadmap.md).
+- **Documentación:**
+  - la [decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md) cuenta lo de los tres segundos y que hasta cerrar el pendiente no cumple del todo;
+  - [mapa-y-ubicacion.md](mapa-y-ubicacion.md) y [identidad-visual.md](identidad-visual.md#piezas) dicen cuándo se pliegan y enlazan el pendiente;
+  - `CLAUDE.md` también.
+
 ## 2026-12-08 — Mapa: la hoja «¿Adónde vas?», un solo destino y los créditos plegables
 
 El dueño pidió, con capturas de Waze, una hoja abajo deslizable con «¿Adónde vas?», sacar las paradas («lo consideraremos a futuro»), que mantener apretado el mapa ofrezca una sola opción, «Ir hacia», y después la ruta solo en moto. También pidió que la hoja tapara la línea de los créditos, y después que la tapara apenas. Eso no se hizo: un crédito tapado a medias no se lee y no cumple la licencia de OpenStreetMap. En su lugar, los créditos se pliegan en un botón ⓘ, como permite su guía. Por qué y qué se eligió: [decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md).

@@ -43,8 +43,9 @@ Un crédito tapado a medias no se lee, así que no cumple. Tampoco cumpliría el
 - **La ruta se pide al tocar «Ir hacia»**, ya no sola con cada cambio. Si todavía no se sabe dónde estás, se pide cuando llega tu ubicación. El aviso de Stadia se ve antes de tocar «Ir hacia», que es lo que manda el pedido.
 - **Los créditos:**
   - solo los que piden las licencias, © OpenMapTiles y © OpenStreetMap; salen MapLibre y OpenFreeMap;
-  - van con el control plegable de MapLibre (`compact: true`): se ven al abrir el mapa, se pliegan en un botón ⓘ en cuanto lo movés, y tocarlo los vuelve a mostrar;
+  - van con el control plegable de MapLibre (`compact: true`): se ven al abrir el mapa, se pliegan en un botón ⓘ en cuanto lo movés o, si no lo tocás, a los tres segundos, y tocar el ⓘ los vuelve a mostrar;
   - quedan justo encima de la hoja, nunca debajo, así que nada los tapa.
+- **Los tres segundos.** El mismo día, el dueño preguntó si el ⓘ podía arrancar plegado. No: la guía pide que no haga falta tocar nada para ver los créditos. Pidió entonces que se plegaran solos a los tres segundos. Se le explicó que la guía permite plegarlos solos recién a los cinco, y lo pidió igual. Quedan en tres, y es un desvío de la guía anotado como pendiente: [créditos del mapa](../roadmap/creditos-del-mapa.md). Lo hace `plegarCreditos`, con `CREDITOS_A_LA_VISTA_MS` (`src/components/mapa/comun.ts`), y una prueba cuida que no baje de tres segundos.
 - **No hace falta:**
   - el resumen de la calle principal de Waze («Por Av. Rivadavia»): la función no devuelve las calles;
   - el micrófono: el reconocimiento de voz necesita un módulo nativo que no está en Expo Go, y el teclado del teléfono ya tiene dictado.
@@ -57,7 +58,7 @@ Esta decisión cambia de la [decisión 0016](0016-mapa-propio-con-maplibre.md) l
 - Se piden menos rutas: una por «Ir hacia» en lugar de una por cada cambio de paradas. Eso le sirve al costo de Stadia ([proveedores del mapa](../roadmap/proveedores-del-mapa.md)).
 - Elegir un punto ya no manda nada a Stadia. Recién «Ir hacia» manda tu ubicación y el destino.
 - Una dependencia que ya estaba instalada pasa a usarse: react-native-gesture-handler. Viene con Expo Go, así que no pide una app de prueba propia.
-- Los créditos siguen cumpliendo las licencias, sin estar siempre desplegados. Si algún día se tapan con otra cosa, deja de cumplir.
+- Los créditos se siguen viendo y nada los tapa, pero se pliegan solos antes de lo que permite la guía de OpenStreetMap: hasta cerrar [ese pendiente](../roadmap/creditos-del-mapa.md), no cumplen del todo. Si algún día se tapan con otra cosa, tampoco.
 - **Falta probar en el teléfono:**
   - el arrastre y su resorte;
   - el teclado sobre la hoja;
