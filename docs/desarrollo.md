@@ -57,10 +57,11 @@ Cómo se usan está en [identidad-visual.md](identidad-visual.md); acá, de dón
 ## Probar en el teléfono
 
 - `npm start` sirve la app por la red de la casa: la computadora y el teléfono tienen que estar en la misma wifi, y a veces el firewall de Windows no deja pasar.
-- `npm run telefono` (`expo start --go --tunnel --clear`) la sirve por un túnel de Expo, así que anda desde cualquier red, también con datos móviles. Es más lento que la red de la casa.
+- `npm run telefono` (`expo start --go --tunnel`) la sirve por un túnel de Expo, así que anda desde cualquier red, también con datos móviles. Es más lento que la red de la casa.
   - `--go` abre siempre Expo Go, también el día que se instale `expo-dev-client` (ver [App de prueba propia](#app-de-prueba-propia-development-build)).
   - `--tunnel` usa el túnel propio de Expo: no hace falta instalar ngrok. Pide haber entrado con una cuenta de Expo (`npx expo login`, una sola vez). Según la [documentación de Expo](https://docs.expo.dev/more/expo-cli/#tunneling), en el iPhone Expo Go tiene que tener abierta la misma cuenta.
-  - `--clear` arranca con la caché del empaquetador vacía, así no queda nada viejo después de cambiar `babel.config.js` o el `.env.local`. El primer armado tarda un poco más.
+  - No lleva `--clear`: así Expo reusa lo que ya armó. Vaciar la caché hace todo más lento. El 2026-12-08, con `--clear`, el servidor tardó 18 s en arrancar, 10 s en armar la app y 4,5 s en armar el mapa la primera vez que se entró a la pestaña. Solo hace falta después de cambiar `babel.config.js` o el `.env.local`, y se suma así: `npm run telefono -- --clear`.
+- En modo desarrollo, la primera vez que entrás al Mapa tarda unos segundos: la pestaña es una página web aparte (un componente DOM) que Expo arma (210 archivos, con MapLibre) y el teléfono baja por el túnel (3,4 MB, unos 750 KB comprimido, 1,3 s desde la PC). Después queda armada mientras la app siga abierta. En una compilación de la tienda esa página va dentro de la app, ya armada y más chica.
 - La dirección del túnel es pública, aunque difícil de adivinar: quien la tenga puede bajar la versión de desarrollo de la app, con su código y la clave publicable de Supabase (que igual es pública). Frená Expo (Ctrl+C) cuando termines de probar.
 
 ## App de prueba propia (development build)

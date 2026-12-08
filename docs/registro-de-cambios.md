@@ -2,6 +2,23 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-08 — `npm run telefono` sin `--clear`
+
+El dueño notó que, en el teléfono, el Mapa tardaba bastante en cargar la primera vez. Se midió con el registro de eventos del servidor de Expo (`npx expo command:events`) y bajando el código del mapa por el túnel:
+
+- el servidor tardó 18 s en arrancar y 10 s en armar la app, con la caché vacía;
+- al entrar al Mapa, Expo armó la página del mapa (un componente DOM con MapLibre, 210 archivos) en 4,5 s, también de cero;
+- el teléfono la baja por el túnel: 3,4 MB, unos 750 KB comprimido, 1,3 s desde la PC;
+- las calles de OpenFreeMap responden en unos 0,1 s por pedido.
+
+Lo que más pesaba era el `--clear` de `npm run telefono`, que vaciaba la caché de Expo en cada arranque.
+
+- **`package.json`**: `telefono` pasa a ser `expo start --go --tunnel`.
+- **Documentación**:
+  - [desarrollo.md](desarrollo.md#probar-en-el-tel%C3%A9fono) dice por qué no lleva `--clear` y cuándo agregarlo (`npm run telefono -- --clear`, después de cambiar `babel.config.js` o el `.env.local`);
+  - también explica por qué la primera entrada al Mapa tarda en modo desarrollo y no en una compilación de la tienda;
+  - `CLAUDE.md` también.
+
 ## 2026-12-08 — Mapa: el buscador «¿Adónde vas?» se abre arriba de todo
 
 Probado en el iPhone, al tocar «¿Adónde vas?» la hoja quedaba debajo del teclado y no se veía lo que escribías. El dueño pidió que el buscador fuera hasta arriba y mandó una captura del de Waze («algo así debería quedar»). Por qué falló y qué se eligió: [decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md).
