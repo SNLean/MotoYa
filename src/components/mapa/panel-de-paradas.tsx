@@ -1,6 +1,5 @@
 import {
   ActivityIndicator,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -38,12 +37,10 @@ type Props = {
   onLayout: ViewProps['onLayout'];
 };
 
-const COMO_SUMAR =
-  Platform.OS === 'web'
-    ? 'Hacé clic en el mapa para sumar una parada.'
-    : 'Mantené apretado el mapa o buscá una dirección para sumar una parada.';
-
-/** Tarjeta de abajo de la pestaña Mapa: las paradas en orden y la ruta, que se traza sola. */
+/**
+ * Tarjeta de abajo de la pestaña Mapa: las paradas en orden y la ruta, que se
+ * traza sola. Aparece con la primera parada; sin paradas, el mapa queda libre.
+ */
 export function PanelDeParadas({
   paradas,
   ruta,
@@ -63,20 +60,7 @@ export function PanelDeParadas({
     <View
       onLayout={onLayout}
       style={[styles.panel, { backgroundColor: c.card, borderColor: c.border }]}>
-      {paradas.length === 0 ? (
-        <View style={styles.vacio}>
-          <ThemedText type="subtitle">¿A dónde vas?</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {COMO_SUMAR} La última es el destino.
-          </ThemedText>
-          {porLasCalles ? (
-            <ThemedText type="caption" themeColor="textSecondary">
-              La ruta se traza sola por las calles. Para calcularla, tu ubicación y las paradas
-              pasan por Stadia Maps. No las guardamos.
-            </ThemedText>
-          ) : null}
-        </View>
-      ) : (
+      {paradas.length > 0 ? (
         <ScrollView style={styles.lista} contentContainerStyle={styles.contenidoLista}>
           {paradas.map((parada, i) => {
             const destino = i === paradas.length - 1;
@@ -117,7 +101,7 @@ export function PanelDeParadas({
             );
           })}
         </ScrollView>
-      )}
+      ) : null}
 
       {cargando ? (
         <View style={styles.trazando} accessibilityLiveRegion="polite">
@@ -155,6 +139,13 @@ export function PanelDeParadas({
           ) : !porLasCalles ? (
             <ThemedText type="caption" themeColor="textSecondary">
               En modo de prueba, las paradas van en línea recta.
+            </ThemedText>
+          ) : null}
+          {porLasCalles ? (
+            // Se ve con la primera parada, antes de que salga el pedido de la ruta.
+            <ThemedText type="caption" themeColor="textSecondary">
+              Para trazar la ruta, tu ubicación y las paradas pasan por Stadia Maps. No las
+              guardamos.
             </ThemedText>
           ) : null}
           <View style={styles.botones}>
@@ -215,9 +206,6 @@ const styles = StyleSheet.create({
     borderRadius: Radius.medium,
     padding: Spacing.three,
     gap: Spacing.two,
-  },
-  vacio: {
-    gap: Spacing.one,
   },
   lista: {
     flexGrow: 0,

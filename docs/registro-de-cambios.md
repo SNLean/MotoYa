@@ -2,6 +2,37 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-08 — Mapa: aspecto de app de navegación y sin la tarjeta vacía
+
+El dueño pidió que el mapa se viera como el de Waze y mandó una captura de Caballito. Se midieron sus colores y se pasaron a nuestro estilo, sin copiar los dibujos de Waze (sus muñequitos, íconos, botones y logo). Lo de encima sigue con la identidad de MotoYa. Por qué y qué se eligió: [decisión 0017](decisiones/0017-mapa-con-aspecto-de-navegacion.md).
+
+- **Colores del mapa** (`ColoresDelMapa` en `src/constants/theme.ts`):
+  - tierra casi blanca, manzanas y edificios gris muy claro, parques y plazas verde menta, agua celeste suave;
+  - calles gris claro y avenidas un gris apenas más oscuro, sin borde; autopistas gris oscuro con borde más claro;
+  - nombres de calles gris oscuro, barrios gris azulado, plazas verdes y lugares gris;
+  - sale `barrio` (la tierra es toda igual), salen `bordeDeCalle`, `bordeDeAvenida` y `nombreSuave`, y entran `flecha`, `nombreDeBarrio`, `nombreDeParque` y `nombreDeLugar`.
+- **Estilo** (`src/lib/estilo-del-mapa.ts`):
+  - solo las autopistas llevan borde;
+  - las avenidas (`primary`, `secondary` y `tertiary`) van en su gris;
+  - el pasto (`landcover` de clase `grass`), que es como vienen las plazas de la ciudad, va con el verde de los parques;
+  - se dejó de pintar el uso del suelo de los barrios;
+  - capas nuevas `flechas-de-mano-unica` (triángulos ▶ ◀ de la letra de los nombres, desde el zoom 15), `nombres-de-lugares` (solo nombre, sin ícono, de las clases de `LUGARES_CON_NOMBRE`, desde el zoom 15) y `nombres-de-parques` (en verde, desde el zoom 15);
+  - los nombres de barrios crecen con el zoom;
+  - el borde de la ruta usa el blanco del halo, porque las calles ya no son blancas;
+  - `deClase` devuelve una expresión, para combinarla con `all`.
+- **Sin la tarjeta vacía** (`src/app/(app)/(tabs)/mapa.tsx` y `src/components/mapa/panel-de-paradas.tsx`): el dueño pidió sacar el cartel «¿A dónde vas?» que se veía sin paradas, porque molestaba. La tarjeta aparece recién con la primera parada, y sin ella el mapa no reserva lugar abajo. El aviso de que la ubicación y las paradas pasan por Stadia Maps, que estaba en ese cartel, pasa a la tarjeta con paradas: se ve en cuanto sumás la primera, antes de que salga el pedido de la ruta.
+- **Pruebas** (`src/lib/__tests__/estilo-del-mapa.test.ts`):
+  - casos nuevos: colores de calles, avenidas y autopistas; solo las autopistas con borde; flechas de mano única; color de cada tipo de nombre; lugares sin ícono y sin comercios; plazas en verde, también como pasto;
+  - el borde blanco de la ruta;
+  - deja de pedir que no haya puntos de interés.
+- **Comprobado** en la web, en modo de prueba, en Caballito y al mismo zoom que la captura de Waze. Se ven las flechas, las plazas en menta, la autopista gris oscuro, los nombres de lugares y plazas, y el mapa libre sin paradas. **Sin comprobar** en el teléfono.
+- **Documentación:**
+  - [decisión 0017](decisiones/0017-mapa-con-aspecto-de-navegacion.md) (nueva) y su línea en el [índice de decisiones](decisiones/README.md);
+  - la [decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md) enlaza a la 0017 donde habla de los colores;
+  - [identidad-visual.md](identidad-visual.md#piezas): el mapa nuevo, dónde van los créditos sin paradas, y sale el ejemplo de tono «Mapa sin paradas»;
+  - [mapa-y-ubicacion.md](mapa-y-ubicacion.md): la tarjeta aparece con la primera parada, el aviso de Stadia y la pieza del estilo; el botón Iniciar ya no reserva el número 0017;
+  - [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md).
+
 ## 2026-12-06 — Specs en las notas del roadmap
 
 - **Cómo se trabaja ahora:** cada punto del roadmap puede llevar su spec en la misma nota. Cuando la spec está lista, alcanza con pedir "implementá `roadmap/<nota>.md`".

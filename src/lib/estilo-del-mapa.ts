@@ -1,14 +1,14 @@
 /**
  * Estilo propio del mapa de la pestaña Mapa (decisión docs/decisiones/0016):
- * hecho desde cero sobre las capas abiertas de OpenMapTiles. Es siempre claro,
- * con `ColoresDelMapa`; la ruta y tu ubicación van con la paleta clara de la app
+ * hecho desde cero sobre las capas abiertas de OpenMapTiles, con el aspecto de
+ * las apps de navegación (decisión 0017). Es siempre claro, con `ColoresDelMapa`;
+ * la ruta y tu ubicación van con la paleta clara de la app
  * (docs/identidad-visual.md). Lleva adentro la línea de la ruta y tu ubicación,
  * así el mapa se redibuja entero con cada cambio. Es una función pura: la
  * prueban los tests sin mapa.
  */
 import type {
   ExpressionSpecification,
-  FilterSpecification,
   GeoJSONSourceSpecification,
   LayerSpecification,
   StyleSpecification,
@@ -88,7 +88,8 @@ function ancho(...pasos: [number, number][]): ExpressionSpecification {
   ] as ExpressionSpecification;
 }
 
-const deClase = (...clases: string[]): FilterSpecification => [
+/** Filtro por la clase de OpenMapTiles; es una expresión, así se puede combinar con `all`. */
+const deClase = (...clases: string[]): ExpressionSpecification => [
   'match',
   ['get', 'class'],
   clases,
@@ -98,14 +99,18 @@ const deClase = (...clases: string[]): FilterSpecification => [
 
 const M = ColoresDelMapa;
 
-/** Calles por jerarquía: más anchas cuanto más grandes; avenidas y autopistas, con color. */
+/**
+ * Calles por jerarquía: más anchas cuanto más grandes. Las calles van en gris
+ * claro y las avenidas, un gris apenas más oscuro, las dos sin borde; solo las
+ * autopistas, gris oscuro, llevan un borde más claro.
+ */
 const CALLES_POR_NIVEL: {
   id: string;
   clases: string[];
   desde: number;
   anchos: [number, number][];
   color: string;
-  borde: string;
+  borde?: string;
 }[] = [
   {
     id: 'servicio',
@@ -116,7 +121,6 @@ const CALLES_POR_NIVEL: {
       [18, 8],
     ],
     color: M.calle,
-    borde: M.bordeDeCalle,
   },
   {
     id: 'menor',
@@ -128,7 +132,6 @@ const CALLES_POR_NIVEL: {
       [18, 16],
     ],
     color: M.calle,
-    borde: M.bordeDeCalle,
   },
   {
     id: 'media',
@@ -137,11 +140,10 @@ const CALLES_POR_NIVEL: {
     anchos: [
       [9, 0.5],
       [12, 2],
-      [14, 5],
-      [18, 22],
+      [14, 4],
+      [18, 18],
     ],
-    color: M.calle,
-    borde: M.bordeDeCalle,
+    color: M.avenida,
   },
   {
     id: 'principal',
@@ -150,11 +152,10 @@ const CALLES_POR_NIVEL: {
     anchos: [
       [7, 0.5],
       [12, 3],
-      [14, 6],
-      [18, 26],
+      [14, 5],
+      [18, 22],
     ],
     color: M.avenida,
-    borde: M.bordeDeAvenida,
   },
   {
     id: 'ruta',
@@ -163,30 +164,56 @@ const CALLES_POR_NIVEL: {
     anchos: [
       [5, 0.5],
       [10, 2.5],
-      [14, 8],
-      [18, 30],
+      [14, 7],
+      [18, 26],
     ],
     color: M.autopista,
     borde: M.bordeDeAutopista,
   },
 ];
 
+/** Clases de calles por donde andan vehículos: las que llevan flechas si son de mano única. */
+const CALLES_CON_SENTIDO = CALLES_POR_NIVEL.flatMap(({ clases }) => clases);
+
+/**
+ * Lugares que muestran su nombre, sin ícono: los que sirven para ubicarse. Los
+ * comercios quedan afuera, para no llenar el mapa.
+ */
+export const LUGARES_CON_NOMBRE = [
+  'school',
+  'college',
+  'hospital',
+  'town_hall',
+  'stadium',
+  'library',
+  'museum',
+  'attraction',
+];
+
+/** Desde este zoom se ven las flechas de mano única y los nombres de lugares. */
+const ZOOM_DE_DETALLE = 15;
+
 /** Mapa base: tierra, agua, parques, edificios, calles, límites y nombres. */
 function capasDeBase(): LayerSpecification[] {
-  const bordes: LayerSpecification[] = CALLES_POR_NIVEL.map(
-    ({ id, clases, desde, anchos, borde }) => ({
-      id: `calle-${id}-borde`,
-      type: 'line',
-      source: 'openmaptiles',
-      'source-layer': 'transportation',
-      minzoom: desde,
-      filter: deClase(...clases),
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: {
-        'line-color': borde,
-        'line-width': ancho(...anchos.map(([z, a]): [number, number] => [z, a + 2])),
-      },
-    }),
+  const bordes: LayerSpecification[] = CALLES_POR_NIVEL.flatMap(
+    ({ id, clases, desde, anchos, borde }): LayerSpecification[] =>
+      borde
+        ? [
+            {
+              id: `calle-${id}-borde`,
+              type: 'line',
+              source: 'openmaptiles',
+              'source-layer': 'transportation',
+              minzoom: desde,
+              filter: deClase(...clases),
+              layout: { 'line-cap': 'round', 'line-join': 'round' },
+              paint: {
+                'line-color': borde,
+                'line-width': ancho(...anchos.map(([z, a]): [number, number] => [z, a + 2])),
+              },
+            },
+          ]
+        : [],
   );
 
   const calles: LayerSpecification[] = CALLES_POR_NIVEL.map(
@@ -210,7 +237,10 @@ function capasDeBase(): LayerSpecification[] {
       source: 'openmaptiles',
       'source-layer': 'landcover',
       filter: deClase('wood', 'grass', 'farmland'),
-      paint: { 'fill-color': M.campo },
+      paint: {
+        // Las plazas y parques de la ciudad vienen como pasto: van con el verde de los parques.
+        'fill-color': ['match', ['get', 'class'], 'grass', M.parque, M.campo],
+      },
     },
     {
       id: 'parques',
@@ -218,14 +248,6 @@ function capasDeBase(): LayerSpecification[] {
       source: 'openmaptiles',
       'source-layer': 'park',
       paint: { 'fill-color': M.parque },
-    },
-    {
-      id: 'barrios',
-      type: 'fill',
-      source: 'openmaptiles',
-      'source-layer': 'landuse',
-      filter: deClase('residential', 'suburb', 'neighbourhood'),
-      paint: { 'fill-color': M.barrio },
     },
     {
       id: 'agua',
@@ -277,6 +299,30 @@ function capasDeBase(): LayerSpecification[] {
     ...bordes,
     ...calles,
     {
+      // Va antes que los nombres: si no entran los dos, gana el nombre.
+      id: 'flechas-de-mano-unica',
+      type: 'symbol',
+      source: 'openmaptiles',
+      'source-layer': 'transportation',
+      minzoom: ZOOM_DE_DETALLE,
+      filter: [
+        'all',
+        deClase(...CALLES_CON_SENTIDO),
+        ['match', ['get', 'oneway'], [1, -1], true, false],
+      ],
+      layout: {
+        'symbol-placement': 'line',
+        'symbol-spacing': 90,
+        // Triángulos llenos, que se ven más que una flecha fina. Siguen el sentido en
+        // que está dibujada la calle; -1 es al revés.
+        'text-field': ['match', ['get', 'oneway'], -1, '◀', '▶'],
+        'text-font': LETRA,
+        'text-size': 10,
+        'text-keep-upright': false,
+      },
+      paint: { 'text-color': M.flecha },
+    },
+    {
       id: 'nombres-de-calles',
       type: 'symbol',
       source: 'openmaptiles',
@@ -286,10 +332,49 @@ function capasDeBase(): LayerSpecification[] {
         'symbol-placement': 'line',
         'text-field': NOMBRE,
         'text-font': LETRA,
-        'text-size': 12,
+        'text-size': 13,
       },
       paint: {
-        'text-color': M.nombreSuave,
+        'text-color': M.nombre,
+        'text-halo-color': M.halo,
+        'text-halo-width': 1.5,
+      },
+    },
+    {
+      id: 'nombres-de-lugares',
+      type: 'symbol',
+      source: 'openmaptiles',
+      'source-layer': 'poi',
+      minzoom: ZOOM_DE_DETALLE,
+      filter: deClase(...LUGARES_CON_NOMBRE),
+      layout: {
+        'text-field': NOMBRE,
+        'text-font': LETRA,
+        'text-size': 12,
+        'text-max-width': 8,
+      },
+      paint: {
+        'text-color': M.nombreDeLugar,
+        'text-halo-color': M.halo,
+        'text-halo-width': 1.5,
+      },
+    },
+    {
+      // Las plazas y parques tienen su nombre entre los lugares, con la clase `park`.
+      id: 'nombres-de-parques',
+      type: 'symbol',
+      source: 'openmaptiles',
+      'source-layer': 'poi',
+      minzoom: 15,
+      filter: deClase('park'),
+      layout: {
+        'text-field': NOMBRE,
+        'text-font': LETRA,
+        'text-size': 13,
+        'text-max-width': 8,
+      },
+      paint: {
+        'text-color': M.nombreDeParque,
         'text-halo-color': M.halo,
         'text-halo-width': 1.5,
       },
@@ -301,9 +386,13 @@ function capasDeBase(): LayerSpecification[] {
       'source-layer': 'place',
       minzoom: 12,
       filter: deClase('suburb', 'neighbourhood', 'quarter'),
-      layout: { 'text-field': NOMBRE, 'text-font': LETRA, 'text-size': 12 },
+      layout: {
+        'text-field': NOMBRE,
+        'text-font': LETRA,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 12, 14, 16, 18],
+      },
       paint: {
-        'text-color': M.nombreSuave,
+        'text-color': M.nombreDeBarrio,
         'text-halo-color': M.halo,
         'text-halo-width': 1.5,
       },
@@ -352,7 +441,8 @@ export function estiloDelMapa({ linea, ubicacion }: DatosDelMapa): StyleSpecific
         type: 'line',
         source: 'linea',
         layout: { visibility: porCalles, 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': M.calle, 'line-width': 9 },
+        // Blanco: separa la ruta de las calles grises.
+        paint: { 'line-color': M.halo, 'line-width': 9 },
       },
       {
         id: 'linea-ruta',

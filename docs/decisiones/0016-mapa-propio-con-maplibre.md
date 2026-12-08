@@ -62,7 +62,7 @@ Dentro del camino 1:
 
 **El estilo.** Lo arma `src/lib/estilo-del-mapa.ts`, una función pura con pruebas: `estiloDelMapa(datos)` devuelve el estilo de MapLibre, siempre claro, hecho desde cero sobre las capas de OpenMapTiles.
 
-- **Los colores** son colores de mapa, en `ColoresDelMapa` de `src/constants/theme.ts`: la tierra en un gris cálido muy claro, el agua celeste, los parques verdes, las calles blancas con borde gris, y las avenidas principales y las autopistas en amarillo y naranja claros. La primera versión usaba solo la paleta de la app, en claro y en oscuro, y al dueño le pareció oscura y fea.
+- **Los colores** son colores de mapa, en `ColoresDelMapa` de `src/constants/theme.ts`: la tierra en un gris cálido muy claro, el agua celeste, los parques verdes, las calles blancas con borde gris, y las avenidas principales y las autopistas en amarillo y naranja claros. La primera versión usaba solo la paleta de la app, en claro y en oscuro, y al dueño le pareció oscura y fea. Después, la [decisión 0017](0017-mapa-con-aspecto-de-navegacion.md) cambió estos colores por el aspecto de las apps de navegación.
 - **Lo que no se muestra:** puntos de interés e íconos.
 - **Los nombres** de calles y ciudades van en castellano cuando OpenStreetMap lo tiene (`name:es`); si no, el nombre común.
 - **La letra** de los nombres es la que ofrece OpenFreeMap (Noto Sans). Pasarla a Archivo queda para después.
