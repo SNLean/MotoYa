@@ -2,6 +2,24 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-08 — Función `calcular-ruta` publicada con la etapa 1
+
+Después de mezclar la [etapa 1 de MotoYa Maps](#2026-12-08--motoya-maps-etapa-1-valhalla-propio-con-interruptor-y-precio-sugerido), el dueño pidió seguir con Supabase.
+
+- **Publicada** la función `calcular-ruta` (`index.ts`, `ruta.ts` y `cotizacion.ts`, tal como están en `main`), con el conector de Supabase. Queda como la versión 7, con la revisión del token (`verify_jwt`) prendida, como antes.
+- **El interruptor sigue apagado:** no se cargó `PROVEEDOR_DE_RUTAS`, así que todas las rutas siguen saliendo de Stadia ([el interruptor](motoya-maps.md#el-interruptor)).
+- **Lo nuevo que ya anda:**
+  - la respuesta trae `proveedor` y `precioSugerido`, así que *Calcular precio sugerido* (Viajes → Pedir) ya tiene de dónde sacar el precio en el teléfono;
+  - cada pedido deja su línea en los registros de la función, sin coordenadas.
+- **Comprobado:**
+  - sin sesión, Supabase contesta 401 antes de llegar a la función;
+  - con la clave pública `anon`, que no es una persona, contesta 401 la función misma: el paquete arranca (en 35 ms) y los archivos se encuentran entre sí;
+  - los registros no muestran errores.
+- **Falta:**
+  - probar en el teléfono, con una cuenta, una ruta del Mapa y el precio sugerido de un pedido;
+  - instalar el servidor propio y medir ([pruebas](motoya-maps.md#pruebas)).
+- **Documentación:** el estado de la etapa 1 en [motoya-maps.md](motoya-maps.md#etapas) y el pendiente cumplido en la [decisión 0019](decisiones/0019-motoya-maps-por-etapas.md#para-quien-lo-construye).
+
 ## 2026-12-08 — MotoYa Maps, etapa 1: Valhalla propio con interruptor y precio sugerido
 
 El dueño pidió MotoYa Maps: los mapas en servidores propios (Valhalla, PMTiles, Photon), el seguimiento en vivo con Supabase, un precio automático por kilómetros y minutos, asignar los pedidos por tiempo de llegada, dejar Stadia detrás de un interruptor sin romper nada, pruebas en CABA y el GBA, la documentación para instalarlo y operarlo, VROOM en una segunda etapa y las licencias en regla. Pidió arrancar sin más preguntas. Queda planteado por etapas en la [decisión 0019](decisiones/0019-motoya-maps-por-etapas.md) y en [motoya-maps.md](motoya-maps.md). Este cambio hace la etapa 1; las demás quedan diseñadas.

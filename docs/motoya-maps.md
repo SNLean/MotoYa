@@ -6,7 +6,7 @@ Los mapas propios de MotoYa: rutas en moto con Valhalla, calles en un archivo PM
 
 | Etapa | Qué | Estado |
 | --- | --- | --- |
-| 1 | Rutas en el Valhalla propio con Stadia de respaldo, y precio sugerido en los pedidos | Código listo; falta instalar el servidor, medir y prender el interruptor |
+| 1 | Rutas en el Valhalla propio con Stadia de respaldo, y precio sugerido en los pedidos | Código listo y función publicada con el interruptor apagado (2026-12-08); falta instalar el servidor, medir y prender el interruptor |
 | 2 | Buscador de direcciones con Photon, también en la web | Pendiente |
 | 3 | Calles propias en PMTiles | Pendiente |
 | 4 | Pedidos en Supabase, con el origen y el destino en coordenadas | Pendiente |
