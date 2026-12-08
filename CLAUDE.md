@@ -14,7 +14,7 @@ The codebase is written in **Spanish**: identifiers, types, store actions, comme
 npm install
 npm start                 # Expo dev server (scan QR with Expo Go)
 npm run android | ios | web
-npm run telefono          # Expo Go over an Expo tunnel, cache cleared (any network; needs `npx expo login` once)
+npm run telefono          # Expo Go over an Expo tunnel (any network; needs `npx expo login` once); add `-- --clear` only after changing babel.config.js or .env
 npm test                  # Jest (jest-expo preset)
 npx jest src/lib/__tests__/validacion.test.ts   # single test file
 npx jest -t "cerrar sesión"                      # tests matching a name
