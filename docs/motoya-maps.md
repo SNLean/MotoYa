@@ -6,7 +6,7 @@ Los mapas propios de MotoYa: rutas en moto con Valhalla, calles en un archivo PM
 
 | Etapa | Qué | Estado |
 | --- | --- | --- |
-| 1 | Rutas en el Valhalla propio con Stadia de respaldo, y precio sugerido en los pedidos | Código listo y función publicada con el interruptor apagado (2026-12-08); falta instalar el servidor, medir y prender el interruptor |
+| 1 | Rutas en el Valhalla propio con Stadia de respaldo, y precio sugerido en los pedidos | Código listo y función publicada con el interruptor apagado (2026-12-08). Servidor de prueba instalado y medido solo (2026-12-08). Falta compararlo con Stadia, el servidor en la Unión Europea, las pruebas en la calle y prender el interruptor |
 | 2 | Buscador de direcciones con Photon, también en la web | Pendiente |
 | 3 | Calles propias en PMTiles | Pendiente |
 | 4 | Pedidos en Supabase, con el origen y el destino en coordenadas | Pendiente |
@@ -58,7 +58,7 @@ Está descrito en `infra/valhalla/`: `compose.yaml` (Valhalla y Caddy), `Caddyfi
 **Lo que hace falta:**
 
 - **Un servidor Linux en la Unión Europea** con Docker y Docker Compose. La app avisa que la ruta se calcula en la Unión Europea (Ley 25.326), así que tiene que estar ahí.
-  - **Tamaño, a confirmar en la primera instalación:** 4 núcleos, 8 GB de RAM y 40 GB de disco deberían alcanzar para armar las calles de la Argentina (el extracto pesa unos 420 MB).
+  - **Tamaño:** 4 núcleos, 8 GB de RAM y 40 GB de disco alcanzan con margen. En el [servidor de prueba](#servidor-de-prueba), con un tope de 2 núcleos y 4 GB, armó las calles de la Argentina sin cortarse, y todo ocupa unos 3 GB de disco: 2 GB de datos (el extracto pesa 437 MB) y las dos imágenes. Contestando rutas usa unos 135 MB de memoria.
   - **Acceso:** solo con llave SSH, sin contraseña ni ingreso como `root`, y con el cortafuegos abierto solo en los puertos 22, 80 y 443.
 - **Un dominio** que apunte a la IP del servidor, por ejemplo `rutas.motosargentina.com` ([decisión 0013](decisiones/0013-dominio-motosargentina-com.md)).
 
@@ -79,12 +79,81 @@ Está descrito en `infra/valhalla/`: `compose.yaml` (Valhalla y Caddy), `Caddyfi
    docker compose up -d
    ```
 
-   La primera vez, Valhalla baja el extracto de la Argentina de Geofabrik y arma las calles: tarda un rato, a confirmar en la primera instalación (`docker compose logs -f valhalla`). Caddy saca solo el certificado HTTPS.
+   La primera vez, Valhalla baja el extracto de la Argentina de Geofabrik, arma los límites y los husos horarios y después las calles (`docker compose logs -f valhalla`). En el servidor de prueba tardó unos 15 minutos: 4 para bajar el extracto y 10 para armar. Caddy saca solo el certificado HTTPS.
 4. Probar desde la PC:
    - **Sin token tiene que dar 401:** `curl -i https://DOMINIO/route`.
    - **Con token, una ruta:** con `curl -X POST` y el encabezado `Authorization: Bearer TOKEN`, el mismo cuerpo que arma `pedidoParaValhalla` en `supabase/functions/calcular-ruta/ruta.ts`. Lo más simple es `npm run rutas:comparar` (ver [Pruebas](#pruebas)).
-5. **Revisar los registros de Valhalla:** `docker compose logs valhalla` no tiene que mostrar coordenadas. Si las muestra (por ejemplo, de los pedidos lentos), hay que subir el umbral de `long_request` en `datos/valhalla.json` o apagar ese registro, y anotarlo acá.
+5. **Revisar los registros de Valhalla:** `docker compose logs valhalla` no tiene que mostrar coordenadas. Si las muestra (por ejemplo, de los pedidos lentos), hay que subir el umbral de `long_request` en `datos/valhalla.json` o apagar ese registro, y anotarlo acá. En el servidor de prueba, después de 14 pedidos, no había ninguna. El `valhalla.json` que arma la imagen 3.9.3 no trae los umbrales de `long_request`, así que en producción hay que volver a mirar después de una semana de uso.
 6. Cargar `VALHALLA_URL` y `VALHALLA_TOKEN` en los secretos de Supabase y, recién después, `PROVEEDOR_DE_RUTAS=propio`: primero en el proyecto de desarrollo.
+
+### Servidor de prueba
+
+Desde el 2026-12-08 hay un Valhalla de prueba en una VPS del dueño **en Brasil**, que ya tiene otros proyectos en producción detrás de nginx. Sirve **solo para medir** el Valhalla propio contra Stadia con los recorridos fijos de `npm run rutas:comparar`: puntos elegidos a mano, que no son de nadie.
+
+> [!CAUTION]
+> **Nunca va en los secretos de Supabase.** Brasil no es un destino adecuado para la Ley 25.326 ([informe](informe-normas-iso.md#una-base-en-são-paulo-o-en-virginia-es-una-transferencia-internacional)): si la función le mandara el origen y el destino de los pedidos, sería una transferencia internacional sin las cláusulas ni el consentimiento que pide la ley. Para la app real sigue haciendo falta el servidor en la Unión Europea. Lo que falta cerrar de este servidor está en [Servidor de rutas de prueba compartido](roadmap/servidor-de-rutas-de-prueba.md).
+
+**Cómo está armado:** `infra/valhalla/compose.prueba.yaml` se suma a `compose.yaml` y cambia dos cosas.
+
+- **No publica nada hacia Internet.** Caddy escucha solo dentro del servidor, en `127.0.0.1:8443`, con `DOMINIO=localhost` y un certificado de su propia autoridad. nginx y los otros sitios no se tocan, y no hace falta un registro en el DNS.
+- **Valhalla tiene topes**, 4 GB de memoria y 2 núcleos, para no frenar a los otros sitios mientras arma las calles.
+
+**Acceso:** por SSH como `root`, que es como se entra a esa VPS. Claude, el agente que lo instaló, tiene su propia clave en la PC del dueño (`motoya_vps_claude`, con el nombre `claude-motoya-valhalla` en `/root/.ssh/authorized_keys`):
+
+- para sacarle el acceso, alcanza con borrar esa línea; la clave del dueño y las de los otros proyectos siguen igual;
+- en el registro de accesos (`journalctl -u ssh`), cada ingreso aparece con la huella de la clave que se usó, así que se distingue lo que hizo el agente.
+
+Lo que todavía no separa está en el [pendiente del roadmap](roadmap/servidor-de-rutas-de-prueba.md).
+
+**Instalación:** los archivos de `infra/valhalla/` van en `/opt/motoya-valhalla`, con un `.env` que solo lee `root`:
+
+```sh
+DOMINIO=localhost
+VALHALLA_TOKEN=          # openssl rand -hex 32, distinto del de producción
+COMPOSE_FILE=compose.yaml:compose.prueba.yaml
+```
+
+Con `COMPOSE_FILE`, los comandos de siempre (`docker compose up -d`, `logs`, `down`) ya usan los dos archivos.
+
+**Medir desde la PC:**
+
+1. Abrir el túnel en una terminal aparte, y dejarla abierta mientras se mide:
+
+   ```powershell
+   ssh -N -L 8443:127.0.0.1:8443 root@IP-DE-LA-VPS
+   ```
+
+2. Traer el certificado raíz de Caddy, una sola vez, a una carpeta fuera del repositorio:
+
+   ```powershell
+   ssh root@IP-DE-LA-VPS "cd /opt/motoya-valhalla && docker compose exec -T caddy cat /data/caddy/pki/authorities/local/root.crt" | Set-Content -Encoding ascii "$env:USERPROFILE\caddy-prueba-motoya.crt"
+   ```
+
+   Con `Set-Content -Encoding ascii` y no con `>`, que en Windows PowerShell 5.1 lo guarda en UTF-16 y Node no lo puede leer.
+
+3. En la terminal donde se mide, confiar en ese certificado y apuntar al túnel. El token se lee en el servidor, con `grep VALHALLA_TOKEN /opt/motoya-valhalla/.env`:
+
+   ```powershell
+   $env:NODE_EXTRA_CA_CERTS = "$env:USERPROFILE\caddy-prueba-motoya.crt"
+   ```
+
+   ```powershell
+   $env:VALHALLA_URL = 'https://localhost:8443'
+   ```
+
+   ```powershell
+   $env:VALHALLA_TOKEN = Read-Host 'Token del servidor de prueba'
+   ```
+
+4. Con la clave de Stadia también, como en la [comparación con Stadia](#comparación-con-stadia), correr `npm run rutas:comparar`.
+
+Los tiempos de respuesta pasan por el túnel y por la distancia a Brasil: no sirven para comparar con los de producción. Lo que vale de esta medición son las rutas, en distancia y en tiempo.
+
+**Apagarlo**, cuando esté el servidor en la Unión Europea:
+
+```sh
+cd /opt/motoya-valhalla && docker compose down -v --rmi all && cd / && rm -rf /opt/motoya-valhalla
+```
 
 ### Operación
 
@@ -221,6 +290,7 @@ Cada medición suma una fila, con la fecha y un enlace al informe completo si ha
 | Fecha | Qué | Resultado |
 | --- | --- | --- |
 | 2026-12-08 | Comparación contra el Valhalla público de FOSSGIS (solo para probar el formato) | 12 de 12 rutas en moto; p50 272 ms, p95 1346 ms desde la PC |
+| 2026-12-08 | [Servidor de prueba](#servidor-de-prueba) (VPS en Brasil, por un túnel SSH), solo el propio, sin Stadia | 12 de 12 rutas en moto; p50 77 ms, p95 295 ms desde la PC (no se comparan con producción). Sin token, 401; con token, solo contesta `/route`. |
 
 ## Licencias y créditos
 

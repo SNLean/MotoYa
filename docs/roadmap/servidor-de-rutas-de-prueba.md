@@ -1,0 +1,17 @@
+---
+tipo: roadmap
+grupo: Seguridad técnica
+estado: Pendiente
+orden: 11
+---
+# Servidor de rutas de prueba compartido
+
+El Valhalla de prueba ([cómo está armado](../motoya-maps.md#servidor-de-prueba)) está en una VPS del dueño en Brasil que ya tiene otros proyectos en producción. Sirve para medir con recorridos fijos mientras no está el servidor en la Unión Europea, pero no cumple lo que la [nota de proveedores](proveedores-del-mapa.md) pide para el servidor de rutas propio:
+
+- **Comparte la máquina con otros proyectos** (controles 8.22 y 8.31): un problema en cualquiera de ellos alcanza al Valhalla, y al revés. Los topes de memoria y de procesador evitan que Valhalla frene a los otros, pero no los separan.
+- **Se entra como `root`** (controles 8.2 y 8.5). La documentación pide un usuario propio y sin ingreso como `root`. Cambiarlo afectaría a los otros proyectos, así que no se tocó. El dueño entra con la misma clave que usa para todos los proyectos, que no tiene contraseña. Desde el 2026-12-08, Claude, el agente que lo instaló, entra con una clave propia, que se le puede sacar sola y que se ve aparte en el registro de accesos ([acceso](../motoya-maps.md#servidor-de-prueba)). Pero sigue siendo `root`, y mientras la clave del dueño no tenga contraseña, también podría usar esa desde la PC.
+- **Está en Brasil**, que no es un destino adecuado para la Ley 25.326 (control 5.34). Por eso nunca recibe datos de personas: solo los recorridos fijos de `npm run rutas:comparar`, y su dirección y su token nunca van en los secretos de Supabase.
+
+**Se cierra cuando** esté el servidor en la Unión Europea: ahí se apaga y se borra este, con el comando de [apagarlo](../motoya-maps.md#servidor-de-prueba). Mientras tanto, se usa solo desde la PC, por un túnel SSH.
+
+Parte del [camino hacia la certificación ISO](../roadmap.md#camino-hacia-la-certificación-iso).

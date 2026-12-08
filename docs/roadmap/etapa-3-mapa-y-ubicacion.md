@@ -20,7 +20,7 @@ Origen y destino en el mapa para viajes y envíos.
 - [ ] Elegir el origen y el destino de un pedido de viaje o de envío en el mapa. Necesita guardar las paradas en Supabase, con sus reglas de acceso.
 - [ ] **MotoYa Maps**, los mapas propios por etapas ([motoya-maps.md](../motoya-maps.md), [decisión 0019](../decisiones/0019-motoya-maps-por-etapas.md)):
   - [x] Etapa 1, el código: el interruptor `PROVEEDOR_DE_RUTAS` entre Stadia y el Valhalla propio, con Stadia de respaldo; el precio sugerido por kilómetros y minutos en los pedidos; el servidor descrito en `infra/valhalla/`; y la comparación `npm run rutas:comparar`.
-  - [ ] Etapa 1, en marcha: instalar el servidor propio, medir en CABA y el GBA y prender el interruptor, primero en desarrollo ([pruebas](../motoya-maps.md#pruebas)).
+  - [ ] Etapa 1, en marcha: instalar el servidor propio, medir en CABA y el GBA y prender el interruptor, primero en desarrollo ([pruebas](../motoya-maps.md#pruebas)). Hay un [servidor de prueba](../motoya-maps.md#servidor-de-prueba) desde el 2026-12-08, solo para medir.
   - [ ] Etapa 2: buscador con Photon, también en la web.
   - [ ] Etapa 3: calles propias en PMTiles.
   - [ ] Etapa 4: pedidos en Supabase con coordenadas (con la [etapa 1](etapa-1-supabase.md)).
