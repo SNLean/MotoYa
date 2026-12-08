@@ -33,3 +33,4 @@ En Obsidian, [decisiones.base](decisiones.base) arma esta misma tabla sola a par
 | [0017](0017-mapa-con-aspecto-de-navegacion.md) | El mapa con el aspecto de las apps de navegación | Aceptada |
 | [0018](0018-hoja-de-abajo-y-un-solo-destino.md) | La hoja «¿Adónde vas?», un solo destino y los créditos plegables | Aceptada |
 | [0019](0019-motoya-maps-por-etapas.md) | MotoYa Maps: mapas propios por etapas, con interruptor y precio sugerido | Aceptada |
+| [0020](0020-servidor-de-prueba-se-actualiza-solo.md) | El servidor de rutas de prueba se actualiza solo desde `main` | Aceptada |

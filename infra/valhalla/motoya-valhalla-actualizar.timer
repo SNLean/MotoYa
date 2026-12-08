@@ -1,0 +1,13 @@
+# Busca cambios en `main` cada hora (docs/motoya-maps.md#se-actualiza-solo).
+[Unit]
+Description=MotoYa: buscar cambios del servidor de rutas de prueba en main cada hora
+
+[Timer]
+OnCalendar=hourly
+# Para no pedirle a GitHub justo en punto, junto con todo el mundo.
+RandomizedDelaySec=10min
+# Si el servidor estaba apagado a la hora, lo corre apenas arranca.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
