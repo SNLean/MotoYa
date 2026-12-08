@@ -13,6 +13,7 @@ import { elegirContrasenaNueva } from '@/lib/sesion';
 import {
   hayErrores,
   LARGO_MINIMO_CONTRASENA,
+  quitarErroresEditados,
   validarContrasenaNueva,
   type ContrasenaNuevaForm,
   type Errores,
@@ -28,6 +29,11 @@ export default function NuevaContrasenaScreen() {
   const [errores, setErrores] = useState<Errores<keyof ContrasenaNuevaForm>>({});
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
+
+  const cambiar = (nuevos: ContrasenaNuevaForm) => {
+    setErrores(quitarErroresEditados(errores, datos, nuevos));
+    setDatos(nuevos);
+  };
 
   const guardar = async () => {
     const nuevos = validarContrasenaNueva(datos);
@@ -69,7 +75,7 @@ export default function NuevaContrasenaScreen() {
         <TextField
           etiqueta="Contraseña nueva"
           value={datos.contrasena}
-          onChangeText={(contrasena) => setDatos({ ...datos, contrasena })}
+          onChangeText={(contrasena) => cambiar({ ...datos, contrasena })}
           error={errores.contrasena}
           ayuda={`Al menos ${LARGO_MINIMO_CONTRASENA} caracteres, con letras y números.`}
           secureTextEntry
@@ -80,7 +86,7 @@ export default function NuevaContrasenaScreen() {
         <TextField
           etiqueta="Repetí la contraseña"
           value={datos.repetir}
-          onChangeText={(repetir) => setDatos({ ...datos, repetir })}
+          onChangeText={(repetir) => cambiar({ ...datos, repetir })}
           error={errores.repetir}
           secureTextEntry
           autoCapitalize="none"

@@ -113,7 +113,7 @@ export type SolicitudAmistad = {
 };
 
 export type TipoPedido = 'viaje' | 'paquete';
-export type EstadoPedido = 'buscando' | 'aceptado' | 'cancelado';
+export type EstadoPedido = 'buscando' | 'aceptado' | 'terminado' | 'cancelado';
 
 /** Pedido de viaje o de envío de un paquete. */
 export type Pedido = {

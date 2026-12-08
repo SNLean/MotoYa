@@ -12,6 +12,7 @@ import { supabaseConfigurado } from '@/lib/supabase';
 import {
   hayErrores,
   normalizarEmail,
+  quitarErroresEditados,
   validarIngreso,
   type Errores,
   type IngresoForm,
@@ -23,6 +24,11 @@ export default function IngresarScreen() {
   const [errores, setErrores] = useState<Errores<keyof IngresoForm>>({});
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
+
+  const cambiar = (nuevos: IngresoForm) => {
+    setErrores(quitarErroresEditados(errores, datos, nuevos));
+    setDatos(nuevos);
+  };
 
   const entrar = async () => {
     const nuevos = validarIngreso(datos);
@@ -46,7 +52,7 @@ export default function IngresarScreen() {
         etiqueta="Mail"
         placeholder="Ej.: lucia@gmail.com"
         value={datos.email}
-        onChangeText={(email) => setDatos({ ...datos, email })}
+        onChangeText={(email) => cambiar({ ...datos, email })}
         error={errores.email}
         keyboardType="email-address"
         autoCapitalize="none"
@@ -57,7 +63,7 @@ export default function IngresarScreen() {
       <TextField
         etiqueta="Contraseña"
         value={datos.contrasena}
-        onChangeText={(contrasena) => setDatos({ ...datos, contrasena })}
+        onChangeText={(contrasena) => cambiar({ ...datos, contrasena })}
         error={errores.contrasena}
         secureTextEntry
         autoCapitalize="none"

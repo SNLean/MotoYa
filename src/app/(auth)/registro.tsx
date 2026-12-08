@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, { css, useReducedMotion } from 'react-native-reanimated';
 
 import { FormScreen } from '@/components/form-screen';
 import { formularioAMoto, MOTO_VACIA } from '@/components/moto-form';
@@ -10,7 +11,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { TextField } from '@/components/ui/text-field';
-import { Spacing } from '@/constants/theme';
+import { ENTRA_PASO_ANTERIOR, ENTRA_PASO_SIGUIENTE, FRENANDO } from '@/constants/movimiento';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { crearCuenta, ErrorCuenta } from '@/lib/cuenta';
 import { formatearDni, formatearPatente, formatearTelefono } from '@/lib/formato';
@@ -22,10 +24,12 @@ import {
   normalizarEmail,
   normalizarNombreCompleto,
   normalizarTelefono,
+  quitarErroresEditados,
   validarCuenta,
   validarDatosPersonales,
   validarEmail,
   validarMoto,
+  validarTieneMoto,
   type CuentaForm,
   type DatosPersonalesForm,
   type Errores,
@@ -37,6 +41,8 @@ const PASOS = ['Tus datos', 'Tu cuenta', 'Tu moto', 'Revisá'] as const;
 export default function RegistroScreen() {
   const router = useRouter();
   const [paso, setPaso] = useState(0);
+  // Hacia dónde se movió el registro: el paso nuevo entra desde ese lado. El primero no se anima.
+  const [direccion, setDireccion] = useState<'adelante' | 'atras' | null>(null);
   const [datos, setDatos] = useState<DatosPersonalesForm>({
     nombreCompleto: '',
     dni: '',
@@ -46,15 +52,41 @@ export default function RegistroScreen() {
   const [cuenta, setCuenta] = useState<CuentaForm>({ email: '', contrasena: '', repetir: '' });
   const [erroresCuenta, setErroresCuenta] = useState<Errores<keyof CuentaForm>>({});
   const [tieneMoto, setTieneMoto] = useState<boolean | null>(null);
+  const [errorTieneMoto, setErrorTieneMoto] = useState<string | undefined>();
   const [moto, setMoto] = useState<MotoForm>(MOTO_VACIA);
   const [erroresMoto, setErroresMoto] = useState<Errores<keyof MotoForm>>({});
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
 
+  const irA = (nuevo: number) => {
+    setDireccion(nuevo > paso ? 'adelante' : 'atras');
+    setPaso(nuevo);
+  };
+
+  const cambiarDatos = (nuevos: DatosPersonalesForm) => {
+    setErroresDatos(quitarErroresEditados(erroresDatos, datos, nuevos));
+    setDatos(nuevos);
+  };
+
+  const cambiarCuenta = (nueva: CuentaForm) => {
+    setErroresCuenta(quitarErroresEditados(erroresCuenta, cuenta, nueva));
+    setCuenta(nueva);
+  };
+
+  const cambiarMoto = (nueva: MotoForm) => {
+    setErroresMoto(quitarErroresEditados(erroresMoto, moto, nueva));
+    setMoto(nueva);
+  };
+
+  const elegirTieneMoto = (valor: boolean) => {
+    setErrorTieneMoto(undefined);
+    setTieneMoto(valor);
+  };
+
   const siguienteDatos = () => {
     const errores = validarDatosPersonales(datos);
     setErroresDatos(errores);
-    if (!hayErrores(errores)) setPaso(1);
+    if (!hayErrores(errores)) irA(1);
   };
 
   const siguienteCuenta = () => {
@@ -63,16 +95,19 @@ export default function RegistroScreen() {
       ? validarCuenta(cuenta)
       : { email: validarEmail(cuenta.email) ?? undefined };
     setErroresCuenta(errores);
-    if (!hayErrores(errores)) setPaso(2);
+    if (!hayErrores(errores)) irA(2);
   };
 
   const siguienteMoto = () => {
+    const sinRespuesta = validarTieneMoto(tieneMoto) ?? undefined;
+    setErrorTieneMoto(sinRespuesta);
+    if (sinRespuesta) return;
     if (tieneMoto) {
       const errores = validarMoto(moto);
       setErroresMoto(errores);
       if (hayErrores(errores)) return;
     }
-    setPaso(3);
+    irA(3);
   };
 
   const crear = async () => {
@@ -109,156 +144,168 @@ export default function RegistroScreen() {
     paso === 0 ? (
       <Button titulo="Siguiente" onPress={siguienteDatos} />
     ) : paso === 1 ? (
-      botones(() => setPaso(0), <Button titulo="Siguiente" onPress={siguienteCuenta} />)
+      botones(() => irA(0), <Button titulo="Siguiente" onPress={siguienteCuenta} />)
     ) : paso === 2 ? (
-      botones(
-        () => setPaso(1),
-        <Button titulo="Siguiente" onPress={siguienteMoto} deshabilitado={tieneMoto === null} />,
-      )
+      botones(() => irA(1), <Button titulo="Siguiente" onPress={siguienteMoto} />)
     ) : (
-      botones(
-        () => setPaso(2),
-        <Button titulo="Crear mi cuenta" onPress={crear} cargando={enviando} />,
-      )
+      botones(() => irA(2), <Button titulo="Crear mi cuenta" onPress={crear} cargando={enviando} />)
     );
 
   return (
     <FormScreen pie={pie}>
       <Progreso paso={paso} />
 
-      {paso === 0 ? (
-        <>
-          <ThemedText type="subtitle">¿Quién sos?</ThemedText>
-          <TextField
-            etiqueta="Nombre completo"
-            placeholder="Ej.: Lucía Fernández"
-            value={datos.nombreCompleto}
-            onChangeText={(nombreCompleto) => setDatos({ ...datos, nombreCompleto })}
-            error={erroresDatos.nombreCompleto}
-            autoCapitalize="words"
-            autoComplete="name"
-            textContentType="name"
-          />
-          <TextField
-            etiqueta="DNI"
-            placeholder="Solo números"
-            value={datos.dni}
-            onChangeText={(dni) => setDatos({ ...datos, dni })}
-            error={erroresDatos.dni}
-            ayuda="Tu DNI no se muestra en tu perfil público."
-            keyboardType="number-pad"
-            maxLength={10}
-          />
-          <TextField
-            etiqueta="Teléfono"
-            placeholder="Ej.: 11 2345 6789"
-            value={datos.telefono}
-            onChangeText={(telefono) => setDatos({ ...datos, telefono })}
-            error={erroresDatos.telefono}
-            ayuda="Con código de área, sin 0 ni 15. No se muestra en tu perfil público."
-            keyboardType="phone-pad"
-            autoComplete="tel"
-            textContentType="telephoneNumber"
-            maxLength={20}
-          />
-        </>
-      ) : null}
-
-      {paso === 1 ? (
-        <>
-          <ThemedText type="subtitle">Tu cuenta</ThemedText>
-          <ThemedText themeColor="textSecondary">
-            {supabaseConfigurado
-              ? 'Con tu mail y tu contraseña vas a ingresar a MotoYa.'
-              : 'Modo de prueba: tu perfil se guarda solo en este teléfono.'}
-          </ThemedText>
-          <TextField
-            etiqueta="Mail"
-            placeholder="Ej.: lucia@gmail.com"
-            value={cuenta.email}
-            onChangeText={(email) => setCuenta({ ...cuenta, email })}
-            error={erroresCuenta.email}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="email"
-            textContentType="emailAddress"
-          />
-          {supabaseConfigurado ? (
-            <>
-              <TextField
-                etiqueta="Contraseña"
-                value={cuenta.contrasena}
-                onChangeText={(contrasena) => setCuenta({ ...cuenta, contrasena })}
-                error={erroresCuenta.contrasena}
-                ayuda={`Al menos ${LARGO_MINIMO_CONTRASENA} caracteres, con letras y números.`}
-                secureTextEntry
-                autoCapitalize="none"
-                autoComplete="new-password"
-                textContentType="newPassword"
-              />
-              <TextField
-                etiqueta="Repetí la contraseña"
-                value={cuenta.repetir}
-                onChangeText={(repetir) => setCuenta({ ...cuenta, repetir })}
-                error={erroresCuenta.repetir}
-                secureTextEntry
-                autoCapitalize="none"
-                autoComplete="new-password"
-                textContentType="newPassword"
-              />
-            </>
-          ) : null}
-        </>
-      ) : null}
-
-      {paso === 2 ? (
-        <PreguntaMoto
-          tieneMoto={tieneMoto}
-          onTieneMoto={setTieneMoto}
-          moto={moto}
-          errores={erroresMoto}
-          onCambiarMoto={setMoto}
-        />
-      ) : null}
-
-      {paso === 3 ? (
-        <>
-          <ThemedText type="subtitle">Revisá tus datos</ThemedText>
-          <Card>
-            <Fila etiqueta="Nombre" valor={normalizarNombreCompleto(datos.nombreCompleto)} />
-            <Fila etiqueta="DNI" valor={formatearDni(normalizarDni(datos.dni))} />
-            <Fila
-              etiqueta="Teléfono"
-              valor={formatearTelefono(normalizarTelefono(datos.telefono))}
+      {/* Cada paso entra desde el lado hacia el que se movió el registro. */}
+      <Animated.View
+        key={paso}
+        entering={
+          direccion === 'adelante'
+            ? ENTRA_PASO_SIGUIENTE
+            : direccion === 'atras'
+              ? ENTRA_PASO_ANTERIOR
+              : undefined
+        }
+        style={styles.paso}>
+        {paso === 0 ? (
+          <>
+            <ThemedText type="subtitle">¿Quién sos?</ThemedText>
+            <TextField
+              etiqueta="Nombre completo"
+              placeholder="Ej.: Lucía Fernández"
+              value={datos.nombreCompleto}
+              onChangeText={(nombreCompleto) => cambiarDatos({ ...datos, nombreCompleto })}
+              error={erroresDatos.nombreCompleto}
+              autoCapitalize="words"
+              autoComplete="name"
+              textContentType="name"
             />
-            <Fila etiqueta="Mail" valor={normalizarEmail(cuenta.email)} />
-            {tieneMoto ? (
-              <>
-                <Fila
-                  etiqueta="Moto"
-                  valor={`${moto.marca.trim()} ${moto.modelo.trim()} (${moto.anio.trim()})`}
-                />
-                <Fila etiqueta="Patente" valor={formatearPatente(formularioAMoto(moto).patente)} />
-              </>
-            ) : (
-              <Fila etiqueta="Moto" valor="Todavía no tengo" />
-            )}
-          </Card>
-          <AvisoPrivacidad />
-          {errorEnvio ? (
-            <ThemedText themeColor="danger" accessibilityLiveRegion="polite">
-              {errorEnvio}
+            <TextField
+              etiqueta="DNI"
+              placeholder="Solo números"
+              value={datos.dni}
+              onChangeText={(dni) => cambiarDatos({ ...datos, dni })}
+              error={erroresDatos.dni}
+              ayuda="Tu DNI no se muestra en tu perfil público."
+              keyboardType="number-pad"
+              maxLength={10}
+            />
+            <TextField
+              etiqueta="Teléfono"
+              placeholder="Ej.: 11 2345 6789"
+              value={datos.telefono}
+              onChangeText={(telefono) => cambiarDatos({ ...datos, telefono })}
+              error={erroresDatos.telefono}
+              ayuda="Con código de área, sin 0 ni 15. No se muestra en tu perfil público."
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              textContentType="telephoneNumber"
+              maxLength={20}
+            />
+          </>
+        ) : null}
+
+        {paso === 1 ? (
+          <>
+            <ThemedText type="subtitle">Tu cuenta</ThemedText>
+            <ThemedText themeColor="textSecondary">
+              {supabaseConfigurado
+                ? 'Con tu mail y tu contraseña vas a ingresar a MotoYa.'
+                : 'Modo de prueba: tu perfil se guarda solo en este teléfono.'}
             </ThemedText>
-          ) : null}
-        </>
-      ) : null}
+            <TextField
+              etiqueta="Mail"
+              placeholder="Ej.: lucia@gmail.com"
+              value={cuenta.email}
+              onChangeText={(email) => cambiarCuenta({ ...cuenta, email })}
+              error={erroresCuenta.email}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="email"
+              textContentType="emailAddress"
+            />
+            {supabaseConfigurado ? (
+              <>
+                <TextField
+                  etiqueta="Contraseña"
+                  value={cuenta.contrasena}
+                  onChangeText={(contrasena) => cambiarCuenta({ ...cuenta, contrasena })}
+                  error={erroresCuenta.contrasena}
+                  ayuda={`Al menos ${LARGO_MINIMO_CONTRASENA} caracteres, con letras y números.`}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoComplete="new-password"
+                  textContentType="newPassword"
+                />
+                <TextField
+                  etiqueta="Repetí la contraseña"
+                  value={cuenta.repetir}
+                  onChangeText={(repetir) => cambiarCuenta({ ...cuenta, repetir })}
+                  error={erroresCuenta.repetir}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoComplete="new-password"
+                  textContentType="newPassword"
+                />
+              </>
+            ) : null}
+          </>
+        ) : null}
+
+        {paso === 2 ? (
+          <PreguntaMoto
+            tieneMoto={tieneMoto}
+            onTieneMoto={elegirTieneMoto}
+            error={errorTieneMoto}
+            moto={moto}
+            errores={erroresMoto}
+            onCambiarMoto={cambiarMoto}
+          />
+        ) : null}
+
+        {paso === 3 ? (
+          <>
+            <ThemedText type="subtitle">Revisá tus datos</ThemedText>
+            <Card>
+              <Fila etiqueta="Nombre" valor={normalizarNombreCompleto(datos.nombreCompleto)} />
+              <Fila etiqueta="DNI" valor={formatearDni(normalizarDni(datos.dni))} />
+              <Fila
+                etiqueta="Teléfono"
+                valor={formatearTelefono(normalizarTelefono(datos.telefono))}
+              />
+              <Fila etiqueta="Mail" valor={normalizarEmail(cuenta.email)} />
+              {tieneMoto ? (
+                <>
+                  <Fila
+                    etiqueta="Moto"
+                    valor={`${moto.marca.trim()} ${moto.modelo.trim()} (${moto.anio.trim()})`}
+                  />
+                  <Fila
+                    etiqueta="Patente"
+                    valor={formatearPatente(formularioAMoto(moto).patente)}
+                  />
+                </>
+              ) : (
+                <Fila etiqueta="Moto" valor="Todavía no tengo" />
+              )}
+            </Card>
+            <AvisoPrivacidad />
+            {errorEnvio ? (
+              <ThemedText themeColor="danger" accessibilityLiveRegion="polite">
+                {errorEnvio}
+              </ThemedText>
+            ) : null}
+          </>
+        ) : null}
+      </Animated.View>
     </FormScreen>
   );
 }
 
 function Progreso({ paso }: { paso: number }) {
   const c = useTheme();
+  // Las transiciones de estilo no miran «reducir movimiento» solas: con eso activado, no hay.
+  const conMovimiento = !useReducedMotion();
   return (
     <View
       accessibilityRole="progressbar"
@@ -266,12 +313,16 @@ function Progreso({ paso }: { paso: number }) {
       style={styles.progreso}>
       {PASOS.map((nombre, i) => (
         <View key={nombre} style={styles.flex}>
-          <View
-            style={[
-              styles.barra,
-              { backgroundColor: i <= paso ? c.primary : c.backgroundSelected },
-            ]}
-          />
+          <View style={[styles.barra, { backgroundColor: c.borderStrong }]}>
+            {/* El relleno es absoluto y no tiene hijos: animar el ancho no mueve nada más. */}
+            <Animated.View
+              style={[
+                styles.relleno,
+                { backgroundColor: c.primary, width: i <= paso ? '100%' : '0%' },
+                conMovimiento && transiciones.barra,
+              ]}
+            />
+          </View>
           <ThemedText type="caption" themeColor={i === paso ? 'text' : 'textSecondary'}>
             {nombre}
           </ThemedText>
@@ -307,9 +358,21 @@ function AvisoPrivacidad() {
   );
 }
 
+// La barra de un paso se llena (o se vacía al volver) frenando al llegar.
+const transiciones = css.create({
+  barra: {
+    transitionProperty: 'width',
+    transitionDuration: 250,
+    transitionTimingFunction: FRENANDO,
+  },
+});
+
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
+  },
+  paso: {
+    gap: Spacing.three,
   },
   progreso: {
     flexDirection: 'row',
@@ -317,8 +380,16 @@ const styles = StyleSheet.create({
   },
   barra: {
     height: 4,
-    borderRadius: 2,
+    borderRadius: Radius.pill,
     marginBottom: Spacing.one,
+    overflow: 'hidden',
+  },
+  relleno: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    borderRadius: Radius.pill,
   },
   botones: {
     flexDirection: 'row',

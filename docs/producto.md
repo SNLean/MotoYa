@@ -10,11 +10,12 @@ MotoYa es una app comunitaria para Android, iOS y web, para quienes andan en mot
 
 | Sección | Qué se puede hacer |
 | --- | --- |
-| **Registro e ingreso** | Crear cuenta en 4 pasos: nombre completo, DNI y teléfono; mail y contraseña; si tenés moto (marca, modelo, año y patente); y revisar. Ingresar con mail y contraseña o con Google (la primera vez con Google se completan DNI, teléfono y moto). Recuperar la contraseña por mail si te la olvidaste. DNI, teléfono, mail y patente son privados. Ver [cuentas-y-login.md](cuentas-y-login.md). |
+| **Registro e ingreso** | Crear cuenta en 4 pasos: nombre completo, DNI y teléfono; mail y contraseña; si tenés moto (marca, modelo, año y patente, con sugerencias de las marcas y los modelos más patentados mientras escribís); y revisar. Ingresar con mail y contraseña o con Google (la primera vez con Google se completan DNI, teléfono y moto). Recuperar la contraseña por mail si te la olvidaste. DNI, teléfono, mail y patente son privados. Ver [cuentas-y-login.md](cuentas-y-login.md). |
 | **Inicio** | Muro estilo red social: publicar, me gusta, comentarios y compartir (repost). |
 | **Perfiles** | Ver el perfil de cualquier persona, sus publicaciones y su moto. Agregar amigos o mandarle un mensaje. |
 | **Market** | Compra y venta entre personas: búsqueda, categorías, detalle del artículo, publicar un artículo y contactar al vendedor por chat. |
-| **Viajes y envíos** | Pedir un viaje o mandar un paquete ofreciendo un precio. Quien tiene moto puede aceptar pedidos de otros. |
+| **Mapa** | El círculo del medio de la barra. Tu ubicación en un mapa propio y siempre claro, una o varias paradas en orden (mantené apretado el mapa o buscá una dirección; la última es el destino) y la ruta en moto por las calles, que se traza sola, con distancia y tiempo. Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md). |
+| **Viajes y envíos** | Pedir un viaje o mandar un paquete ofreciendo un precio. Quien tiene moto puede aceptar pedidos de otros y, al llegar, marcarlos como terminados («Llegamos» o «Lo entregué»). En el iPhone, el pedido que estás llevando se ve en la isla dinámica y en la pantalla bloqueada (con la app propia, no en Expo Go). |
 | **Chats** | Chats directos, grupos (crear grupo con amigos) y solicitudes de amistad. |
 | **Mi perfil** | Datos privados, editar o sumar la moto, mis publicaciones y cerrar sesión. |
 
@@ -23,3 +24,5 @@ La app usa modo claro u oscuro según la configuración del teléfono.
 ## Privacidad
 
 El DNI, el teléfono, el mail y la patente de la moto se piden en el registro pero **nunca se muestran a otras personas**. De la moto, el resto de la comunidad ve solo marca, modelo y año. El detalle está en [modelo-de-datos.md](modelo-de-datos.md#privacidad).
+
+La ubicación se usa solo con la app abierta y en la pestaña Mapa, y no se guarda ni se comparte con otras personas. Para trazar la ruta, la ubicación y las paradas pasan por Stadia Maps; las calles las da OpenFreeMap, que ve la zona del mapa que se mira. Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md#privacidad).

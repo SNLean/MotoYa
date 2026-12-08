@@ -4,9 +4,12 @@
 
 - **Expo SDK 58** con React Native 0.88, React 19 y TypeScript estricto: un solo código para Android, iOS y web.
 - **Expo Router** para la navegación: cada archivo de `src/app/` es una pantalla.
-- **Zustand** para el estado, guardado en el teléfono con **AsyncStorage**, salvo el perfil propio, que va a **expo-secure-store**. La sesión de Supabase se guarda cifrada con **expo-crypto**.
+- **Zustand** para el estado, guardado en el teléfono con **AsyncStorage**, salvo el perfil propio, que va a **expo-secure-store**. La sesión de Supabase se guarda cifrada con **expo-crypto**, que también da el SHA-256 y los números aleatorios del PKCE en el teléfono ([decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md)).
 - **Supabase** (`@supabase/supabase-js`) para las cuentas: registro, ingreso con mail o Google y el perfil. Ver [cuentas-y-login.md](cuentas-y-login.md).
 - **expo-symbols** para los íconos (SF Symbols en iOS, Material Symbols en Android y web).
+- **Mapa propio** para la pestaña Mapa: **MapLibre** (`maplibre-gl`) dentro de un componente DOM de Expo, el mismo en el teléfono y en la web, con un estilo nuestro sobre las calles abiertas de **OpenFreeMap** (datos de OpenStreetMap). **expo-location** da la ubicación y el buscador de direcciones del sistema, y la ruta en moto la pide una **función de Supabase** (`calcular-ruta`) a **Stadia Maps** (Valhalla, perfil de moto). Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md) y la [decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md).
+- **expo-font** para la letra (Archivo, con los archivos en `assets/fonts/`), **Reanimated** para el movimiento y **expo-haptics** para la vibración.
+- **expo-widgets** para la isla dinámica del iPhone (una Live Activity dibujada con las piezas de SwiftUI de `@expo/ui`). No funciona en Expo Go: se ve con la app de prueba propia ([decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md)).
 - Pruebas con **Jest** (`jest-expo`), estilo con **ESLint** y **Prettier**.
 - Experimentos activados en `app.json`: rutas tipadas (`typedRoutes`) y React Compiler.
 
@@ -21,19 +24,34 @@ src/
     completar-perfil      Datos que faltan después de entrar con Google
     nueva-contrasena      Elegir la contraseña nueva después del enlace de recuperación
     auth-callback         Regreso desde Google o desde un enlace del mail (confirmación o recuperación)
-    (app)/(tabs)/         Pestañas: Inicio, Market, Viajes, Chats, Perfil
+    (app)/(tabs)/         Pestañas: Inicio, Market, Mapa (en el medio), Viajes, Chats, Perfil
     (app)/usuario/[id]    Perfil de otra persona
     (app)/publicacion/[id] Publicación con comentarios
     (app)/articulo/[id]   Artículo del market
     (app)/chat/[id]       Conversación (directa o grupo)
     (app)/vender, nuevo-grupo, editar-moto   Formularios en ventana modal
   components/             Componentes de pantalla (tarjetas, formularios)
-    ui/                   Piezas base: botón, campo de texto, chip, avatar, íconos
-  constants/theme.ts      Colores (claro y oscuro) y espaciados
+    ui/                   Piezas base: botón, campo de texto, opción, chip, avatar, íconos
+    logotipo.tsx          El logotipo «motoya», escrito con la letra de la marca
+    boton-mapa.tsx        El círculo de la pestaña Mapa, en el medio de la barra
+    mapa/                 Mapa (teléfono y web), panel de paradas, buscador y número de parada
+  constants/theme.ts      Colores (claro y oscuro), cortes de letra (Fuentes) y espaciados
+  constants/movimiento.ts Curva y animaciones de entrada y salida
+  hooks/                  Tema, esquema de color, el achique al tocar (use-presion), la ubicación (use-ubicacion) y la isla del viaje en curso (use-viaje-en-la-isla)
   data/semilla.ts         Datos de prueba de la comunidad
-  lib/                    Validaciones, formatos, cliente de Supabase, cuenta, sesión y almacenamiento
+  data/motos.ts           Marcas y modelos que se sugieren al cargar una moto
+  lib/                    Validaciones, formatos, sugerencias, cliente de Supabase, cuenta, sesión, almacenamiento, vibración, viaje en curso, y paradas, direcciones, ruta, estilo y toque largo del mapa
   store/app-store.ts      Estado de la app y todas las acciones
   types/models.ts         Modelo de datos (pensado para las tablas de Supabase)
+  widgets/viaje-en-curso.tsx  La isla dinámica del iPhone (Live Activity), que se compila aparte
+assets/
+  fonts/                  Los cinco cortes de Archivo y su licencia (OFL.txt)
+  images/, expo.icon/     Íconos y pantalla de carga, generados con `npm run iconos`
+  marca/                  El ícono en SVG, para usar fuera de la app
+scripts/                  Revisión de la documentación y generador de íconos
+supabase/
+  schemas/                Tablas de Supabase (perfiles.sql)
+  functions/calcular-ruta/ Función que pide la ruta en moto a Stadia Maps (Deno)
 ```
 
 ## Navegación
@@ -114,6 +132,13 @@ Cuando llegue Supabase, este store es el punto donde se reemplazan los datos loc
 
 ## Interfaz
 
-- Estilos con `StyleSheet` y colores del hook `useTheme()`, que lee la paleta clara u oscura de `src/constants/theme.ts` según el teléfono. El color principal es naranja (`#C2410C` en claro, `#FB923C` en oscuro).
-- Las piezas base viven en `src/components/ui/`.
+- Cómo se ve y cómo habla la app (ícono, logotipo, colores, letra, piezas, movimiento y tono) está en [identidad-visual.md](identidad-visual.md), y por qué se eligió así en la [decisión 0011](decisiones/0011-identidad-visual-el-saludo.md).
+- Estilos con `StyleSheet` y colores del hook `useTheme()`, que lee la paleta clara u oscura de `src/constants/theme.ts` según el teléfono. El color principal es el verde taller (`#0F6B45` en claro, `#47C58C` en oscuro) y el de acento, el lima chaleco (`accent`).
+- La letra es Archivo, en cinco cortes que nombra la constante `Fuentes` del mismo archivo. El diseño raíz los carga antes de sacar la pantalla de carga; si fallan, sigue con la letra del sistema. Los textos van con `ThemedText` y el logotipo con `Logotipo` (`src/components/logotipo.tsx`).
+- Las piezas base viven en `src/components/ui/`. El botón, el chip y la opción se achican al tocarlos (`src/hooks/use-presion.ts`); el «me gusta» y aceptar un pedido vibran (`src/lib/vibracion.ts`).
+- Las animaciones usan Reanimated: transiciones de estilo (`transitionProperty`, armadas con `css.create`) para lo que cambia de estado, como el borde de una opción o la barra de los pasos, y animaciones de entrada y salida (`entering`, `exiting`) para lo que aparece o se va, como cada paso del registro o los datos de la moto. Las de entrada y salida y la curva están en `src/constants/movimiento.ts`.
+- «¿Tenés moto?» es una sola pieza (`src/components/pregunta-moto.tsx`) que usan el registro, `completar-perfil` y `editar-moto`; los campos de la moto, con las sugerencias de marca y modelo, están en `src/components/moto-form.tsx`.
 - Los íconos se usan por nombre a través de `src/components/ui/icon.tsx`. Para un ícono nuevo se agrega el par iOS/Android a ese mapa.
+- La barra de pestañas usa su botón de serie, salvo la pestaña Mapa: su `tabBarButton` es `BotonMapa` (`src/components/boton-mapa.tsx`), el círculo que sobresale en el medio.
+- Un componente DOM de Expo (`'use dom'` arriba del archivo) corre código web: en la web se muestra tal cual y en el teléfono, dentro de una vista web, también en Expo Go. Así está hecho el mapa (`src/components/mapa/mapa-de-paradas.tsx`). Sus propiedades viajan serializadas y las funciones que recibe tienen que ser asíncronas.
+- La isla dinámica sigue al pedido que estás llevando. El diseño raíz llama a `useViajeEnLaIsla` (`src/hooks/`), que busca ese pedido con `viajeEnCurso` y arma lo que se muestra con `datosDeLaIsla` (las dos, funciones puras en `src/lib/viaje-en-curso.ts`). Después `mostrarEnLaIsla` prende, actualiza o apaga la Live Activity de `src/widgets/viaje-en-curso.tsx`. Ese archivo se carga con `import()` y solo en iOS cuando está el módulo nativo (`islaDisponible`): en Expo Go, Android o la web, `expo-widgets` no se carga nunca, porque haría caer la app. Nunca se importa `expo-widgets` directo en otra parte.

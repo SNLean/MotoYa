@@ -24,3 +24,10 @@ En Obsidian, [decisiones.base](decisiones.base) arma esta misma tabla sola a par
 | [0008](0008-perfil-en-almacenamiento-seguro.md) | Perfil y sesión en el almacenamiento seguro, y DNI fuera de la cuenta | Aceptada |
 | [0009](0009-test-exclude-7-sin-glob-7.md) | Forzar `test-exclude` 7 para dejar de usar `glob` 7 | Aceptada |
 | [0010](0010-cumplir-iso-27001-y-27701.md) | Toda la app cumple ISO/IEC 27001 y 27701 para poder certificar | Aceptada |
+| [0011](0011-identidad-visual-el-saludo.md) | Identidad visual «El saludo»: Archivo, verde taller y lima | Aceptada |
+| [0012](0012-webcrypto-con-expo-crypto-para-pkce.md) | WebCrypto mínima con `expo-crypto` para el PKCE en el teléfono | Aceptada |
+| [0013](0013-dominio-motosargentina-com.md) | Dominio `motosargentina.com`, con el correo en Hostinger | Aceptada |
+| [0014](0014-isla-dinamica-con-expo-widgets.md) | Isla dinámica con una Live Activity de `expo-widgets` | Aceptada |
+| [0015](0015-mapa-con-google-maps.md) | Mapa con Google Maps, ruta por una función de Supabase y ubicación solo en memoria | Reemplazada por 0016 |
+| [0016](0016-mapa-propio-con-maplibre.md) | Mapa propio con MapLibre y datos abiertos, ruta en moto con Valhalla | Aceptada |
+| [0017](0017-mapa-con-aspecto-de-navegacion.md) | El mapa con el aspecto de las apps de navegación | Aceptada |

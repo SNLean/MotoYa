@@ -1,7 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
+  formatearDistancia,
   formatearDni,
+  formatearDuracion,
   formatearPatente,
   formatearPrecio,
   formatearTelefono,
@@ -54,5 +56,26 @@ describe('formato', () => {
     it('muestra la fecha si pasó más de una semana', () => {
       expect(tiempoRelativo('2026-11-20T15:00:00Z', ahora)).toBe('20 nov');
     });
+  });
+
+  it.each([
+    [850, '850 m'],
+    [999.6, '1 km'],
+    [1000, '1 km'],
+    [12_345, '12,3 km'],
+    [99_960, '100 km'],
+    [123_456, '123 km'],
+    [1_234_567, '1.235 km'],
+  ])('distancia: %p m → %p', (metros, esperado) => {
+    expect(formatearDistancia(metros)).toBe(esperado);
+  });
+
+  it.each([
+    [10, '1 min'],
+    [1500, '25 min'],
+    [3600, '1 h'],
+    [4810, '1 h 20 min'],
+  ])('duración: %p s → %p', (segundos, esperado) => {
+    expect(formatearDuracion(segundos)).toBe(esperado);
   });
 });

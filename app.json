@@ -8,13 +8,14 @@
     "scheme": "motoya",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.motosargentina.app",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.motosargentina.app",
       "adaptiveIcon": {
-        "backgroundColor": "#C2410C",
+        "backgroundColor": "#0F6B45",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
@@ -28,9 +29,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#C2410C",
+          "backgroundColor": "#0F6B45",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 120
         }
       ],
       [
@@ -38,7 +39,17 @@
         {
           "faceIDPermission": false
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "MotoYa usa tu ubicación mientras tenés la app abierta, para mostrarte en el mapa y arrancar tus rutas desde donde estás.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
+        }
+      ],
+      "expo-widgets"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Chip } from '@/components/ui/chip';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icon';
-import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { Fuentes, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/store/app-store';
 import { CATEGORIAS_ARTICULO, type CategoriaArticulo } from '@/types/models';
@@ -45,7 +45,8 @@ export default function MarketScreen() {
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={styles.encabezado}>
-            <View style={[styles.buscador, { backgroundColor: c.card, borderColor: c.border }]}>
+            <View
+              style={[styles.buscador, { backgroundColor: c.card, borderColor: c.borderStrong }]}>
               <Icon nombre="buscar" color={c.textSecondary} size={18} />
               <TextInput
                 accessibilityLabel="Buscar en el marketplace"
@@ -93,7 +94,7 @@ export default function MarketScreen() {
         onPress={() => router.push('/vender')}
         style={({ pressed }) => [
           styles.fab,
-          { backgroundColor: c.primary },
+          { backgroundColor: c.primary, borderColor: c.background },
           pressed && { opacity: 0.85 },
         ]}>
         <Icon nombre="agregar" color={c.onPrimary} size={20} />
@@ -127,13 +128,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderRadius: Radius.medium,
     paddingHorizontal: Spacing.three,
     minHeight: 46,
   },
   inputBusqueda: {
     flex: 1,
+    fontFamily: Fuentes.regular,
     fontSize: 16,
     paddingVertical: Spacing.two,
   },
@@ -150,10 +152,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     minHeight: 52,
     borderRadius: Radius.pill,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
+    // Sin sombra: un borde del color del fondo lo despega de las tarjetas de abajo.
+    borderWidth: 3,
   },
 });

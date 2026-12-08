@@ -1,15 +1,19 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { FormScreen } from '@/components/form-screen';
-import { formularioAMoto, motoAFormulario, MotoFormFields } from '@/components/moto-form';
+import { formularioAMoto, motoAFormulario } from '@/components/moto-form';
+import { PreguntaMoto } from '@/components/pregunta-moto';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
-import { Spacing } from '@/constants/theme';
 import { ErrorCuenta, guardarMoto } from '@/lib/cuenta';
-import { hayErrores, validarMoto, type Errores, type MotoForm } from '@/lib/validacion';
+import {
+  hayErrores,
+  quitarErroresEditados,
+  validarMoto,
+  type Errores,
+  type MotoForm,
+} from '@/lib/validacion';
 import { useAppStore } from '@/store/app-store';
 
 export default function EditarMotoScreen() {
@@ -20,6 +24,11 @@ export default function EditarMotoScreen() {
   const [errores, setErrores] = useState<Errores<keyof MotoForm>>({});
   const [guardando, setGuardando] = useState(false);
   const [errorGuardar, setErrorGuardar] = useState<string | null>(null);
+
+  const cambiarMoto = (nueva: MotoForm) => {
+    setErrores(quitarErroresEditados(errores, moto, nueva));
+    setMoto(nueva);
+  };
 
   const guardar = async () => {
     if (tieneMoto) {
@@ -40,17 +49,13 @@ export default function EditarMotoScreen() {
 
   return (
     <FormScreen pie={<Button titulo="Guardar" onPress={guardar} cargando={guardando} />}>
-      <ThemedText type="subtitle">¿Tenés moto?</ThemedText>
-      <View style={styles.opciones}>
-        <Chip
-          texto="Sí, tengo"
-          icono="moto"
-          seleccionado={tieneMoto}
-          onPress={() => setTieneMoto(true)}
-        />
-        <Chip texto="Todavía no" seleccionado={!tieneMoto} onPress={() => setTieneMoto(false)} />
-      </View>
-      {tieneMoto ? <MotoFormFields valor={moto} errores={errores} onCambiar={setMoto} /> : null}
+      <PreguntaMoto
+        tieneMoto={tieneMoto}
+        onTieneMoto={setTieneMoto}
+        moto={moto}
+        errores={errores}
+        onCambiarMoto={cambiarMoto}
+      />
       {errorGuardar ? (
         <ThemedText themeColor="danger" accessibilityLiveRegion="polite">
           {errorGuardar}
@@ -59,10 +64,3 @@ export default function EditarMotoScreen() {
     </FormScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  opciones: {
-    flexDirection: 'row',
-    gap: Spacing.two,
-  },
-});

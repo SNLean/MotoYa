@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 
+import { Fuentes } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function AppLayout() {
@@ -9,6 +10,8 @@ export default function AppLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: c.card },
         headerTintColor: c.text,
+        headerTitleStyle: { fontFamily: Fuentes.titulo, fontSize: 22 },
+        headerBackTitleStyle: { fontFamily: Fuentes.regular },
         headerBackTitle: 'Volver',
         contentStyle: { backgroundColor: c.background },
       }}>

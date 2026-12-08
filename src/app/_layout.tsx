@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -7,8 +8,9 @@ import { StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Colors, Spacing } from '@/constants/theme';
+import { Colors, Fuentes, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useViajeEnLaIsla } from '@/hooks/use-viaje-en-la-isla';
 import { cerrarSesion } from '@/lib/cuenta';
 import { reintentarSesion, seguirSesion, useSesion } from '@/lib/sesion';
 import { supabaseConfigurado } from '@/lib/supabase';
@@ -16,18 +18,34 @@ import { useAppStore, useHidratado } from '@/store/app-store';
 
 SplashScreen.preventAutoHideAsync();
 
+/** Los cortes de Archivo que usa la app (ver docs/identidad-visual.md). */
+const ARCHIVOS_DE_FUENTES = {
+  [Fuentes.regular]: require('@/assets/fonts/Archivo-Regular.ttf'),
+  [Fuentes.semibold]: require('@/assets/fonts/Archivo-SemiBold.ttf'),
+  [Fuentes.bold]: require('@/assets/fonts/Archivo-Bold.ttf'),
+  [Fuentes.titulo]: require('@/assets/fonts/ArchivoCondensed-ExtraBold.ttf'),
+  [Fuentes.marca]: require('@/assets/fonts/ArchivoSemiExpanded-Black.ttf'),
+};
+
 export default function RootLayout() {
   const esquema = useColorScheme() === 'dark' ? 'dark' : 'light';
   const hidratado = useHidratado();
   const registrado = useAppStore((s) => s.yo !== null);
   const sesion = useSesion((s) => s.estado);
+  // Si las fuentes no cargan, la app sigue con la letra del sistema: nunca se traba.
+  const [fuentesCargadas, errorDeFuentes] = useFonts(ARCHIVOS_DE_FUENTES);
+  // El viaje que estás llevando, en la isla dinámica del iPhone (solo con la app propia).
+  useViajeEnLaIsla();
 
   // Recién con el perfil guardado ya leído se empieza a seguir la sesión de Supabase.
   useEffect(() => {
     if (hidratado) return seguirSesion();
   }, [hidratado]);
 
-  const listo = hidratado && (!supabaseConfigurado || sesion.tipo !== 'cargando');
+  const listo =
+    hidratado &&
+    (fuentesCargadas || errorDeFuentes !== null) &&
+    (!supabaseConfigurado || sesion.tipo !== 'cargando');
 
   useEffect(() => {
     if (listo) SplashScreen.hideAsync();
@@ -62,6 +80,13 @@ export default function RootLayout() {
       card: c.card,
       text: c.text,
       border: c.border,
+    },
+    // Cada corte es una familia aparte; los títulos de los encabezados van en la angosta.
+    fonts: {
+      regular: { fontFamily: Fuentes.regular, fontWeight: '400' as const },
+      medium: { fontFamily: Fuentes.semibold, fontWeight: '400' as const },
+      bold: { fontFamily: Fuentes.titulo, fontWeight: '400' as const },
+      heavy: { fontFamily: Fuentes.titulo, fontWeight: '400' as const },
     },
   };
 

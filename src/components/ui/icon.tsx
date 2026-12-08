@@ -7,7 +7,13 @@ type ParIcono = { ios: SFSymbol; android: AndroidSymbol };
 const ICONOS = {
   inicio: { ios: 'house.fill', android: 'home' },
   market: { ios: 'storefront.fill', android: 'storefront' },
+  mapa: { ios: 'map.fill', android: 'map' },
+  ruta: { ios: 'point.topleft.down.to.point.bottomright.curvepath.fill', android: 'route' },
+  miUbicacion: { ios: 'location.fill', android: 'my_location' },
+  subir: { ios: 'chevron.up', android: 'keyboard_arrow_up' },
+  bajar: { ios: 'chevron.down', android: 'keyboard_arrow_down' },
   moto: { ios: 'motorcycle', android: 'two_wheeler' },
+  aPie: { ios: 'figure.walk', android: 'directions_walk' },
   chats: { ios: 'bubble.left.and.bubble.right.fill', android: 'forum' },
   perfil: { ios: 'person.crop.circle.fill', android: 'account_circle' },
   meGusta: { ios: 'heart', android: 'favorite_border' },
