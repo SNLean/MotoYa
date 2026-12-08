@@ -52,6 +52,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "telefono": "expo start --go --tunnel --clear",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest",

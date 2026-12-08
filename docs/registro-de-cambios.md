@@ -2,6 +2,21 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-08 — `npm run telefono` para probar en el teléfono con Expo Go
+
+El dueño pidió un comando corto para probar la app en el teléfono con Expo. Hasta ahora lo arrancaba con `npx expo start --tunnel -c`.
+
+- **`package.json`**: script nuevo `telefono`, que corre `expo start --go --tunnel --clear`.
+  - `--go` abre siempre Expo Go, también el día que se instale `expo-dev-client`.
+  - `--tunnel` usa el túnel propio de Expo, que en SDK 58 no pide ngrok, pero sí haber entrado con una cuenta de Expo (`npx expo login`).
+  - `--clear` arranca con la caché del empaquetador vacía.
+- **Documentación:**
+  - sección nueva [Probar en el teléfono](desarrollo.md#probar-en-el-tel%C3%A9fono) en `desarrollo.md`: cuándo usar `npm start` y cuándo `npm run telefono`, qué hace cada opción, la cuenta de Expo, y que la dirección del túnel es pública, así que hay que frenar Expo al terminar;
+  - la [app de prueba propia](desarrollo.md#app-de-prueba-propia-development-build) dice que para seguir con Expo Go se usa `npm run telefono`;
+  - el `README.md` de la raíz lo suma en «Cómo probarla en tu celular» y en la tabla de comandos;
+  - [docs/README.md](README.md) nombra la sección en la descripción de `desarrollo.md`;
+  - `CLAUDE.md` lo suma a los comandos.
+
 ## 2026-12-08 — Mapa: los créditos se pliegan solos a los tres segundos
 
 El dueño preguntó si el ⓘ de los créditos podía arrancar plegado. No se puede: la guía de créditos de OpenStreetMap pide que se vean sin tocar nada. Pidió entonces que se plegaran solos a los tres segundos. Se le explicó que la guía permite plegarlos solos recién a los cinco, y lo pidió igual («sí o sí»). Quedan en tres, y el desvío queda anotado como pendiente en el roadmap, como pide la regla ISO del proyecto ([decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md)).

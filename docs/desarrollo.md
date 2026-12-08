@@ -54,6 +54,15 @@ Cómo se usan está en [identidad-visual.md](identidad-visual.md); acá, de dón
 - Si se agrega una variable nueva, se suma a `.env.example` (vacía y con un comentario), a esta sección y a `CLAUDE.md`.
 - Una carpeta de trabajo de git (las de `.claude/worktrees/`) no trae el archivo de variables, porque no se sube. Para probar esa rama en el teléfono hay que copiarlo a esa carpeta y arrancar Expo desde ahí, con el Expo de la carpeta principal frenado: si sigue corriendo el de la carpeta principal, el teléfono muestra lo que tenga esa carpeta (por lo general `main`), no la rama.
 
+## Probar en el teléfono
+
+- `npm start` sirve la app por la red de la casa: la computadora y el teléfono tienen que estar en la misma wifi, y a veces el firewall de Windows no deja pasar.
+- `npm run telefono` (`expo start --go --tunnel --clear`) la sirve por un túnel de Expo, así que anda desde cualquier red, también con datos móviles. Es más lento que la red de la casa.
+  - `--go` abre siempre Expo Go, también el día que se instale `expo-dev-client` (ver [App de prueba propia](#app-de-prueba-propia-development-build)).
+  - `--tunnel` usa el túnel propio de Expo: no hace falta instalar ngrok. Pide haber entrado con una cuenta de Expo (`npx expo login`, una sola vez). Según la [documentación de Expo](https://docs.expo.dev/more/expo-cli/#tunneling), en el iPhone Expo Go tiene que tener abierta la misma cuenta.
+  - `--clear` arranca con la caché del empaquetador vacía, así no queda nada viejo después de cambiar `babel.config.js` o el `.env.local`. El primer armado tarda un poco más.
+- La dirección del túnel es pública, aunque difícil de adivinar: quien la tenga puede bajar la versión de desarrollo de la app, con su código y la clave publicable de Supabase (que igual es pública). Frená Expo (Ctrl+C) cuando termines de probar.
+
 ## App de prueba propia (development build)
 
 Expo Go alcanza para casi todo, pero no trae la isla dinámica (`expo-widgets`) ni las notificaciones push. Para eso hay que compilar una app de prueba propia con EAS, en la nube de Expo: no hace falta una Mac. Los perfiles están en `eas.json` y el identificador de la app es `com.motosargentina.app` ([decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md)).
@@ -72,7 +81,7 @@ La primera vez:
 4. `npx eas-cli@latest build --profile development --platform ios`. Pide entrar con el Apple ID (la contraseña y el código los escribe el dueño de la cuenta) y arma los certificados solo.
 5. Al terminar, se instala desde el QR de la página de la compilación.
 
-Después, para trabajar: `npx expo start --dev-client --tunnel`, y se abre con la app de prueba, no con Expo Go. Los cambios de código llegan al instante, igual que en Expo Go. Solo hay que volver a compilar cuando se suma algo nativo: un paquete con código nativo o un cambio en `app.json`. Para seguir con Expo Go: `npx expo start --go --tunnel`.
+Después, para trabajar: `npx expo start --dev-client --tunnel`, y se abre con la app de prueba, no con Expo Go. Los cambios de código llegan al instante, igual que en Expo Go. Solo hay que volver a compilar cuando se suma algo nativo: un paquete con código nativo o un cambio en `app.json`. Para seguir con Expo Go: `npm run telefono` (ver [Probar en el teléfono](#probar-en-el-tel%C3%A9fono)).
 
 Para ver la isla: con una moto cargada, aceptá un pedido en Viajes → Llevar y salí de la app. «Llegamos» o «Lo entregué» la apagan, y también cerrar sesión.
 
