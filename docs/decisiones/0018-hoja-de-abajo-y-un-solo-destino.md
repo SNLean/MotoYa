@@ -32,9 +32,9 @@ Un crédito tapado a medias no se lee, así que no cumple. Tampoco cumpliría el
   - se arrastra hacia abajo para esconderla (queda la manija a la vista) y hacia arriba para volver a verla, y tocar la manija hace lo mismo;
   - el arrastre usa react-native-gesture-handler (ya instalado, versión 3, con `usePanGesture`) y Reanimated, en el hilo de la interfaz;
   - toda la app queda envuelta en `GestureHandlerRootView` (`src/app/_layout.tsx`), que es lo que pide la librería para que anden sus gestos;
-  - sube con el teclado (`KeyboardAvoidingView` en iOS), para que no tape lo que escribís.
+  - no lleva nada que se escriba (ver «El buscador, arriba de todo», más abajo).
 - **Lo que muestra la hoja:**
-  - sin destino, «¿Adónde vas?»: el buscador del teléfono. En la web dice que se elige con un clic en el mapa;
+  - sin destino, «¿Adónde vas?»: en el teléfono, un botón con forma de campo que abre el buscador. En la web dice que se elige con un clic en el mapa;
   - con un punto elegido (mantener apretado, un clic en la web o una dirección buscada): el nombre del punto y una sola opción, **Ir hacia**, con el aviso de Stadia Maps;
   - después de «Ir hacia»: «Tu ubicación → destino», en moto, con el tiempo y la distancia;
   - una cruz vuelve a «¿Adónde vas?».
@@ -45,6 +45,11 @@ Un crédito tapado a medias no se lee, así que no cumple. Tampoco cumpliría el
   - solo los que piden las licencias, © OpenMapTiles y © OpenStreetMap; salen MapLibre y OpenFreeMap;
   - van con el control plegable de MapLibre (`compact: true`): se ven al abrir el mapa, se pliegan en un botón ⓘ en cuanto lo movés o, si no lo tocás, a los tres segundos, y tocar el ⓘ los vuelve a mostrar;
   - quedan justo encima de la hoja, nunca debajo, así que nada los tapa.
+- **El buscador, arriba de todo.** Al principio «¿Adónde vas?» era un campo dentro de la hoja, que subía con el teclado (`KeyboardAvoidingView` en iOS). Probado en el iPhone el mismo día, la hoja quedaba debajo del teclado: `KeyboardAvoidingView` calcula cuánto subir con su lugar dentro de la pantalla, sin contar el título «Mapa» de arriba, y no la subía lo suficiente. El dueño pidió que el buscador fuera hasta arriba, con una captura del de Waze. Ahora:
+  - tocar «¿Adónde vas?» abre el buscador en toda la pantalla de la pestaña, sin el título, con el campo arriba y el teclado abierto: el teclado ya no puede tapar el campo;
+  - la flecha del campo, *Elegir en el mapa* y, en Android, el botón de volver lo cierran;
+  - la hoja no lleva nada que se escriba y deja de usar `KeyboardAvoidingView`;
+  - del buscador de Waze no se hicieron los guardados, Casa, Trabajo, los recientes ni las categorías: los primeros guardan destinos, que esta app no guarda ([decisión 0016](0016-mapa-propio-con-maplibre.md)), y las categorías piden un proveedor de lugares. Quedan anotados en [mapa-y-ubicacion.md](../mapa-y-ubicacion.md#pendiente).
 - **Los tres segundos.** El mismo día, el dueño preguntó si el ⓘ podía arrancar plegado. No: la guía pide que no haga falta tocar nada para ver los créditos. Pidió entonces que se plegaran solos a los tres segundos. Se le explicó que la guía permite plegarlos solos recién a los cinco, y lo pidió igual. Quedan en tres, y es un desvío de la guía anotado como pendiente: [créditos del mapa](../roadmap/creditos-del-mapa.md). Lo hace `plegarCreditos`, con `CREDITOS_A_LA_VISTA_MS` (`src/components/mapa/comun.ts`), y una prueba cuida que no baje de tres segundos.
 - **No hace falta:**
   - el resumen de la calle principal de Waze («Por Av. Rivadavia»): la función no devuelve las calles;
@@ -61,6 +66,6 @@ Esta decisión cambia de la [decisión 0016](0016-mapa-propio-con-maplibre.md) l
 - Los créditos se siguen viendo y nada los tapa, pero se pliegan solos antes de lo que permite la guía de OpenStreetMap: hasta cerrar [ese pendiente](../roadmap/creditos-del-mapa.md), no cumplen del todo. Si algún día se tapan con otra cosa, tampoco.
 - **Falta probar en el teléfono:**
   - el arrastre y su resorte;
-  - el teclado sobre la hoja;
+  - el buscador arriba, con el teclado abierto, y volver al mapa;
   - que el ⓘ se pueda tocar bien: mide 24 px, menos de los 44 que pide la guía de accesibilidad, y es el de MapLibre.
 - **Para más adelante:** el botón **Ir ahora**, que arranca el recorrido, y las paradas intermedias ([mapa-y-ubicacion.md](../mapa-y-ubicacion.md#pendiente)).

@@ -2,6 +2,35 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-08 — Mapa: el buscador «¿Adónde vas?» se abre arriba de todo
+
+Probado en el iPhone, al tocar «¿Adónde vas?» la hoja quedaba debajo del teclado y no se veía lo que escribías. El dueño pidió que el buscador fuera hasta arriba y mandó una captura del de Waze («algo así debería quedar»). Por qué falló y qué se eligió: [decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md).
+
+- **«¿Adónde vas?»** (`src/components/mapa/buscador-de-direcciones.tsx`):
+  - en la hoja, `CampoAdondeVas` parece un campo pero es un botón que se achica al tocarlo. En la web sigue el aviso de que se elige con un clic;
+  - `BuscadorDeDirecciones` ahora ocupa toda la pantalla de la pestaña, con el campo arriba y el teclado abierto. Tiene la flecha para volver, «Escribí calle, número y ciudad.» o el error, y la fila *Elegir en el mapa*, que vuelve al mapa para mantener apretado el punto;
+  - en Android, el botón de volver cierra el buscador. Entra y se va como el aviso de ubicación;
+  - lo escrito sigue sin guardarse.
+- **Pantalla Mapa** (`src/app/(app)/(tabs)/mapa.tsx`): abre y cierra el buscador, y mientras está abierto esconde el título «Mapa» con `<Tabs.Screen options>`. Una dirección encontrada cierra el buscador y la elige como destino, como antes.
+- **Hoja** (`src/components/mapa/hoja-del-mapa.tsx`): sale el `KeyboardAvoidingView`, porque ya no lleva nada que se escriba.
+- **Íconos** (`src/components/ui/icon.tsx`): `atras` (`chevron.left` / `chevron_left`).
+- **No se hizo**, y queda anotado en [mapa-y-ubicacion.md](mapa-y-ubicacion.md#pendiente):
+  - los guardados, Casa, Trabajo y los recientes de Waze: guardan destinos, y la app no los guarda (decisión 0016);
+  - las categorías: piden un proveedor de lugares;
+  - el micrófono.
+- **Comprobado** en la web, con el botón activado a mano solo para la prueba, porque en la web no hay buscador:
+  - se abre en toda la pantalla sin el título;
+  - muestra el error;
+  - la flecha y *Elegir en el mapa* vuelven al mapa con el título;
+  - se ve bien en claro y en oscuro.
+
+  En esa prueba el ⓘ del mapa se veía por encima del buscador: en la web el mapa no es una vista aparte. En el teléfono el mapa va en su propia vista y el buscador lo tapa entero. **Sin comprobar** en el teléfono: el teclado y el botón de volver de Android.
+- **Documentación:**
+  - [decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md): «El buscador, arriba de todo»;
+  - [mapa-y-ubicacion.md](mapa-y-ubicacion.md): cómo funciona, sus piezas, qué probar en el teléfono y lo que falta del buscador de Waze;
+  - [identidad-visual.md](identidad-visual.md#piezas): la pieza *Buscador del mapa* y su movimiento;
+  - `CLAUDE.md`.
+
 ## 2026-12-08 — `npm run telefono` para probar en el teléfono con Expo Go
 
 El dueño pidió un comando corto para probar la app en el teléfono con Expo. Hasta ahora lo arrancaba con `npx expo start --tunnel -c`.
