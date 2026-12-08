@@ -33,6 +33,14 @@ npm start
 
 Escaneá el código QR que aparece en la terminal: en Android con Expo Go, en iPhone con la cámara. La computadora y el teléfono tienen que estar en la misma red wifi.
 
+Si el teléfono no la encuentra (otra red, datos móviles o el firewall de Windows), usá:
+
+```bash
+npm run telefono
+```
+
+Va por un túnel de Expo, así que anda desde cualquier red, y siempre abre Expo Go. La primera vez hay que entrar con una cuenta de Expo (`npx expo login`). Más detalles en [docs/desarrollo.md](docs/desarrollo.md#probar-en-el-tel%C3%A9fono).
+
 También podés verla en el navegador con `npm run web`.
 
 ## Comandos
@@ -40,6 +48,7 @@ También podés verla en el navegador con `npm run web`.
 | Comando | Para qué |
 | --- | --- |
 | `npm start` | Levanta el servidor de desarrollo (Expo). |
+| `npm run telefono` | Lo mismo, pero por un túnel de Expo, para probar en el teléfono desde cualquier red con Expo Go. |
 | `npm run android` / `npm run ios` / `npm run web` | Abre la app en esa plataforma. |
 | `npm test` | Corre las pruebas automáticas (validaciones, formatos y lógica de la app). |
 | `npm run typecheck` | Revisa los tipos de TypeScript. |
