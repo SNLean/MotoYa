@@ -47,7 +47,7 @@ export const Colors = {
  * Colores del mapa de la pestaña Mapa (docs/identidad-visual.md, Mapa), con el
  * aspecto de las apps de navegación (decisión docs/decisiones/0017): casi blanco,
  * con calles grises, parques menta y autopistas gris oscuro. Es siempre claro,
- * aunque el teléfono esté en oscuro. Lo que va encima (la ruta, las paradas y tu
+ * aunque el teléfono esté en oscuro. Lo que va encima (la ruta, el destino y tu
  * ubicación) sigue con la paleta clara de la app.
  */
 export const ColoresDelMapa = {

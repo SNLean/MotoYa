@@ -19,7 +19,7 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 | [modelo-de-datos.md](modelo-de-datos.md) | Entidades, campos, diagramas de cómo se relacionan, reglas de negocio y qué datos son privados. |
 | [validaciones.md](validaciones.md) | Reglas de los formularios (nombre, DNI, mail, teléfono, contraseña, patente, año, precio) y formatos de presentación. |
 | [cuentas-y-login.md](cuentas-y-login.md) | Crear cuenta, ingresar con mail o Google, y cómo configurar Supabase y Google. |
-| [mapa-y-ubicacion.md](mapa-y-ubicacion.md) | La pestaña Mapa: paradas, ruta en moto, qué se hace con la ubicación, cómo configurar Stadia Maps y la función de Supabase, y los errores conocidos. |
+| [mapa-y-ubicacion.md](mapa-y-ubicacion.md) | La pestaña Mapa: la hoja «¿Adónde vas?», el destino, la ruta en moto, qué se hace con la ubicación, cómo configurar Stadia Maps y la función de Supabase, y los errores conocidos. |
 | [desarrollo.md](desarrollo.md) | Entorno de trabajo: versiones de Node y npm, dependencias, variables, revisión automática (CI), pruebas, configuración, editor y archivos para agentes de IA. |
 | [roadmap.md](roadmap.md) | Etapas del proyecto, dónde estamos y qué sigue, y el camino hacia la certificación ISO. Cada punto es una nota en `roadmap/`. |
 | [informe-normas-iso.md](informe-normas-iso.md) | Investigación sobre normas ISO de seguridad de la información y la Ley 25.326: qué normas certifican, costos y plazos, obligaciones legales y prioridades para MotoYa. |

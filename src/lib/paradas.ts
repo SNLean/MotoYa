@@ -1,40 +1,18 @@
 /**
- * Paradas de la pestaña Mapa: una lista en orden en la que la última es el
- * destino. Son funciones puras: la pantalla guarda la lista solo en memoria
- * (decisión docs/decisiones/0016).
+ * Paradas de la pestaña Mapa. Por ahora hay una sola, el destino (decisión
+ * docs/decisiones/0018): las paradas intermedias quedan para más adelante, pero
+ * los tramos de la ruta y la función `calcular-ruta` ya las aceptan. Son
+ * funciones puras: la pantalla guarda el destino solo en memoria (decisión
+ * docs/decisiones/0016).
  */
 
 export type Coordenada = { latitude: number; longitude: number };
 
 export type Parada = {
-  id: string;
-  /** Lo que se muestra en la lista: la dirección buscada o la del punto tocado. */
+  /** Lo que se muestra: la dirección buscada o la del punto tocado. */
   nombre: string;
   coordenada: Coordenada;
 };
-
-/** Destino incluido. Alcanza para un viaje con paradas y deja corta la lista del panel. */
-export const MAX_PARADAS = 10;
-
-/** Suma la parada al final (pasa a ser el destino). Si ya hay `MAX_PARADAS`, no cambia nada. */
-export function agregarParada(paradas: Parada[], parada: Parada): Parada[] {
-  if (paradas.length >= MAX_PARADAS) return paradas;
-  return [...paradas, parada];
-}
-
-export function quitarParada(paradas: Parada[], id: string): Parada[] {
-  return paradas.filter((p) => p.id !== id);
-}
-
-/** Mueve la parada un lugar antes (-1) o después (1). En las puntas no cambia nada. */
-export function moverParada(paradas: Parada[], id: string, direccion: -1 | 1): Parada[] {
-  const desde = paradas.findIndex((p) => p.id === id);
-  const hasta = desde + direccion;
-  if (desde < 0 || hasta < 0 || hasta >= paradas.length) return paradas;
-  const nuevas = [...paradas];
-  [nuevas[desde], nuevas[hasta]] = [nuevas[hasta], nuevas[desde]];
-  return nuevas;
-}
 
 /** Nombre de un punto sin dirección conocida: "-31,4135; -64,1811". */
 export function nombreDeCoordenada({ latitude, longitude }: Coordenada): string {

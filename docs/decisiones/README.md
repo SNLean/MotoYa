@@ -31,3 +31,4 @@ En Obsidian, [decisiones.base](decisiones.base) arma esta misma tabla sola a par
 | [0015](0015-mapa-con-google-maps.md) | Mapa con Google Maps, ruta por una función de Supabase y ubicación solo en memoria | Reemplazada por 0016 |
 | [0016](0016-mapa-propio-con-maplibre.md) | Mapa propio con MapLibre y datos abiertos, ruta en moto con Valhalla | Aceptada |
 | [0017](0017-mapa-con-aspecto-de-navegacion.md) | El mapa con el aspecto de las apps de navegación | Aceptada |
+| [0018](0018-hoja-de-abajo-y-un-solo-destino.md) | La hoja «¿Adónde vas?», un solo destino y los créditos plegables | Aceptada |

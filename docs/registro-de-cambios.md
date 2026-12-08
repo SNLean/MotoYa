@@ -2,6 +2,60 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-08 — Mapa: la hoja «¿Adónde vas?», un solo destino y los créditos plegables
+
+El dueño pidió, con capturas de Waze, una hoja abajo deslizable con «¿Adónde vas?», sacar las paradas («lo consideraremos a futuro»), que mantener apretado el mapa ofrezca una sola opción, «Ir hacia», y después la ruta solo en moto. También pidió que la hoja tapara la línea de los créditos, y después que la tapara apenas. Eso no se hizo: un crédito tapado a medias no se lee y no cumple la licencia de OpenStreetMap. En su lugar, los créditos se pliegan en un botón ⓘ, como permite su guía. Por qué y qué se eligió: [decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md).
+
+- **La hoja de abajo** (`src/components/mapa/hoja-del-mapa.tsx`, nueva):
+  - pegada a la barra de pestañas, con una manija;
+  - se arrastra para esconderla (queda la manija) y para mostrarla, y tocar la manija hace lo mismo;
+  - el arrastre usa `usePanGesture` de react-native-gesture-handler 3, que ya estaba instalado y no se usaba, con Reanimated, en el hilo de la interfaz, y un resorte de hoja que sigue la velocidad del dedo y respeta «reducir movimiento»;
+  - sube con el teclado en iOS;
+  - le dice a la pantalla cuánto tapa del mapa (`onAltoVisible`).
+- **Gestos en toda la app** (`src/app/_layout.tsx`): la raíz envuelve todo en `GestureHandlerRootView`, que es lo que pide react-native-gesture-handler.
+- **«¿Adónde vas?»** (`src/components/mapa/buscador-de-direcciones.tsx`): el buscador pasa de arriba a la hoja, como un campo de píldora con la lupa, sin micrófono. En la web dice que se elige con un clic en el mapa.
+- **Un solo destino:**
+  - `src/components/mapa/panel-de-destino.tsx` (nuevo) muestra el punto elegido con una sola opción, *Ir hacia*, y el aviso de Stadia Maps; después, «Tu ubicación → destino», en moto, con el tiempo y la distancia, errores y *Probar de nuevo*;
+  - se borran `panel-de-paradas.tsx` y `numero-de-parada.tsx`;
+  - `src/lib/paradas.ts`: salen `agregarParada`, `quitarParada`, `moverParada` y `MAX_PARADAS`, y `Parada` ya no lleva `id`. `tramosDeLaRuta` sigue aceptando paradas intermedias, para más adelante.
+- **La pantalla** (`src/app/(app)/(tabs)/mapa.tsx`):
+  - el destino, «Ir hacia» y la hoja;
+  - la ruta se pide al tocar *Ir hacia* (o cuando después llega tu ubicación), ya no sola 600 ms después de cada cambio;
+  - `cargando` ya no es un estado: sale de si hay origen, destino, ruta y error;
+  - el estado cambia recién con la respuesta;
+  - la pantalla recorta lo que baja de su borde (`overflow: 'hidden'`).
+- **El mapa** (`src/components/mapa/mapa-de-paradas.tsx` y `src/components/mapa/comun.ts`):
+  - recibe `destino` y `yendo` en lugar de la lista de paradas;
+  - marca el destino con un círculo lima con un punto en el centro;
+  - va hasta una dirección buscada que quedó fuera de la vista;
+  - solo une tu ubicación con el destino después de *Ir hacia* (`puntosDeLaLinea`);
+  - ya no carga Archivo.
+- **Créditos:**
+  - `CREDITOS` (`src/lib/estilo-del-mapa.ts`) deja solo © OpenMapTiles y © OpenStreetMap, y salen OpenFreeMap y MapLibre;
+  - el control de MapLibre pasa a plegable (`compact: true`): se ven al abrir el mapa y se pliegan en un ⓘ al moverlo;
+  - siguen justo encima de la hoja.
+- **Textos** (`src/lib/ruta.ts`, comentarios de `src/constants/theme.ts` y `src/lib/estilo-del-mapa.ts`): los mensajes de error y los comentarios hablan del destino, no de las paradas.
+- **Pruebas:**
+  - `src/lib/__tests__/paradas.test.ts` pierde las de la lista;
+  - `src/components/mapa/__tests__/comun.test.ts` suma las de `puntosDeLaLinea`: nada antes de *Ir hacia*, recta después, nada sin ubicación y la ruta cuando llega;
+  - `src/lib/__tests__/estilo-del-mapa.test.ts` pide solo los créditos de las licencias.
+- **Comprobado** en la web, en modo de prueba:
+  - un clic elige el punto y la hoja ofrece *Ir hacia*;
+  - *Ir hacia* muestra «Tu ubicación →», en moto, y pide la ubicación;
+  - arrastrar la hoja la esconde y tocar la manija la muestra;
+  - los créditos dicen solo «© OpenMapTiles © OpenStreetMap», se pliegan en el ⓘ y van encima de la hoja.
+
+  **Sin comprobar** en el teléfono: el arrastre, el teclado y el tamaño del ⓘ ([qué mirar](mapa-y-ubicacion.md#pendiente)).
+- **Documentación:**
+  - [decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md) (nueva) y su línea en el [índice de decisiones](decisiones/README.md);
+  - la [decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md) enlaza a la 0018 en los créditos y las paradas;
+  - [mapa-y-ubicacion.md](mapa-y-ubicacion.md): cómo funciona, piezas, privacidad (la ruta y el aviso de Stadia van con *Ir hacia*) y pendiente (la hoja en el teléfono, *Ir ahora* en lugar de *Iniciar*, las paradas intermedias y la calle principal de la ruta);
+  - [identidad-visual.md](identidad-visual.md#piezas): el destino, la hoja, los créditos plegables y su movimiento;
+  - [arquitectura.md](arquitectura.md): `GestureHandlerRootView` y los gestos;
+  - [producto.md](producto.md), [modelo-de-datos.md](modelo-de-datos.md) y el [índice de la documentación](README.md);
+  - [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md), [política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md) y [proveedores del mapa](roadmap/proveedores-del-mapa.md);
+  - `CLAUDE.md`: la hoja, el destino único, los créditos y cuándo se pide la ruta.
+
 ## 2026-12-08 — Mapa: aspecto de app de navegación y sin la tarjeta vacía
 
 El dueño pidió que el mapa se viera como el de Waze y mandó una captura de Caballito. Se midieron sus colores y se pasaron a nuestro estilo, sin copiar los dibujos de Waze (sus muñequitos, íconos, botones y logo). Lo de encima sigue con la identidad de MotoYa. Por qué y qué se eligió: [decisión 0017](decisiones/0017-mapa-con-aspecto-de-navegacion.md).
