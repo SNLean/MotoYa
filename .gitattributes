@@ -1,0 +1,3 @@
+# Los archivos del servidor de rutas van a Linux: siempre con fin de línea LF, también
+# en una copia de Windows (si no, bash y systemd no leen el script ni las unidades).
+infra/valhalla/** text eol=lf

@@ -2,6 +2,35 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-08 — El servidor de rutas de prueba se actualiza solo
+
+El dueño pidió que el servidor de prueba se actualice solo cuando entra una versión nueva a `main`. Como el repositorio es público, la VPS busca los cambios sola y GitHub no guarda ninguna clave para entrar ([decisión 0020](decisiones/0020-servidor-de-prueba-se-actualiza-solo.md)).
+
+- **`infra/valhalla/actualizar.sh`** (nuevo). Baja `main` y, si cambió `compose.yaml`, `compose.prueba.yaml` o el `Caddyfile`:
+  - los revisa (`docker compose config`) y los aplica (`docker compose up -d`, y reinicia Caddy si cambió el `Caddyfile`);
+  - pide una ruta fija: con el token tiene que dar 200, y sin token, 401;
+  - si algo falla, vuelve a los archivos de antes y no los reintenta hasta que cambien otra vez en `main`.
+
+  Nunca toca el `.env` ni las calles, no anota coordenadas y no pasa el token como argumento, para que no se vea en `ps`.
+- **`infra/valhalla/motoya-valhalla-actualizar.service` y `.timer`** (nuevos): lo corren cada hora, con hasta 10 minutos al azar, y también al arrancar si se perdió una pasada.
+- **`.gitattributes`** (nuevo): `infra/valhalla/` siempre con fin de línea LF, porque bash y systemd no leen archivos con CRLF.
+- **`CLAUDE.md`:** avisa que lo que se mezcla en `infra/valhalla/` llega solo al servidor de prueba, como `root`, dentro de la hora.
+- **Instalado en la VPS:**
+  - la copia de `main` en `/opt/motoya-valhalla/fuente`, con solo `infra/valhalla/` (1,3 MB);
+  - el script en `/opt/motoya-valhalla/actualizar.sh`;
+  - las unidades en `/etc/systemd/system/`, con el temporizador prendido. `systemd-analyze verify` no marcó nada.
+- **Comprobado en la VPS:**
+  - sin cambios, no hizo nada;
+  - con dos archivos cambiados a mano, los dejó como en `main` y reinició Caddy en 18 segundos;
+  - con la ruta sin contestar, volvió a lo de antes y la pasada siguiente no lo reintentó;
+  - con archivos no válidos, no aplicó nada;
+  - corrido por systemd, terminó bien.
+- **Documentación:**
+  - [motoya-maps.md](motoya-maps.md#se-actualiza-solo): sección nueva *Se actualiza solo*, con cómo funciona, cómo se instala, cómo se mira y lo que se probó; el comando de apagar el servidor ahora también saca el temporizador;
+  - [decisión 0020](decisiones/0020-servidor-de-prueba-se-actualiza-solo.md), nueva, en el [índice de decisiones](decisiones/README.md);
+  - roadmap: el riesgo de que quien mezcla en `main` maneja la VPS, y que nadie recibe un aviso si una actualización falla, en [Servidor de rutas de prueba compartido](roadmap/servidor-de-rutas-de-prueba.md);
+  - [desarrollo.md](desarrollo.md): `.gitattributes` y los archivos nuevos de `infra/valhalla/` en la tabla, y lo nuevo de `CLAUDE.md`.
+
 ## 2026-12-08 — Valhalla de prueba en una VPS compartida
 
 El dueño pidió instalar el servidor de rutas en su VPS. Está en Brasil y ya tiene otros proyectos en producción detrás de nginx, así que se acordó usarla **solo para probar**: medir el Valhalla propio contra Stadia con recorridos fijos, sin datos de personas y sin cargarla en Supabase. La app sigue con Stadia.

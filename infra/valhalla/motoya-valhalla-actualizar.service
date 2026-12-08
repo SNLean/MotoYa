@@ -1,0 +1,17 @@
+# Actualiza el servidor de rutas de PRUEBA desde `main` (actualizar.sh). Lo arranca
+# motoya-valhalla-actualizar.timer; instalación en docs/motoya-maps.md#se-actualiza-solo.
+[Unit]
+Description=MotoYa: actualizar el servidor de rutas de prueba desde main
+Documentation=https://github.com/SNLean/MotoYa/blob/main/docs/motoya-maps.md#se-actualiza-solo
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/motoya-valhalla/actualizar.sh
+# Si una versión nueva de Valhalla arma las calles de cero, tarda unos 15 minutos.
+TimeoutStartSec=45min
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true

@@ -149,9 +149,55 @@ Con `COMPOSE_FILE`, los comandos de siempre (`docker compose up -d`, `logs`, `do
 
 Los tiempos de respuesta pasan por el túnel y por la distancia a Brasil: no sirven para comparar con los de producción. Lo que vale de esta medición son las rutas, en distancia y en tiempo.
 
+#### Se actualiza solo
+
+Desde el 2026-12-08, el servidor de prueba toma solo lo que se mezcla en `main` ([decisión 0020](decisiones/0020-servidor-de-prueba-se-actualiza-solo.md)). Cada hora, el temporizador `motoya-valhalla-actualizar.timer` corre `infra/valhalla/actualizar.sh`:
+
+1. Baja `main` a `/opt/motoya-valhalla/fuente`, una copia del repositorio (que es público) de la que solo usa `infra/valhalla/`. Si `compose.yaml`, `compose.prueba.yaml` y el `Caddyfile` son iguales a los del servidor, no hace nada más.
+2. Si alguno cambió, copia los tres, revisa que sean válidos con `docker compose config` y los aplica con `docker compose up -d`. Si cambió el `Caddyfile`, también reinicia Caddy, que lo lee solo al arrancar.
+3. Pide una ruta fija por el centro de CABA: con el token tiene que dar 200, y sin token, 401. Espera hasta 30 minutos, por si una versión nueva de Valhalla arma las calles de cero.
+4. Si los archivos no son válidos o la ruta no contesta como debe, vuelve a los de antes. Además anota la firma de esos archivos en `.fallidos` y no los vuelve a probar hasta que cambien otra vez en `main`. Mientras tanto, cada pasada termina con error.
+
+Nunca toca el `.env` ni las calles ya armadas, y no anota coordenadas. Lo que hace queda en el registro del sistema.
+
+> [!IMPORTANT]
+> **Quien puede mezclar en `main` puede hacer correr cualquier cosa como `root` en esa VPS:** un `compose.yaml` puede montar cualquier carpeta del servidor, también las de los otros proyectos. Los cambios de `infra/valhalla/` se revisan como cambios del servidor ([pendiente del roadmap](roadmap/servidor-de-rutas-de-prueba.md)).
+
+**Instalarlo**, una vez, en la VPS:
+
+```sh
+cd /opt/motoya-valhalla
+git clone --depth 1 --filter=blob:none --sparse https://github.com/SNLean/MotoYa.git fuente
+git -C fuente sparse-checkout set infra/valhalla
+install -m 700 fuente/infra/valhalla/actualizar.sh actualizar.sh
+install -m 644 fuente/infra/valhalla/motoya-valhalla-actualizar.* /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now motoya-valhalla-actualizar.timer
+```
+
+El script y el temporizador no se actualizan solos. Si cambian en `main`, se repiten las tres últimas líneas: la copia de `fuente` ya queda al día con la siguiente pasada.
+
+**Mirarlo:**
+
+```sh
+systemctl list-timers motoya-valhalla-actualizar.timer   # cuándo corre la próxima vez
+journalctl -u motoya-valhalla-actualizar --since today    # qué hizo
+systemctl start motoya-valhalla-actualizar.service        # correrlo ahora
+systemctl disable --now motoya-valhalla-actualizar.timer  # pausarlo
+```
+
+Si una pasada falló por algo del servidor y no por los archivos, por ejemplo porque Docker estaba caído, hay que borrar `/opt/motoya-valhalla/.fallidos` para que los vuelva a probar.
+
+**Probado el 2026-12-08** en el servidor:
+
+- sin cambios, no hizo nada;
+- con `compose.prueba.yaml` y el `Caddyfile` cambiados a mano, los volvió a dejar como en `main` y reinició Caddy, en 18 segundos;
+- con la ruta sin contestar (un puerto equivocado a propósito), volvió a los archivos de antes y en la pasada siguiente no los volvió a probar;
+- con archivos no válidos, no aplicó nada.
+
 **Apagarlo**, cuando esté el servidor en la Unión Europea:
 
 ```sh
+systemctl disable --now motoya-valhalla-actualizar.timer && rm /etc/systemd/system/motoya-valhalla-actualizar.* && systemctl daemon-reload
 cd /opt/motoya-valhalla && docker compose down -v --rmi all && cd / && rm -rf /opt/motoya-valhalla
 ```
 
