@@ -18,5 +18,14 @@ Origen y destino en el mapa para viajes y envíos.
 - [ ] Paradas intermedias, que el dueño dejó para más adelante ([pendiente](../mapa-y-ubicacion.md#pendiente)).
 - [ ] Los proveedores del mapa listos para abrir la app: plan, alertas, inventario y respaldo ([proveedores del mapa](proveedores-del-mapa.md)).
 - [ ] Elegir el origen y el destino de un pedido de viaje o de envío en el mapa. Necesita guardar las paradas en Supabase, con sus reglas de acceso.
+- [ ] **MotoYa Maps**, los mapas propios por etapas ([motoya-maps.md](../motoya-maps.md), [decisión 0019](../decisiones/0019-motoya-maps-por-etapas.md)):
+  - [x] Etapa 1, el código: el interruptor `PROVEEDOR_DE_RUTAS` entre Stadia y el Valhalla propio, con Stadia de respaldo; el precio sugerido por kilómetros y minutos en los pedidos; el servidor descrito en `infra/valhalla/`; y la comparación `npm run rutas:comparar`.
+  - [ ] Etapa 1, en marcha: instalar el servidor propio, medir en CABA y el GBA y prender el interruptor, primero en desarrollo ([pruebas](../motoya-maps.md#pruebas)).
+  - [ ] Etapa 2: buscador con Photon, también en la web.
+  - [ ] Etapa 3: calles propias en PMTiles.
+  - [ ] Etapa 4: pedidos en Supabase con coordenadas (con la [etapa 1](etapa-1-supabase.md)).
+  - [ ] Etapa 5: seguimiento en vivo de quien lleva el pedido, con su propia decisión de privacidad.
+  - [ ] Etapa 6: asignar los pedidos por el tiempo de llegada.
+  - [ ] Etapa 7: varias entregas con VROOM.
 
 Parte de las [etapas del roadmap](../roadmap.md#etapas).

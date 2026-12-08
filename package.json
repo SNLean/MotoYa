@@ -58,6 +58,7 @@
     "test": "jest",
     "docs:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verificar-docs.ts",
     "iconos": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generar-iconos.ts",
+    "rutas:comparar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/comparar-rutas.ts",
     "format": "prettier --write \"{src,scripts}/**/*.{ts,tsx}\""
   },
   "private": true,

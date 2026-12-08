@@ -9,7 +9,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatearDistancia, formatearDuracion } from '@/lib/formato';
 import type { Parada } from '@/lib/paradas';
-import type { Ruta } from '@/lib/ruta';
+import { nombreDelProveedor, type Ruta } from '@/lib/ruta';
 
 type Props = {
   destino: Parada;
@@ -78,8 +78,8 @@ export function PanelDeDestino({
           {porLasCalles ? (
             // Se ve antes de tocar «Ir hacia», que es lo que manda el pedido.
             <ThemedText type="caption" themeColor="textSecondary">
-              Para trazar la ruta, tu ubicación y el destino pasan por Stadia Maps. No los
-              guardamos.
+              Para trazar la ruta, tu ubicación y el destino pasan por nuestro servidor de rutas o
+              por el de Stadia Maps, los dos en la Unión Europea. No los guardamos.
             </ThemedText>
           ) : (
             <ThemedText type="caption" themeColor="textSecondary">
@@ -122,7 +122,8 @@ export function PanelDeDestino({
           ) : ruta ? (
             // El perfil de moto de Valhalla todavía es beta.
             <ThemedText type="caption" themeColor="textSecondary">
-              Ruta en moto de Stadia Maps, todavía en prueba: revisá el camino antes de salir.
+              Ruta en moto de {nombreDelProveedor(ruta)}, todavía en prueba: revisá el camino antes
+              de salir.
             </ThemedText>
           ) : !porLasCalles ? (
             <ThemedText type="caption" themeColor="textSecondary">
