@@ -1,6 +1,6 @@
 # SGSI de MotoYa
 
-El sistema de gestión de seguridad de la información (SGSI) de MotoYa: lo que pide ISO/IEC 27001 para poder certificar, y la base de la privacidad que pide ISO/IEC 27701. Lo pide la regla principal del proyecto ([decisión 0010](../decisiones/0010-cumplir-iso-27001-y-27701.md)), y cómo se lleva está en la [decisión 0012](../decisiones/0012-registros-del-sgsi-en-docs.md). Se armó a partir de la spec de [Armar el SGSI](../roadmap/armar-el-sgsi.md).
+El sistema de gestión de seguridad de la información (SGSI) de MotoYa: lo que pide ISO/IEC 27001 para poder certificar, y la base de la privacidad que pide ISO/IEC 27701. Lo pide la regla principal del proyecto ([decisión 0010](../decisiones/0010-cumplir-iso-27001-y-27701.md)), y cómo se lleva está en la [decisión 0018](../decisiones/0018-registros-del-sgsi-en-docs.md). Se armó a partir de la spec de [Armar el SGSI](../roadmap/armar-el-sgsi.md).
 
 ## Documentos
 

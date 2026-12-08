@@ -1,0 +1,104 @@
+import type { Map as MapaBase } from 'maplibre-gl';
+
+import { encuadreDeLaRuta, tramosDeLaRuta, type Coordenada, type Parada } from '@/lib/paradas';
+
+/** Lo que la pantalla Mapa le pasa al mapa (`mapa-de-paradas.tsx`, un componente DOM). */
+export type PropsDelMapa = {
+  /** Dónde estás, si diste permiso. Vive solo en memoria (decisión 0016). */
+  ubicacion: Coordenada | null;
+  paradas: Parada[];
+  /** Camino por las calles. Sin él, las paradas se unen con una línea punteada recta. */
+  ruta: Coordenada[] | null;
+  /** El teléfono pide reducir movimiento: la cámara salta en lugar de deslizarse. */
+  sinMovimiento: boolean;
+  /** Alto del panel de paradas, que tapa la parte de abajo del mapa. */
+  margenAbajo: number;
+  /**
+   * Mantener apretado (teléfono) o hacer clic (web) en un punto del mapa. Es
+   * asíncrona porque cruza de la vista web a la app.
+   */
+  onElegirPunto: (coordenada: Coordenada) => Promise<void>;
+  /**
+   * Tocar un enlace de los créditos en el teléfono. La vista web no los abre
+   * bien (en Android taparían el mapa), así que los abre la app.
+   */
+  onAbrirEnlace: (direccion: string) => Promise<void>;
+  /** Opciones de la vista web en el teléfono (`expo/dom`). */
+  dom?: import('expo/dom').DOMProps;
+};
+
+/** Sin ubicación, el mapa arranca en el Obelisco. */
+export const CENTRO_INICIAL: Coordenada = { latitude: -34.6037, longitude: -58.3816 };
+
+/** Zoom al ir a tu ubicación: se ven las calles del barrio. */
+export const ZOOM_EN_TU_UBICACION = 14;
+
+/** Aire alrededor de la ruta al encuadrarla. */
+const MARGEN_DE_LA_RUTA = 24;
+
+/** Hasta dónde se acerca al encuadrar una ruta muy corta. */
+const ZOOM_MAXIMO_DE_LA_RUTA = 16;
+
+/**
+ * Si el mapa corre en la vista web del teléfono. Expo define
+ * `EXPO_DOM_HOST_OS` al montar el componente DOM, después de cargar sus
+ * archivos: hay que preguntarlo cuando el mapa ya está armado, nunca al cargar.
+ */
+export function enElTelefono(): boolean {
+  return Boolean(process.env.EXPO_DOM_HOST_OS);
+}
+
+/**
+ * Si dos valores de los que cruzan a la vista web (listas, objetos, números,
+ * textos y `null`) tienen el mismo contenido. En el teléfono, Expo manda todas
+ * las propiedades de nuevo en cada render: las listas llegan nuevas aunque
+ * nada haya cambiado.
+ */
+export function mismoContenido(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    return a.every((valor, i) => mismoContenido(valor, b[i]));
+  }
+  const claves = Object.keys(a);
+  if (claves.length !== Object.keys(b).length) return false;
+  return claves.every(
+    (clave) =>
+      clave in b &&
+      mismoContenido((a as Record<string, unknown>)[clave], (b as Record<string, unknown>)[clave]),
+  );
+}
+
+/**
+ * Deja libre la parte que tapa la tarjeta de abajo y, si hay ruta, la encuadra
+ * entera. Las dos cosas van juntas: si el margen cambiara después del
+ * encuadre, la ruta quedaría cortada.
+ */
+export function encuadrar(
+  mapa: Pick<MapaBase, 'setPadding' | 'fitBounds'>,
+  ruta: Coordenada[] | null,
+  margenAbajo: number,
+  animar: boolean,
+): void {
+  mapa.setPadding({ top: 0, right: 0, bottom: margenAbajo, left: 0 });
+  const caja = ruta ? encuadreDeLaRuta(ruta) : null;
+  if (!caja) return;
+  mapa.fitBounds(caja, {
+    padding: MARGEN_DE_LA_RUTA,
+    maxZoom: ZOOM_MAXIMO_DE_LA_RUTA,
+    animate: animar,
+  });
+}
+
+/** Línea que une las paradas: punteada mientras no hay camino por las calles. */
+export function puntosDeLaLinea(
+  ubicacion: Coordenada | null,
+  paradas: Parada[],
+  ruta: Coordenada[] | null,
+): { puntos: Coordenada[]; recta: boolean } {
+  if (ruta) return { puntos: ruta, recta: false };
+  const tramos = tramosDeLaRuta(ubicacion, paradas);
+  if (!tramos) return { puntos: [], recta: true };
+  return { puntos: [tramos.origen, ...tramos.intermedias, tramos.destino], recta: true };
+}

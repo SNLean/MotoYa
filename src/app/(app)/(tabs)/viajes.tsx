@@ -12,6 +12,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { hayErrores, soloDigitos, validarPrecio, validarRequerido } from '@/lib/validacion';
+import { vibrarExito } from '@/lib/vibracion';
 import { useAppStore } from '@/store/app-store';
 import type { TipoPedido } from '@/types/models';
 
@@ -190,6 +191,7 @@ function ParaLlevar() {
   const yo = useAppStore((s) => s.yo);
   const pedidos = useAppStore((s) => s.pedidos);
   const aceptarPedido = useAppStore((s) => s.aceptarPedido);
+  const terminarPedido = useAppStore((s) => s.terminarPedido);
   const abrirChatDirecto = useAppStore((s) => s.abrirChatDirecto);
   if (!yo) return null;
 
@@ -228,18 +230,35 @@ function ParaLlevar() {
         <PedidoCard key={pedido.id} pedido={pedido} mostrarSolicitante>
           {pedido.estado === 'buscando' ? (
             <Button
-              titulo="Aceptar"
+              titulo={pedido.tipo === 'viaje' ? 'Te llevo' : 'Lo llevo'}
               icono="check"
               compacto
-              onPress={() => aceptarPedido(pedido.id)}
+              onPress={() => {
+                aceptarPedido(pedido.id);
+                vibrarExito();
+              }}
             />
           ) : (
-            <Button
-              titulo="Abrir chat"
-              icono="chats"
-              compacto
-              onPress={() => chatCon(pedido.solicitanteId)}
-            />
+            <View style={styles.fila}>
+              <Button
+                titulo="Abrir chat"
+                icono="chats"
+                variante="secundario"
+                compacto
+                onPress={() => chatCon(pedido.solicitanteId)}
+              />
+              {pedido.estado === 'aceptado' ? (
+                <Button
+                  titulo={pedido.tipo === 'viaje' ? 'Llegamos' : 'Lo entregué'}
+                  icono="check"
+                  compacto
+                  onPress={() => {
+                    terminarPedido(pedido.id);
+                    vibrarExito();
+                  }}
+                />
+              ) : null}
+            </View>
           )}
         </PedidoCard>
       ))}

@@ -60,6 +60,7 @@ type Acciones = {
   crearPedido: (datos: DatosPedido) => Id;
   cancelarPedido: (pedidoId: Id) => void;
   aceptarPedido: (pedidoId: Id) => void;
+  terminarPedido: (pedidoId: Id) => void;
 };
 
 export type AppStore = EstadoApp & Acciones;
@@ -287,6 +288,18 @@ export const useAppStore = create<AppStore>()(
             pedidos: s.pedidos.map((p) =>
               p.id === pedidoId && p.estado === 'buscando' && p.solicitanteId !== yo.id
                 ? { ...p, estado: 'aceptado', conductorId: yo.id }
+                : p,
+            ),
+          }));
+        },
+
+        terminarPedido: (pedidoId) => {
+          const yo = miId();
+          // Lo termina quien lo lleva, cuando llegó o entregó el paquete.
+          set((s) => ({
+            pedidos: s.pedidos.map((p) =>
+              p.id === pedidoId && p.estado === 'aceptado' && p.conductorId === yo
+                ? { ...p, estado: 'terminado' }
                 : p,
             ),
           }));

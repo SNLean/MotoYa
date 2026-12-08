@@ -2,6 +2,37 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-08 — Mapa: aspecto de app de navegación y sin la tarjeta vacía
+
+El dueño pidió que el mapa se viera como el de Waze y mandó una captura de Caballito. Se midieron sus colores y se pasaron a nuestro estilo, sin copiar los dibujos de Waze (sus muñequitos, íconos, botones y logo). Lo de encima sigue con la identidad de MotoYa. Por qué y qué se eligió: [decisión 0017](decisiones/0017-mapa-con-aspecto-de-navegacion.md).
+
+- **Colores del mapa** (`ColoresDelMapa` en `src/constants/theme.ts`):
+  - tierra casi blanca, manzanas y edificios gris muy claro, parques y plazas verde menta, agua celeste suave;
+  - calles gris claro y avenidas un gris apenas más oscuro, sin borde; autopistas gris oscuro con borde más claro;
+  - nombres de calles gris oscuro, barrios gris azulado, plazas verdes y lugares gris;
+  - sale `barrio` (la tierra es toda igual), salen `bordeDeCalle`, `bordeDeAvenida` y `nombreSuave`, y entran `flecha`, `nombreDeBarrio`, `nombreDeParque` y `nombreDeLugar`.
+- **Estilo** (`src/lib/estilo-del-mapa.ts`):
+  - solo las autopistas llevan borde;
+  - las avenidas (`primary`, `secondary` y `tertiary`) van en su gris;
+  - el pasto (`landcover` de clase `grass`), que es como vienen las plazas de la ciudad, va con el verde de los parques;
+  - se dejó de pintar el uso del suelo de los barrios;
+  - capas nuevas `flechas-de-mano-unica` (triángulos ▶ ◀ de la letra de los nombres, desde el zoom 15), `nombres-de-lugares` (solo nombre, sin ícono, de las clases de `LUGARES_CON_NOMBRE`, desde el zoom 15) y `nombres-de-parques` (en verde, desde el zoom 15);
+  - los nombres de barrios crecen con el zoom;
+  - el borde de la ruta usa el blanco del halo, porque las calles ya no son blancas;
+  - `deClase` devuelve una expresión, para combinarla con `all`.
+- **Sin la tarjeta vacía** (`src/app/(app)/(tabs)/mapa.tsx` y `src/components/mapa/panel-de-paradas.tsx`): el dueño pidió sacar el cartel «¿A dónde vas?» que se veía sin paradas, porque molestaba. La tarjeta aparece recién con la primera parada, y sin ella el mapa no reserva lugar abajo. El aviso de que la ubicación y las paradas pasan por Stadia Maps, que estaba en ese cartel, pasa a la tarjeta con paradas: se ve en cuanto sumás la primera, antes de que salga el pedido de la ruta.
+- **Pruebas** (`src/lib/__tests__/estilo-del-mapa.test.ts`):
+  - casos nuevos: colores de calles, avenidas y autopistas; solo las autopistas con borde; flechas de mano única; color de cada tipo de nombre; lugares sin ícono y sin comercios; plazas en verde, también como pasto;
+  - el borde blanco de la ruta;
+  - deja de pedir que no haya puntos de interés.
+- **Comprobado** en la web, en modo de prueba, en Caballito y al mismo zoom que la captura de Waze. Se ven las flechas, las plazas en menta, la autopista gris oscuro, los nombres de lugares y plazas, y el mapa libre sin paradas. **Sin comprobar** en el teléfono.
+- **Documentación:**
+  - [decisión 0017](decisiones/0017-mapa-con-aspecto-de-navegacion.md) (nueva) y su línea en el [índice de decisiones](decisiones/README.md);
+  - la [decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md) enlaza a la 0017 donde habla de los colores;
+  - [identidad-visual.md](identidad-visual.md#piezas): el mapa nuevo, dónde van los créditos sin paradas, y sale el ejemplo de tono «Mapa sin paradas»;
+  - [mapa-y-ubicacion.md](mapa-y-ubicacion.md): la tarjeta aparece con la primera parada, el aviso de Stadia y la pieza del estilo; el botón Iniciar ya no reserva el número 0017;
+  - [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md).
+
 ## 2026-12-06 — SGSI: alcance, política y tres registros
 
 Primer PR de [Armar el SGSI](roadmap/armar-el-sgsi.md), hecho a partir de su spec. El punto pasa a `En curso`; la Declaración de Aplicabilidad queda para el segundo PR.
@@ -17,7 +48,7 @@ Primer PR de [Armar el SGSI](roadmap/armar-el-sgsi.md), hecho a partir de su spe
   - La validación de fechas, que ahora comparten las decisiones y los registros, ya no se rompe con un mes inexistente como `2026-13-01`.
   - Un comentario de `estadoEnIndice` que había quedado arriba de otra función vuelve a su lugar.
 - **Títulos de las columnas en las tablas de Obsidian:** Obsidian solo usa el `displayName` de una propiedad de las notas si va con el prefijo `note.` (por ejemplo, `note.estado`). Sin él, las tablas de [decisiones](decisiones/decisiones.base) y del [roadmap](roadmap/roadmap.base) mostraban "estado" en vez de "Estado". Se corrigió en esas dos y se usa en las tres nuevas.
-- **[Decisión 0012](decisiones/0012-registros-del-sgsi-en-docs.md):** los registros del SGSI son notas con tablas de Obsidian dentro de `docs/`, públicas, con los riesgos escritos al nivel del informe ISO y con roles en vez de personas.
+- **[Decisión 0018](decisiones/0018-registros-del-sgsi-en-docs.md):** los registros del SGSI son notas con tablas de Obsidian dentro de `docs/`, públicas, con los riesgos escritos al nivel del informe ISO y con roles en vez de personas.
 - **`CLAUDE.md`:** pide mantener los registros al día en el mismo cambio y describe la regla nueva del chequeo.
 - **Documentos actualizados:**
   - [README.md](README.md): el SGSI en el índice, la regla de mantener los registros y sus tres tablas en *Leerla en Obsidian*;
@@ -98,7 +129,231 @@ Primer PR de [Armar el SGSI](roadmap/armar-el-sgsi.md), hecho a partir de su spe
   - lint, typecheck, las pruebas y `npm run docs:check` sin problemas: las nueve specs y la plantilla cumplen las reglas;
   - con una spec pasada a `Lista` a propósito, el chequeo la frenó en el renglón de *Preguntas abiertas*;
   - la tabla del roadmap no se abrió en Obsidian, porque la CLI no ve los worktrees.
+- **Specs y lo que ya avanzó en main:** en la [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md), la [etapa 4](roadmap/etapa-4-notificaciones-push.md) y la [política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md), la spec quedó debajo de lo hecho o anotado en main. La de la etapa 3 avisa que es anterior a la pestaña Mapa y que hay que ponerla al día con la [decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md) antes de pasarla a `Lista`.
 - **Documentos:** actualizados [desarrollo.md](desarrollo.md) (la fila de `CLAUDE.md` y qué revisa el chequeo) y [README.md](README.md) (*Cómo mantener esta carpeta*).
+
+## 2026-12-06 — Mapa: arreglos de la revisión final
+
+Los arreglos que encontró la revisión final de la pestaña Mapa, que el dueño pidió dejar para este cambio ([lista que había](mapa-y-ubicacion.md#pendiente)). Cada uno tiene su prueba. El botón **Iniciar** sigue en Pendiente, para un PR propio.
+
+- **El toque en el teléfono** (`src/components/mapa/mapa-de-paradas.tsx`, `src/components/mapa/comun.ts`): un toque simple sumaba una parada y mantener apretado no hacía nada, porque el mapa decidía si estaba en el teléfono al cargar el archivo, antes de que Expo definiera `EXPO_DOM_HOST_OS`. Ahora lo pregunta `enElTelefono()` dentro del efecto.
+- **La cámara en el teléfono**: Expo manda las propiedades de nuevo en cada render, con listas nuevas aunque sean iguales, y el mapa volvía a encuadrar la ruta cada vez que te movías y rehacía las paradas. Ahora las paradas, la ruta y tu ubicación pasan por `useMismoContenido`, que compara el contenido con `mismoContenido` (`comun.ts`).
+- **El encuadre de la ruta**: el margen de la tarjeta y el encuadre iban en dos pasos, y la ruta quedaba cortada cuando la tarjeta crecía al llegar la ruta. Ahora `encuadrar` (`comun.ts`) pone el margen y encuadra en un solo paso, y vuelve a encuadrar si la tarjeta cambia de alto.
+- **Los créditos de los datos**: van fijos en el estilo (`CREDITOS` en `src/lib/estilo-del-mapa.ts`: OpenFreeMap, © OpenMapTiles y © OpenStreetMap con el enlace a sus derechos) y en el control del mapa, así se ven también sin conexión, como pide la licencia ODbL. Van justo encima de la tarjeta, donde no los tapa ni ella ni el círculo de la barra. En el teléfono, tocar un enlace lo abre en el navegador del sistema (`onAbrirEnlace` en `comun.ts` y `mapa.tsx`, con `expo-web-browser`, solo páginas `https`): leyendo el código de la vista web de Expo, en el iPhone no pasaba nada y en Android la página se cargaba encima del mapa.
+- **Menores:**
+  - Dos pedidos de ruta ya no se cruzan cuando llega tu ubicación: `crearTurnos` (`src/lib/ruta.ts`) numera los pedidos y solo vale la respuesta del último (`src/app/(app)/(tabs)/mapa.tsx`).
+  - En la web, el doble clic solo acerca el mapa: `crearClicSimple` (`src/lib/clic-simple.ts`, nuevo) espera 300 ms antes de sumar la parada de un clic.
+  - La función `calcular-ruta` corta el pedido a Stadia si no termina de contestar en 10 s: `pedirAStadia` en `supabase/functions/calcular-ruta/ruta.ts`, que usa `index.ts`. En el registro de la función, «sin respuesta» en lugar de «sin conexión». Antes de tocarla se comparó la publicada con la del repositorio, con el conector de Supabase, y eran iguales. Con el OK del dueño, Claude la publicó con el conector (versión 6, `verify_jwt` prendido) antes de mezclar este cambio. Lo publicado es igual a estos dos archivos, y la función arranca: llamada sin sesión de usuario, contesta 401.
+  - `babel-preset-expo` ~58.0.0 declarado en `devDependencies` de `package.json` (y `package-lock.json`, con npm 11), porque `babel.config.js` lo usa.
+  - `src/components/mapa/numero-de-parada.tsx` usa `ThemedText`, deja la variante grande que nadie usaba (el círculo del mapa lo dibuja `mapa-de-paradas.tsx`) y tiene el comentario al día; `panel-de-paradas.tsx` ya no le pasa `chico`.
+- **Herramientas:** `.claude/launch.json` suma `web-modo-de-prueba` (puerto 8083, `EXPO_NO_DOTENV=1`), para probar en el navegador de Claude sin una cuenta real.
+- **Pruebas:** nuevas `src/components/mapa/__tests__/comun.test.ts` y `src/lib/__tests__/clic-simple.test.ts`; suman casos `estilo-del-mapa.test.ts` (créditos), `ruta.test.ts` (turnos), `supabase/functions/calcular-ruta/__tests__/ruta.test.ts` (pedido, error sin JSON, sin conexión y los dos cortes por tiempo) y `babel.test.ts` (el preset en `package.json`). En total, 19 archivos y 237 pruebas.
+- **Comprobado** en la web, en modo de prueba: un clic suma una parada, el doble clic solo acerca, dos clics separados suman dos, los créditos se ven completos encima de la tarjeta y la siguen cuando crece, la lista muestra bien los números y la consola queda sin errores. **Sin comprobar:** todo lo del teléfono, el encuadre con una ruta por las calles y el corte de los 10 s con Stadia de verdad; la lista de qué mirar en el iPhone está en [mapa-y-ubicacion.md](mapa-y-ubicacion.md#pendiente).
+- **Documentación:** [mapa-y-ubicacion.md](mapa-y-ubicacion.md) (cómo funciona, piezas, pruebas, publicar la función después de cada cambio, los dos errores arreglados y lo que queda pendiente), [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md), [desarrollo.md](desarrollo.md) (`babel-preset-expo`, `.claude/launch.json` y `CLAUDE.md`), [identidad-visual.md](identidad-visual.md#piezas) (dónde van los créditos) y `CLAUDE.md` (qué cuidar en el componente DOM y la configuración `web-modo-de-prueba`).
+
+## 2026-12-06 — Pestaña Mapa: mapa propio, varias paradas y ruta en moto
+
+La barra de pestañas suma **Mapa** en el medio, con un círculo más grande que sobresale. Muestra tu ubicación en un mapa propio y siempre claro, deja elegir una o varias paradas en orden (la última es el destino) y traza sola la ruta en moto por las calles. Es el primer paso de la [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md). Cómo funciona y cómo se configura: [mapa-y-ubicacion.md](mapa-y-ubicacion.md). Por qué así: [decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md).
+
+La primera versión de este cambio usaba Google Maps ([decisión 0015](decisiones/0015-mapa-con-google-maps.md), ahora «Reemplazada por 0016»). Antes de mezclarla se vio que Google no deja mostrar su ruta sobre un mapa que no sea de Google, y el dueño eligió un mapa propio con rutas abiertas, que además se ve en el iPhone con Expo Go. Nada de Google Maps llega a `main`: ni sus dependencias, ni un `app.config.ts`, ni sus variables, ni su secreto. En la primera prueba en el iPhone el mapa se veía muy oscuro, y el dueño pidió que fuera claro y que la ruta se viera por las calles al elegir las paradas: así quedó.
+
+- **Barra de pestañas** (`src/app/(app)/(tabs)/_layout.tsx`): pestaña `mapa` entre Market y Viajes, con su propio botón, `BotonMapa` (`src/components/boton-mapa.tsx`, nuevo): círculo de 56 px con un aro de 4 px del color de la barra, verde y lima cuando estás en el mapa, que se achica al tocarlo.
+- **Pantalla** (`src/app/(app)/(tabs)/mapa.tsx`, nueva): pide la ruta sola, 600 ms después del último cambio de paradas o cuando llega tu ubicación por primera vez, nunca porque te muevas, y ofrece *Probar de nuevo* si falla. En modo de prueba las paradas se unen con una línea punteada recta. Oculta con `LogBox.ignoreLogs` solo el aviso «Unable to find the 'DomWebView' view with tag…», un error conocido de Expo 58 ([expo/expo#52503](https://github.com/expo/expo/issues/52503) y [#54028](https://github.com/expo/expo/issues/54028)) que no afecta al mapa. Sus piezas, en `src/components/mapa/` (nuevas):
+  - `mapa-de-paradas.tsx`: el mapa, un componente DOM de Expo con MapLibre. Es el mismo archivo en la web y, dentro de una vista web, en el teléfono, también en Expo Go. Se suma una parada manteniendo apretado medio segundo en el teléfono, o con un clic en la web. Los créditos de las calles quedan siempre a la vista.
+  - `panel-de-paradas.tsx`: la tarjeta de abajo, con las paradas en orden (subir, bajar, quitar y *Borrar todo*), «Trazando la ruta por las calles…», la distancia y el tiempo, el aviso de que la ruta en moto de Stadia está en prueba y, antes de la primera parada, que la ubicación y las paradas pasan por Stadia Maps.
+  - `buscador-de-direcciones.tsx`: buscar una dirección con el buscador del sistema, solo en el teléfono.
+  - `numero-de-parada.tsx` y `comun.ts`: el círculo con el número de la lista y lo que comparten la pantalla y el mapa.
+- **Estilo del mapa** (`src/lib/estilo-del-mapa.ts`, nuevo): el estilo de MapLibre hecho desde cero sobre las calles de OpenFreeMap (OpenMapTiles). Es siempre claro, aunque el teléfono esté en oscuro, con colores de mapa propios (`ColoresDelMapa` en `src/constants/theme.ts`: tierra clara, agua celeste, parques verdes, calles blancas, avenidas amarillas, autopistas naranjas y trenes) y nombres en castellano cuando OpenStreetMap los tiene. Lleva adentro la línea de la ruta (5 px sobre un borde blanco de 9 px) y tu ubicación.
+- **Ubicación** (`src/hooks/use-ubicacion.ts`, nuevo): permiso «mientras usás la app» y seguimiento solo con la pestaña a la vista. Antes del cartel del sistema, la pantalla muestra **Usá tu ubicación** con para qué se usa y que no se guarda.
+- **Lógica sin pantalla** (nueva, con pruebas):
+  - `src/lib/paradas.ts`: sumar (hasta 10), quitar y mover paradas, y armar los tramos y el encuadre de la ruta (`encuadreDeLaRuta`).
+  - `src/lib/direcciones.ts`: buscar una dirección (en la Argentina si no se dice el país) y nombrar un punto («Av. Colón 1234, Córdoba»).
+  - `src/lib/ruta.ts`: pide la ruta a la función de Supabase y traduce sus errores. Distingue «no hay camino» de «la función no está publicada o no tiene la clave» por el código que manda la función. `hayRutaPorLasCalles` dice si hay Supabase.
+  - `src/lib/toque-largo.ts`: reconoce el toque largo en el mapa del teléfono (medio segundo, con un dedo y sin moverse más de 10 px).
+  - `src/lib/formato.ts`: `formatearDistancia` («850 m», «12,3 km»; 999,6 m ya es «1 km») y `formatearDuracion` («25 min», «1 h 20 min»).
+- **Función de Supabase `calcular-ruta`** (`supabase/functions/calcular-ruta/`, nueva y publicada): solo atiende a quien tiene sesión, le pide la ruta a Stadia Maps (Valhalla, perfil `motorcycle`, servidores de la Unión Europea) con la clave del secreto `STADIA_MAPS_API_KEY` y devuelve el camino, la distancia y el tiempo. `ruta.ts` revisa el pedido y arma y lee lo de Stadia (la línea viene codificada con 6 decimales; cinco códigos de Valhalla quieren decir que no hay camino). `index.ts` corre en Deno.
+- **Íconos** (`src/components/ui/icon.tsx`): `mapa`, `ruta`, `miUbicacion`, `subir` y `bajar`.
+- **Dependencias** (con `npx expo install`, `package-lock.json` con npm 11): `maplibre-gl` ^5.24.1 (la 6 carga una parte desde un archivo aparte que el empaquetador de Expo no sirve) y `expo-location` ~58.0.24. La app no lleva ninguna clave del mapa.
+- **Configuración:**
+  - `app.json`: el complemento de `expo-location` con el texto del permiso, sin «siempre» ni movimiento.
+  - `babel.config.js`, nuevo: el preset de Expo para todo, menos para el archivo de MapLibre. En los componentes DOM, el preset pasa también `node_modules` a JavaScript viejo y suma funciones auxiliares arriba de cada archivo. MapLibre arma sus hilos de trabajo copiando sus propias funciones como texto, sin esas auxiliares, y en el iPhone los hilos se caían («Can't find variable: _wrapNativeSuper», `DOM ERROR null` en la terminal) y no se dibujaban las calles. El patrón va como función y no como RegExp porque Expo carga la configuración sin nombre de archivo para armar su caché, y con una RegExp Metro no arrancaba.
+  - `tsconfig.json` y `eslint.config.js`: dejan afuera los `index.ts` de `supabase/functions/`, que corren en Deno.
+  - `src/types/tipos-de-expo.d.ts`, nuevo: trae los tipos globales de Expo, entre ellos los de los `import` de CSS como el de MapLibre. Sin él, `npm run typecheck` fallaba en CI, donde no está el `expo-env.d.ts` que genera `expo start`.
+- **Privacidad** (Ley 25.326, ISO/IEC 27701 y control 5.34): la ubicación, las paradas y la ruta viven solo en memoria, no van al teléfono ni a la base de Supabase. Para la ruta, las coordenadas pasan por Stadia Maps, a través de la función, que no guarda nada y en sus registros solo escribe el código de respuesta; la tarjeta lo avisa antes de la primera parada. OpenFreeMap ve la zona del mapa que se mira. La clave de Stadia queda en el servidor (controles 8.24 y 5.23). La política de privacidad tiene que contarlo ([nota del roadmap](roadmap/politica-de-privacidad-y-consentimiento.md)).
+- **Pruebas:** nuevas `src/lib/__tests__/paradas.test.ts`, `direcciones.test.ts`, `ruta.test.ts`, `estilo-del-mapa.test.ts` y `toque-largo.test.ts`, `src/components/mapa/__tests__/babel.test.ts` (la primera de `src/components/`) y `supabase/functions/calcular-ruta/__tests__/ruta.test.ts`; `formato.test.ts` suma distancia y duración. En total, con lo que ya estaba en `main`, 17 archivos y 219 pruebas.
+- **Comprobado:** en la web, el círculo del medio que sobresale y pasa a lima, el mapa claro con calles y nombres, paradas con un clic, la ruta por las calles con la función publicada (10,6 km · 11 min), un solo pedido para tres paradas seguidas y, sin conexión, el fondo sin romperse. En el iPhone del dueño con Expo Go, el mapa con sus calles. **Sin comprobar:** en el iPhone, el toque largo, la ruta por las calles y la fluidez en un teléfono de gama media. **Mezclado con arreglos pendientes:** la revisión final de toda la rama encontró que en el teléfono un toque simple suma una parada (el toque largo nunca se activa), que la cámara vuelve a encuadrar la ruta cada vez que te movés y que los créditos pueden quedar tapados, más algunos menores. El dueño pidió mezclar así y hacerlos en el próximo cambio: la lista está en [mapa-y-ubicacion.md](mapa-y-ubicacion.md#pendiente).
+- **Documentación:**
+  - [mapa-y-ubicacion.md](mapa-y-ubicacion.md), nueva: cómo funciona, piezas, privacidad, los pasos para la cuenta de Stadia, la función de Supabase y Expo, los errores conocidos y, en Pendiente, los arreglos de la revisión final y el botón **Iniciar** que pidió el dueño (recorrido en tiempo real, con el mapa en perspectiva que gira con vos), con el camino acordado. Sumada al [índice](README.md).
+  - [Decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md), nueva y aceptada, y la [0015](decisiones/0015-mapa-con-google-maps.md), que queda como «Reemplazada por 0016» para que conste por qué se dejó Google; las dos en [decisiones/README.md](decisiones/README.md) (la 0013 y la 0014 ya estaban tomadas).
+  - [validaciones.md](validaciones.md#formatos-de-presentación): la distancia y la duración de una ruta.
+  - [producto.md](producto.md): la sección Mapa y la ubicación en Privacidad. [modelo-de-datos.md](modelo-de-datos.md#privacidad): las paradas no se guardan.
+  - [arquitectura.md](arquitectura.md): tecnología (MapLibre, OpenFreeMap y Stadia Maps), carpetas, la función `calcular-ruta` y el botón de la barra.
+  - [desarrollo.md](desarrollo.md): las dependencias nuevas, el secreto `STADIA_MAPS_API_KEY`, las pruebas de `src/components/mapa` y de `supabase/functions`, y `app.json`, `babel.config.js`, `tsconfig.json` y `eslint.config.js` en la tabla de configuración.
+  - [identidad-visual.md](identidad-visual.md): piezas nuevas (botón del mapa, número de parada y mapa siempre claro), su movimiento y dos textos nuevos en el tono.
+  - Roadmap: la [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md) pasa a **En curso**, con la función publicada, y suma los arreglos de la revisión y el botón **Iniciar**; notas nuevas [Proveedores del mapa](roadmap/proveedores-del-mapa.md) (Seguridad técnica, Pendiente: plan, alertas, un límite de pedidos por persona, inventario y respaldo) y [Condiciones del buscador de direcciones](roadmap/condiciones-del-buscador.md) (Ley y tiendas, Pendiente); la de [política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md) suma la ubicación y los proveedores del mapa. Actualizado [roadmap.md](roadmap.md).
+  - `CLAUDE.md`: la pestaña Mapa (mapa propio, Stadia y `babel.config.js`) y las pruebas de `src/components/mapa` y de las funciones de Supabase. `README.md` de la raíz: la sección Mapa y la etapa 3.
+
+## 2026-12-06 — Isla dinámica: el pedido que llevás, en el iPhone
+
+Quien lleva un viaje o un paquete lo ve en la isla dinámica del iPhone y en la pantalla bloqueada, como una Live Activity ([decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md)). Los iPhone sin isla lo muestran solo en la pantalla bloqueada. Queda todo listo para compilar la app de prueba propia, que hace falta para verla: Expo Go no la trae.
+
+- **Isla dinámica:**
+  - `src/widgets/viaje-en-curso.tsx`, nuevo: el diseño de la Live Activity `ViajeEnCurso` con las piezas de SwiftUI de `@expo/ui`. Tiene la pantalla bloqueada, la isla cerrada, la compartida y la abierta, con la paleta oscura y el ícono en un círculo lima.
+  - `src/lib/viaje-en-curso.ts`, nuevo:
+    - `viajeEnCurso` elige el pedido que estás llevando;
+    - `datosDeLaIsla` arma lo que se muestra: solo el primer nombre, el destino y el precio;
+    - `islaDisponible` y `mostrarEnLaIsla` la prenden, la actualizan o la apagan. Cargan `expo-widgets` con `import()`, solo en iOS y solo si está el módulo nativo, así Expo Go, Android y la web no se caen.
+  - `src/hooks/use-viaje-en-la-isla.ts`, nuevo, y el diseño raíz (`src/app/_layout.tsx`) lo llama. La isla aparece al aceptar un pedido y se apaga al terminarlo o al cerrar sesión. Espera a que carguen los datos guardados, para no apagar un viaje que sigue.
+  - `src/lib/__tests__/viaje-en-curso.test.ts`, nuevo: seis pruebas, entre ellas una que verifica que el apellido no llega a la isla.
+- **Pedidos terminados:**
+  - El estado `terminado` (`src/types/models.ts`) y la acción `terminarPedido` (`src/store/app-store.ts`): solo quien lleva el pedido lo termina, y solo si estaba `aceptado`. Tiene prueba nueva en `src/store/__tests__/app-store.test.ts`.
+  - En Viajes → Llevar (`src/app/(app)/(tabs)/viajes.tsx`), un pedido aceptado tiene «Abrir chat», ahora secundario, y «Llegamos» o «Lo entregué», que vibra.
+  - La etiqueta de estado (`src/components/pedido-card.tsx`) dice «Llegó» o «Entregado».
+- **Dependencia:** `expo-widgets` ~58.0.31, con `npx expo install` y npm 11. Sin vulnerabilidades. `expo-dev-client` se instala recién con la primera compilación, porque instalado hace que `npx expo start` deje de abrir Expo Go.
+- **Configuración:**
+  - `app.json`: el identificador `com.motosargentina.app` en iOS (`bundleIdentifier`) y en Android (`package`), elegido por el dueño a partir del dominio del proyecto ([decisión 0013](decisiones/0013-dominio-motosargentina-com.md)). También el complemento de `expo-widgets`.
+  - `eas.json`, nuevo, con los perfiles `development`, `preview` y `production`.
+- **Comprobado:**
+  - En la web, a 390 px y en oscuro, aceptar un viaje en Viajes → Llevar muestra «Llegamos», y al tocarlo queda «Llegó».
+  - La app carga con `expo-widgets` instalado.
+  - `npx expo config` arma la extensión (`com.motosargentina.app.ExpoWidgetsTarget`) y `npx expo-doctor` pasa sus 20 revisiones.
+  - Lint, tipos, 158 pruebas y `docs:check` pasan.
+  - **Falta:** ver la isla en un iPhone, que pide la cuenta paga de Apple Developer para compilar la app de prueba propia.
+  - No se guarda ni se manda ningún dato nuevo.
+- **Documentación:**
+  - [decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md), nueva, y su renglón en [decisiones/README.md](decisiones/README.md).
+  - [desarrollo.md](desarrollo.md#app-de-prueba-propia-development-build): sección nueva «App de prueba propia», `expo-widgets` en las dependencias, `eas.json` y el identificador en los archivos de configuración, y el renglón de `CLAUDE.md`.
+  - [arquitectura.md](arquitectura.md#interfaz): `expo-widgets`, las carpetas nuevas y cómo se prende la isla.
+  - [identidad-visual.md](identidad-visual.md#isla-dinámica): pieza «Isla dinámica», la etiqueta «Llegó» o «Entregado» y la vibración al terminar.
+  - [modelo-de-datos.md](modelo-de-datos.md): el estado `terminado` y su regla.
+  - [producto.md](producto.md): terminar pedidos y la isla.
+  - [Etapa 4](roadmap/etapa-4-notificaciones-push.md) pasa a «En curso», con lo hecho y lo que falta, también en [roadmap.md](roadmap.md).
+  - `CLAUDE.md`: los comandos de la app de prueba propia, la regla de no importar `expo-widgets` directo y la regla de los pedidos terminados.
+
+## 2026-12-06 — Dominio motosargentina.com
+
+El proyecto tiene dominio propio. El porqué está en la [decisión 0013](decisiones/0013-dominio-motosargentina-com.md).
+
+- **Dominio:** `motosargentina.com`, registrado el 2026-12-06 en Hostinger, por un año (vence el 2027-12-06).
+  - Antes se consultaron 165 nombres `.com` en el registro de Verisign (RDAP).
+  - `motoya.com` y `motoya.com.ar` están tomados.
+- **Correo:** la casilla `no-reply@motosargentina.com`, en Hostinger, para mandar los mails de la app. Todavía no está cargada en Supabase.
+- **Cómo quedó:** comprobado en el registro (RDAP) y en el DNS público:
+  - el bloqueo de transferencia está activo;
+  - DNSSEC está apagado;
+  - el SPF termina en `~all`;
+  - el DMARC está en `p=none`;
+  - no se encontró DKIM.
+- **ISO/IEC 27001 y 27701:** Hostinger es un proveedor nuevo, y el dominio y el correo son activos nuevos (controles 5.9 y 5.19 a 5.22).
+  - Lo que falta para protegerlos está en una nota nueva del roadmap, [Dominio y correo protegidos](roadmap/dominio-y-correo-protegidos.md).
+  - Este cambio no toca el código de la app.
+- **Documentos:**
+  - Nuevos: la decisión 0013 y la nota del roadmap.
+  - Actualizados:
+    - [roadmap.md](roadmap.md) y [decisiones/README.md](decisiones/README.md): los índices;
+    - [cuentas-y-login.md](cuentas-y-login.md): la casilla para el SMTP de Supabase, en el paso 5 y en los pendientes.
+
+## 2026-12-06 — Formularios del registro: «¿Tenés moto?» nuevo, animaciones y sugerencias de moto
+
+Los formularios del registro se veían raros, sobre todo «¿Tenés moto?», que se contestaba con dos chips chicos. Ahora la pregunta tiene dos opciones grandes, los pasos y las respuestas se animan según la [identidad visual](identidad-visual.md#movimiento), la marca y el modelo se sugieren y se completan solos, y se arreglaron defectos que se vieron al recorrer el registro en la web.
+
+- **Pieza nueva, Opción** (`src/components/ui/opcion.tsx`): tarjeta grande con ícono, título, una frase y un círculo para marcar. Elegida, el borde y el círculo pasan a verde y aparece el punto. Se achica al tocarla (`usePresion`) y se lee como «radio» en los lectores de pantalla. Ícono nuevo `aPie` (una persona caminando) en `src/components/ui/icon.tsx`.
+- **«¿Tenés moto?»** (`src/components/pregunta-moto.tsx`): «Sí, tengo moto» y «Todavía no» como opciones, cada una con lo que pasa si la elegís; el texto de «¡No hay problema!…» pasó a la frase de «Todavía no», sin el signo de exclamación. Los datos de la moto aparecen con una animación y se van con otra. Si se quiere seguir sin contestar aparece «Elegí si tenés moto o todavía no.» (`validarTieneMoto`, nueva en `src/lib/validacion.ts`), en vez de dejar el botón apagado sin explicar por qué: en el registro («Siguiente») y en `completar-perfil` («Guardar y entrar»). `editar-moto`, que tenía la misma pregunta con chips, ahora usa esta pieza.
+- **Marca y modelo** (`src/components/moto-form.tsx`): las marcas van en una sola fila que se desliza de costado y llega hasta los bordes de la pantalla; debajo del modelo aparece otra fila con los modelos de la marca elegida. Mientras escribís, las filas muestran lo que coincide y, si queda una sola opción, el campo se completa solo (desde 2 letras y nunca al borrar). La elegida va primera.
+  - `src/data/motos.ts`, nuevo: 24 marcas con sus modelos, primero los más patentados según los rankings de ACARA publicados por [La Capital](https://www.lacapital.com.ar/motores/las-ventas-motos-siguen-creciendo-los-modelos-mas-vendidos-del-ano-n10205357.html/amp), [Parabrisas](https://parabrisas.perfil.com/noticias/novedades/la-gilera-smash-fue-la-moto-mas-vendida-de-argentina-en-2025.phtml) e [iProfesional](https://www.iprofesional.com/autos/422036-cuales-son-las-motos-mas-vendidas-en-argentina-2025). Reemplaza la lista `MARCAS_POPULARES`.
+  - `src/lib/sugerencias.ts`, nuevo, y sus pruebas en `src/lib/__tests__/sugerencias.test.ts`: `normalizarBusqueda`, `coincide`, `modelosDe`, `sugerir` y `autocompletar`.
+  - Los ejemplos de año y patente dicen «Ej.: 2021» y «Ej.: A123BCD», como los demás campos: antes parecían datos ya cargados.
+- **Animaciones** (Reanimated, curva que frena al llegar):
+  - `src/constants/movimiento.ts`, nuevo: la curva y las animaciones de entrada y salida.
+  - Registro (`src/app/(auth)/registro.tsx`): cada paso entra desde la derecha al avanzar y desde la izquierda al volver; la barra del indicador se llena en 250 ms.
+  - Los errores de los campos y de la pregunta aparecen con un fundido.
+  - Las transiciones de estilo (opciones y barra) no se hacen si el teléfono pide reducir movimiento; las de entrada y salida ya lo respetaban.
+- **Defectos arreglados:**
+  - El error de un campo seguía en rojo después de corregirlo, hasta tocar el botón. Ahora se borra al editar el campo (`quitarErroresEditados`, nueva en `src/lib/validacion.ts`, con pruebas) en el registro, `completar-perfil`, `ingresar`, `recuperar-contrasena`, `nueva-contrasena` y `editar-moto`.
+  - En la web, al enfocar un campo aparecía el contorno naranja del navegador encima del borde. Ahora el foco lo marca solo el borde del campo, que además engorda a 2 px (`src/components/ui/text-field.tsx`), así también se ve con un error.
+  - Con un error, el aviso de privacidad del DNI y del teléfono desaparecía. Ahora el error se muestra arriba de la ayuda.
+  - En modo oscuro las barras de los pasos pendientes casi no se veían: pasan de `backgroundSelected` a `borderStrong`.
+- **Comprobado** en la web a 390 px, en claro y en oscuro: los cuatro pasos del registro, los errores que se borran, las animaciones (duración y curva medidas en el navegador), las sugerencias y el autocompletado («ya» → Yamaha, «xtz 2» → XTZ 250) y «Mi moto». Probado y aprobado por el dueño en un iPhone con Expo Go. No cambia qué datos personales se piden ni dónde se guardan.
+- **Documentación:**
+  - [identidad-visual.md](identidad-visual.md): piezas nuevas (opción, sugerencias, indicador de pasos), el campo de texto con error y ayuda y el foco de 2 px, el uso de `borderStrong` y `backgroundSelected`, y el movimiento de los pasos, las opciones, lo que aparece por una respuesta y los errores.
+  - [validaciones.md](validaciones.md): «¿Tenés moto?», cuándo se borran los errores y una sección nueva sobre las sugerencias de marca y modelo.
+  - [producto.md](producto.md) y [arquitectura.md](arquitectura.md): las sugerencias, los archivos nuevos y cómo se anima.
+  - `CLAUDE.md` y [desarrollo.md](desarrollo.md#agentes-de-ia): la pieza `opcion`, cómo se anima con Reanimated, `quitarErroresEditados`, `PreguntaMoto` y las sugerencias.
+  - [desarrollo.md](desarrollo.md#variables-de-entorno): para probar en el teléfono una rama de una carpeta de `.claude/worktrees/`, hay que copiarle el archivo de variables y arrancar Expo desde esa carpeta; si no, el teléfono sigue viendo `main`.
+
+## 2026-12-06 — Primer proyecto real de Supabase
+
+La app deja de depender solo del modo de prueba: hay un proyecto de Supabase con la tabla `perfiles`, y el `.env.local` de la computadora de desarrollo apunta a él. El detalle está en [cuentas-y-login.md](cuentas-y-login.md#proyecto-actual).
+
+- **Proyecto `MotoYa`** (organización `MotoYa`, región `us-east-1`, plan gratis), configurado desde Claude con el conector de Supabase.
+  - Migración `crear_perfiles`: el contenido de `supabase/schemas/perfiles.sql`.
+  - Migración `ajustar_permisos`: el proyecto les daba a `anon` y `authenticated` todos los permisos sobre `perfiles`, también `DELETE` y `TRUNCATE`. Se sacaron y quedaron solo `SELECT`, `INSERT` y `UPDATE` para `authenticated`. Además se cerró la función `rls_auto_enable()`, que Supabase crea con RLS automático y que cualquiera podía llamar desde la API.
+  - Comprobado con la publishable key y sin sesión: leer `perfiles` y llamar `rls_auto_enable()` responden «permission denied», RLS automático sigue andando y el Security Advisor no muestra avisos.
+  - Las cuatro direcciones de regreso, cargadas por Claude en el navegador integrado (un primer intento a mano no había quedado guardado). La cuarta, `exps://*.on.expo.app/**`, porque el túnel de Expo con SDK 58 usa `exps://….on.expo.app` y no `exp://….exp.direct`. La confirmación de mail queda prendida.
+  - Supabase Auth no acepta volver a una dirección con IP (salvo `127.0.0.1`), aunque esté en la lista: con Expo Go en la red local (`exp://192.168.…`), Google y los enlaces del mail terminan en `http://localhost:3000`. Para probarlos en Expo Go hay que usar `npx expo start --tunnel` (con SDK 58 no instala nada más); está explicado en el paso 2 de [cuentas-y-login.md](cuentas-y-login.md#2-direcciones-de-regreso).
+- **Ingreso con Google:** proyecto `MotoYa` en Google Cloud (ID `motoya-516915`), con la pantalla de permisos en modo de prueba, un usuario de prueba y el cliente web «MotoYa Supabase». Claude lo armó en el navegador integrado y activó Google en Supabase con el Client ID; el Client secret lo pegó a mano el dueño de la cuenta. Comprobado que Supabase manda a Google con ese cliente. El primer ingreso desde el iPhone creó la cuenta pero no volvió a la app (la regla de las IP). Con el túnel y la cuarta dirección, el ingreso salió completo en el iPhone con Expo Go: volvió a la app, pidió completar el perfil y lo guardó en `perfiles` (comprobado en Supabase solo con conteos).
+- **PKCE con `S256` en el teléfono** ([decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md)): en el teléfono no hay `crypto` global, así que supabase-js armaba el verificador del PKCE con `Math.random()` y lo mandaba sin hash (`plain`); se veía en los registros de Supabase.
+  - `src/lib/cripto-web.ts`, nuevo: `completarCriptoWeb()` completa `crypto.getRandomValues` y `crypto.subtle.digest` (solo SHA) con `expo-crypto`, sin pisar lo que traiga la plataforma. Deja escrito que `getClaims()` no anda en el teléfono.
+  - `src/lib/supabase.ts`: la llama antes de crear el cliente, y ya no pasa la opción `lock` (`processLock`), que supabase-js 2.120 da por vieja.
+  - `src/lib/__tests__/cripto-web.test.ts`, nuevo: completa un `crypto` vacío sin pisar uno existente, `getRandomValues` llena el arreglo, el desafío `S256` del ejemplo del RFC 7636, SHA-256 de `abc`, y rechaza lo que no es SHA.
+  - `jest.setup.js`: el `expo-crypto` de prueba suma `CryptoDigestAlgorithm`, `digest` y `getRandomValues` con el `crypto` de Node.
+  - `CLAUDE.md`: explica `cripto-web.ts`, que en el teléfono no se usa `getClaims()`, y el `expo-crypto` de prueba nuevo.
+  - Comprobado en un iPhone con Expo Go: el pedido de Google llega a Supabase con `code_challenge_method=s256` y el ingreso se completa.
+- **`supabase/schemas/perfiles.sql`:** antes del `grant` saca todos los permisos de `anon` y `authenticated`, así el archivo deja los mismos permisos en cualquier proyecto. Se corrige el comentario que decía que las tablas nuevas no quedan expuestas solas.
+- **Documentación:**
+  - [cuentas-y-login.md](cuentas-y-login.md): el paso 1 avisa de la región y explica los permisos y `rls_auto_enable()`. El paso 3 (Google) explica la pantalla de permisos, el modo de prueba y qué hacer si se pierde el secreto. El paso 2 suma `exps://*.on.expo.app/**`, avisa que las direcciones de Expo Go no van en producción, explica el túnel de SDK 58 y ya no dice que hace falta `@expo/ngrok`. Sección nueva *Proyecto actual*, con lo hecho y comprobado. Avisa que cada túnel tiene una dirección nueva y que *Recently opened* de Expo Go guarda la vieja. En *Pendiente*: publicar la app de Google antes del lanzamiento. La tabla de piezas suma `cripto-web.ts`.
+  - [arquitectura.md](arquitectura.md) y [desarrollo.md](desarrollo.md): `expo-crypto` también da lo que usa el PKCE, y el `expo-crypto` de prueba de `jest.setup.js` hace SHA y `getRandomValues`.
+  - [Decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md), nueva, sumada a [decisiones/README.md](decisiones/README.md).
+  - [desarrollo.md](desarrollo.md#agentes-de-ia): el conector de Supabase de la cuenta de Claude y sus permisos.
+  - Roadmap: [Región de Supabase y transferencia internacional](roadmap/region-de-supabase.md) anota que el proyecto está en EE.UU. y los dos caminos antes de cargar datos reales; [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md) suma limitar o desconectar el conector. Los dos siguen pendientes. Nota nueva, hecha: [PKCE con S256 en el teléfono](roadmap/pkce-s256.md).
+
+## 2026-12-06 — Identidad visual «El saludo»
+
+MotoYa deja el ícono de ejemplo de Expo y el naranja genérico, y pasa a tener identidad propia: «es de acá, entre pares». Todo junto en una sola entrega, para que la app nunca quede mitad vieja y mitad nueva. El detalle está en [identidad-visual.md](identidad-visual.md) y el porqué en la [decisión 0011](decisiones/0011-identidad-visual-el-saludo.md).
+
+- **Ícono:** la Y de MotoYa dada vuelta, que dibuja el saludo motoquero de dos dedos hacia abajo, en lima sobre verde taller.
+  - `scripts/generar-iconos.ts`, nuevo, se corre con `npm run iconos`. Define el dibujo y genera `icon.png`, el frente y el monocromo de Android, la pantalla de carga, el favicon, el ícono de iOS (`assets/expo.icon/icon.json` y `Assets/saludo.svg`) y el SVG de `assets/marca/` (`icono.svg` y `simbolo.svg`).
+  - Se borran las piezas del ícono de ejemplo: `assets/expo.icon/Assets/expo-symbol 2.svg`, `assets/expo.icon/Assets/grid.png` y `assets/images/android-icon-background.png`.
+  - `app.json`: el fondo del ícono de Android y de la pantalla de carga pasa a verde `#0F6B45`, ya no usa `backgroundImage` y la Y de la pantalla de carga mide 120 en vez de 76.
+- **Colores** (`src/constants/theme.ts`): papel de boleta y tinta en claro, asfalto y tiza en oscuro, verde taller para hacer y lima chaleco para mirar.
+  - Claves nuevas: `accent`, `onAccent` y `borderStrong`.
+  - Los campos de texto y el buscador del Market pasan a tener un borde de 3:1 o más (antes, 1,25:1).
+- **Letra:** Archivo, de Omnibus-Type (Buenos Aires), en cinco cortes fijos en `assets/fonts/` con su licencia (`OFL.txt`).
+  - Bajados de la descarga oficial de Google Fonts; sus huellas SHA-256 están en [desarrollo.md](desarrollo.md#íconos-y-fuentes).
+  - La constante `Fuentes` nombra cada corte. `src/app/_layout.tsx` los carga con `useFonts` antes de sacar la pantalla de carga; si fallan, sigue con la letra del sistema. El tema de navegación usa los mismos cortes.
+  - `ThemedText` tiene la escala nueva y un tipo nuevo, `price`, para los precios. Las piezas, las pestañas, los encabezados y los campos dejan `fontWeight` y usan `fontFamily`.
+- **Logotipo:** `src/components/logotipo.tsx`, nuevo. «motoya» en minúscula, en Archivo semiexpandida; va en el encabezado del muro y en la bienvenida.
+- **Pantallas y piezas:**
+  - **Bienvenida:** rediseñada con el ícono, el logotipo grande, la frase, una línea por sección y los botones abajo.
+  - **Pestañas:** la activa lleva el ícono sobre una píldora lima, y la barra es más alta para que entre.
+  - **Botón:** 46 de alto, con 16 de margen a los costados, y se achica al tocarlo.
+  - **Chip:** elegido, se invierte como un cartel pintado, y también se achica al tocarlo.
+  - **Estado vacío:** el ícono va en un círculo y el título más grande.
+  - **Avatares:** colores de la calle, todos con 6,5:1 o más.
+  - **«Buscando moto»:** va en lima.
+  - **Botón «Vender» del Market:** pierde la sombra y gana un borde del color del fondo.
+- **Movimiento:** `src/hooks/use-presion.ts`, nuevo, es el achique de 120 ms al tocar. El corazón del «me gusta» late una vez al marcarlo. Con «reducir movimiento» activado no se anima.
+- **Vibración:** `src/lib/vibracion.ts`, nuevo, con `expo-haptics`: un toque suave al marcar un «me gusta» y uno de éxito al aceptar un pedido. En la web no vibra.
+- **Textos:**
+  - «Publicar» pasa a «Subilo», en el muro y en el Market.
+  - El muro vacío dice «Está tranqui el muro. Contá por dónde anduviste y arrancá la ronda.»
+  - Aceptar un pedido dice «Te llevo» si es un viaje y «Lo llevo» si es un paquete.
+- **Dependencias:** `expo-haptics` (módulo oficial de Expo, viene en Expo Go) y `@resvg/resvg-js` (solo de desarrollo, licencia MPL-2.0) en `package.json` y `package-lock.json`. El script nuevo `iconos` también va en `package.json`.
+- **Pruebas:** 8 nuevas en `scripts/__tests__/generar-iconos.test.ts`.
+- **Cómo se probó:** con la versión web en el navegador integrado, en claro y en oscuro:
+  - se recorrieron la bienvenida, el registro completo, el muro (con un «me gusta»), el Market y los pedidos para llevar;
+  - no hubo errores en la consola;
+  - los contrastes se midieron con la fórmula de WCAG 2.1.
+
+  No se probó en un teléfono: falta ver la vibración, la pantalla de carga y el ícono de Android y de iOS.
+- **ISO/IEC 27001 y 27701:** las dependencias y las fuentes nuevas quedan registradas, con su origen, su licencia y la huella de cada fuente (control 8.30 y proveedores, 5.19–5.23). Este cambio no junta ni muestra datos personales nuevos.
+- **Documentos:**
+  - Nuevos: [identidad-visual.md](identidad-visual.md) y la [decisión 0011](decisiones/0011-identidad-visual-el-saludo.md).
+  - Actualizados:
+    - [arquitectura.md](arquitectura.md): tecnología, estructura de carpetas e interfaz;
+    - [desarrollo.md](desarrollo.md): dependencias, la sección nueva *Íconos y fuentes*, `app.json` y `CLAUDE.md`;
+    - [README.md](README.md) y [decisiones/README.md](decisiones/README.md): los índices.
+  - `CLAUDE.md` suma el comando `npm run iconos`, la carga de fuentes del diseño raíz y las reglas de la identidad visual.
 
 ## 2026-12-06 — Diagramas del modelo de datos
 

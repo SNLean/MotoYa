@@ -3,7 +3,7 @@ tipo: decision
 estado: Aceptada
 fecha: 2026-12-06
 ---
-# 0012 — Registros del SGSI como notas con tablas de Obsidian, dentro de `docs/`
+# 0018 — Registros del SGSI como notas con tablas de Obsidian, dentro de `docs/`
 
 ## Contexto
 

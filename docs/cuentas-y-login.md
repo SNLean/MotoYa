@@ -24,6 +24,7 @@ Si faltan las variables de Supabase, la app funciona como antes: el registro cre
 | Archivo | Qué hace |
 | --- | --- |
 | `src/lib/supabase.ts` | Crea el cliente de Supabase con las variables `EXPO_PUBLIC_…`. Sin ellas, `supabase` es `null` (modo de prueba). En el teléfono guarda la sesión cifrada (`almacenamientoDeSesion`); en la web, en `localStorage`. |
+| `src/lib/cripto-web.ts` | Antes de crear el cliente, completa en el teléfono lo que usa el PKCE de WebCrypto (`getRandomValues` y SHA-256) con `expo-crypto`, para que el código de Google y de los mails viaje con `S256` y no con `plain` ([decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md)). |
 | `src/lib/cuenta.ts` | Crear cuenta, ingresar, Google, pedir el mail de recuperación (`pedirRecuperacion`), cambiar la contraseña (`cambiarContrasena`), cerrar sesión, cargar y guardar el perfil. Traduce los errores de Supabase a mensajes en español (`traducir`). |
 | `src/lib/sesion.ts` | Sigue la sesión de Supabase y decide qué se ve: bienvenida, *Completá tu perfil*, *Elegí una contraseña nueva*, un error de conexión o la app. |
 | `src/lib/almacenamiento.ts` | Guarda el perfil propio en el almacenamiento seguro del teléfono, aparte del resto de los datos de la app, y la sesión de Supabase cifrada con una clave guardada ahí. |
@@ -71,8 +72,16 @@ where raw_user_meta_data ? 'registro'
 
 ### 1. Proyecto de Supabase
 
-1. Crear un proyecto gratis en [supabase.com](https://supabase.com).
-2. En **SQL Editor**, pegar el contenido de `supabase/schemas/perfiles.sql` y tocar **Run**.
+1. Crear un proyecto gratis en [supabase.com](https://supabase.com). Antes, ver la región en [Región de Supabase y transferencia internacional](roadmap/region-de-supabase.md): no se puede cambiar después.
+2. En **SQL Editor**, pegar el contenido de `supabase/schemas/perfiles.sql` y tocar **Run**. El archivo saca los permisos que Supabase da por defecto a `anon` y `authenticated` y deja solo leer, crear y editar con sesión.
+   - Si el proyecto se creó con **RLS automático**, Supabase agrega la función `public.rls_auto_enable()`, que prende RLS en cada tabla nueva, y el **Security Advisor** avisa que cualquiera la puede llamar desde la API. Se cierra con:
+
+     ```sql
+     revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+     ```
+
+     RLS automático sigue andando igual.
+   - Al terminar, el **Security Advisor** (en **Advisors**) no tiene que mostrar avisos.
 3. En **Project Settings → API Keys** copiar la **publishable key** (`sb_publishable_…`), y en **Data API** la **URL** del proyecto.
 4. En la raíz del proyecto, copiar `.env.example` como `.env.local` (no se sube a GitHub) y completar los dos valores:
 
@@ -93,15 +102,29 @@ En **Authentication → URL Configuration → Redirect URLs** agregar:
 
 - `motoya://**` — la app instalada (development build o tiendas).
 - `exp://**` — para probar con Expo Go.
+- `exps://*.on.expo.app/**` — para probar con Expo Go por túnel (ver abajo).
 - `http://localhost:8081/**` — la versión web en la computadora.
+
+Las de Expo Go (`exp://**` y `exps://*.on.expo.app/**`) son solo para desarrollar: cualquier proyecto abierto en Expo Go podría recibir el código de ingreso. El proyecto de producción tiene que llevar solo `motoya://**` y la dirección web real.
+
+Después de **Add URL** hay que tocar **Save URLs**, y la lista tiene que mostrar *Total URLs: 4*.
+
+**Expo Go y la red local:** con `npm start`, Expo Go abre la app desde la IP de la computadora (por ejemplo `exp://192.168.0.80:8081`), y Supabase no acepta volver a una dirección con IP (salvo `127.0.0.1`), aunque esté en la lista: es una regla de seguridad de Supabase Auth. Entonces, después de Google o de un enlace del mail, el teléfono termina en la *Site URL* (`http://localhost:3000`) y no vuelve a la app. Para probar Google o los mails en Expo Go hay que levantar Expo con túnel, que usa un nombre en vez de una IP (con SDK 58, `exps://….on.expo.app`; los túneles viejos usaban `exp://….exp.direct`, que entra en `exp://**`):
+
+```
+npx expo start --tunnel
+```
+
+Con SDK 58 no hace falta instalar nada más: el túnel es de Expo y sale con la misma cuenta de `npx expo login`. Cada vez que se levanta, la dirección cambia: hay que escanear el QR nuevo con la cámara, porque *Recently opened* de Expo Go guarda la dirección vieja y puede abrir una copia vieja de la app. Con un *development build* o la app de las tiendas no hace falta: vuelve por `motoya://`.
 
 ### 3. Google
 
-1. En [Google Cloud Console](https://console.cloud.google.com) crear un proyecto y, en **Google Auth Platform → Clients**, un cliente OAuth de tipo **Web application**.
-2. En **Authorized redirect URIs** poner la dirección que muestra Supabase en **Authentication → Providers → Google** (`https://TU-PROYECTO.supabase.co/auth/v1/callback`).
-3. Copiar el **Client ID** y el **Client secret** de Google en ese mismo panel de Supabase y activar Google.
+1. En [Google Cloud Console](https://console.cloud.google.com) crear un proyecto y, en **Google Auth Platform**, tocar **Comenzar**: nombre de la app, mail de soporte (lo ve la gente en la pantalla de permisos de Google), público **Usuarios externos**, mail de contacto y aceptar la política de datos de Google.
+2. La app queda en **modo de prueba**: solo entran con Google las cuentas cargadas en **Público → Usuarios de prueba** (hasta 100). Antes de lanzar hay que tocar **Publicar app**; con los permisos que pide Supabase (mail y perfil) Google no exige revisión.
+3. En **Clients**, crear un cliente OAuth de tipo **Aplicación web**. En **URIs de redireccionamiento autorizados** poner la dirección que muestra Supabase en **Authentication → Sign In / Providers → Google** (`https://TU-PROYECTO.supabase.co/auth/v1/callback`).
+4. En ese mismo panel de Supabase, activar Google y pegar el **Client ID** y el **Client secret**. Google muestra el secreto completo una sola vez, al crear el cliente; si se pierde, se agrega otro desde el cliente. El secreto va solo en el panel de Supabase: nunca en `.env`, en la app ni en el repositorio.
 
-El ingreso con Google se hace en el navegador del teléfono (no hace falta una librería nativa), así que en principio también anda en Expo Go. Todavía no se probó con un proyecto real de Supabase. Para publicar en las tiendas conviene un *development build* (ver la skill `expo-dev-client`).
+El ingreso con Google se hace en el navegador del teléfono (no hace falta una librería nativa), así que también anda en Expo Go, con túnel (paso 2). Se probó en un iPhone con el proyecto actual (ver abajo). Para publicar en las tiendas conviene un *development build* (ver la skill `expo-dev-client`).
 
 ### 4. Confirmación de mail (opcional)
 
@@ -111,11 +134,27 @@ Por defecto Supabase pide confirmar el mail antes de entrar. Para probar más r�
 
 No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recuperar`, que ya entra en las direcciones de regreso del paso 2 (`/**` incluye lo que va después del `?`), y la plantilla de mail *Reset Password* que trae Supabase sirve tal cual. Para tener en cuenta:
 
-- El servidor de mails que trae Supabase manda muy pocos mails por hora: alcanza para probar, pero para publicar la app hay que configurar un servidor de mails propio (SMTP) en Supabase.
+- El servidor de mails que trae Supabase manda muy pocos mails por hora: alcanza para probar, pero para publicar la app hay que configurar un servidor de mails propio (SMTP) en Supabase. La casilla ya existe: `no-reply@motosargentina.com`, en Hostinger ([decisión 0013](decisiones/0013-dominio-motosargentina-com.md)). Falta cargarla en Supabase.
 - Si se pide el mail dos veces seguidas para la misma cuenta, Supabase frena el segundo pedido. La app lo responde igual que un envío, para no revelar que la cuenta existe.
 - Se probó en la versión web contra un servidor que imita a Supabase. Todavía no se probó con un proyecto real (mail de verdad) ni en el teléfono.
+
+### Proyecto actual
+
+- **Proyecto `MotoYa`**, en la organización `MotoYa`, región `us-east-1` (EE.UU.), creado el 2026-12-06 y con plan gratis. Es para desarrollar y probar con datos inventados: antes de cargar datos reales falta decidir la región ([Región de Supabase y transferencia internacional](roadmap/region-de-supabase.md)).
+- **Paso 1 hecho** el 2026-12-06 desde Claude, con el conector de Supabase (ver [desarrollo.md](desarrollo.md#agentes-de-ia)), en dos migraciones:
+  - `crear_perfiles`: la tabla `perfiles` con sus reglas.
+  - `ajustar_permisos`: saca los permisos que el proyecto les había dado a `anon` y `authenticated` sobre `perfiles` (todos, también borrar y vaciar la tabla) y cierra `rls_auto_enable()`.
+- **Comprobado:** sin sesión, la API responde «permission denied» al leer `perfiles` y al llamar `rls_auto_enable()`, y el Security Advisor no muestra avisos.
+- **Paso 2 hecho** el 2026-12-06: Claude cargó las cuatro direcciones de regreso en el navegador integrado (un primer intento a mano no había quedado guardado). La cuarta, `exps://*.on.expo.app/**`, se sumó después: el túnel de Expo con SDK 58 usa esas direcciones, que `exp://**` no cubre, y Supabase mandaba de vuelta a `localhost`. Comprobado en los registros de Supabase: acepta `motoya://auth-callback` y las direcciones de túnel (`exp://….exp.direct/--/auth-callback` y `exps://….on.expo.app/--/auth-callback`), y rechaza las de IP (`exp://192.168.0.80:8081/--/auth-callback`), por la regla del paso 2.
+- **Confirmación de mail prendida**, como viene por defecto (paso 4).
+- **Paso 3 hecho** el 2026-12-06: proyecto `MotoYa` de Google Cloud (ID `motoya-516915`), en modo de prueba, con un usuario de prueba, y cliente web «MotoYa Supabase». Claude lo armó en el navegador integrado y activó Google en Supabase con el Client ID; el Client secret lo pegó a mano el dueño de la cuenta. Comprobado: Supabase tiene Google activo y manda a Google con ese cliente. El primer ingreso desde el iPhone creó la cuenta en Supabase, pero el teléfono terminó en `localhost` en vez de volver a Expo Go (la regla de las IP del paso 2).
+- **Ingreso con Google comprobado** el 2026-12-06, en un iPhone con Expo Go y `npx expo start --tunnel`: volvió a la app, pidió completar el perfil y lo guardó. En Supabase quedaron una cuenta de Google con su fila en `perfiles` y ninguna cuenta con datos de registro pendientes (se miró solo con conteos, sin leer datos personales).
+- **PKCE con `S256` comprobado** el 2026-12-06, después de sumar `cripto-web.ts`: el pedido de Google desde el iPhone llega a Supabase con `code_challenge_method=s256` (antes, `plain`).
+- La clave vieja `anon` sigue habilitada. La app no la usa (usa la publishable key); deshabilitarla está en [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md).
 
 ## Pendiente
 
 - Perfiles públicos en Supabase (nombre y moto, sin DNI, teléfono ni patente) para que otras personas los vean.
 - Cambiar el mail o el teléfono desde *Mi perfil*.
+- Publicar la app de Google (sacarla del modo de prueba) antes del lanzamiento.
+- Configurar el SMTP de Supabase con `no-reply@motosargentina.com` (paso 5). La contraseña de la casilla va solo en el panel de Supabase.

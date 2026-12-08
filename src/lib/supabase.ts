@@ -4,10 +4,15 @@
  * funciona en "modo de prueba": el registro crea un perfil solo en el teléfono.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient, processLock, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
 import { almacenamientoDeSesion } from '@/lib/almacenamiento';
+import { completarCriptoWeb } from '@/lib/cripto-web';
+
+// Antes del cliente: sin esto, en el teléfono el PKCE sale con `Math.random()`
+// y sin hash (ver `cripto-web.ts`).
+completarCriptoWeb();
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const clavePublica = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -26,7 +31,6 @@ export const supabase: SupabaseClient | null =
           detectSessionInUrl: Platform.OS === 'web',
           // PKCE: el inicio con Google devuelve un código de un solo uso.
           flowType: 'pkce',
-          lock: processLock,
         },
       })
     : null;

@@ -17,8 +17,10 @@ import {
   normalizarDni,
   normalizarNombreCompleto,
   normalizarTelefono,
+  quitarErroresEditados,
   validarDatosPersonales,
   validarMoto,
+  validarTieneMoto,
   type DatosPersonalesForm,
   type Errores,
   type MotoForm,
@@ -40,18 +42,36 @@ export default function CompletarPerfilScreen() {
   });
   const [erroresDatos, setErroresDatos] = useState<Errores<keyof DatosPersonalesForm>>({});
   const [tieneMoto, setTieneMoto] = useState<boolean | null>(null);
+  const [errorTieneMoto, setErrorTieneMoto] = useState<string | undefined>();
   const [moto, setMoto] = useState<MotoForm>(MOTO_VACIA);
   const [erroresMoto, setErroresMoto] = useState<Errores<keyof MotoForm>>({});
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(sugerencia?.error ?? null);
 
+  const cambiarDatos = (nuevos: DatosPersonalesForm) => {
+    setErroresDatos(quitarErroresEditados(erroresDatos, datos, nuevos));
+    setDatos(nuevos);
+  };
+
+  const cambiarMoto = (nueva: MotoForm) => {
+    setErroresMoto(quitarErroresEditados(erroresMoto, moto, nueva));
+    setMoto(nueva);
+  };
+
+  const elegirTieneMoto = (valor: boolean) => {
+    setErrorTieneMoto(undefined);
+    setTieneMoto(valor);
+  };
+
   const guardar = async () => {
     const nuevosDatos = validarDatosPersonales(datos);
+    const sinRespuesta = validarTieneMoto(tieneMoto) ?? undefined;
     const nuevosMoto = tieneMoto ? validarMoto(moto) : {};
     setErroresDatos(nuevosDatos);
+    setErrorTieneMoto(sinRespuesta);
     setErroresMoto(nuevosMoto);
     setErrorEnvio(null);
-    if (hayErrores(nuevosDatos) || hayErrores(nuevosMoto)) return;
+    if (hayErrores(nuevosDatos) || sinRespuesta || hayErrores(nuevosMoto)) return;
     setEnviando(true);
     try {
       await completarPerfil({
@@ -73,12 +93,7 @@ export default function CompletarPerfilScreen() {
           {errorEnvio}
         </ThemedText>
       ) : null}
-      <Button
-        titulo="Guardar y entrar"
-        onPress={guardar}
-        cargando={enviando}
-        deshabilitado={tieneMoto === null}
-      />
+      <Button titulo="Guardar y entrar" onPress={guardar} cargando={enviando} />
       <Button titulo="Usar otra cuenta" variante="texto" onPress={() => void cerrarSesion()} />
     </View>
   );
@@ -97,7 +112,7 @@ export default function CompletarPerfilScreen() {
           etiqueta="Nombre completo"
           placeholder="Ej.: Lucía Fernández"
           value={datos.nombreCompleto}
-          onChangeText={(nombreCompleto) => setDatos({ ...datos, nombreCompleto })}
+          onChangeText={(nombreCompleto) => cambiarDatos({ ...datos, nombreCompleto })}
           error={erroresDatos.nombreCompleto}
           autoCapitalize="words"
           autoComplete="name"
@@ -107,7 +122,7 @@ export default function CompletarPerfilScreen() {
           etiqueta="DNI"
           placeholder="Solo números"
           value={datos.dni}
-          onChangeText={(dni) => setDatos({ ...datos, dni })}
+          onChangeText={(dni) => cambiarDatos({ ...datos, dni })}
           error={erroresDatos.dni}
           ayuda="Tu DNI no se muestra en tu perfil público."
           keyboardType="number-pad"
@@ -117,7 +132,7 @@ export default function CompletarPerfilScreen() {
           etiqueta="Teléfono"
           placeholder="Ej.: 11 2345 6789"
           value={datos.telefono}
-          onChangeText={(telefono) => setDatos({ ...datos, telefono })}
+          onChangeText={(telefono) => cambiarDatos({ ...datos, telefono })}
           error={erroresDatos.telefono}
           ayuda="Con código de área, sin 0 ni 15. No se muestra en tu perfil público."
           keyboardType="phone-pad"
@@ -127,10 +142,11 @@ export default function CompletarPerfilScreen() {
         />
         <PreguntaMoto
           tieneMoto={tieneMoto}
-          onTieneMoto={setTieneMoto}
+          onTieneMoto={elegirTieneMoto}
+          error={errorTieneMoto}
           moto={moto}
           errores={erroresMoto}
-          onCambiarMoto={setMoto}
+          onCambiarMoto={cambiarMoto}
         />
       </FormScreen>
     </SafeAreaView>

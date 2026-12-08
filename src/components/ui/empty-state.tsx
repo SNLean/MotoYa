@@ -9,6 +9,7 @@ import { Icon, type NombreIcono } from './icon';
 type Props = {
   icono: NombreIcono;
   titulo: string;
+  /** Una frase que invita a hacer algo; no se lamenta. */
   descripcion?: string;
   children?: React.ReactNode;
 };
@@ -17,12 +18,14 @@ export function EmptyState({ icono, titulo, descripcion, children }: Props) {
   const c = useTheme();
   return (
     <View style={styles.contenedor}>
-      <Icon nombre={icono} color={c.textSecondary} size={36} />
-      <ThemedText type="defaultBold" style={styles.centrado}>
+      <View style={[styles.icono, { backgroundColor: c.primarySoft }]}>
+        <Icon nombre={icono} color={c.onPrimarySoft} size={28} />
+      </View>
+      <ThemedText type="subtitle" style={styles.centrado}>
         {titulo}
       </ThemedText>
       {descripcion ? (
-        <ThemedText type="small" themeColor="textSecondary" style={styles.centrado}>
+        <ThemedText themeColor="textSecondary" style={[styles.centrado, styles.descripcion]}>
           {descripcion}
         </ThemedText>
       ) : null}
@@ -38,7 +41,18 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.five,
     paddingHorizontal: Spacing.four,
   },
+  icono: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.one,
+  },
   centrado: {
     textAlign: 'center',
+  },
+  descripcion: {
+    maxWidth: 340,
   },
 });
