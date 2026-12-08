@@ -23,6 +23,7 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 | [desarrollo.md](desarrollo.md) | Entorno de trabajo: versiones de Node y npm, dependencias, variables, revisión automática (CI), pruebas, configuración, editor y archivos para agentes de IA. |
 | [roadmap.md](roadmap.md) | Etapas del proyecto, dónde estamos y qué sigue, y el camino hacia la certificación ISO. Cada punto es una nota en `roadmap/`. |
 | [informe-normas-iso.md](informe-normas-iso.md) | Investigación sobre normas ISO de seguridad de la información y la Ley 25.326: qué normas certifican, costos y plazos, obligaciones legales y prioridades para MotoYa. |
+| [sgsi/](sgsi/README.md) | El sistema de gestión de seguridad (SGSI): alcance, política de seguridad y los registros de proveedores, datos personales y riesgos. |
 | [decisiones/](decisiones/README.md) | Registro de decisiones técnicas (por qué se eligió cada cosa). |
 | [registro-de-cambios.md](registro-de-cambios.md) | Qué se agregó o cambió en cada entrega. |
 
@@ -34,12 +35,13 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 > Antes de cada commit, revisar archivo por archivo lo que cambió (`git status` y `git diff`) y confirmar que cada uno aparece en el registro de cambios y en el documento que corresponda.
 
 - **Cada cambio que se entrega** suma una entrada en [registro-de-cambios.md](registro-de-cambios.md), arriba de todo.
+- **Los registros del SGSI** ([sgsi/](sgsi/README.md)) se actualizan en el mismo cambio que suma, mueve o comparte un dato personal, o que suma un proveedor.
 - **Cada decisión técnica importante** (elegir una librería, cambiar cómo se guardan los datos, una regla de privacidad) se escribe como un documento nuevo en [decisiones/](decisiones/README.md), copiando la plantilla. La fecha y el estado van en las propiedades del principio del archivo (`tipo`, `estado`, `fecha`).
 - **Cada punto del roadmap** (una etapa o un pendiente de las normas ISO) es una nota en `roadmap/`, con las propiedades `tipo: roadmap`, `grupo`, `estado` y `orden`. Si un punto cambia de estado, se actualizan su `estado` y su renglón en [roadmap.md](roadmap.md). Un punto nuevo es una nota nueva y se suma a esa lista.
 - **Si un cambio vuelve viejo un documento** (una pantalla nueva, un campo nuevo en el modelo, una validación distinta), se actualiza ese documento en el mismo cambio.
 - **Cambios de entorno o herramientas** (una dependencia, una versión de Node, la configuración, el CI, el editor, los archivos para agentes de IA) se anotan en [desarrollo.md](desarrollo.md).
 - Todo se escribe en español, en Markdown, y con enlaces relativos entre documentos.
-- **`npm run docs:check`** revisa enlaces, anclas, sintaxis, propiedades, los índices de decisiones y del roadmap, y las specs. También corre en la revisión automática, así que un PR que rompe algo de esto no pasa. Qué revisa exactamente: [desarrollo.md](desarrollo.md#documentación).
+- **`npm run docs:check`** revisa enlaces, anclas, sintaxis, propiedades, los índices de decisiones y del roadmap, las specs y los registros del SGSI. También corre en la revisión automática, así que un PR que rompe algo de esto no pasa. Qué revisa exactamente: [desarrollo.md](desarrollo.md#documentación).
 - El `README.md` de la raíz queda como presentación corta y guía para probar la app; el detalle vive acá.
 
 ## Leerla en Obsidian
@@ -61,4 +63,8 @@ La carpeta se lee igual en GitHub y en [Obsidian](https://obsidian.md):
   - solo los pendientes, con el estado de su spec;
   - los que tienen la spec lista para implementar;
   - todos, agrupados por estado.
+- Los registros del SGSI tienen una tabla cada uno, con una vista *Para revisar* para las notas revisadas hace más de un año (ver [sgsi/README.md](sgsi/README.md)):
+  - [proveedores.base](sgsi/proveedores/proveedores.base): todos y los pendientes de transferencia o contrato;
+  - [datos-personales.base](sgsi/datos-personales/datos-personales.base): todos, por visibilidad y lo que piden las tiendas;
+  - [riesgos.base](sgsi/riesgos/riesgos.base): por nivel, que calcula la tabla, y los abiertos.
 - **Plantillas:** en **Configuración → Complementos principales**, activar **Plantillas**, y en sus opciones poner `plantillas` como carpeta de plantillas. Después, con una nota del roadmap abierta, el comando **Plantillas: Insertar plantilla** → *spec-del-roadmap* suma las secciones de la spec y la propiedad `spec: Borrador` (ver [Specs](roadmap.md#specs)).

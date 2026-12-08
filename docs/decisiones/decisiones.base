@@ -8,9 +8,9 @@ filters:
 properties:
   file.name:
     displayName: Decisión
-  estado:
+  note.estado:
     displayName: Estado
-  fecha:
+  note.fecha:
     displayName: Fecha
 
 views:

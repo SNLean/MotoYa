@@ -1,0 +1,70 @@
+# Registro de riesgos del SGSI para Obsidian (complemento Bases).
+# Toma las notas con `tipo: riesgo` (una por amenaza, en esta carpeta).
+# El nivel no es una propiedad: lo calcula la fórmula, así no queda desactualizado.
+filters:
+  and:
+    - 'tipo == "riesgo"'
+
+formulas:
+  nivel: 'probabilidad * impacto'
+
+properties:
+  file.name:
+    displayName: Amenaza
+  formula.nivel:
+    displayName: Nivel
+  note.probabilidad:
+    displayName: Probabilidad
+  note.impacto:
+    displayName: Impacto
+  note.tratamiento:
+    displayName: Tratamiento
+  note.controles:
+    displayName: Controles
+  note.estado:
+    displayName: Estado
+  note.revisado:
+    displayName: Revisado
+
+views:
+  - type: table
+    name: Por nivel
+    order:
+      - file.name
+      - formula.nivel
+      - probabilidad
+      - impacto
+      - tratamiento
+      - estado
+    sort:
+      - property: formula.nivel
+        direction: DESC
+
+  # Los que todavía no terminaron su tratamiento.
+  - type: table
+    name: Abiertos
+    filters:
+      and:
+        - 'estado != "Hecho"'
+    order:
+      - file.name
+      - formula.nivel
+      - tratamiento
+      - controles
+      - estado
+    sort:
+      - property: formula.nivel
+        direction: DESC
+
+  # Revisados hace más de un año.
+  - type: table
+    name: Para revisar
+    filters:
+      and:
+        - 'date(revisado) < today() - "1 year"'
+    order:
+      - file.name
+      - revisado
+    sort:
+      - property: revisado
+        direction: ASC

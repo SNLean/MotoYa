@@ -28,7 +28,7 @@ Cualquier persona puede borrar su cuenta y sus datos desde la app. También pued
 - **Desde la web:** hay una dirección pública para pedir el borrado, que es la que se carga en Google Play.
 - **Backups:** lo borrado puede seguir en los backups de Supabase hasta que vencen. La política de privacidad lo explica.
 - **Modo de prueba:** borra los datos del teléfono y vuelve a la pantalla de bienvenida.
-- **Formularios de las tiendas:** el de seguridad de los datos de Google Play y los detalles de privacidad de Apple se completan a partir de un inventario de lo que guarda la app:
+- **Formularios de las tiendas:** el de seguridad de los datos de Google Play y los detalles de privacidad de Apple se completan a partir del [inventario de datos personales](../sgsi/README.md#datos-personales) (su vista *Para las tiendas* en Obsidian), que dice lo que guarda la app:
   - DNI, teléfono, mail y patente;
   - publicaciones y mensajes;
   - la ubicación, cuando exista la [etapa 3](etapa-3-mapa-y-ubicacion.md);
