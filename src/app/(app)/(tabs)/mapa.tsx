@@ -1,10 +1,11 @@
 import type { LocationPermissionResponse } from 'expo-location';
+import { Tabs } from 'expo-router/js-tabs';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Linking, LogBox, Platform, StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
-import { BuscadorDeDirecciones } from '@/components/mapa/buscador-de-direcciones';
+import { BuscadorDeDirecciones, CampoAdondeVas } from '@/components/mapa/buscador-de-direcciones';
 import { HojaDelMapa } from '@/components/mapa/hoja-del-mapa';
 import MapaDeParadas from '@/components/mapa/mapa-de-paradas';
 import { PanelDeDestino } from '@/components/mapa/panel-de-destino';
@@ -37,7 +38,8 @@ LogBox.ignoreLogs(["Unable to find the 'DomWebView' view with tag"]);
  * Pestaña Mapa: tu ubicación y, abajo, la hoja «¿Adónde vas?». Al elegir un
  * destino (mantener apretado el mapa, un clic en la web o buscar la dirección)
  * la hoja ofrece una sola opción, «Ir hacia», y con eso traza la ruta en moto
- * desde donde estás (decisión docs/decisiones/0018). Todo vive en memoria
+ * desde donde estás (decisión docs/decisiones/0018). En el teléfono, tocar
+ * «¿Adónde vas?» abre el buscador en toda la pantalla. Todo vive en memoria
  * mientras la app está abierta: nada se guarda en el teléfono ni en Supabase
  * (decisión docs/decisiones/0016).
  */
@@ -52,6 +54,7 @@ export default function MapaScreen() {
   const [hojaAbierta, setHojaAbierta] = useState(true);
   const [altoDeLaHoja, setAltoDeLaHoja] = useState(0);
   const [avisoCerrado, setAvisoCerrado] = useState(false);
+  const [buscando, setBuscando] = useState(false);
   // Cada cambio de destino y cada pedido de ruta sacan un turno: solo vale la
   // respuesta del último. Una que llega tarde, de un destino viejo, se descarta.
   const [turnos] = useState(crearTurnos);
@@ -75,6 +78,11 @@ export default function MapaScreen() {
     elegirDestino(nombreDeCoordenada(coordenada), coordenada);
     const nombre = await nombrarPunto(coordenada);
     setDestino((actual) => (actual?.coordenada === coordenada ? { ...actual, nombre } : actual));
+  };
+
+  const encontrada = (nombre: string, coordenada: Coordenada) => {
+    setBuscando(false);
+    elegirDestino(nombre, coordenada);
   };
 
   const cerrar = () => {
@@ -129,6 +137,8 @@ export default function MapaScreen() {
 
   return (
     <View style={styles.pantalla}>
+      {/* Con el buscador abierto, el campo va arriba de todo, sin el título. */}
+      <Tabs.Screen options={{ headerShown: !buscando }} />
       <MapaDeParadas
         ubicacion={ubicacion}
         destino={destino}
@@ -164,9 +174,12 @@ export default function MapaScreen() {
             onCerrar={cerrar}
           />
         ) : (
-          <BuscadorDeDirecciones onEncontrada={elegirDestino} />
+          <CampoAdondeVas onAbrir={() => setBuscando(true)} />
         )}
       </HojaDelMapa>
+      {buscando ? (
+        <BuscadorDeDirecciones onEncontrada={encontrada} onCerrar={() => setBuscando(false)} />
+      ) : null}
     </View>
   );
 }

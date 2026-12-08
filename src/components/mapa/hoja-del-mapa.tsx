@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
@@ -38,6 +38,8 @@ type Props = {
  * (queda la manija) y hacia arriba para volver a verla; tocar la manija hace lo
  * mismo. Un movimiento rápido alcanza, aunque sea corto. El arrastre corre en el
  * hilo de la interfaz: la pantalla se entera recién cuando la hoja se suelta.
+ * No lleva nada que se escriba: el buscador se abre arriba de todo, así que el
+ * teclado nunca la tapa.
  */
 export function HojaDelMapa({ abierta, onCambiar, onAltoVisible, children }: Props) {
   const c = useTheme();
@@ -92,33 +94,28 @@ export function HojaDelMapa({ abierta, onCambiar, onAltoVisible, children }: Pro
   }));
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={styles.abajo}
-      pointerEvents="box-none">
-      <GestureDetector gesture={arrastre}>
-        <Animated.View
-          onLayout={(e) => setAlto(e.nativeEvent.layout.height)}
-          style={[styles.hoja, { backgroundColor: c.card, borderColor: c.border }, estilo]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={abierta ? 'Esconder el panel' : 'Mostrar el panel'}
-            onPress={() => onCambiar(!abierta)}
-            hitSlop={{ top: Spacing.two, bottom: Spacing.two }}
-            style={styles.manija}>
-            <View style={[styles.barrita, { backgroundColor: c.borderStrong }]} />
-          </Pressable>
-          <View
-            style={styles.contenido}
-            // Escondida, lo de adentro no se lee ni se toca.
-            pointerEvents={abierta ? 'auto' : 'none'}
-            accessibilityElementsHidden={!abierta}
-            importantForAccessibility={abierta ? 'auto' : 'no-hide-descendants'}>
-            {children}
-          </View>
-        </Animated.View>
-      </GestureDetector>
-    </KeyboardAvoidingView>
+    <GestureDetector gesture={arrastre}>
+      <Animated.View
+        onLayout={(e) => setAlto(e.nativeEvent.layout.height)}
+        style={[styles.hoja, { backgroundColor: c.card, borderColor: c.border }, estilo]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={abierta ? 'Esconder el panel' : 'Mostrar el panel'}
+          onPress={() => onCambiar(!abierta)}
+          hitSlop={{ top: Spacing.two, bottom: Spacing.two }}
+          style={styles.manija}>
+          <View style={[styles.barrita, { backgroundColor: c.borderStrong }]} />
+        </Pressable>
+        <View
+          style={styles.contenido}
+          // Escondida, lo de adentro no se lee ni se toca.
+          pointerEvents={abierta ? 'auto' : 'none'}
+          accessibilityElementsHidden={!abierta}
+          importantForAccessibility={abierta ? 'auto' : 'no-hide-descendants'}>
+          {children}
+        </View>
+      </Animated.View>
+    </GestureDetector>
   );
 }
 
@@ -130,13 +127,11 @@ function proyectar(velocidad: number) {
 }
 
 const styles = StyleSheet.create({
-  abajo: {
+  hoja: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-  },
-  hoja: {
     borderTopLeftRadius: Radius.large,
     borderTopRightRadius: Radius.large,
     borderWidth: 1,
