@@ -6,7 +6,7 @@ orden: 8
 ---
 # Créditos del mapa plegados antes de lo que pide OpenStreetMap
 
-Los créditos del mapa («© OpenMapTiles © OpenStreetMap») se ven al abrir la pestaña Mapa y se pliegan solos en un botón ⓘ a los **tres segundos**. El dueño lo pidió así el 2026-12-08, sabiendo que es menos de lo que permite la guía ([decisión 0018](../decisiones/0018-hoja-de-abajo-y-un-solo-destino.md)).
+Los créditos del mapa («© OpenMapTiles © OpenStreetMap») se ven en cuanto la pestaña Mapa muestra las calles y se pliegan solos en un botón ⓘ a los **tres segundos**. Mientras el mapa arranca los tapa «Cargando el mapa…», y ese tiempo no se cuenta. El dueño lo pidió así el 2026-12-08, sabiendo que es menos de lo que permite la guía ([decisión 0018](../decisiones/0018-hoja-de-abajo-y-un-solo-destino.md)).
 
 **El desvío.** La [guía de créditos de OpenStreetMap](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) dice que el crédito tiene que poder leerse, teniendo en cuenta también el tiempo que queda a la vista. Permite plegarlo solo a los cinco segundos, al mover el mapa o al cerrarlo con una cruz. Tres segundos está por debajo. El resto sí cumple: si movés el mapa antes, se pliega en ese momento (lo permite la guía), y el ⓘ los vuelve a mostrar.
 

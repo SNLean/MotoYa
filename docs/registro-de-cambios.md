@@ -2,6 +2,35 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-08 — Mapa: «Cargando el mapa…» mientras arranca
+
+El dueño pidió que el Mapa dijera «Cargando el mapa…» mientras arranca, en lugar de un rectángulo vacío, y que el logo de la carga tuviera animación y movimiento siguiendo la forma de trabajar de Emil Kowalski (la habilidad `animate-expo`).
+
+- **Capa de carga** (`src/components/mapa/cargando-el-mapa.tsx`, nueva):
+  - tapa el mapa con el color de su tierra (siempre claro, como el mapa);
+  - en el medio, el círculo lima del botón Mapa con su ícono y, debajo, «Cargando el mapa…»;
+  - el círculo da un latido cada 1,6 s y larga una onda que crece y se desvanece. Son animaciones CSS de Reanimated: corren en el hilo de la interfaz y solo mueven escala y opacidad;
+  - espera 300 ms antes de mostrarse, así una carga corta no parpadea, y se va con un fundido de 150 ms;
+  - con «reducir movimiento» no late ni larga la onda: solo cambia de opacidad;
+  - para el lector de pantalla es un solo elemento, «Cargando el mapa», marcado como ocupado.
+- **Mapa** (`src/components/mapa/mapa-de-paradas.tsx` y `comun.ts`):
+  - nueva propiedad `onListo`, que avisa una sola vez cuando el mapa ya muestra las calles (el primer `idle` de MapLibre) o no pudo bajarlas (`error`);
+  - los créditos se pliegan solos tres segundos después de ese aviso, no desde que se crea el mapa, así la capa de carga no les resta tiempo a la vista ([decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md));
+  - en la web, el mapa aísla sus capas (`isolation: isolate`): los controles de MapLibre ya no se ven por encima de lo que la pantalla pone arriba.
+- **Pantalla Mapa** (`src/app/(app)/(tabs)/mapa.tsx`): muestra la capa hasta recibir `onListo`. La hoja y el aviso de ubicación quedan encima, así que se puede buscar mientras tanto.
+- **Documentación**:
+  - [mapa-y-ubicacion.md](mapa-y-ubicacion.md): cómo funciona, las piezas y la prueba pendiente en el teléfono;
+  - [identidad-visual.md](identidad-visual.md): la pieza *Cargando el mapa* y su movimiento, y la excepción de reducir movimiento;
+  - [decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md) y la nota de [créditos del mapa](roadmap/creditos-del-mapa.md): desde cuándo se cuentan los tres segundos;
+  - `CLAUDE.md`.
+- **Comprobado** en la web, en modo de prueba:
+  - la capa aparece al entrar al Mapa y se va cuando aparecen las calles, a los 0,9 s;
+  - las tres animaciones corren con los tiempos de arriba;
+  - el ⓘ no se ve por encima de la capa;
+  - los créditos siguen desplegados a los 2,5 s del aviso y plegados a los 3,5 s.
+
+  Falta probarlo en el teléfono ([mapa-y-ubicacion.md](mapa-y-ubicacion.md#pendiente)). No se probó «reducir movimiento», porque el navegador de prueba no lo deja simular.
+
 ## 2026-12-08 — `npm run telefono` sin `--clear`
 
 El dueño notó que, en el teléfono, el Mapa tardaba bastante en cargar la primera vez. Se midió con el registro de eventos del servidor de Expo (`npx expo command:events`) y bajando el código del mapa por el túnel:
