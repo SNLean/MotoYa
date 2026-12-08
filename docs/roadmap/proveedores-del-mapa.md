@@ -20,6 +20,7 @@ La pestaña Mapa usa dos proveedores de afuera ([decisión 0016](../decisiones/0
   - parches del sistema, de Valhalla y de Caddy una vez por mes, con las versiones fijas en `infra/valhalla/compose.yaml` (8.8 y 8.32);
   - confirmar en la primera instalación que los registros de Valhalla no anotan coordenadas (8.15 y 5.34);
   - una alerta si se cae, además de lo que muestran los registros de la función (8.16);
-  - el proveedor del servidor en el inventario de proveedores, con su contrato y dónde guarda los datos (5.19 a 5.23).
+  - el proveedor del servidor en el inventario de proveedores, con su contrato y dónde guarda los datos (5.19 a 5.23);
+  - mientras tanto, hay uno de prueba en Brasil, solo para medir, con sus propios pendientes ([Servidor de rutas de prueba compartido](servidor-de-rutas-de-prueba.md)).
 
 Parte del [camino hacia la certificación ISO](../roadmap.md#camino-hacia-la-certificación-iso).

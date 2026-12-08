@@ -7,6 +7,9 @@
 #   cp .env.example .env    # completar DOMINIO y VALHALLA_TOKEN
 #   docker compose up -d
 #
+# En un servidor de prueba que comparte la máquina con otros sitios, se le suma
+# compose.prueba.yaml (docs/motoya-maps.md#servidor-de-prueba).
+#
 # Las versiones van fijas: subirlas es un cambio más, con su entrada en el
 # registro de cambios.
 

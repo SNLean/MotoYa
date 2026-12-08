@@ -2,6 +2,33 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-08 — Valhalla de prueba en una VPS compartida
+
+El dueño pidió instalar el servidor de rutas en su VPS. Está en Brasil y ya tiene otros proyectos en producción detrás de nginx, así que se acordó usarla **solo para probar**: medir el Valhalla propio contra Stadia con recorridos fijos, sin datos de personas y sin cargarla en Supabase. La app sigue con Stadia.
+
+- **`infra/valhalla/compose.prueba.yaml`** (nuevo), que se suma a `compose.yaml`:
+  - Caddy escucha solo dentro del servidor (`127.0.0.1:8443`, con `ports: !override`), con `DOMINIO=localhost` y un certificado de su propia autoridad. No toca nginx, no abre puertos y no pide DNS: se llega por un túnel SSH;
+  - Valhalla con topes de 4 GB de memoria y 2 núcleos, para no frenar a los otros sitios mientras arma las calles.
+- **`infra/valhalla/.env.example`:** suma, comentada, `COMPOSE_FILE=compose.yaml:compose.prueba.yaml` para el servidor de prueba. **`compose.yaml`:** un comentario que lo nombra.
+- **`CLAUDE.md`:** describe `compose.prueba.yaml` y avisa que un servidor de prueba nunca va en los secretos de Supabase.
+- **Instalado en la VPS**, en `/opt/motoya-valhalla`, con un `.env` que solo lee `root` y un token al azar que no salió del servidor. Bajó la imagen de Valhalla 3.9.3 (170 MB), la de Caddy 2.11.9 (25 MB) y el extracto de la Argentina de Geofabrik (437 MB).
+- **Comprobado:**
+  - armó las calles en unos 15 minutos (4 de bajar y 10 de armar), sin pasar el tope de memoria; ocupa unos 3 GB de disco y, contestando, unos 135 MB de memoria;
+  - por el túnel: sin token o con uno falso, 401; con token, solo contesta `/route` (lo demás, 404); los registros de Caddy tapan el `Authorization`;
+  - `npm run rutas:comparar`, solo contra el propio: 12 de 12 rutas en moto, p50 77 ms y p95 295 ms desde la PC;
+  - los registros de Valhalla no muestran coordenadas.
+- **Clave SSH propia para Claude**, a pedido del dueño. Antes, Claude entraba con la clave del dueño, la misma de todos los proyectos:
+  - clave nueva `motoya_vps_claude` (ed25519, sin contraseña, porque el agente no puede escribirla) en la PC del dueño, agregada a `/root/.ssh/authorized_keys` en la VPS con el nombre `claude-motoya-valhalla`;
+  - antes de agregarla se hizo una copia del archivo y se revisó que terminara en un salto de línea, para no pegarla a la clave anterior. Solo se sumó esa línea, y la copia se borró después de probar;
+  - comprobado: entra con esa clave sola, la del dueño sigue entrando, y el registro de accesos muestra cada ingreso con la huella de su clave;
+  - sigue siendo `root`: lo que falta queda en el [pendiente del roadmap](roadmap/servidor-de-rutas-de-prueba.md).
+- **Falta:** la comparación con Stadia, que necesita su clave en la terminal del dueño.
+- **Documentación:**
+  - [motoya-maps.md](motoya-maps.md#servidor-de-prueba): sección nueva *Servidor de prueba*, con por qué nunca va en los secretos de Supabase, cómo se entra, cómo se instala, cómo se mide por el túnel y cómo se apaga. Además: el tamaño del servidor y el tiempo de la primera instalación ya medidos, lo de los registros de Valhalla, la medición en el [registro de mediciones](motoya-maps.md#registro-de-mediciones) y el estado de la etapa 1 en la [tabla de etapas](motoya-maps.md#etapas), también en la [etapa 3 del roadmap](roadmap/etapa-3-mapa-y-ubicacion.md);
+  - roadmap: nota nueva, pendiente, [Servidor de rutas de prueba compartido](roadmap/servidor-de-rutas-de-prueba.md) (comparte la máquina, se entra como `root` y está en Brasil), con su renglón en [roadmap.md](roadmap.md) y un enlace desde [Proveedores del mapa](roadmap/proveedores-del-mapa.md);
+  - [desarrollo.md](desarrollo.md): `compose.prueba.yaml` y `COMPOSE_FILE` en la plantilla y en la tabla de archivos, y lo nuevo de `CLAUDE.md`;
+  - [decisión 0019](decisiones/0019-motoya-maps-por-etapas.md#para-quien-lo-construye): la memoria, el tiempo de armado y los registros quedan confirmados en el servidor de prueba; falta el de la Unión Europea.
+
 ## 2026-12-08 — Función `calcular-ruta` publicada con la etapa 1
 
 Después de mezclar la [etapa 1 de MotoYa Maps](#2026-12-08--motoya-maps-etapa-1-valhalla-propio-con-interruptor-y-precio-sugerido), el dueño pidió seguir con Supabase.
