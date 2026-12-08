@@ -151,6 +151,6 @@ Reglas para todas:
 ## Para quien lo construye
 
 - **Instalar el servidor propio** con los pasos de [motoya-maps.md](../motoya-maps.md#servidor-de-rutas-propio) y confirmar lo que quedó marcado como «a confirmar»: memoria, tiempo de armado y registros.
-- **Publicar la función** después de mezclar este cambio, primero con el interruptor apagado.
+- **Publicar la función** después de mezclar este cambio, primero con el interruptor apagado. Hecho el 2026-12-08 ([registro de cambios](../registro-de-cambios.md#2026-12-08--función-calcular-ruta-publicada-con-la-etapa-1)).
 - **Correr la comparación** y las pruebas en la calle, y pasar el interruptor a `propio` primero en desarrollo y después en producción.
 - **Cada etapa siguiente** lleva su propio PR y, la 5, su propia decisión. El diseño de cada una está en [motoya-maps.md](../motoya-maps.md#próximas-etapas).
