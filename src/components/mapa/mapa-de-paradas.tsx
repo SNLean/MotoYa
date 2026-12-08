@@ -52,6 +52,7 @@ export default function MapaDeParadas({
   margenAbajo,
   onElegirPunto,
   onAbrirEnlace,
+  onListo,
 }: PropsDelMapa) {
   // En el teléfono llegan listas nuevas en cada render de la pantalla, aunque
   // nada haya cambiado: sin esto, la cámara volvía a encuadrar la ruta cada vez
@@ -64,11 +65,13 @@ export default function MapaDeParadas({
   const yaCentrado = useRef(false);
   const elegir = useRef(onElegirPunto);
   const abrir = useRef(onAbrirEnlace);
+  const avisarListo = useRef(onListo);
 
   useEffect(() => {
     elegir.current = onElegirPunto;
     abrir.current = onAbrirEnlace;
-  }, [onElegirPunto, onAbrirEnlace]);
+    avisarListo.current = onListo;
+  }, [onElegirPunto, onAbrirEnlace, onListo]);
 
   // Se crea una sola vez.
   useEffect(() => {
@@ -80,8 +83,9 @@ export default function MapaDeParadas({
       zoom: 11,
       // Los créditos de las calles se ven al abrir el mapa y se pliegan en un
       // botón ⓘ que los vuelve a mostrar: en cuanto lo movés o, si no, a los
-      // tres segundos (decisión 0018 y docs/roadmap/creditos-del-mapa.md).
-      // Van fijos: sin conexión también se ven (src/lib/estilo-del-mapa.ts).
+      // tres segundos de que se vean las calles (decisión 0018 y
+      // docs/roadmap/creditos-del-mapa.md). Van fijos: sin conexión también se
+      // ven (src/lib/estilo-del-mapa.ts).
       attributionControl: { compact: true, customAttribution: CREDITOS },
       dragRotate: false,
       pitchWithRotate: false,
@@ -89,9 +93,7 @@ export default function MapaDeParadas({
     });
     nuevo.touchZoomRotate.disableRotation();
     nuevo.on('load', () => setMapa(nuevo));
-    const plegar = setTimeout(() => plegarCreditos(nuevo.getContainer()), CREDITOS_A_LA_VISTA_MS);
     return () => {
-      clearTimeout(plegar);
       setMapa(null);
       nuevo.remove();
     };
@@ -103,6 +105,29 @@ export default function MapaDeParadas({
     const linea = puntosDeLaLinea(ubicacion, destino, yendo, ruta);
     mapa.setStyle(estiloDelMapa({ linea, ubicacion }), { diff: true });
   }, [mapa, ubicacion, destino, yendo, ruta]);
+
+  // La primera vez que el mapa queda quieto con las calles dibujadas, la
+  // pantalla saca «Cargando el mapa…». Va después del estilo: así espera sus
+  // calles, no el estilo vacío del arranque. Si no las puede bajar (sin
+  // conexión), avisa igual, para no quedar cargando para siempre. Recién ahí
+  // corren los tres segundos de los créditos: antes estaban tapados.
+  useEffect(() => {
+    if (!mapa) return;
+    let plegar: ReturnType<typeof setTimeout> | undefined;
+    const alEstarListo = () => {
+      mapa.off('idle', alEstarListo);
+      mapa.off('error', alEstarListo);
+      void avisarListo.current();
+      plegar = setTimeout(() => plegarCreditos(mapa.getContainer()), CREDITOS_A_LA_VISTA_MS);
+    };
+    mapa.on('idle', alEstarListo);
+    mapa.on('error', alEstarListo);
+    return () => {
+      mapa.off('idle', alEstarListo);
+      mapa.off('error', alEstarListo);
+      clearTimeout(plegar);
+    };
+  }, [mapa]);
 
   // Elegir un punto: en el teléfono, mantener apretado; en la web, un clic (el
   // doble clic solo acerca el mapa). Se pregunta acá si es el
@@ -215,6 +240,9 @@ export default function MapaDeParadas({
         position: 'absolute',
         inset: 0,
         backgroundColor: ColoresDelMapa.tierra,
+        // En la web, los controles de MapLibre (los créditos) quedan dentro del
+        // mapa: lo que va encima, como «Cargando el mapa…» o el buscador, los tapa.
+        isolation: 'isolate',
         // Mantener apretado no tiene que seleccionar texto ni abrir el menú del sistema.
         WebkitUserSelect: 'none',
         userSelect: 'none',

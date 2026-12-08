@@ -29,6 +29,11 @@ export type PropsDelMapa = {
    * bien (en Android taparían el mapa), así que los abre la app.
    */
   onAbrirEnlace: (direccion: string) => Promise<void>;
+  /**
+   * El mapa ya muestra las calles (o no pudo bajarlas): la pantalla saca
+   * «Cargando el mapa…». Avisa una sola vez.
+   */
+  onListo: () => Promise<void>;
   /** Opciones de la vista web en el teléfono (`expo/dom`). */
   dom?: import('expo/dom').DOMProps;
 };

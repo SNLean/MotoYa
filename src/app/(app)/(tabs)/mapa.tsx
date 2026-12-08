@@ -6,6 +6,7 @@ import { Linking, LogBox, Platform, StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { BuscadorDeDirecciones, CampoAdondeVas } from '@/components/mapa/buscador-de-direcciones';
+import { CargandoElMapa } from '@/components/mapa/cargando-el-mapa';
 import { HojaDelMapa } from '@/components/mapa/hoja-del-mapa';
 import MapaDeParadas from '@/components/mapa/mapa-de-paradas';
 import { PanelDeDestino } from '@/components/mapa/panel-de-destino';
@@ -55,6 +56,7 @@ export default function MapaScreen() {
   const [altoDeLaHoja, setAltoDeLaHoja] = useState(0);
   const [avisoCerrado, setAvisoCerrado] = useState(false);
   const [buscando, setBuscando] = useState(false);
+  const [mapaListo, setMapaListo] = useState(false);
   // Cada cambio de destino y cada pedido de ruta sacan un turno: solo vale la
   // respuesta del último. Una que llega tarde, de un destino viejo, se descarta.
   const [turnos] = useState(crearTurnos);
@@ -147,9 +149,12 @@ export default function MapaScreen() {
         sinMovimiento={sinMovimiento}
         onElegirPunto={elegirPunto}
         onAbrirEnlace={abrirEnlace}
+        onListo={async () => setMapaListo(true)}
         margenAbajo={altoDeLaHoja}
         dom={{ style: StyleSheet.absoluteFill, scrollEnabled: false }}
       />
+      {/* Hasta que se ven las calles. La hoja queda encima: se puede buscar igual. */}
+      {mapaListo ? null : <CargandoElMapa margenAbajo={altoDeLaHoja} />}
       {mostrarAviso ? (
         <View style={styles.arriba} pointerEvents="box-none">
           <AvisoDeUbicacion
