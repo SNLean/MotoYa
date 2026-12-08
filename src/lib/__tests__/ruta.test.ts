@@ -1,8 +1,20 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { crearTurnos, ErrorDeRuta, motivoDeRespuesta, pedirRuta } from '@/lib/ruta';
+import {
+  crearTurnos,
+  ErrorDeRuta,
+  motivoDeRespuesta,
+  nombreDelProveedor,
+  pedirRuta,
+} from '@/lib/ruta';
 
 describe('ruta', () => {
+  it('nombra a quién calculó la ruta; sin el dato, es Stadia', () => {
+    expect(nombreDelProveedor({ proveedor: 'propio' })).toBe('MotoYa');
+    expect(nombreDelProveedor({ proveedor: 'stadia' })).toBe('Stadia Maps');
+    expect(nombreDelProveedor({})).toBe('Stadia Maps');
+  });
+
   it('usa el código que manda la función', () => {
     expect(motivoDeRespuesta(404, { error: 'sin-ruta' })).toBe('sin-ruta');
     expect(motivoDeRespuesta(503, { error: 'sin-clave' })).toBe('sin-configurar');

@@ -7,7 +7,7 @@
 - **Zustand** para el estado, guardado en el teléfono con **AsyncStorage**, salvo el perfil propio, que va a **expo-secure-store**. La sesión de Supabase se guarda cifrada con **expo-crypto**, que también da el SHA-256 y los números aleatorios del PKCE en el teléfono ([decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md)).
 - **Supabase** (`@supabase/supabase-js`) para las cuentas: registro, ingreso con mail o Google y el perfil. Ver [cuentas-y-login.md](cuentas-y-login.md).
 - **expo-symbols** para los íconos (SF Symbols en iOS, Material Symbols en Android y web).
-- **Mapa propio** para la pestaña Mapa: **MapLibre** (`maplibre-gl`) dentro de un componente DOM de Expo, el mismo en el teléfono y en la web, con un estilo nuestro sobre las calles abiertas de **OpenFreeMap** (datos de OpenStreetMap). **expo-location** da la ubicación y el buscador de direcciones del sistema, y la ruta en moto la pide una **función de Supabase** (`calcular-ruta`) a **Stadia Maps** (Valhalla, perfil de moto). Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md) y la [decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md).
+- **Mapa propio** para la pestaña Mapa: **MapLibre** (`maplibre-gl`) dentro de un componente DOM de Expo, el mismo en el teléfono y en la web, con un estilo nuestro sobre las calles abiertas de **OpenFreeMap** (datos de OpenStreetMap). **expo-location** da la ubicación y el buscador de direcciones del sistema, y la ruta en moto la pide una **función de Supabase** (`calcular-ruta`) a **Stadia Maps** o al **Valhalla propio** de MotoYa Maps, según un interruptor (Valhalla, perfil de moto). La misma función calcula el precio sugerido de los pedidos. Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md), [motoya-maps.md](motoya-maps.md) y las decisiones [0016](decisiones/0016-mapa-propio-con-maplibre.md) y [0019](decisiones/0019-motoya-maps-por-etapas.md).
 - **expo-font** para la letra (Archivo, con los archivos en `assets/fonts/`), **Reanimated** para el movimiento y **expo-haptics** para la vibración.
 - **expo-widgets** para la isla dinámica del iPhone (una Live Activity dibujada con las piezas de SwiftUI de `@expo/ui`). No funciona en Expo Go: se ve con la app de prueba propia ([decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md)).
 - Pruebas con **Jest** (`jest-expo`), estilo con **ESLint** y **Prettier**.
@@ -35,12 +35,13 @@ src/
     logotipo.tsx          El logotipo «motoya», escrito con la letra de la marca
     boton-mapa.tsx        El círculo de la pestaña Mapa, en el medio de la barra
     mapa/                 Mapa (teléfono y web), la hoja de abajo, «¿Adónde vas?» y el panel del destino
+    sugerir-precio.tsx    «Calcular precio sugerido» del formulario de pedidos
   constants/theme.ts      Colores (claro y oscuro), cortes de letra (Fuentes) y espaciados
   constants/movimiento.ts Curva y animaciones de entrada y salida
   hooks/                  Tema, esquema de color, el achique al tocar (use-presion), la ubicación (use-ubicacion) y la isla del viaje en curso (use-viaje-en-la-isla)
   data/semilla.ts         Datos de prueba de la comunidad
   data/motos.ts           Marcas y modelos que se sugieren al cargar una moto
-  lib/                    Validaciones, formatos, sugerencias, cliente de Supabase, cuenta, sesión, almacenamiento, vibración, viaje en curso, y destino, direcciones, ruta, estilo y toque largo del mapa
+  lib/                    Validaciones, formatos, sugerencias, cliente de Supabase, cuenta, sesión, almacenamiento, vibración, viaje en curso, precio sugerido, y destino, direcciones, ruta, estilo y toque largo del mapa
   store/app-store.ts      Estado de la app y todas las acciones
   types/models.ts         Modelo de datos (pensado para las tablas de Supabase)
   widgets/viaje-en-curso.tsx  La isla dinámica del iPhone (Live Activity), que se compila aparte
@@ -48,10 +49,11 @@ assets/
   fonts/                  Los cinco cortes de Archivo y su licencia (OFL.txt)
   images/, expo.icon/     Íconos y pantalla de carga, generados con `npm run iconos`
   marca/                  El ícono en SVG, para usar fuera de la app
-scripts/                  Revisión de la documentación y generador de íconos
+scripts/                  Revisión de la documentación, generador de íconos y comparación de rutas (Stadia y el Valhalla propio)
 supabase/
   schemas/                Tablas de Supabase (perfiles.sql)
-  functions/calcular-ruta/ Función que pide la ruta en moto a Stadia Maps (Deno)
+  functions/calcular-ruta/ Función que pide la ruta en moto a Stadia Maps o al Valhalla propio y calcula el precio sugerido (Deno)
+infra/valhalla/           Servidor de rutas propio: Valhalla detrás de Caddy, con Docker Compose (docs/motoya-maps.md)
 ```
 
 ## Navegación

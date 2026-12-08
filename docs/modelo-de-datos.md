@@ -180,3 +180,4 @@ Se aplican dentro de las acciones del store, no en las pantallas.
 - Solo se puede aceptar un pedido que está `buscando`; al aceptarlo queda `aceptado` con el `conductorId`.
 - Solo quien lo lleva puede terminarlo («Llegamos» o «Lo entregué»), y solo si está `aceptado`; queda `terminado`. Mientras está aceptado, se ve en la isla dinámica de su iPhone ([decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md)).
 - Solo quien pidió puede cancelar, y solo mientras está `buscando`.
+- El precio (`precioOfrecido`) lo elige quien pide. Puede partir del **precio sugerido**, que calcula el servidor por los kilómetros y los minutos de la ruta en moto ([cotización](motoya-maps.md#cotización)). El sugerido, las coordenadas y la ruta no se guardan en el pedido.

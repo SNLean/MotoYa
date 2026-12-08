@@ -2,6 +2,44 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-08 — MotoYa Maps, etapa 1: Valhalla propio con interruptor y precio sugerido
+
+El dueño pidió MotoYa Maps: los mapas en servidores propios (Valhalla, PMTiles, Photon), el seguimiento en vivo con Supabase, un precio automático por kilómetros y minutos, asignar los pedidos por tiempo de llegada, dejar Stadia detrás de un interruptor sin romper nada, pruebas en CABA y el GBA, la documentación para instalarlo y operarlo, VROOM en una segunda etapa y las licencias en regla. Pidió arrancar sin más preguntas. Queda planteado por etapas en la [decisión 0019](decisiones/0019-motoya-maps-por-etapas.md) y en [motoya-maps.md](motoya-maps.md). Este cambio hace la etapa 1; las demás quedan diseñadas.
+
+- **Función `calcular-ruta`** (`supabase/functions/calcular-ruta/`):
+  - **el interruptor** `PROVEEDOR_DE_RUTAS`: sin él, o con `stadia`, todo sigue en Stadia; con `propio`, primero el Valhalla propio (`VALHALLA_URL`, solo `https://`, con `VALHALLA_TOKEN`) y, si falla o no contesta, Stadia. Si el propio dice que no hay camino, no le pregunta a Stadia. Mal configurado, sigue con Stadia y lo anota (`proveedoresDeRuta`, `calcularRuta`);
+  - una línea de registro por pedido, con quién contestó, su estado y cuánto tardó, sin coordenadas (`lineaDeRegistro`). Antes solo se anotaban los errores;
+  - la respuesta suma `proveedor` y `precioSugerido` (`respuestaParaLaApp`); los errores son los mismos de antes;
+  - **la cotización**, nueva (`cotizacion.ts`): bajada, más un tanto por kilómetro y por minuto, con un mínimo, redondeado a la centena. La tarifa es provisoria, para probar;
+  - cambian de nombre, porque sirven para los dos proveedores: `pedirAStadia` → `pedirAlProveedor`, `pedidoParaStadia` → `pedidoParaValhalla`, `leerRespuestaDeStadia` → `leerRespuestaDeValhalla`.
+- **App:**
+  - `src/lib/ruta.ts`: la `Ruta` acepta `proveedor` y `precioSugerido` (opcionales, por la función de antes) y suma `nombreDelProveedor`;
+  - la hoja del Mapa (`panel-de-destino.tsx`) avisa que la ubicación y el destino pasan «por nuestro servidor de rutas o por el de Stadia Maps, los dos en la Unión Europea», y nombra a quien calculó la ruta;
+  - **Viajes → Pedir** suma *Calcular precio sugerido* (`src/components/sugerir-precio.tsx` y `src/lib/precio-sugerido.ts`): busca el «Desde» y el «Hasta» con el buscador del teléfono, pide la ruta y pone el precio en «¿Cuánto ofrecés?», que se puede cambiar. Solo en el teléfono y con Supabase; nada se guarda.
+- **Servidor de rutas propio** (`infra/valhalla/`, nuevo): `compose.yaml` con Valhalla 3.9.3 (datos de la Argentina de Geofabrik) y Caddy 2.11.9, con las versiones fijas y los registros de Docker limitados a 3 archivos de 10 MB; `Caddyfile`, que pone HTTPS y deja pasar solo `/route` con el token; y `.env.example`. No se pudo probar con Docker en esta PC: lo confirma la primera instalación.
+- **Comparación** (`scripts/comparar-rutas.ts`, nuevo, con `npm run rutas:comparar`): 12 recorridos fijos de CABA y el GBA contra cada proveedor, con el código de la función; da los tiempos (p50 y p95), las fallas y cuánto se parecen las rutas, en Markdown.
+- **Configuración:**
+  - `tsconfig.json` suma `allowImportingTsExtensions`, porque Deno y Node piden importar los `.ts` con su extensión;
+  - `package.json` suma el script `rutas:comparar`;
+  - `.gitignore` deja afuera `infra/valhalla/datos/`.
+- **Pruebas nuevas:**
+  - `supabase/functions/calcular-ruta/__tests__/cotizacion.test.ts`;
+  - más casos en `ruta.test.ts`: el interruptor, el respaldo, «no hay camino», la respuesta y el registro;
+  - `src/lib/__tests__/precio-sugerido.test.ts`;
+  - un caso en `src/lib/__tests__/ruta.test.ts`;
+  - `scripts/__tests__/comparar-rutas.test.ts`.
+- **Comprobado:**
+  - la comparación contra el Valhalla público de FOSSGIS: los 12 recorridos dieron ruta en moto con el mismo pedido y la misma lectura que usa la función (p50 272 ms, p95 1346 ms desde la PC);
+  - en la web, en modo de prueba: el formulario de pedidos sigue igual, sin el botón, que no aplica ahí, y crea el pedido; en el Mapa, elegir un punto muestra *Ir hacia* con el aviso del modo de prueba, sin errores en la consola.
+
+  Falta, después de mezclar este cambio:
+  - publicar la función;
+  - ver el precio sugerido en el teléfono;
+  - instalar el servidor propio y medir en la calle ([pruebas](motoya-maps.md#pruebas)).
+- **Documentación:**
+  - nuevas: [decisión 0019](decisiones/0019-motoya-maps-por-etapas.md), [motoya-maps.md](motoya-maps.md) (etapas, interruptor, instalación y operación del servidor, cotización, pruebas y métricas, licencias y diseño de las etapas 2 a 7) y la nota [avisos de licencias](roadmap/avisos-de-licencias.md), un pendiente que apareció al revisar las licencias: MapLibre (BSD) pide mostrar su aviso en la app publicada;
+  - actualizadas: [mapa-y-ubicacion.md](mapa-y-ubicacion.md), [producto.md](producto.md), [arquitectura.md](arquitectura.md), [modelo-de-datos.md](modelo-de-datos.md), [desarrollo.md](desarrollo.md), las notas de la [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md) y de los [proveedores del mapa](roadmap/proveedores-del-mapa.md), [roadmap.md](roadmap.md), los índices de [decisiones](decisiones/README.md) y de [docs](README.md), y `CLAUDE.md`.
+
 ## 2026-12-08 — Mapa: «Cargando el mapa…» mientras arranca
 
 El dueño pidió que el Mapa dijera «Cargando el mapa…» mientras arranca, en lugar de un rectángulo vacío, y que el logo de la carga tuviera animación y movimiento siguiendo la forma de trabajar de Emil Kowalski (la habilidad `animate-expo`).
