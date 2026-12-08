@@ -5,8 +5,9 @@ import { Linking, LogBox, Platform, StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { BuscadorDeDirecciones } from '@/components/mapa/buscador-de-direcciones';
+import { HojaDelMapa } from '@/components/mapa/hoja-del-mapa';
 import MapaDeParadas from '@/components/mapa/mapa-de-paradas';
-import { PanelDeParadas } from '@/components/mapa/panel-de-paradas';
+import { PanelDeDestino } from '@/components/mapa/panel-de-destino';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -15,16 +16,12 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useUbicacion } from '@/hooks/use-ubicacion';
 import { nombrarPunto } from '@/lib/direcciones';
-import { nuevoId } from '@/lib/ids';
 import {
-  agregarParada,
-  MAX_PARADAS,
-  moverParada,
   nombreDeCoordenada,
-  quitarParada,
   tramosDeLaRuta,
   type Coordenada,
   type Parada,
+  type Tramos,
 } from '@/lib/paradas';
 import { crearTurnos, ErrorDeRuta, hayRutaPorLasCalles, pedirRuta, type Ruta } from '@/lib/ruta';
 
@@ -37,134 +34,139 @@ import { crearTurnos, ErrorDeRuta, hayRutaPorLasCalles, pedirRuta, type Ruta } f
 LogBox.ignoreLogs(["Unable to find the 'DomWebView' view with tag"]);
 
 /**
- * Lo que espera después del último cambio de paradas para pedir la ruta: sumar
- * varias seguidas hace un solo pedido.
- */
-const ESPERA_PARA_TRAZAR_MS = 600;
-
-/**
- * Pestaña Mapa: tu ubicación, las paradas en orden (la última es el destino) y
- * la ruta en moto entre ellas, que se traza sola. Todo vive en memoria mientras
- * la app está abierta: nada se guarda en el teléfono ni en Supabase (decisión
- * docs/decisiones/0016).
+ * Pestaña Mapa: tu ubicación y, abajo, la hoja «¿Adónde vas?». Al elegir un
+ * destino (mantener apretado el mapa, un clic en la web o buscar la dirección)
+ * la hoja ofrece una sola opción, «Ir hacia», y con eso traza la ruta en moto
+ * desde donde estás (decisión docs/decisiones/0018). Todo vive en memoria
+ * mientras la app está abierta: nada se guarda en el teléfono ni en Supabase
+ * (decisión docs/decisiones/0016).
  */
 export default function MapaScreen() {
   const { permiso, pedirPermiso, ubicacion } = useUbicacion();
   const sinMovimiento = useReducedMotion();
-  const [paradas, setParadas] = useState<Parada[]>([]);
+  const [destino, setDestino] = useState<Parada | null>(null);
+  const [yendo, setYendo] = useState(false);
   const [ruta, setRuta] = useState<Ruta | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reintentable, setReintentable] = useState(false);
-  const [cargando, setCargando] = useState(false);
-  const [margenAbajo, setMargenAbajo] = useState(0);
+  const [hojaAbierta, setHojaAbierta] = useState(true);
+  const [altoDeLaHoja, setAltoDeLaHoja] = useState(0);
   const [avisoCerrado, setAvisoCerrado] = useState(false);
-  // Cada cambio de paradas y cada pedido de ruta sacan un turno: solo vale la
-  // respuesta del último. Una que llega tarde, de paradas viejas o de antes de
-  // saber dónde estás, se descarta.
+  // Cada cambio de destino y cada pedido de ruta sacan un turno: solo vale la
+  // respuesta del último. Una que llega tarde, de un destino viejo, se descarta.
   const [turnos] = useState(crearTurnos);
-  const [cambios, setCambios] = useState(0);
 
-  const cambiarParadas = (cambio: (actuales: Parada[]) => Parada[]) => {
-    setCambios(turnos.nuevo());
-    setParadas(cambio);
+  const olvidarRuta = () => {
+    turnos.nuevo();
     setRuta(null);
     setError(null);
     setReintentable(false);
-    setCargando(false);
   };
 
-  const sumarParada = (nombre: string, coordenada: Coordenada) => {
-    if (paradas.length >= MAX_PARADAS) {
-      setError(`Ya tenés ${MAX_PARADAS} paradas. Quitá alguna para sumar otra.`);
-      setReintentable(false);
-      return null;
-    }
-    const id = nuevoId('parada');
-    cambiarParadas((actuales) => agregarParada(actuales, { id, nombre, coordenada }));
-    return id;
+  const elegirDestino = (nombre: string, coordenada: Coordenada) => {
+    olvidarRuta();
+    setDestino({ nombre, coordenada });
+    setYendo(false);
+    setHojaAbierta(true);
   };
 
   // El punto aparece enseguida con sus coordenadas y después toma el nombre de la calle.
-  const sumarPunto = async (coordenada: Coordenada) => {
-    const id = sumarParada(nombreDeCoordenada(coordenada), coordenada);
-    if (!id) return;
+  const elegirPunto = async (coordenada: Coordenada) => {
+    elegirDestino(nombreDeCoordenada(coordenada), coordenada);
     const nombre = await nombrarPunto(coordenada);
-    setParadas((actuales) => actuales.map((p) => (p.id === id ? { ...p, nombre } : p)));
+    setDestino((actual) => (actual?.coordenada === coordenada ? { ...actual, nombre } : actual));
   };
 
-  const tramos = tramosDeLaRuta(ubicacion, paradas);
+  const cerrar = () => {
+    olvidarRuta();
+    setDestino(null);
+    setYendo(false);
+  };
 
-  const trazar = async () => {
-    if (!tramos) return;
+  const irHacia = () => {
+    setYendo(true);
+    // Sin tu ubicación no hay desde dónde salir: vuelve el aviso para darla.
+    if (!ubicacion) setAvisoCerrado(false);
+  };
+
+  const tramos = yendo && destino ? tramosDeLaRuta(ubicacion, [destino]) : null;
+  // Con origen y destino, mientras no hay ruta ni error, el pedido está en camino.
+  const cargando = hayRutaPorLasCalles && tramos !== null && ruta === null && error === null;
+
+  // El estado cambia recién con la respuesta: mientras tanto, `cargando` sale solo.
+  const trazar = (paraTrazar: Tramos) => {
     const turno = turnos.nuevo();
-    setCargando(true);
-    setError(null);
-    setReintentable(false);
-    try {
-      const nueva = await pedirRuta(tramos);
-      if (turnos.esElUltimo(turno)) setRuta(nueva);
-    } catch (e) {
-      if (turnos.esElUltimo(turno)) {
+    pedirRuta(paraTrazar).then(
+      (nueva) => {
+        if (turnos.esElUltimo(turno)) setRuta(nueva);
+      },
+      (e: unknown) => {
+        if (!turnos.esElUltimo(turno)) return;
         setError(e instanceof ErrorDeRuta ? e.message : new ErrorDeRuta('red').message);
         setReintentable(true);
-      }
-    } finally {
-      if (turnos.esElUltimo(turno)) setCargando(false);
-    }
+      },
+    );
   };
 
-  // La ruta se traza sola: un momento después del último cambio de paradas, o
-  // cuando llega tu ubicación por primera vez. Que te muevas no la vuelve a pedir.
+  const reintentar = () => {
+    if (!tramos) return;
+    setError(null);
+    setReintentable(false);
+    trazar(tramos);
+  };
+
+  // La ruta se pide al tocar «Ir hacia», o cuando después llega tu ubicación.
+  // Que te muevas no la vuelve a pedir.
   const trazarSola = useEffectEvent(() => {
-    if (hayRutaPorLasCalles) void trazar();
+    if (hayRutaPorLasCalles && tramos) trazar(tramos);
   });
   const hayUbicacion = ubicacion !== null;
   useEffect(() => {
-    const espera = setTimeout(trazarSola, ESPERA_PARA_TRAZAR_MS);
-    return () => clearTimeout(espera);
-  }, [cambios, hayUbicacion]);
+    if (yendo) trazarSola();
+  }, [yendo, hayUbicacion]);
 
   const mostrarAviso = permiso !== null && !permiso.granted && !avisoCerrado;
-  // Sin paradas no hay tarjeta abajo: el mapa queda libre.
-  const hayTarjeta = paradas.length > 0 || error !== null;
 
   return (
     <View style={styles.pantalla}>
       <MapaDeParadas
         ubicacion={ubicacion}
-        paradas={paradas}
+        destino={destino}
+        yendo={yendo}
         ruta={ruta?.puntos ?? null}
         sinMovimiento={sinMovimiento}
-        onElegirPunto={sumarPunto}
+        onElegirPunto={elegirPunto}
         onAbrirEnlace={abrirEnlace}
-        margenAbajo={hayTarjeta ? margenAbajo : 0}
+        margenAbajo={altoDeLaHoja}
         dom={{ style: StyleSheet.absoluteFill, scrollEnabled: false }}
       />
-      <View style={styles.arriba} pointerEvents="box-none">
-        {Platform.OS === 'web' ? null : <BuscadorDeDirecciones onEncontrada={sumarParada} />}
-        {mostrarAviso ? (
+      {mostrarAviso ? (
+        <View style={styles.arriba} pointerEvents="box-none">
           <AvisoDeUbicacion
             permiso={permiso}
             onPedir={pedirPermiso}
             onCerrar={() => setAvisoCerrado(true)}
           />
-        ) : null}
-      </View>
-      {hayTarjeta ? (
-        <PanelDeParadas
-          paradas={paradas}
-          ruta={ruta}
-          error={error}
-          cargando={cargando}
-          puedeTrazar={tramos !== null}
-          porLasCalles={hayRutaPorLasCalles}
-          onReintentar={reintentable ? trazar : undefined}
-          onMover={(id, direccion) => cambiarParadas((ps) => moverParada(ps, id, direccion))}
-          onQuitar={(id) => cambiarParadas((ps) => quitarParada(ps, id))}
-          onBorrarTodo={() => cambiarParadas(() => [])}
-          onLayout={(e) => setMargenAbajo(e.nativeEvent.layout.height + Spacing.three)}
-        />
+        </View>
       ) : null}
+      <HojaDelMapa abierta={hojaAbierta} onCambiar={setHojaAbierta} onAltoVisible={setAltoDeLaHoja}>
+        {destino ? (
+          <PanelDeDestino
+            destino={destino}
+            yendo={yendo}
+            ruta={ruta}
+            cargando={cargando}
+            error={error}
+            sinUbicacion={!hayUbicacion}
+            porLasCalles={hayRutaPorLasCalles}
+            onIrHacia={irHacia}
+            onReintentar={reintentable ? reintentar : undefined}
+            onCerrar={cerrar}
+          />
+        ) : (
+          <BuscadorDeDirecciones onEncontrada={elegirDestino} />
+        )}
+      </HojaDelMapa>
     </View>
   );
 }
@@ -226,6 +228,8 @@ function AvisoDeUbicacion({
 const styles = StyleSheet.create({
   pantalla: {
     flex: 1,
+    // La hoja escondida baja por debajo del borde: no se ve sobre la barra de abajo.
+    overflow: 'hidden',
   },
   arriba: {
     position: 'absolute',

@@ -84,7 +84,7 @@ Dentro del camino 1:
 - Cuando llega la ruta, el mapa se acomoda para mostrarla entera por encima del panel.
 - Si el teléfono pide reducir movimiento, las dos cosas pasan de golpe.
 
-**Créditos del mapa.** Abajo, chico y siempre a la vista: «© OpenStreetMap», como pide la licencia de los datos (ODbL), y OpenFreeMap y OpenMapTiles.
+**Créditos del mapa.** Abajo, chico y siempre a la vista: «© OpenStreetMap», como pide la licencia de los datos (ODbL), y OpenFreeMap y OpenMapTiles. Después, la [decisión 0018](0018-hoja-de-abajo-y-un-solo-destino.md) dejó solo los que piden las licencias y los hizo plegables en un botón ⓘ.
 
 **La ruta.** La función de Supabase `calcular-ruta` sigue igual para la app: recibe las mismas paradas y devuelve lo mismo (los puntos, la distancia en metros y la duración en segundos).
 
@@ -105,7 +105,7 @@ La nota del roadmap sobre las claves de Google pasa a ser sobre los proveedores 
 **Lo que queda igual.**
 
 - El buscador de direcciones (el del propio teléfono, con `expo-location`).
-- Las paradas: hasta 10, con la última como destino.
+- Las paradas: hasta 10, con la última como destino. Después, la [decisión 0018](0018-hoja-de-abajo-y-un-solo-destino.md) las dejó en un solo destino, y la ruta se pide al tocar «Ir hacia».
 - La ubicación: solo «mientras usás la app», y solo en memoria.
 
 ## Consecuencias

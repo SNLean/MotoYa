@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from '@jest/globals';
 
-import { encuadrar, enElTelefono, mismoContenido } from '@/components/mapa/comun';
+import { encuadrar, enElTelefono, mismoContenido, puntosDeLaLinea } from '@/components/mapa/comun';
 import { encuadreDeLaRuta } from '@/lib/paradas';
 
 const punto = (latitude: number, longitude: number) => ({ latitude, longitude });
@@ -81,5 +81,30 @@ describe('encuadrar', () => {
     const { mapa, llamadas } = mapaFalso();
     encuadrar(mapa, null, 120, false);
     expect(llamadas).toEqual([['setPadding', { top: 0, right: 0, bottom: 120, left: 0 }]]);
+  });
+});
+
+describe('puntosDeLaLinea', () => {
+  const yo = punto(-34.6, -58.45);
+  const destino = { nombre: 'Av. Rivadavia 5000', coordenada: punto(-34.62, -58.44) };
+  const ruta = [yo, punto(-34.61, -58.445), destino.coordenada];
+
+  it('con el destino elegido no dibuja nada hasta tocar «Ir hacia»', () => {
+    expect(puntosDeLaLinea(yo, destino, false, null)).toEqual({ puntos: [], recta: true });
+  });
+
+  it('después de «Ir hacia» une tu ubicación con el destino en recta, mientras no hay ruta', () => {
+    expect(puntosDeLaLinea(yo, destino, true, null)).toEqual({
+      puntos: [yo, destino.coordenada],
+      recta: true,
+    });
+  });
+
+  it('sin tu ubicación no hay desde dónde salir', () => {
+    expect(puntosDeLaLinea(null, destino, true, null)).toEqual({ puntos: [], recta: true });
+  });
+
+  it('con la ruta, dibuja el camino por las calles', () => {
+    expect(puntosDeLaLinea(yo, destino, true, ruta)).toEqual({ puntos: ruta, recta: false });
   });
 });

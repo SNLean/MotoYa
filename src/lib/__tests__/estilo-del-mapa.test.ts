@@ -42,8 +42,13 @@ describe('estiloDelMapa', () => {
     // La licencia de OpenStreetMap (ODbL) pide nombrarlo y enlazar sus derechos.
     expect(CREDITOS).toContain('© OpenStreetMap');
     expect(CREDITOS).toContain('href="https://www.openstreetmap.org/copyright"');
-    expect(CREDITOS).toContain('OpenFreeMap');
-    expect(CREDITOS).toContain('OpenMapTiles');
+    // La de OpenMapTiles (CC BY), nombrarlo.
+    expect(CREDITOS).toContain('© OpenMapTiles');
+  });
+
+  it('pone solo los créditos que piden las licencias', () => {
+    expect(CREDITOS).not.toContain('OpenFreeMap');
+    expect(CREDITOS).not.toContain('MapLibre');
   });
 
   it('no pide nada de Google', () => {

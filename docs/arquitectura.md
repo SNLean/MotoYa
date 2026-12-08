@@ -34,13 +34,13 @@ src/
     ui/                   Piezas base: botón, campo de texto, opción, chip, avatar, íconos
     logotipo.tsx          El logotipo «motoya», escrito con la letra de la marca
     boton-mapa.tsx        El círculo de la pestaña Mapa, en el medio de la barra
-    mapa/                 Mapa (teléfono y web), panel de paradas, buscador y número de parada
+    mapa/                 Mapa (teléfono y web), la hoja de abajo, «¿Adónde vas?» y el panel del destino
   constants/theme.ts      Colores (claro y oscuro), cortes de letra (Fuentes) y espaciados
   constants/movimiento.ts Curva y animaciones de entrada y salida
   hooks/                  Tema, esquema de color, el achique al tocar (use-presion), la ubicación (use-ubicacion) y la isla del viaje en curso (use-viaje-en-la-isla)
   data/semilla.ts         Datos de prueba de la comunidad
   data/motos.ts           Marcas y modelos que se sugieren al cargar una moto
-  lib/                    Validaciones, formatos, sugerencias, cliente de Supabase, cuenta, sesión, almacenamiento, vibración, viaje en curso, y paradas, direcciones, ruta, estilo y toque largo del mapa
+  lib/                    Validaciones, formatos, sugerencias, cliente de Supabase, cuenta, sesión, almacenamiento, vibración, viaje en curso, y destino, direcciones, ruta, estilo y toque largo del mapa
   store/app-store.ts      Estado de la app y todas las acciones
   types/models.ts         Modelo de datos (pensado para las tablas de Supabase)
   widgets/viaje-en-curso.tsx  La isla dinámica del iPhone (Live Activity), que se compila aparte
@@ -140,5 +140,6 @@ Cuando llegue Supabase, este store es el punto donde se reemplazan los datos loc
 - «¿Tenés moto?» es una sola pieza (`src/components/pregunta-moto.tsx`) que usan el registro, `completar-perfil` y `editar-moto`; los campos de la moto, con las sugerencias de marca y modelo, están en `src/components/moto-form.tsx`.
 - Los íconos se usan por nombre a través de `src/components/ui/icon.tsx`. Para un ícono nuevo se agrega el par iOS/Android a ese mapa.
 - La barra de pestañas usa su botón de serie, salvo la pestaña Mapa: su `tabBarButton` es `BotonMapa` (`src/components/boton-mapa.tsx`), el círculo que sobresale en el medio.
+- Los gestos que sigue el dedo (por ahora, arrastrar la hoja del mapa) usan react-native-gesture-handler con Reanimated, en el hilo de la interfaz. Para eso la raíz (`src/app/_layout.tsx`) envuelve toda la app en `GestureHandlerRootView`.
 - Un componente DOM de Expo (`'use dom'` arriba del archivo) corre código web: en la web se muestra tal cual y en el teléfono, dentro de una vista web, también en Expo Go. Así está hecho el mapa (`src/components/mapa/mapa-de-paradas.tsx`). Sus propiedades viajan serializadas y las funciones que recibe tienen que ser asíncronas.
 - La isla dinámica sigue al pedido que estás llevando. El diseño raíz llama a `useViajeEnLaIsla` (`src/hooks/`), que busca ese pedido con `viajeEnCurso` y arma lo que se muestra con `datosDeLaIsla` (las dos, funciones puras en `src/lib/viaje-en-curso.ts`). Después `mostrarEnLaIsla` prende, actualiza o apaga la Live Activity de `src/widgets/viaje-en-curso.tsx`. Ese archivo se carga con `import()` y solo en iOS cuando está el módulo nativo (`islaDisponible`): en Expo Go, Android o la web, `expo-widgets` no se carga nunca, porque haría caer la app. Nunca se importa `expo-widgets` directo en otra parte.
