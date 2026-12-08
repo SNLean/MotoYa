@@ -2,7 +2,14 @@ import { describe, expect, it } from '@jest/globals';
 import type { LayerSpecification } from 'maplibre-gl';
 
 import { Colors, ColoresDelMapa } from '@/constants/theme';
-import { CALLES, CREDITOS, estiloDelMapa, LETRAS, type DatosDelMapa } from '@/lib/estilo-del-mapa';
+import {
+  CALLES,
+  CREDITOS,
+  estiloDelMapa,
+  LETRAS,
+  LUGARES_CON_NOMBRE,
+  type DatosDelMapa,
+} from '@/lib/estilo-del-mapa';
 
 const BASE: DatosDelMapa = {
   linea: { puntos: [], recta: true },
@@ -17,6 +24,8 @@ const capa = (capas: LayerSpecification[], id: string) => {
   if (!encontrada) throw new Error(`Falta la capa ${id}`);
   return encontrada;
 };
+
+const filtro = (c: LayerSpecification) => (c as { filter?: unknown }).filter;
 
 const visibilidad = (c: LayerSpecification) =>
   (c.layout as { visibility?: string } | undefined)?.visibility;
@@ -53,17 +62,60 @@ describe('estiloDelMapa', () => {
     expect(capa(capas, 'parques').paint).toMatchObject({ 'fill-color': ColoresDelMapa.parque });
   });
 
-  it('resalta las autopistas y las avenidas principales; las demás calles van blancas', () => {
+  it('pinta las plazas y parques de la ciudad, que vienen como pasto, con el verde de los parques', () => {
+    expect(capa(estiloDelMapa(BASE).layers, 'verde').paint).toMatchObject({
+      'fill-color': [
+        'match',
+        ['get', 'class'],
+        'grass',
+        ColoresDelMapa.parque,
+        ColoresDelMapa.campo,
+      ],
+    });
+  });
+
+  it('pinta las calles en gris claro, las avenidas un poco más oscuras y las autopistas en gris oscuro', () => {
     const capas = estiloDelMapa(BASE).layers;
     expect(capa(capas, 'calle-ruta').paint).toMatchObject({
       'line-color': ColoresDelMapa.autopista,
     });
-    expect(capa(capas, 'calle-principal').paint).toMatchObject({
-      'line-color': ColoresDelMapa.avenida,
-    });
-    for (const id of ['calle-media', 'calle-menor', 'calle-servicio']) {
+    for (const id of ['calle-principal', 'calle-media']) {
+      expect(capa(capas, id).paint).toMatchObject({ 'line-color': ColoresDelMapa.avenida });
+    }
+    for (const id of ['calle-menor', 'calle-servicio']) {
       expect(capa(capas, id).paint).toMatchObject({ 'line-color': ColoresDelMapa.calle });
     }
+  });
+
+  it('solo las autopistas llevan borde, y va debajo', () => {
+    const capas = estiloDelMapa(BASE).layers;
+    const bordes = capas.filter((c) => c.id.startsWith('calle-') && c.id.endsWith('-borde'));
+    expect(bordes.map((c) => c.id)).toEqual(['calle-ruta-borde']);
+    expect(bordes[0].paint).toMatchObject({ 'line-color': ColoresDelMapa.bordeDeAutopista });
+    const ids = capas.map((c) => c.id);
+    expect(ids.indexOf('calle-ruta-borde')).toBeLessThan(ids.indexOf('calle-ruta'));
+  });
+
+  it('pone flechas en las calles de mano única, en los dos sentidos, desde cerca', () => {
+    const capas = estiloDelMapa(BASE).layers;
+    const flechas = capa(capas, 'flechas-de-mano-unica');
+    expect(flechas).toMatchObject({
+      type: 'symbol',
+      'source-layer': 'transportation',
+      minzoom: 15,
+      layout: {
+        'symbol-placement': 'line',
+        'text-field': ['match', ['get', 'oneway'], -1, '◀', '▶'],
+        'text-keep-upright': false,
+      },
+      paint: { 'text-color': ColoresDelMapa.flecha },
+    });
+    expect(JSON.stringify(filtro(flechas))).toContain(
+      '["match",["get","oneway"],[1,-1],true,false]',
+    );
+    // Debajo de los nombres de las calles: si no entran los dos, gana el nombre.
+    const ids = capas.map((c) => c.id);
+    expect(ids.indexOf('flechas-de-mano-unica')).toBeLessThan(ids.indexOf('nombres-de-calles'));
   });
 
   it('usa solo colores del mapa y de la paleta clara', () => {
@@ -81,9 +133,7 @@ describe('estiloDelMapa', () => {
   });
 
   it('muestra los nombres en castellano cuando los hay', () => {
-    const conNombre = estiloDelMapa(BASE).layers.filter(
-      (c) => c.type === 'symbol' && c.layout?.['text-field'] !== undefined,
-    );
+    const conNombre = estiloDelMapa(BASE).layers.filter((c) => c.id.startsWith('nombres-'));
     expect(conNombre.length).toBeGreaterThan(0);
     for (const c of conNombre) {
       expect(c.type === 'symbol' && c.layout?.['text-field']).toEqual([
@@ -94,9 +144,33 @@ describe('estiloDelMapa', () => {
     }
   });
 
-  it('no muestra puntos de interés', () => {
+  it('pinta cada tipo de nombre con su color: calles, barrios, parques y lugares', () => {
     const capas = estiloDelMapa(BASE).layers;
-    expect(capas.some((c) => 'source-layer' in c && c['source-layer'] === 'poi')).toBe(false);
+    const color = (id: string) => (capa(capas, id).paint as Record<string, unknown>)['text-color'];
+    expect(color('nombres-de-calles')).toBe(ColoresDelMapa.nombre);
+    expect(color('nombres-de-barrios')).toBe(ColoresDelMapa.nombreDeBarrio);
+    expect(color('nombres-de-parques')).toBe(ColoresDelMapa.nombreDeParque);
+    expect(color('nombres-de-lugares')).toBe(ColoresDelMapa.nombreDeLugar);
+  });
+
+  it('de los lugares muestra solo el nombre, sin ícono, de algunas clases y desde cerca', () => {
+    const capas = estiloDelMapa(BASE).layers;
+    const deLugares = capas.filter((c) => 'source-layer' in c && c['source-layer'] === 'poi');
+    expect(deLugares.map((c) => c.id)).toEqual(['nombres-de-lugares', 'nombres-de-parques']);
+    const lugares = deLugares[0];
+    expect(lugares.minzoom).toBe(15);
+    expect(lugares.layout).not.toHaveProperty('icon-image');
+    expect(filtro(lugares)).toEqual(['match', ['get', 'class'], LUGARES_CON_NOMBRE, true, false]);
+    expect(LUGARES_CON_NOMBRE).toEqual(expect.arrayContaining(['school', 'college', 'hospital']));
+    // Los comercios no: llenarían el mapa.
+    expect(LUGARES_CON_NOMBRE).not.toContain('shop');
+  });
+
+  it('nombra las plazas y parques en verde, desde cerca', () => {
+    const parques = capa(estiloDelMapa(BASE).layers, 'nombres-de-parques');
+    expect(parques).toMatchObject({ 'source-layer': 'poi', minzoom: 15 });
+    expect(filtro(parques)).toEqual(['match', ['get', 'class'], ['park'], true, false]);
+    expect(parques.layout).not.toHaveProperty('icon-image');
   });
 
   it('dibuja la ruta continua y la recta punteada', () => {
@@ -137,7 +211,7 @@ describe('estiloDelMapa', () => {
     const ids = estilo.layers.map((c) => c.id);
     expect(ids.indexOf('linea-ruta-borde')).toBe(ids.indexOf('linea-ruta') - 1);
     const borde = capa(estilo.layers, 'linea-ruta-borde');
-    expect(borde.paint).toMatchObject({ 'line-color': ColoresDelMapa.calle, 'line-width': 9 });
+    expect(borde.paint).toMatchObject({ 'line-color': ColoresDelMapa.halo, 'line-width': 9 });
     expect(visibilidad(borde)).toBe('visible');
     const recta = estiloDelMapa({ ...BASE, linea: { puntos: [a, b], recta: true } });
     expect(visibilidad(capa(recta.layers, 'linea-ruta-borde'))).toBe('none');

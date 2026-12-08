@@ -125,6 +125,8 @@ export default function MapaScreen() {
   }, [cambios, hayUbicacion]);
 
   const mostrarAviso = permiso !== null && !permiso.granted && !avisoCerrado;
+  // Sin paradas no hay tarjeta abajo: el mapa queda libre.
+  const hayTarjeta = paradas.length > 0 || error !== null;
 
   return (
     <View style={styles.pantalla}>
@@ -135,7 +137,7 @@ export default function MapaScreen() {
         sinMovimiento={sinMovimiento}
         onElegirPunto={sumarPunto}
         onAbrirEnlace={abrirEnlace}
-        margenAbajo={margenAbajo}
+        margenAbajo={hayTarjeta ? margenAbajo : 0}
         dom={{ style: StyleSheet.absoluteFill, scrollEnabled: false }}
       />
       <View style={styles.arriba} pointerEvents="box-none">
@@ -148,19 +150,21 @@ export default function MapaScreen() {
           />
         ) : null}
       </View>
-      <PanelDeParadas
-        paradas={paradas}
-        ruta={ruta}
-        error={error}
-        cargando={cargando}
-        puedeTrazar={tramos !== null}
-        porLasCalles={hayRutaPorLasCalles}
-        onReintentar={reintentable ? trazar : undefined}
-        onMover={(id, direccion) => cambiarParadas((ps) => moverParada(ps, id, direccion))}
-        onQuitar={(id) => cambiarParadas((ps) => quitarParada(ps, id))}
-        onBorrarTodo={() => cambiarParadas(() => [])}
-        onLayout={(e) => setMargenAbajo(e.nativeEvent.layout.height + Spacing.three)}
-      />
+      {hayTarjeta ? (
+        <PanelDeParadas
+          paradas={paradas}
+          ruta={ruta}
+          error={error}
+          cargando={cargando}
+          puedeTrazar={tramos !== null}
+          porLasCalles={hayRutaPorLasCalles}
+          onReintentar={reintentable ? trazar : undefined}
+          onMover={(id, direccion) => cambiarParadas((ps) => moverParada(ps, id, direccion))}
+          onQuitar={(id) => cambiarParadas((ps) => quitarParada(ps, id))}
+          onBorrarTodo={() => cambiarParadas(() => [])}
+          onLayout={(e) => setMargenAbajo(e.nativeEvent.layout.height + Spacing.three)}
+        />
+      ) : null}
     </View>
   );
 }

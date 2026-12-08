@@ -44,28 +44,29 @@ export const Colors = {
 } as const;
 
 /**
- * Colores del mapa de la pestaña Mapa (docs/identidad-visual.md, Mapa). El mapa
- * es siempre claro, aunque el teléfono esté en oscuro, y usa colores de mapa: el
- * agua celeste, los parques verdes y las avenidas resaltadas. Lo que va encima
- * (la ruta, las paradas y tu ubicación) sigue con la paleta clara de la app.
+ * Colores del mapa de la pestaña Mapa (docs/identidad-visual.md, Mapa), con el
+ * aspecto de las apps de navegación (decisión docs/decisiones/0017): casi blanco,
+ * con calles grises, parques menta y autopistas gris oscuro. Es siempre claro,
+ * aunque el teléfono esté en oscuro. Lo que va encima (la ruta, las paradas y tu
+ * ubicación) sigue con la paleta clara de la app.
  */
 export const ColoresDelMapa = {
-  tierra: '#F5F3EE',
-  barrio: '#EFECE5',
-  campo: '#E3EEDA',
-  parque: '#CDE6C0',
-  agua: '#AAD3F0',
-  edificio: '#E6E2D9',
-  calle: '#FFFFFF',
-  bordeDeCalle: '#D8D3C9',
-  avenida: '#FFF1BF',
-  bordeDeAvenida: '#E3C978',
-  autopista: '#FCD58A',
-  bordeDeAutopista: '#D6A650',
-  tren: '#C4BFB5',
-  limite: '#A9A499',
-  nombre: '#2F3631',
-  nombreSuave: '#666D68',
+  tierra: '#FAFDF9',
+  campo: '#DDF7E3',
+  parque: '#BEF3CA',
+  agua: '#B5DEF5',
+  edificio: '#EBEDEE',
+  calle: '#D0D4D5',
+  avenida: '#C1C8CA',
+  autopista: '#8A929A',
+  bordeDeAutopista: '#ADB5BD',
+  flecha: '#A9B0B4',
+  tren: '#C9CDD1',
+  limite: '#A9AFB3',
+  nombre: '#4C4E50',
+  nombreDeBarrio: '#687981',
+  nombreDeParque: '#0F6F41',
+  nombreDeLugar: '#828484',
   halo: '#FFFFFF',
 } as const;
 
