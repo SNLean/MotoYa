@@ -1,6 +1,7 @@
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { EtiquetaVendido } from '@/components/articulo-card';
 import { FormScreen } from '@/components/form-screen';
 import { GaleriaDeFotos } from '@/components/galeria-de-fotos';
 import { ThemedText } from '@/components/themed-text';
@@ -11,7 +12,9 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icon';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { formatearPrecio, tiempoRelativo } from '@/lib/formato';
+import { formatearHora, formatearPrecio, tiempoRelativo } from '@/lib/formato';
+import { seBorraEn } from '@/lib/vendidos';
+import { vibrarExito } from '@/lib/vibracion';
 import { useAppStore, usePerfil } from '@/store/app-store';
 
 export default function ArticuloScreen() {
@@ -21,6 +24,8 @@ export default function ArticuloScreen() {
   const articulo = useAppStore((s) => s.articulos.find((a) => a.id === id));
   const miId = useAppStore((s) => s.yo?.id);
   const abrirChatDirecto = useAppStore((s) => s.abrirChatDirecto);
+  const marcarVendido = useAppStore((s) => s.marcarVendido);
+  const desmarcarVendido = useAppStore((s) => s.desmarcarVendido);
   const vendedor = usePerfil(articulo?.vendedorId);
 
   if (!articulo || !vendedor) {
@@ -28,6 +33,7 @@ export default function ArticuloScreen() {
   }
 
   const esMio = articulo.vendedorId === miId;
+  const seBorra = seBorraEn(articulo);
   const contactar = () => {
     const chatId = abrirChatDirecto(vendedor.id);
     router.push({ pathname: '/chat/[id]', params: { id: chatId } });
@@ -37,8 +43,31 @@ export default function ArticuloScreen() {
     <FormScreen
       pie={
         esMio ? (
+          seBorra !== null ? (
+            <View style={styles.pie}>
+              <ThemedText themeColor="textSecondary" style={styles.centrado}>
+                Lo marcaste como vendido. Desaparece del Market a las {formatearHora(seBorra)}.
+              </ThemedText>
+              <Button
+                titulo="No se vendió"
+                variante="texto"
+                compacto
+                onPress={() => desmarcarVendido(articulo.id)}
+              />
+            </View>
+          ) : (
+            <Button
+              titulo="Marcar como vendido"
+              icono="checkCirculo"
+              onPress={() => {
+                marcarVendido(articulo.id);
+                vibrarExito();
+              }}
+            />
+          )
+        ) : seBorra !== null ? (
           <ThemedText themeColor="textSecondary" style={styles.centrado}>
-            Esta es tu publicación. Los interesados te van a escribir por chat.
+            Este artículo ya se vendió.
           </ThemedText>
         ) : (
           <Button titulo="Contactar al vendedor" icono="chats" onPress={contactar} />
@@ -52,6 +81,7 @@ export default function ArticuloScreen() {
       />
 
       <View style={styles.textos}>
+        {seBorra !== null ? <EtiquetaVendido /> : null}
         <ThemedText type="title">{formatearPrecio(articulo.precio)}</ThemedText>
         <ThemedText type="subtitle">{articulo.titulo}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
@@ -132,5 +162,8 @@ const styles = StyleSheet.create({
   },
   centrado: {
     textAlign: 'center',
+  },
+  pie: {
+    gap: Spacing.one,
   },
 });

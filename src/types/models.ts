@@ -93,6 +93,11 @@ export type Articulo = {
    */
   fotos: string[];
   creadoEn: FechaIso;
+  /**
+   * Cuándo el vendedor lo marcó como vendido. Sigue a la vista, con la etiqueta «Vendido»,
+   * durante `VENDIDO_A_LA_VISTA_MS` (10 minutos) y después se borra (`src/lib/vendidos.ts`).
+   */
+  vendidoEn?: FechaIso;
 };
 
 export type Mensaje = {

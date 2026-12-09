@@ -64,6 +64,12 @@ export function tiempoRelativo(fechaIso: string, ahora: number = Date.now()): st
   return `${fecha.getDate()} ${MESES[fecha.getMonth()]}`;
 }
 
+/** Hora local de un momento (en ms): "9:05", "18:40". */
+export function formatearHora(momento: number): string {
+  const fecha = new Date(momento);
+  return `${fecha.getHours()}:${String(fecha.getMinutes()).padStart(2, '0')}`;
+}
+
 /** 850 → "850 m", 12345 → "12,3 km", 123456 → "123 km". */
 export function formatearDistancia(metros: number): string {
   const redondeados = Math.round(metros);
