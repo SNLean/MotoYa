@@ -255,6 +255,22 @@ describe('market', () => {
     expect(estado().articulos.find((a) => a.id === id)?.titulo).toBe(datos.titulo);
   });
 
+  it('el vendedor borra su artículo y recibe sus fotos para borrarlas', () => {
+    registrar();
+    const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
+    expect(estado().borrarArticulo(id)?.fotos).toEqual(['motoya-foto:a.jpg']);
+    expect(estado().articulos.some((a) => a.id === id)).toBe(false);
+    expect(estado().borrarArticulo(id)).toBeNull();
+  });
+
+  it('nadie más puede borrar un artículo ajeno', () => {
+    registrar();
+    const ajeno = estado().articulos.find((a) => a.vendedorId !== estado().yo?.id);
+    if (!ajeno) throw new Error('La semilla no trae artículos ajenos');
+    expect(estado().borrarArticulo(ajeno.id)).toBeNull();
+    expect(estado().articulos.some((a) => a.id === ajeno.id)).toBe(true);
+  });
+
   it('el vendedor lo marca como vendido y lo puede deshacer', () => {
     registrar();
     const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });

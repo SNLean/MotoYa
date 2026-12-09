@@ -2,6 +2,16 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-09 — Borrar artículos del Market
+
+El dueño pidió poder borrar las propias publicaciones del Market con un tacho rojo y un botón de confirmación ([market-y-fotos.md](market-y-fotos.md#mis-artículos-y-vendidos)).
+
+- **App:** el detalle de un artículo propio (vendido o no) lleva un tacho rojo arriba a la derecha (`src/app/(app)/articulo/[id].tsx`, con `Stack.Screen` `headerRight`). Abre el cartel de confirmación; al confirmar borra el artículo y sus fotos del teléfono y vuelve atrás.
+- **Pieza nueva:** `Confirmacion` (`src/components/ui/confirmacion.tsx`), un `Modal` propio con *Cancelar* y el botón `peligro`, porque `Alert.alert` no anda en la web. Ícono nuevo `borrar` (`trash` / `delete`) en `src/components/ui/icon.tsx`.
+- **Datos:** acción `borrarArticulo` en el store (`src/store/app-store.ts`): solo el vendedor; devuelve el artículo borrado para borrar sus fotos.
+- **Pruebas:** en `src/store/__tests__/app-store.test.ts`, borrar el propio y no poder borrar uno ajeno.
+- **Documentación:** [market-y-fotos.md](market-y-fotos.md), [producto.md](producto.md), [modelo-de-datos.md](modelo-de-datos.md), [identidad-visual.md](identidad-visual.md) y `CLAUDE.md`.
+
 ## 2026-12-09 — Editar artículos del Market, con rebajas
 
 El dueño pidió poder editar las propias publicaciones del Market ([market-y-fotos.md](market-y-fotos.md#mis-artículos-y-vendidos)).

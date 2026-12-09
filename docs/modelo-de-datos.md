@@ -172,6 +172,7 @@ Se aplican dentro de las acciones del store, no en las pantallas.
 
 **Market**
 - Para publicar hacen falta entre 1 y 10 fotos.
+- Solo el vendedor puede borrar su artículo (`borrarArticulo`, vendido o no); la acción devuelve el artículo para que la pantalla borre sus fotos del teléfono.
 - Solo el vendedor puede editar su artículo (`editarArticulo`), y solo mientras no esté vendido; el id, el vendedor y la fecha de publicación no cambian, y las fotos siguen siendo entre 1 y 10. Si el precio baja, guarda el más alto que tuvo en `precioAnterior`; si vuelve a llegar a ese precio, lo saca (`src/lib/rebaja.ts`).
 - Solo el vendedor puede marcar su artículo como vendido (`marcarVendido`), y una sola vez: marcarlo de nuevo no corre el plazo. Mientras siga a la vista, solo el vendedor puede deshacerlo (`desmarcarVendido`).
 - Un vendido sigue a la vista 10 minutos (`VENDIDO_A_LA_VISTA_MS` en `src/lib/vendidos.ts`) y después se borra, con sus fotos (`quitarVendidos`, que llama `useLimpiezaDeVendidos`).
