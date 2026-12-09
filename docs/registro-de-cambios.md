@@ -16,7 +16,9 @@ El dueño quiere usar la app como si estuviera publicada, solo él, para ir prob
   - la primera pasada, corrida por systemd, armó y publicó `main` (39074b8) en 2 minutos 14 segundos;
   - la pasada siguiente, sin cambios en `main`, no hizo nada;
   - ocupa unos 575 MB: la imagen de Node (333 MB), la caché de npm (235 MB) y la versión publicada (6 MB).
+- **Supabase, proyecto de prueba** (en el navegador integrado, con la sesión que abrió el dueño): se sumó la dirección de la web de prueba a las de regreso (quedan 5) y se cerró el registro de cuentas nuevas, después de comprobar que hay una sola cuenta, la del dueño. Recargando la página, los dos cambios siguen guardados.
 - **Documentación:**
+  - [cuentas-y-login.md](cuentas-y-login.md#proyecto-actual): la quinta dirección de regreso y el registro cerrado en el proyecto de prueba;
   - [desarrollo.md](desarrollo.md#app-web-de-prueba-en-la-vps): sección nueva *App web de prueba en la VPS*, con cómo funciona, cómo se instala, la contraseña, Supabase y cómo se apaga; la carpeta nueva en *Archivos de configuración* y la variable en *Variables de entorno*;
   - [decisión 0021](decisiones/0021-app-web-de-prueba-en-la-vps.md), nueva, en el [índice de decisiones](decisiones/README.md);
   - [roadmap/servidor-de-rutas-de-prueba.md](roadmap/servidor-de-rutas-de-prueba.md): la web también corre en la máquina compartida.

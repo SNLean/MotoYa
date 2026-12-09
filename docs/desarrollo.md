@@ -122,7 +122,7 @@ printf 'motoya:%s\n' "$(openssl passwd -6)" > /etc/nginx/motoya-prueba.htpasswd
 
 **Mirar cómo anda:** `systemctl list-timers motoya-web-actualizar.timer` (la próxima pasada) y `journalctl -u motoya-web-actualizar.service` (lo que hizo cada pasada). **Volver a una versión anterior:** `ln -sfn versiones/<commit> /var/www/motoya-prueba/actual`.
 
-**Supabase:** para entrar con Google o confirmar el mail desde esta dirección, tiene que estar entre las permitidas del proyecto de prueba (*Authentication → URL Configuration → Redirect URLs*, `https://<dominio>/**`). Y como la usa solo el dueño, el proyecto de prueba tiene que tener cerrado el registro de cuentas nuevas (*Authentication → Sign In / Providers*) una vez creada la suya.
+**Supabase:** para entrar con Google o confirmar el mail desde esta dirección, tiene que estar entre las permitidas del proyecto de prueba (*Authentication → URL Configuration → Redirect URLs*, `https://<dominio>/**`). Y como la usa solo el dueño, el proyecto de prueba tiene que tener cerrado el registro de cuentas nuevas (*Authentication → Sign In / Providers*) una vez creada la suya. Las dos cosas quedaron hechas el 2026-12-09 ([proyecto actual](cuentas-y-login.md#proyecto-actual)).
 
 **Apagarla:** `systemctl disable --now motoya-web-actualizar.timer`, borrar el enlace de `sites-enabled/` y recargar nginx; después, si no se va a usar más, borrar `/opt/motoya-web`, `/var/www/motoya-prueba`, el archivo de contraseñas, las unidades y el certificado (`certbot delete --cert-name <dominio>`).
 
