@@ -13,6 +13,8 @@ properties:
     displayName: Estado
   orden:
     displayName: Orden
+  spec:
+    displayName: Spec
 
 views:
   - type: table
@@ -38,7 +40,25 @@ views:
     order:
       - file.name
       - estado
+      - spec
     sort:
+      - property: orden
+        direction: ASC
+
+  # Puntos con la spec revisada y sin preguntas: se pueden pedir a Claude.
+  - type: table
+    name: Para implementar
+    filters:
+      and:
+        - 'estado != "Hecho"'
+        - 'spec == "Lista"'
+    order:
+      - file.name
+      - grupo
+      - estado
+    sort:
+      - property: grupo
+        direction: ASC
       - property: orden
         direction: ASC
 

@@ -41,7 +41,7 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 - **Si un cambio vuelve viejo un documento** (una pantalla nueva, un campo nuevo en el modelo, una validación distinta), se actualiza ese documento en el mismo cambio.
 - **Cambios de entorno o herramientas** (una dependencia, una versión de Node, la configuración, el CI, el editor, los archivos para agentes de IA) se anotan en [desarrollo.md](desarrollo.md).
 - Todo se escribe en español, en Markdown, y con enlaces relativos entre documentos.
-- **`npm run docs:check`** revisa enlaces, anclas, sintaxis, propiedades y los índices de decisiones y del roadmap. También corre en la revisión automática, así que un PR que rompe algo de esto no pasa. Qué revisa exactamente: [desarrollo.md](desarrollo.md#documentación).
+- **`npm run docs:check`** revisa enlaces, anclas, sintaxis, propiedades, los índices de decisiones y del roadmap, y las specs. También corre en la revisión automática, así que un PR que rompe algo de esto no pasa. Qué revisa exactamente: [desarrollo.md](desarrollo.md#documentación).
 - El `README.md` de la raíz queda como presentación corta y guía para probar la app; el detalle vive acá.
 
 ## Leerla en Obsidian
@@ -58,4 +58,9 @@ La carpeta se lee igual en GitHub y en [Obsidian](https://obsidian.md):
   Las rutas son relativas a la bóveda. Sin `vault=<nombre>`, el comando usa la última bóveda que se usó en Obsidian. La CLI solo ve esa bóveda: las copias de trabajo de `.claude/worktrees/` no aparecen, porque Obsidian ignora las carpetas que empiezan con punto.
 - Usar solo sintaxis que también se vea en GitHub: enlaces `[texto](archivo.md)`, tablas, diagramas `mermaid` y avisos `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` o `[!CAUTION]`. Nada de `[[wikilinks]]`, `![[notas incrustadas]]`, `==resaltado==` ni `%%comentarios%%`.
 - [decisiones/decisiones.base](decisiones/decisiones.base) muestra en Obsidian la tabla de decisiones a partir de sus propiedades, filtrable y agrupada por estado.
-- [roadmap/roadmap.base](roadmap/roadmap.base) hace lo mismo con el roadmap. Tiene tres vistas: todos los puntos agrupados por grupo, solo los pendientes y todos agrupados por estado.
+- [roadmap/roadmap.base](roadmap/roadmap.base) hace lo mismo con el roadmap. Tiene cuatro vistas:
+  - todos los puntos, agrupados por grupo;
+  - solo los pendientes, con el estado de su spec;
+  - los que tienen la spec lista para implementar;
+  - todos, agrupados por estado.
+- **Plantillas:** en **Configuración → Complementos principales**, activar **Plantillas**, y en sus opciones poner `plantillas` como carpeta de plantillas. Después, con una nota del roadmap abierta, el comando **Plantillas: Insertar plantilla** → *spec-del-roadmap* suma las secciones de la spec y la propiedad `spec: Borrador` (ver [Specs](roadmap.md#specs)).
