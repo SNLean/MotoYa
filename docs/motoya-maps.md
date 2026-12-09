@@ -98,10 +98,14 @@ Desde el 2026-12-08 hay un Valhalla de prueba en una VPS del dueño **en Brasil*
 - **No publica nada hacia Internet.** Caddy escucha solo dentro del servidor, en `127.0.0.1:8443`, con `DOMINIO=localhost` y un certificado de su propia autoridad. nginx y los otros sitios no se tocan, y no hace falta un registro en el DNS.
 - **Valhalla tiene topes**, 4 GB de memoria y 2 núcleos, para no frenar a los otros sitios mientras arma las calles.
 
-**Acceso:** por SSH como `root`, que es como se entra a esa VPS. Claude, el agente que lo instaló, tiene su propia clave en la PC del dueño (`motoya_vps_claude`, con el nombre `claude-motoya-valhalla` en `/root/.ssh/authorized_keys`):
+**Acceso:** por SSH como `root`, que es como se entra a esa VPS. Claude, el agente que lo administra, tiene su propia clave:
 
-- para sacarle el acceso, alcanza con borrar esa línea; la clave del dueño y las de los otros proyectos siguen igual;
-- en el registro de accesos (`journalctl -u ssh`), cada ingreso aparece con la huella de la clave que se usó, así que se distingue lo que hizo el agente.
+- desde el 2026-12-09 es `claude-motoya-vps` (huella `SHA256:kq2/Bv8EEK7VSJiH8RRDLm13wes8yUYeF6pBhIrG2GQ`), guardada en la PC del dueño como `~/.ssh/motoya_vps_claude`, sin contraseña para que el agente la use sin pedirla;
+- para sacarle el acceso, alcanza con borrar su línea de `/root/.ssh/authorized_keys`; la clave del dueño y las de los otros proyectos siguen igual;
+- en el registro de accesos (`journalctl -u ssh`), cada ingreso aparece con la huella de la clave que se usó, así que se distingue lo que hizo el agente;
+- la clave anterior, `claude-motoya-valhalla`, sigue en `authorized_keys`, pero su parte privada no está en la PC del dueño: conviene borrarla ([pendiente](roadmap/servidor-de-rutas-de-prueba.md)).
+
+**La ubicación se comprobó el 2026-12-09:** desde Buenos Aires, la ruta de red sale del país en el salto 8 (3 ms) y entra a un equipo de São Paulo (`sap1`, 31 ms) antes de llegar a la VPS (32 ms).
 
 Lo que todavía no separa está en el [pendiente del roadmap](roadmap/servidor-de-rutas-de-prueba.md).
 

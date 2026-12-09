@@ -2,6 +2,18 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-09 — Auditoría de la VPS de prueba y cuatro proyectos frenados
+
+El dueño quiere usar la VPS del servidor de rutas de prueba para correr la app completa, solo para él. Antes se auditó qué más corre en esa máquina.
+
+- **Clave nueva del agente:** `claude-motoya-vps`, generada en la PC (`~/.ssh/motoya_vps_claude`) y agregada por el dueño en el servidor. La anterior (`claude-motoya-valhalla`) sigue en el servidor y no está en la PC.
+- **Ubicación comprobada:** la VPS está en São Paulo, Brasil, según la ruta de red desde Buenos Aires; no se movió de región (lleva 46 días prendida).
+- **Auditoría, solo mirando:** sitios de nginx, procesos de pm2 y systemd, contenedores, tareas programadas, firewall y uso de los últimos 7 días de cada proyecto. El firewall bloquea todo salvo SSH, la web y un puerto de un juego.
+- **Cuatro proyectos de terceros frenados, a pedido del dueño** (no borrados): servicios y contenedores parados y sin arranque automático, tareas programadas comentadas con `#PAUSADO-2026-12-09`, sitios de nginx fuera de `sites-enabled` salvo uno que comparte su configuración con piezas que siguen. Copia para volver atrás en `/root/respaldo-pausa-2026-12-09`. Después se comprobó que los proyectos que siguen contestan y que el servidor de rutas responde 401 sin token, como antes. La memoria usada bajó de 8,8 GB a 3 GB.
+- **Documentación:**
+  - [motoya-maps.md](motoya-maps.md#servidor-de-prueba): la clave nueva del agente, la anterior que falta borrar y cómo se comprobó la ubicación;
+  - [roadmap/servidor-de-rutas-de-prueba.md](roadmap/servidor-de-rutas-de-prueba.md): qué se frenó, que la máquina sigue compartida y el pendiente nuevo de la clave sin contraseña. Los nombres de los otros proyectos no se anotan porque el repositorio es público.
+
 ## 2026-12-08 — El servidor de rutas de prueba se actualiza solo
 
 El dueño pidió que el servidor de prueba se actualice solo cuando entra una versión nueva a `main`. Como el repositorio es público, la VPS busca los cambios sola y GitHub no guarda ninguna clave para entrar ([decisión 0020](decisiones/0020-servidor-de-prueba-se-actualiza-solo.md)).
