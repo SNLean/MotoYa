@@ -87,7 +87,8 @@ La página está pensada para que aparezca cuando alguien busca la app o una com
 - **Datos estructurados** (schema.org, en un `<script type="application/ld+json">`, que no se ejecuta y la política de contenido deja pasar): `Organization`, `WebSite`, `MobileApplication` (Android e iOS, red social, Argentina, sin precio porque no está definido) y `FAQPage`. Las preguntas del `FAQPage` tienen que ser **las mismas, palabra por palabra,** que las de la sección `#preguntas`: si se cambia una, se cambian las dos.
 - **`robots.txt`** deja indexar todo y nombra el `sitemap.xml`. Cuando cambie el contenido de la página, se actualiza su `lastmod`.
 - **`canonical`** a `https://motosargentina.com/`, y `www` y HTTP redirigen ahí, así hay una sola dirección.
-- **Falta** darla de alta en Google Search Console (y en Bing Webmaster Tools) y mandar el mapa del sitio: hace falta una cuenta de Google del dueño y verificar el dominio con un registro TXT en Hostinger ([roadmap](roadmap/landing-publicada.md)). Mientras tanto, Google la encuentra solo, pero tarda más.
+- **Google Search Console** (desde el 2026-12-09): la propiedad es de **dominio** (`motosargentina.com`, con todos sus subdominios y con HTTP y HTTPS), a nombre de la cuenta de Google del dueño del repositorio. Se verificó con un registro **TXT `google-site-verification=…` en `@`** en Hostinger: **no hay que borrarlo**, porque sin él se pierde la verificación. El `sitemap.xml` está enviado (Google lo leyó bien, con 1 página) y se pidió la indexación de la portada. Para sumar a otra persona: Search Console → Configuración → Usuarios y permisos.
+- **Falta** Bing Webmaster Tools ([roadmap](roadmap/landing-publicada.md)). Bing puede importar la propiedad desde Search Console.
 
 ## Verla mientras se trabaja
 
@@ -112,5 +113,5 @@ La skill `design-taste-frontend` revisa la página en Chrome a 1440, 1024, 820, 
 
 - Lo que falta de la publicación: la política de privacidad enlazada y la licencia del kit ([roadmap](roadmap/landing-publicada.md)).
 - Confirmar la licencia del kit de la skill antes de publicar ([decisión 0022](decisiones/0022-landing-estatica-en-sitio.md)).
-- Darla de alta en Google Search Console y Bing Webmaster Tools ([buscadores](#buscadores)).
+- Darla de alta en Bing Webmaster Tools ([buscadores](#buscadores)).
 - Achicar las fuentes (también ayuda en los buscadores, que miden la velocidad): hoy van en TTF (unos 600 KB las cinco). En WOFF2 y solo con los caracteres del español pesarían bastante menos.
