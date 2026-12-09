@@ -2,6 +2,26 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-09 — Landing promocional con las insignias de las tiendas
+
+El dueño pidió una página web promocional para la app, con los dos botones de descarga de App Store y Google Play. Se armó con la skill de diseño `design-taste-frontend` como un sitio estático aparte de la app ([decisión 0022](decisiones/0022-landing-estatica-en-sitio.md), [landing.md](landing.md)). Todavía no está publicada.
+
+- **`sitio/index.html`** (nuevo): portada, funciones (Muro, Market, Viajes y Chats), mapa, privacidad, descarga, preguntas frecuentes y cierre. Usa los colores y la letra de la app, y dibuja sus pantallas en HTML con los datos de ejemplo de `src/data/semilla.ts`. No hace ningún pedido a otro sitio.
+- **`sitio/insignias/`** (nuevo): las insignias oficiales. App Store en SVG, del sitio de marketing de Apple («Consíguelo en el App Store»). Google Play en PNG, de la página pública de Google («Disponible en Google Play»), porque Google tiene el SVG solo para cuentas de socio. Van sin enlace y con «Muy pronto» hasta que la app esté publicada. Al pie, la línea de marcas registradas de Apple y de Google.
+- **`sitio/assets/`** (nuevo): solo lo que la página usa del kit de la skill (unos 395 KB de los 37 MB que trae), sin cambios.
+- **`sitio/fuentes/`, `sitio/favicon.svg` y `sitio/share.jpg`** (nuevos): las cinco Archivo con su licencia, copiadas de `assets/fonts/`; el ícono de la app, y la imagen para compartir el enlace.
+- **`scripts/servir-sitio.ts` y `npm run sitio`** (nuevos): sirven `sitio/` en `http://127.0.0.1:8090` para verla en la PC. Su prueba, `scripts/__tests__/servir-sitio.test.ts`, comprueba que ningún pedido saque un archivo de afuera de `sitio/`.
+- **`.claude/launch.json`:** la configuración `landing`, para verla en el navegador de la app de escritorio.
+- **`eslint.config.js`:** ignora `sitio/`, cuyo JavaScript es el kit de la skill.
+- **`.gitignore`:** deja afuera `sitio/.taste-skill/` y `sitio/shots/`, lo que dejan los chequeos de la skill.
+- **`CLAUDE.md`:** el comando `npm run sitio` y un párrafo sobre la landing y las reglas de las insignias.
+- **Revisada** con los chequeos de la skill a 1440, 1024, 820, 768, 390 y 320 px de ancho, y en el navegador: los 20 archivos cargan, sin errores en la consola. Quedaron dos observaciones menores abiertas y dos aceptadas a propósito ([landing.md](landing.md#chequeos-de-la-skill)).
+- **Documentación:**
+  - [landing.md](landing.md) (nuevo), sumado al [índice](README.md#índice);
+  - [decisión 0022](decisiones/0022-landing-estatica-en-sitio.md);
+  - [roadmap/landing-publicada.md](roadmap/landing-publicada.md) (nuevo, pendiente): dónde servirla, la política de privacidad, la licencia del kit y los enlaces de las insignias; y una línea en la [etapa 5](roadmap/etapa-5-tiendas.md);
+  - [desarrollo.md](desarrollo.md): `npm run sitio`, `sitio/`, ESLint, `.gitignore`, `.claude/launch.json` y `CLAUDE.md`.
+
 ## 2026-12-09 — Versión web de prueba en la VPS
 
 El dueño quiere usar la app como si estuviera publicada, solo él, para ir probando los cambios. La versión web se arma sola desde `main` y se publica en la VPS de prueba, con contraseña, apuntando al proyecto de Supabase de prueba ([decisión 0021](decisiones/0021-app-web-de-prueba-en-la-vps.md)).
