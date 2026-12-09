@@ -13,7 +13,7 @@ Todas las fechas se guardan como texto ISO 8601. Los ids hoy los genera el telé
 | **Moto** | marca, modelo, anio, patente | Patente normalizada, sin espacios. |
 | **Publicacion** | autorId, texto, creadaEn, meGusta (ids), comentarios, repostDe | Un repost tiene texto vacío y `repostDe` apunta a la original. |
 | **Comentario** | autorId, texto, creadoEn | Vive dentro de la publicación. |
-| **Articulo** | vendedorId, titulo, precio, categoria, estado, descripcion, ubicacion, fotos | Categorías: Motos, Repuestos, Indumentaria, Accesorios, Otros. Estado: Nuevo o Usado. Precio en pesos. `fotos` va en el orden del vendedor y la primera es la portada; para publicar hace falta entre 1 y 10 (`publicarArticulo`). Por ahora son fotos del teléfono (`motoya-foto:<archivo>`, o `data:` en la web), ver [market-y-fotos.md](market-y-fotos.md). |
+| **Articulo** | vendedorId, titulo, precio, categoria, estado, descripcion, ubicacion, fotos | Categorías: Motos, Repuestos, Indumentaria, Accesorios, Otros. Estado: Nuevo o Usado. Precio en pesos. `fotos` va en el orden del vendedor y la primera es la portada; para publicar hace falta entre 1 y 10 (`publicarArticulo`). Por ahora son fotos del teléfono (`motoya-foto:<archivo>`, o `data:` en la web), ver [market-y-fotos.md](market-y-fotos.md). `vendidoEn` (opcional) es cuándo el vendedor lo marcó como vendido. |
 | **Chat** | tipo (`directo` o `grupo`), nombre (solo grupos), miembros, mensajes | |
 | **Mensaje** | autorId, texto, enviadoEn | Vive dentro del chat. |
 | **SolicitudAmistad** | deId, paraId, creadaEn | Al aceptarla se borra y la persona pasa a `amigos`. |
@@ -134,6 +134,7 @@ erDiagram
         string ubicacion
         string[] fotos "la primera es la portada"
         FechaIso creadoEn
+        FechaIso vendidoEn "opcional"
     }
     Pedido {
         Id id PK
@@ -167,6 +168,11 @@ Se aplican dentro de las acciones del store, no en las pantallas.
 - No se puede publicar ni comentar texto vacío.
 - "Me gusta" se activa y desactiva con el mismo botón.
 - Compartir un repost comparte la publicación **original**, no el repost.
+
+**Market**
+- Para publicar hacen falta entre 1 y 10 fotos.
+- Solo el vendedor puede marcar su artículo como vendido (`marcarVendido`), y una sola vez: marcarlo de nuevo no corre el plazo. Mientras siga a la vista, solo el vendedor puede deshacerlo (`desmarcarVendido`).
+- Un vendido sigue a la vista 10 minutos (`VENDIDO_A_LA_VISTA_MS` en `src/lib/vendidos.ts`) y después se borra, con sus fotos (`quitarVendidos`, que llama `useLimpiezaDeVendidos`).
 
 **Amistades**
 - No se puede mandar una solicitud a uno mismo, a un amigo, ni si ya hay una solicitud entre las dos personas (en cualquier sentido).

@@ -1,10 +1,12 @@
 import { Stack } from 'expo-router';
 
 import { Fuentes } from '@/constants/theme';
+import { useLimpiezaDeVendidos } from '@/hooks/use-limpieza-de-vendidos';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function AppLayout() {
   const c = useTheme();
+  useLimpiezaDeVendidos();
   return (
     <Stack
       screenOptions={{

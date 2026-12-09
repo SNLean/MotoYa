@@ -2,6 +2,19 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-09 — Mis artículos en el perfil y artículos vendidos
+
+El dueño pidió ver los propios artículos del Market desde *Perfil › Mis publicaciones*, y poder marcarlos como vendidos desde el detalle, para que desaparezcan 10 minutos después ([market-y-fotos.md](market-y-fotos.md#mis-artículos-y-vendidos)).
+
+- **App:**
+  - *Perfil › Mis publicaciones* suma el selector **Muro / Market** (`src/app/(app)/(tabs)/perfil.tsx`); *Market* muestra tus artículos en grilla, o *Vender algo* si no hay;
+  - el detalle de un artículo propio tiene **Marcar como vendido**; ya vendido muestra a qué hora desaparece y **No se vendió** para deshacerlo. Quien no es el vendedor ve «Este artículo ya se vendió.» (`src/app/(app)/articulo/[id].tsx`);
+  - etiqueta lima **Vendido** (`EtiquetaVendido` en `src/components/articulo-card.tsx`) en las tarjetas y en el detalle;
+  - `useLimpiezaDeVendidos` (nuevo, `src/hooks/`, montado en `src/app/(app)/_layout.tsx`) borra los vendidos a los 10 minutos, con sus fotos (`borrarFotos`, nuevo en `src/lib/fotos-del-telefono.ts`).
+- **Datos:** `Articulo.vendidoEn` opcional (`src/types/models.ts`), sin cambio de versión del estado guardado porque los artículos sin ese campo siguen sin vender. Acciones `marcarVendido`, `desmarcarVendido` y `quitarVendidos` en el store; reglas en `src/lib/vendidos.ts` (nuevo); `formatearHora` en `src/lib/formato.ts`.
+- **Pruebas:** `src/lib/__tests__/vendidos.test.ts` (nuevo); en el store, marcar y deshacer, que nadie más pueda marcar un artículo ajeno y el borrado a los 10 minutos con sus fotos; `formatearHora`.
+- **Documentación:** [market-y-fotos.md](market-y-fotos.md), [producto.md](producto.md), [modelo-de-datos.md](modelo-de-datos.md) (campo y reglas del Market), [arquitectura.md](arquitectura.md) y `CLAUDE.md`.
+
 ## 2026-12-09 — Market: fotos de los artículos
 
 El dueño pidió que quien vende pueda subir varias fotos de su artículo, de la galería o con la cámara, ordenarlas, con la primera como portada y al menos una obligatoria ([market-y-fotos.md](market-y-fotos.md), [decisión 0025](decisiones/0025-fotos-de-articulos-en-el-telefono.md)).

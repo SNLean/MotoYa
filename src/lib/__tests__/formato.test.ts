@@ -4,6 +4,7 @@ import {
   formatearDistancia,
   formatearDni,
   formatearDuracion,
+  formatearHora,
   formatearPatente,
   formatearPrecio,
   formatearTelefono,
@@ -13,6 +14,11 @@ import {
 } from '@/lib/formato';
 
 describe('formato', () => {
+  it('formatea la hora local con minutos de dos cifras', () => {
+    expect(formatearHora(new Date(2026, 11, 9, 9, 5).getTime())).toBe('9:05');
+    expect(formatearHora(new Date(2026, 11, 9, 18, 40).getTime())).toBe('18:40');
+  });
+
   it('formatea precios en pesos con punto de miles', () => {
     expect(formatearPrecio(1_850_000)).toBe('$ 1.850.000');
     expect(formatearPrecio(950)).toBe('$ 950');

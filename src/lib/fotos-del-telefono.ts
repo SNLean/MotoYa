@@ -131,6 +131,21 @@ export function uriDeFoto(foto: string): string {
   return new File(carpeta(), archivo).uri;
 }
 
+/** Borra del teléfono las fotos de un artículo que ya no está (por ejemplo, un vendido). */
+export function borrarFotos(fotos: readonly string[]): void {
+  if (Platform.OS === 'web') return;
+  for (const foto of fotos) {
+    const archivo = archivoDeFotoGuardada(foto);
+    if (!archivo) continue;
+    try {
+      const guardada = new File(carpeta(), archivo);
+      if (guardada.exists) guardada.delete();
+    } catch {
+      // Si no se pudo, queda en la carpeta de la app hasta cerrar sesión.
+    }
+  }
+}
+
 /** Borra todas las fotos guardadas en el teléfono (al cerrar sesión). */
 export function borrarFotosGuardadas(): void {
   if (Platform.OS === 'web') return;

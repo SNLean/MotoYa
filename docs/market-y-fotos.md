@@ -13,6 +13,14 @@ En *Vender algo*, arriba de todo, está la sección **Fotos**:
 
 En el Market, cada tarjeta muestra la portada. En el detalle del artículo las fotos se pasan deslizando de costado, con un contador «1 / 3». Al tocar una foto se abre **a pantalla completa** sobre fondo negro, en esa misma foto: se pasan deslizando el dedo, en iOS se acercan con dos dedos (hasta 3 veces), y se cierra **deslizando hacia abajo** (la foto sigue al dedo y el fondo se aclara; si se suelta antes de bajarla unos 120 puntos, o sin un movimiento rápido hacia abajo, vuelve a su lugar), con la cruz de arriba o con el botón «atrás» de Android. Con una foto acercada, arrastrar mueve la foto y no cierra. Los artículos de prueba (`crearSemilla`) no tienen fotos y siguen mostrando el ícono de su categoría.
 
+## Mis artículos y vendidos
+
+- En *Perfil › Mis publicaciones* hay un selector **Muro / Market**. En *Market* están tus artículos, en grilla como en el Market, con la cantidad en el selector. Sin artículos, aparece *Vender algo*.
+- En el detalle de un artículo tuyo, el botón es **Marcar como vendido** (vibra al tocarlo). Desde ahí el artículo lleva la etiqueta lima **Vendido** en el Market, en tu perfil y en el detalle, y abajo dice a qué hora desaparece, con **No se vendió** para deshacerlo.
+- Quien mira un artículo vendido ve «Este artículo ya se vendió.» en lugar de *Contactar al vendedor*.
+- **A los 10 minutos** el artículo se borra del todo, con sus fotos del teléfono (`borrarFotos`). Lo hace `useLimpiezaDeVendidos` (`src/hooks/`), montado en `(app)/_layout.tsx`: al abrir la app borra los que vencieron mientras estaba cerrada y, con la app abierta, espera justo hasta el próximo vencimiento (no revisa cada tantos segundos).
+- Las reglas puras están en `src/lib/vendidos.ts`, con pruebas.
+
 ## Qué pasa con cada foto
 
 1. **Se elige o se saca** con `expo-image-picker` (oficial de Expo, viene en Expo Go). En la galería no hace falta permiso: el selector del sistema solo le da a la app las fotos elegidas.
@@ -33,10 +41,13 @@ Por ahora las fotos, como el resto del Market, **solo están en este teléfono**
 | `src/components/galeria-de-fotos.tsx` | Las fotos del detalle del artículo, deslizando de costado. Al tocar una abre el visor. |
 | `src/components/visor-de-fotos.tsx` | `VisorDeFotos`: las fotos a pantalla completa, en un `Modal`, deslizando de costado; en iOS cada foto es un `ScrollView` con `maximumZoomScale` para acercarla con dos dedos. Deslizar hacia abajo para cerrar es un `usePanGesture` de `react-native-gesture-handler` con Reanimated, como la hoja del mapa; como el `Modal` se dibuja fuera del resto de la app, lleva su propio `GestureHandlerRootView`. |
 | `src/components/articulo-card.tsx` | `FotoArticulo` muestra la foto con `expo-image` o, sin foto, el ícono de la categoría. |
-| `src/store/app-store.ts` | `publicarArticulo` no publica sin al menos una foto ni con más de 10. |
+| `src/store/app-store.ts` | `publicarArticulo` no publica sin al menos una foto ni con más de 10. `marcarVendido`, `desmarcarVendido` y `quitarVendidos`. |
+| `src/lib/vendidos.ts` | Los 10 minutos a la vista de un vendido (`VENDIDO_A_LA_VISTA_MS`), cuándo vence y el próximo vencimiento. |
+| `src/hooks/use-limpieza-de-vendidos.ts` | Borra los vendidos vencidos y sus fotos. |
 
 ## Pendiente
 
+- **Vendidos con el teléfono cerrado:** el borrado corre en el teléfono, así que un vendido se borra recién cuando la app vuelve a abrirse. Con el Market en Supabase, conviene que lo borre el servidor (por ejemplo, una tarea programada) y que el Market filtre por `vendido_en`.
 - **Subir las fotos al servidor** (Supabase Storage), con el resto del Market, en la [etapa de fotos](roadmap/etapa-2-fotos.md). Al subirlas hay que mantener lo que ya se hace en el teléfono: recodificar sin EXIF antes de que la foto salga del teléfono.
 - **Fotos de un artículo que no se llegó a publicar:** si la copia falla a mitad de camino, alguna puede quedar en `fotos-articulos/` hasta cerrar sesión.
 - **Web:** `localStorage` tiene un límite de unos 5 MB para todo el estado. Con muchas fotos reales se puede llenar; la web es solo de prueba y se resuelve al subirlas al servidor.
