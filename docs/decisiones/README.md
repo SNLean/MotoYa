@@ -38,3 +38,4 @@ En Obsidian, [decisiones.base](decisiones.base) arma esta misma tabla sola a par
 | [0022](0022-landing-estatica-en-sitio.md) | Landing promocional estática en `sitio/`, con las insignias oficiales de las tiendas | Aceptada |
 | [0023](0023-landing-publicada-en-la-vps.md) | La landing se publica en motosargentina.com desde la VPS de prueba | Aceptada |
 | [0024](0024-landing-armada-con-un-generador.md) | Las páginas de la landing se arman con un generador chico, y lo armado se sube | Aceptada |
+| [0025](0025-fotos-de-articulos-en-el-telefono.md) | Fotos de los artículos: primero en el teléfono, sin EXIF | Aceptada |

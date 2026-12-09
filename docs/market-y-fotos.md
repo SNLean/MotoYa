@@ -1,0 +1,44 @@
+# Market: fotos de los artículos
+
+Quien vende sube fotos de lo que vende: de la galería del teléfono o sacándolas con la cámara. Las ordena, y la primera es la portada que se ve en la grilla del Market. Para publicar hace falta al menos una foto, y se pueden subir hasta 10. Ver la [decisión 0025](decisiones/0025-fotos-de-articulos-en-el-telefono.md).
+
+## Cómo se usa
+
+En *Vender algo*, arriba de todo, está la sección **Fotos**:
+
+- **Galería** abre el selector de fotos del sistema. Se pueden elegir varias de una vez, en el orden en que se tocan, hasta completar las 10.
+- **Cámara** abre la cámara para sacar una foto. La primera vez el teléfono pide permiso; si se niega, aparece el aviso y el botón *Abrir ajustes*.
+- Cada foto muestra abajo tres botones: mover a la izquierda, sacar y mover a la derecha. La primera lleva la etiqueta lima **Portada**.
+- Si se toca *Subilo* sin fotos, aparece «Sumá al menos una foto.» debajo de los botones, y se borra en cuanto se suma una.
+
+En el Market, cada tarjeta muestra la portada. En el detalle del artículo las fotos se pasan deslizando de costado, con un contador «1 / 3». Al tocar una foto se abre **a pantalla completa** sobre fondo negro, en esa misma foto: se pasan deslizando el dedo, en iOS se acercan con dos dedos (hasta 3 veces), y se cierra **deslizando hacia abajo** (la foto sigue al dedo y el fondo se aclara; si se suelta antes de bajarla unos 120 puntos, o sin un movimiento rápido hacia abajo, vuelve a su lugar), con la cruz de arriba o con el botón «atrás» de Android. Con una foto acercada, arrastrar mueve la foto y no cierra. Los artículos de prueba (`crearSemilla`) no tienen fotos y siguen mostrando el ícono de su categoría.
+
+## Qué pasa con cada foto
+
+1. **Se elige o se saca** con `expo-image-picker` (oficial de Expo, viene en Expo Go). En la galería no hace falta permiso: el selector del sistema solo le da a la app las fotos elegidas.
+2. **Se achica y se vuelve a codificar** en JPEG con `expo-image-manipulator`: el lado más largo queda en 1600 px (800 px en la web) y la calidad en 0,8 (0,6 en la web). Así pesa menos y **pierde los metadatos EXIF**, que pueden traer la ubicación donde se sacó la foto. Mientras se arma el artículo, la foto queda en la caché de la app.
+3. **Al publicar**, `guardarFotos` la copia a la carpeta `fotos-articulos/` de la app (`expo-file-system`) y el artículo la anota como `motoya-foto:<archivo>.jpg`, no con la ruta `file://` completa: en iOS la carpeta de la app cambia de ruta cuando se actualiza. `uriDeFoto` arma la ruta para mostrarla.
+4. **En la web** no hay carpeta propia: la foto se guarda entera como `data:image/jpeg;base64,…` dentro del estado, en `localStorage`. Por eso va más chica.
+5. **Al cerrar sesión**, `borrarFotosGuardadas` borra la carpeta `fotos-articulos/`: las fotos son datos de esa cuenta.
+
+Por ahora las fotos, como el resto del Market, **solo están en este teléfono**: nadie más las ve. Se suben al servidor en la [etapa de fotos](roadmap/etapa-2-fotos.md), junto con los artículos.
+
+## Archivos
+
+| Archivo | Qué hace |
+| --- | --- |
+| `src/lib/fotos.ts` | Reglas puras: `MIN_FOTOS` (1), `MAX_FOTOS` (10), portada, sumar sin repetir, sacar, mover, `validarFotos` y la referencia `motoya-foto:`. Probadas en `src/lib/__tests__/fotos.test.ts`. |
+| `src/lib/fotos-del-telefono.ts` | Galería, cámara (con su permiso), achicar y recodificar, guardar en la carpeta de la app, mostrar y borrar. Sus errores son `ErrorFotos`. |
+| `src/components/selector-de-fotos.tsx` | La sección *Fotos* del formulario. |
+| `src/components/galeria-de-fotos.tsx` | Las fotos del detalle del artículo, deslizando de costado. Al tocar una abre el visor. |
+| `src/components/visor-de-fotos.tsx` | `VisorDeFotos`: las fotos a pantalla completa, en un `Modal`, deslizando de costado; en iOS cada foto es un `ScrollView` con `maximumZoomScale` para acercarla con dos dedos. Deslizar hacia abajo para cerrar es un `usePanGesture` de `react-native-gesture-handler` con Reanimated, como la hoja del mapa; como el `Modal` se dibuja fuera del resto de la app, lleva su propio `GestureHandlerRootView`. |
+| `src/components/articulo-card.tsx` | `FotoArticulo` muestra la foto con `expo-image` o, sin foto, el ícono de la categoría. |
+| `src/store/app-store.ts` | `publicarArticulo` no publica sin al menos una foto ni con más de 10. |
+
+## Pendiente
+
+- **Subir las fotos al servidor** (Supabase Storage), con el resto del Market, en la [etapa de fotos](roadmap/etapa-2-fotos.md). Al subirlas hay que mantener lo que ya se hace en el teléfono: recodificar sin EXIF antes de que la foto salga del teléfono.
+- **Fotos de un artículo que no se llegó a publicar:** si la copia falla a mitad de camino, alguna puede quedar en `fotos-articulos/` hasta cerrar sesión.
+- **Web:** `localStorage` tiene un límite de unos 5 MB para todo el estado. Con muchas fotos reales se puede llenar; la web es solo de prueba y se resuelve al subirlas al servidor.
+- **Acercar con dos dedos en Android y en la web:** por ahora solo en iOS (lo da el `ScrollView` del sistema). En Android haría falta un gesto propio con `react-native-gesture-handler`.
+- **La patente en la foto:** la patente es un dato privado del perfil ([modelo de datos](modelo-de-datos.md)), pero en la foto de una moto puede verse. Lo publica quien vende, por decisión propia; cuando las fotos se suban al servidor conviene sugerir taparla.

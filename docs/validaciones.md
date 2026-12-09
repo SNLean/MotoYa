@@ -16,6 +16,7 @@ Viven en `src/lib/validacion.ts`. Cada función devuelve el mensaje de error que
 | **¿Tenés moto?** | Hay que elegir «Sí, tengo moto» o «Todavía no» antes de seguir (`validarTieneMoto`). | «Todavía no» |
 | **Marca / modelo** | Obligatorios, hasta 30 y 40 caracteres. Mientras escribís se sugieren marcas y modelos (ver abajo), pero se puede escribir cualquiera. | `Honda` / `Wave 110` |
 | **Precio** | Obligatorio, solo números (sin centavos), mayor a 0 y hasta 999.999.999. | `1.350.000` |
+| **Fotos del artículo** | Entre 1 y 10 (`validarFotos` en `src/lib/fotos.ts`, con pruebas). Sin fotos: «Sumá al menos una foto.». La primera es la portada. `publicarArticulo` también lo revisa. Ver [market-y-fotos.md](market-y-fotos.md). | 3 fotos |
 
 Los errores aparecen al tocar el botón del formulario («Siguiente», «Guardar», «Ingresar»). Mientras corregís un campo, su error se borra (`quitarErroresEditados`, con pruebas) y, si sigue mal, vuelve a aparecer al tocar el botón otra vez.
 

@@ -2,6 +2,24 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-09 — Market: fotos de los artículos
+
+El dueño pidió que quien vende pueda subir varias fotos de su artículo, de la galería o con la cámara, ordenarlas, con la primera como portada y al menos una obligatoria ([market-y-fotos.md](market-y-fotos.md), [decisión 0025](decisiones/0025-fotos-de-articulos-en-el-telefono.md)).
+
+- **App:**
+  - *Vender algo* suma la sección **Fotos** (`src/components/selector-de-fotos.tsx`): *Galería* (varias a la vez) y *Cámara*, hasta 10, flechas para ordenar, botón para sacar y la etiqueta **Portada** en la primera. Sin fotos no se publica («Sumá al menos una foto.»). Se quitó el aviso de que las fotos llegaban más adelante;
+  - la grilla del Market muestra la portada y el detalle del artículo, todas las fotos deslizando de costado con un contador (`src/components/galeria-de-fotos.tsx`). Los artículos de prueba siguen con el ícono de su categoría;
+  - al tocar una foto del detalle se abre a pantalla completa (`src/components/visor-de-fotos.tsx`, pedido del dueño al probarlo en el teléfono): se pasa de una a otra deslizando, en iOS se acerca con dos dedos, y se cierra deslizando hacia abajo (también pedido por el dueño), con la cruz o con «atrás» en Android;
+  - cada foto se achica y se recodifica en JPEG sin EXIF, y al publicar se copia a la carpeta de la app (`src/lib/fotos-del-telefono.ts`). Al cerrar sesión se borran (`cerrarSesion` en `src/lib/cuenta.ts`);
+  - íconos nuevos `galeria` y `camara` en `src/components/ui/icon.tsx`.
+- **Datos:**
+  - `Articulo` suma `fotos: string[]` (`src/types/models.ts`), y los artículos de `crearSemilla` van con `fotos: []`;
+  - `publicarArticulo` no publica sin fotos ni con más de 10 (reglas en `src/lib/fotos.ts`);
+  - el estado guardado pasa a la versión 3: `migrarEstado` (nuevo, exportado de `src/store/app-store.ts`) deja sin fotos los artículos guardados antes, sin borrar los datos.
+- **Dependencias y configuración:** `expo-image-picker`, `expo-image-manipulator` y `expo-file-system` con `npx expo install` (`package.json`, `package-lock.json`, regenerado con npm 11); complemento de `expo-image-picker` en `app.json` con los textos de los permisos de fotos y cámara, sin micrófono.
+- **Pruebas:** `src/lib/__tests__/fotos.test.ts` (nuevo) y, en `src/store/__tests__/app-store.test.ts`, publicar con fotos, sin fotos, con más de 10 y la migración.
+- **Documentación:** [market-y-fotos.md](market-y-fotos.md) (nuevo, en el índice), [decisión 0025](decisiones/0025-fotos-de-articulos-en-el-telefono.md), [etapa 2](roadmap/etapa-2-fotos.md) en curso (también en [roadmap.md](roadmap.md)), [producto.md](producto.md), [modelo-de-datos.md](modelo-de-datos.md), [validaciones.md](validaciones.md), [arquitectura.md](arquitectura.md) (versión 3 y las piezas nuevas) y [desarrollo.md](desarrollo.md) (dependencias y `app.json`). `CLAUDE.md`: versión 3 del estado guardado y las fotos del Market.
+
 ## 2026-12-09 — Landing en Bing Webmaster Tools, y páginas nuevas pedidas a Google
 
 El dueño pidió dar de alta la landing en Bing Webmaster Tools, y pedir en Search Console la indexación de las páginas de la fase 1. Todo se hizo en el navegador de Claude, con la sesión del dueño; en el repositorio solo cambia la documentación ([buscadores](landing.md#buscadores)).

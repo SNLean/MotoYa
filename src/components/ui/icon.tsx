@@ -42,6 +42,8 @@ const ICONOS = {
   indumentaria: { ios: 'tshirt.fill', android: 'checkroom' },
   accesorios: { ios: 'bag.fill', android: 'shopping_bag' },
   dni: { ios: 'person.text.rectangle', android: 'badge' },
+  galeria: { ios: 'photo.on.rectangle', android: 'photo_library' },
+  camara: { ios: 'camera.fill', android: 'photo_camera' },
 } as const satisfies Record<string, ParIcono>;
 
 export type NombreIcono = keyof typeof ICONOS;
