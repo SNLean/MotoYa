@@ -1,0 +1,13 @@
+# Busca cambios en `main` cada 10 minutos (docs/desarrollo.md#app-web-de-prueba-en-la-vps).
+[Unit]
+Description=MotoYa: buscar cambios de la versión web de prueba en main cada 10 minutos
+
+[Timer]
+OnCalendar=*:0/10
+# Para no pedirle a GitHub justo en punto, junto con todo el mundo.
+RandomizedDelaySec=1min
+# Si el servidor estaba apagado, lo corre apenas arranca.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

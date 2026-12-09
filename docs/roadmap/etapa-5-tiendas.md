@@ -9,6 +9,10 @@ spec: Borrador
 
 Publicación en Google Play y App Store con EAS Build.
 
+El día que la app esté en las tiendas, las insignias de la landing pasan a llevar a cada ficha ([landing.md](../landing.md#al-publicar-en-las-tiendas)).
+
+La spec de abajo es anterior a la [decisión 0014](../decisiones/0014-isla-dinamica-con-expo-widgets.md): el identificador ya es `com.motosargentina.app` y `eas.json` ya tiene los perfiles `development`, `preview` y `production`. Hay que ponerla al día antes de pasarla a `Lista`.
+
 ## Qué hace
 
 La app se publica en Google Play y en el App Store. Se arma con EAS Build y se sube con EAS Submit.

@@ -50,6 +50,7 @@ Cómo se usan está en [identidad-visual.md](identidad-visual.md); acá, de dón
 - Van en `.env.local`, en la raíz (no se sube a GitHub): `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Cómo conseguirlas: [cuentas-y-login.md](cuentas-y-login.md).
 - La pestaña Mapa no lleva ninguna clave en la app. La de la ruta (Stadia Maps) no es una variable de la app: es el secreto `STADIA_MAPS_API_KEY` de las funciones de Supabase ([mapa-y-ubicacion.md](mapa-y-ubicacion.md#2-funci%C3%B3n-de-supabase)). Lo mismo el interruptor del servidor de rutas propio: los secretos `PROVEEDOR_DE_RUTAS`, `VALHALLA_URL` y `VALHALLA_TOKEN` ([MotoYa Maps](motoya-maps.md#el-interruptor)).
 - El servidor de rutas propio tiene su propia plantilla, `infra/valhalla/.env.example` (`DOMINIO` y `VALHALLA_TOKEN`), que se copia como `.env` en el servidor, nunca en el repositorio ([pasos](motoya-maps.md#servidor-de-rutas-propio)). En el servidor de prueba se le suma `COMPOSE_FILE`, que viene comentada en la plantilla ([servidor de prueba](motoya-maps.md#servidor-de-prueba)).
+- La [versión web de prueba en la VPS](#app-web-de-prueba-en-la-vps) usa las mismas dos variables, del proyecto de prueba, en un `.env` que está solo en el servidor (`/opt/motoya-web/.env`).
 - `.env.example` es la plantilla, y sí se sube: se copia como `.env.local` (en PowerShell, `Copy-Item .env.example .env.local`) y se completan los valores. Trae las variables vacías y nunca lleva valores reales.
 - Sin esas variables, o con los valores vacíos, la app funciona en **modo de prueba**: todo queda en el teléfono.
 - Si se agrega una variable nueva, se suma a `.env.example` (vacía y con un comentario), a esta sección y a `CLAUDE.md`.
@@ -87,6 +88,44 @@ Después, para trabajar: `npx expo start --dev-client --tunnel`, y se abre con l
 
 Para ver la isla: con una moto cargada, aceptá un pedido en Viajes → Llevar y salí de la app. «Llegamos» o «Lo entregué» la apagan, y también cerrar sesión.
 
+## App web de prueba en la VPS
+
+Desde el 2026-12-09, la versión web se publica sola en la VPS del [servidor de rutas de prueba](motoya-maps.md#servidor-de-prueba), con contraseña, para que el dueño la use como si estuviera publicada ([decisión 0021](decisiones/0021-app-web-de-prueba-en-la-vps.md)). Apunta al proyecto de Supabase **de prueba** («MotoYa», EE.UU.), nunca a «MotoYa Producción».
+
+- **Dirección:** el nombre que Hostinger le da a la VPS (termina en `.hstgr.cloud` y está en el panel de Hostinger), con HTTPS de Let's Encrypt. No se anota acá porque el repositorio es público.
+- **Contraseña:** usuario y contraseña del navegador (`auth_basic` de nginx). Mientras el archivo esté vacío, nadie entra.
+- **Se actualiza sola:** cada 10 minutos, el temporizador `motoya-web-actualizar.timer` corre `infra/web-prueba/actualizar.sh`, que se fija si `main` tiene un commit nuevo y, si lo tiene:
+  1. baja ese commit de GitHub;
+  2. lo arma con `npm ci` y `npx expo export -p web` en un contenedor `node:24-slim`, como usuario sin privilegios, sin capacidades, con un tope de 3 GB de memoria, 2 núcleos y 25 minutos;
+  3. si quedó una página válida, la publica cambiando el enlace `/var/www/motoya-prueba/actual`, de una sola vez, y guarda las 3 últimas versiones en `versiones/`;
+  4. si algo falla, sigue la versión de antes y no reintenta ese commit hasta que `main` cambie.
+- **Qué va en el servidor:**
+  - `/opt/motoya-web/`: el script, el `.env` (solo `root`: `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` del proyecto de prueba), la caché de npm (`cache-npm/`) y las marcas `.publicado` y `.fallido`;
+  - `/etc/systemd/system/motoya-web-actualizar.service` y `.timer`;
+  - `/etc/nginx/sites-available/motoya-prueba.conf` (de `infra/web-prueba/nginx.conf`, con `__DOMINIO__` reemplazado) y su enlace en `sites-enabled/`;
+  - `/etc/nginx/motoya-prueba.htpasswd`, la contraseña, y `/var/www/motoya-prueba/`, lo publicado.
+
+**Instalación** (como `root`, con los archivos de `infra/web-prueba/` copiados en `/opt/motoya-web/`):
+
+1. Crear el `.env` con las dos variables del proyecto de prueba (`chmod 600`).
+2. Activar solo el primer bloque de `nginx.conf` (el del puerto 80), recargar nginx y sacar el certificado: `certbot certonly --webroot -w /var/www/letsencrypt -d <dominio>`. Certbot lo renueva solo, por el mismo camino.
+3. Copiar `nginx.conf` completo, con el dominio, a `sites-available/motoya-prueba.conf`; crear el archivo de contraseñas vacío (`install -m 640 -o root -g www-data /dev/null /etc/nginx/motoya-prueba.htpasswd`); `nginx -t` y recargar.
+4. Copiar las unidades a `/etc/systemd/system/`, `systemctl daemon-reload`, correr una vez `systemctl start motoya-web-actualizar.service` y prender el temporizador: `systemctl enable --now motoya-web-actualizar.timer`.
+
+El script y las unidades no se actualizan solos: si cambian en `main`, se vuelven a copiar a mano.
+
+**Poner o cambiar la contraseña** (en la VPS; pide la contraseña dos veces sin mostrarla):
+
+```sh
+printf 'motoya:%s\n' "$(openssl passwd -6)" > /etc/nginx/motoya-prueba.htpasswd
+```
+
+**Mirar cómo anda:** `systemctl list-timers motoya-web-actualizar.timer` (la próxima pasada) y `journalctl -u motoya-web-actualizar.service` (lo que hizo cada pasada). **Volver a una versión anterior:** `ln -sfn versiones/<commit> /var/www/motoya-prueba/actual`.
+
+**Supabase:** para entrar con Google o confirmar el mail desde esta dirección, tiene que estar entre las permitidas del proyecto de prueba (*Authentication → URL Configuration → Redirect URLs*, `https://<dominio>/**`). Y como la usa solo el dueño, el proyecto de prueba tiene que tener cerrado el registro de cuentas nuevas (*Authentication → Sign In / Providers*) una vez creada la suya. Las dos cosas quedaron hechas el 2026-12-09 ([proyecto actual](cuentas-y-login.md#proyecto-actual)).
+
+**Apagarla:** `systemctl disable --now motoya-web-actualizar.timer`, borrar el enlace de `sites-enabled/` y recargar nginx; después, si no se va a usar más, borrar `/opt/motoya-web`, `/var/www/motoya-prueba`, el archivo de contraseñas, las unidades y el certificado (`certbot delete --cert-name <dominio>`).
+
 ## Revisión automática (CI)
 
 `.github/workflows/ci.yml` corre en GitHub Actions en cada pull request y en cada cambio en `main`, con Node 24:
@@ -116,6 +155,7 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 - No hay una versión de prueba de Supabase: solo se prueban funciones que no lo llaman (por ejemplo `datosDeRegistro` y `nombreDeLaCuenta` de `src/lib/cuenta.ts`). Por eso conviene dejar esa lógica en funciones aparte.
 - Lo mismo con las funciones de Supabase: su `index.ts` corre en Deno (`npm:`, `Deno.serve`) y no se prueba; lo que hacen sin red va en archivos aparte (`supabase/functions/calcular-ruta/ruta.ts` y `cotizacion.ts`), que Jest y TypeScript sí revisan. Entre ellos se importan con la extensión `.ts`, como pide Deno.
 - **Comparar rutas:** `npm run rutas:comparar` (`scripts/comparar-rutas.ts`) pide recorridos fijos de CABA y el GBA a Stadia y al Valhalla propio, con el código de la función, y da los tiempos de respuesta y cuánto se parecen las rutas. Usa la red y las claves de la sesión de la terminal, así que no corre en el CI; sus cuentas sí tienen pruebas. Cómo se usa: [MotoYa Maps](motoya-maps.md#comparación-con-stadia).
+- **Ver la landing:** `npm run sitio` (`scripts/servir-sitio.ts`) sirve la landing estática de `sitio/` en `http://127.0.0.1:8090`, solo en la propia PC. La prueba `scripts/__tests__/servir-sitio.test.ts` comprueba que ningún pedido saque un archivo de afuera de `sitio/`. Ver [landing.md](landing.md#verla-mientras-se-trabaja).
 
 ## Archivos de configuración
 
@@ -124,14 +164,16 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 | `app.json` | Nombre, ícono (verde `#0F6B45` de fondo en Android y en la pantalla de inicio), pantalla de inicio, esquema `motoya://`, tema automático, rutas tipadas (`typedRoutes`) y React Compiler. Lo nativo se configura acá: `ios/` y `android/` se generan solos. El complemento de `expo-secure-store` deja ese almacenamiento fuera de las copias de seguridad de Android. Lleva `faceIDPermission: false` porque la app no usa Face ID y así no pide ese permiso en iOS. El identificador es `com.motosargentina.app` en iOS (`bundleIdentifier`) y en Android (`package`), y el complemento de `expo-widgets` suma la extensión de la isla dinámica. El complemento de `expo-location` lleva el texto del permiso de ubicación y saca los de «siempre» y movimiento. |
 | `eas.json` | Perfiles de compilación de EAS: `development` (la app de prueba propia, para los teléfonos registrados), `preview` (como la de la tienda, para probar) y `production` (para las tiendas). El número de compilación lo lleva EAS (`appVersionSource: remote`). Ver [App de prueba propia](#app-de-prueba-propia-development-build). |
 | `tsconfig.json` | TypeScript estricto y los alias `@/*` → `src/*` y `@/assets/*` → `assets/*`. Deja afuera los `index.ts` de `supabase/functions/`, que corren en Deno. `allowImportingTsExtensions` deja importar un `.ts` con su extensión: lo piden Deno, entre los archivos de una función, y Node, para que `scripts/comparar-rutas.ts` use el código de `calcular-ruta` ([decisión 0019](decisiones/0019-motoya-maps-por-etapas.md)). Sirve porque TypeScript no escribe archivos (`noEmit`). Los tipos globales de Expo (por ejemplo, los `import` de un `.css`) entran por `src/types/tipos-de-expo.d.ts`: `expo start` también los suma en `expo-env.d.ts`, pero ese archivo no va al repositorio y en CI no existe. |
-| `eslint.config.js` | Reglas de `eslint-config-expo` (`npm run lint`). Ignora `dist/` y los `index.ts` de `supabase/functions/` (Deno). |
+| `eslint.config.js` | Reglas de `eslint-config-expo` (`npm run lint`). Ignora `dist/`, los `index.ts` de `supabase/functions/` (Deno) y `sitio/`, la landing estática, cuyo JavaScript es el kit de la skill de diseño, sin cambios. |
 | `babel.config.js` | El preset de Expo (`babel-preset-expo`) para todo, menos para el archivo ya compilado de MapLibre (`node_modules/maplibre-gl/dist/`), que Metro usa tal cual. En los componentes DOM, el preset pasa el código a JavaScript viejo y suma funciones auxiliares arriba de cada archivo, y MapLibre arma sus hilos copiando sus propias funciones como texto, sin esas auxiliares. Ver [Errores conocidos](mapa-y-ubicacion.md#errores-conocidos). El patrón va como función y no como RegExp, porque al arrancar Expo carga esta configuración sin nombre de archivo para armar su caché, y Babel no acepta una RegExp sin archivo (Metro no arrancaba). Su prueba: `src/components/mapa/__tests__/babel.test.ts`. Después de cambiarlo hay que arrancar Expo con `-c`, que borra lo que Metro ya convirtió. |
 | `.prettierrc.json` | Comillas simples, 100 columnas, comas finales y `bracketSameLine`. `npm run format` formatea `src/` y `scripts/`. |
 | `jest.setup.js` | Preparación de las pruebas (AsyncStorage, `expo-secure-store` y `expo-crypto` de prueba, con AES-GCM, SHA y `getRandomValues`). |
 | `.env.example` | Plantilla de las variables de entorno, con los valores vacíos (ver *Variables de entorno*). |
-| `.gitignore` | Deja afuera, entre otros, `node_modules/`, `.expo/`, `.env` y `.env*.local` (en cualquier carpeta, también el `.env` de `infra/valhalla/`), `ios/`, `android/`, `.obsidian/` y `infra/valhalla/datos/` (las calles que arma Valhalla). |
-| `.gitattributes` | Fija el fin de línea LF en `infra/valhalla/`, que va a servidores Linux, aunque Git en Windows use `core.autocrlf`. Si no, bash y systemd no leen el script ni las unidades ([decisión 0020](decisiones/0020-servidor-de-prueba-se-actualiza-solo.md)). |
+| `.gitignore` | Deja afuera, entre otros, `node_modules/`, `.expo/`, `.env` y `.env*.local` (en cualquier carpeta, también el `.env` de `infra/valhalla/`), `ios/`, `android/`, `.obsidian/`, `infra/valhalla/datos/` (las calles que arma Valhalla) y, de la landing, `sitio/.taste-skill/` y `sitio/shots/` (lo que dejan los chequeos de la skill de diseño). |
+| `.gitattributes` | Fija el fin de línea LF en `infra/valhalla/` y en `infra/web-prueba/`, que van a servidores Linux, aunque Git en Windows use `core.autocrlf`. Si no, bash y systemd no leen el script ni las unidades ([decisión 0020](decisiones/0020-servidor-de-prueba-se-actualiza-solo.md)). |
 | `infra/valhalla/` | El servidor de rutas propio: `compose.yaml` (Valhalla 3.9.3 y Caddy 2.11.9, con las versiones fijas y los registros que se borran solos), `Caddyfile` (HTTPS y el token), `.env.example` y `compose.prueba.yaml` (la versión de prueba: Caddy solo dentro del servidor y topes de memoria y procesador para Valhalla). Para el servidor de prueba, también `actualizar.sh` y su temporizador de systemd (`motoya-valhalla-actualizar.service` y `.timer`), que lo actualizan solo desde `main` ([se actualiza solo](motoya-maps.md#se-actualiza-solo)). No es parte de la app ni del CI. Ver [MotoYa Maps](motoya-maps.md#servidor-de-rutas-propio) y el [servidor de prueba](motoya-maps.md#servidor-de-prueba). |
+| `infra/web-prueba/` | La versión web de prueba en la VPS: `actualizar.sh` (la arma desde `main` en un contenedor y la publica), su temporizador de systemd (`motoya-web-actualizar.service` y `.timer`) y `nginx.conf` (el sitio, con contraseña y `noindex`). No es parte de la app ni del CI. Ver [App web de prueba en la VPS](#app-web-de-prueba-en-la-vps). |
+| `sitio/` | La landing promocional, un sitio estático aparte de la app: `index.html`, lo que usa del kit de la skill `design-taste-frontend`, las fuentes Archivo, las insignias oficiales de las tiendas y el ícono. No se compila ni la revisan ESLint ni TypeScript. Ver [landing.md](landing.md) y la [decisión 0022](decisiones/0022-landing-estatica-en-sitio.md). |
 
 ## Editor (VS Code)
 
@@ -142,10 +184,10 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 
 | Archivo | Para qué |
 | --- | --- |
-| `CLAUDE.md` | Guía para Claude Code: comandos, arquitectura y reglas del proyecto, incluida la regla principal de cumplir las normas ISO ([decisión 0010](decisiones/0010-cumplir-iso-27001-y-27701.md)). También explica cómo se llevan las decisiones y el roadmap como notas con propiedades para Obsidian, y cómo implementar un punto del roadmap a partir de su spec. Además resume las reglas de [identidad-visual.md](identidad-visual.md) que hay que seguir en cada pantalla nueva, incluido cómo se anima con Reanimated y las piezas compartidas de los formularios. También avisa que `expo-widgets` se carga solo desde `mostrarEnLaIsla`. Resume cómo está armada la pestaña Mapa: el mapa propio, qué no se guarda, la función de Supabase y qué cuidar en el componente DOM del teléfono (cuándo preguntar si es el teléfono, las propiedades que llegan nuevas en cada render, los créditos). Avisa que un servidor de rutas de prueba nunca va en los secretos de Supabase, y que lo que se mezcla en `infra/valhalla/` llega solo al servidor de prueba. También nombra la configuración `web-modo-de-prueba` de `.claude/launch.json`. |
+| `CLAUDE.md` | Guía para Claude Code: comandos, arquitectura y reglas del proyecto, incluida la regla principal de cumplir las normas ISO ([decisión 0010](decisiones/0010-cumplir-iso-27001-y-27701.md)). También explica cómo se llevan las decisiones y el roadmap como notas con propiedades para Obsidian, y cómo implementar un punto del roadmap a partir de su spec. Además resume las reglas de [identidad-visual.md](identidad-visual.md) que hay que seguir en cada pantalla nueva, incluido cómo se anima con Reanimated y las piezas compartidas de los formularios. También avisa que `expo-widgets` se carga solo desde `mostrarEnLaIsla`. Resume cómo está armada la pestaña Mapa: el mapa propio, qué no se guarda, la función de Supabase y qué cuidar en el componente DOM del teléfono (cuándo preguntar si es el teléfono, las propiedades que llegan nuevas en cada render, los créditos). Avisa que un servidor de rutas de prueba nunca va en los secretos de Supabase, y que lo que se mezcla en `infra/valhalla/` llega solo al servidor de prueba. También nombra la configuración `web-modo-de-prueba` de `.claude/launch.json`, y la landing de `sitio/` con `npm run sitio`. |
 | `AGENTS.md` | Reglas de Expo para cualquier agente: leer la documentación de la versión de Expo antes de tocar sus APIs, agregar dependencias con `npx expo install` y no editar `ios/` ni `android/`. |
 | `.claude/settings.json` | Activa el complemento `expo` de Claude Code. |
-| `.claude/launch.json` | Le dice a Claude (app de escritorio) cómo levantar la versión web para verla en su navegador integrado: `web` (`npm run web`, puerto 8081, con Supabase si está el `.env.local`) y `web-modo-de-prueba` (puerto 8083, con `EXPO_NO_DOTENV=1`: no lee ningún `.env`, así que arranca en modo de prueba y deja probar pantallas sin una cuenta real). |
+| `.claude/launch.json` | Le dice a Claude (app de escritorio) cómo levantar la versión web para verla en su navegador integrado: `web` (`npm run web`, puerto 8081, con Supabase si está el `.env.local`) y `web-modo-de-prueba` (puerto 8083, con `EXPO_NO_DOTENV=1`: no lee ningún `.env`, así que arranca en modo de prueba y deja probar pantallas sin una cuenta real), y `landing` (`npm run sitio`, puerto 8090: la landing estática de `sitio/`). |
 
 Si cambia algo que estos archivos describen (un comando, una regla, la arquitectura), se actualizan en el mismo cambio que la documentación.
 

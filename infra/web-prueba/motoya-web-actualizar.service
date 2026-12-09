@@ -1,0 +1,17 @@
+# Arma y publica la versión web de PRUEBA desde `main` (actualizar.sh). Lo arranca
+# motoya-web-actualizar.timer; instalación en docs/desarrollo.md#app-web-de-prueba-en-la-vps.
+[Unit]
+Description=MotoYa: armar la versión web de prueba desde main
+Documentation=https://github.com/SNLean/MotoYa/blob/main/docs/desarrollo.md#app-web-de-prueba-en-la-vps
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/motoya-web/actualizar.sh
+# Armar de cero (npm ci y expo export) tarda unos minutos; el script corta a los 25.
+TimeoutStartSec=30min
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true

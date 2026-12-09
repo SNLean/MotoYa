@@ -2,6 +2,59 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-09 — Landing promocional con las insignias de las tiendas
+
+El dueño pidió una página web promocional para la app, con los dos botones de descarga de App Store y Google Play. Se armó con la skill de diseño `design-taste-frontend` como un sitio estático aparte de la app ([decisión 0022](decisiones/0022-landing-estatica-en-sitio.md), [landing.md](landing.md)). Todavía no está publicada.
+
+- **`sitio/index.html`** (nuevo): portada, funciones (Muro, Market, Viajes y Chats), mapa, privacidad, descarga, preguntas frecuentes y cierre. Usa los colores y la letra de la app, y dibuja sus pantallas en HTML con los datos de ejemplo de `src/data/semilla.ts`. No hace ningún pedido a otro sitio.
+- **`sitio/insignias/`** (nuevo): las insignias oficiales. App Store en SVG, del sitio de marketing de Apple («Consíguelo en el App Store»). Google Play en PNG, de la página pública de Google («Disponible en Google Play»), porque Google tiene el SVG solo para cuentas de socio. Van sin enlace y con «Muy pronto» hasta que la app esté publicada. Al pie, la línea de marcas registradas de Apple y de Google.
+- **`sitio/assets/`** (nuevo): solo lo que la página usa del kit de la skill (unos 395 KB de los 37 MB que trae), sin cambios.
+- **`sitio/fuentes/`, `sitio/favicon.svg` y `sitio/share.jpg`** (nuevos): las cinco Archivo con su licencia, copiadas de `assets/fonts/`; el ícono de la app, y la imagen para compartir el enlace.
+- **`scripts/servir-sitio.ts` y `npm run sitio`** (nuevos): sirven `sitio/` en `http://127.0.0.1:8090` para verla en la PC. Su prueba, `scripts/__tests__/servir-sitio.test.ts`, comprueba que ningún pedido saque un archivo de afuera de `sitio/`.
+- **`.claude/launch.json`:** la configuración `landing`, para verla en el navegador de la app de escritorio.
+- **`eslint.config.js`:** ignora `sitio/`, cuyo JavaScript es el kit de la skill.
+- **`.gitignore`:** deja afuera `sitio/.taste-skill/` y `sitio/shots/`, lo que dejan los chequeos de la skill.
+- **`CLAUDE.md`:** el comando `npm run sitio` y un párrafo sobre la landing y las reglas de las insignias.
+- **Revisada** con los chequeos de la skill a 1440, 1024, 820, 768, 390 y 320 px de ancho, y en el navegador: los 20 archivos cargan, sin errores en la consola. Quedaron dos observaciones menores abiertas y dos aceptadas a propósito ([landing.md](landing.md#chequeos-de-la-skill)).
+- **Documentación:**
+  - [landing.md](landing.md) (nuevo), sumado al [índice](README.md#índice);
+  - [decisión 0022](decisiones/0022-landing-estatica-en-sitio.md);
+  - [roadmap/landing-publicada.md](roadmap/landing-publicada.md) (nuevo, pendiente): dónde servirla, la política de privacidad, la licencia del kit y los enlaces de las insignias; y una línea en la [etapa 5](roadmap/etapa-5-tiendas.md);
+  - [desarrollo.md](desarrollo.md): `npm run sitio`, `sitio/`, ESLint, `.gitignore`, `.claude/launch.json` y `CLAUDE.md`.
+
+## 2026-12-09 — Versión web de prueba en la VPS
+
+El dueño quiere usar la app como si estuviera publicada, solo él, para ir probando los cambios. La versión web se arma sola desde `main` y se publica en la VPS de prueba, con contraseña, apuntando al proyecto de Supabase de prueba ([decisión 0021](decisiones/0021-app-web-de-prueba-en-la-vps.md)).
+
+- **`infra/web-prueba/actualizar.sh`** (nuevo). Si `main` tiene un commit nuevo, lo baja de GitHub, lo arma con `npm ci` y `npx expo export -p web` en un contenedor `node:24-slim` (usuario sin privilegios, sin capacidades, 3 GB, 2 núcleos, 25 minutos como mucho) y, si quedó una página válida, la publica cambiando un enlace de una sola vez. Guarda las 3 últimas versiones. Si falla, sigue la de antes y no reintenta ese commit.
+- **`infra/web-prueba/motoya-web-actualizar.service` y `.timer`** (nuevos): lo corren cada 10 minutos.
+- **`infra/web-prueba/nginx.conf`** (nuevo): el sitio, con HTTPS, contraseña (`auth_basic`), `noindex` y cabeceras de seguridad. Lleva `__DOMINIO__` en lugar de la dirección, que no va en el repositorio.
+- **`.gitattributes`:** `infra/web-prueba/` también con fin de línea LF.
+- **`CLAUDE.md`:** la web de prueba, a qué proyecto de Supabase apunta y que la dirección de la VPS nunca va en el repositorio.
+- **Instalado en la VPS:** la carpeta `/opt/motoya-web` (con el `.env` del proyecto de prueba, solo `root`), el sitio nuevo de nginx (sin tocar los otros), el certificado de Let's Encrypt (con la cuenta de certbot que ya usaban los otros sitios), el archivo de contraseñas vacío y el temporizador. Comprobado:
+  - sin contraseña da 401, HTTP pasa a HTTPS, y `nginx -t` y `systemd-analyze verify` no marcaron nada;
+  - la primera pasada, corrida por systemd, armó y publicó `main` (39074b8) en 2 minutos 14 segundos;
+  - la pasada siguiente, sin cambios en `main`, no hizo nada;
+  - ocupa unos 575 MB: la imagen de Node (333 MB), la caché de npm (235 MB) y la versión publicada (6 MB).
+- **Supabase, proyecto de prueba** (en el navegador integrado, con la sesión que abrió el dueño): se sumó la dirección de la web de prueba a las de regreso (quedan 5) y se cerró el registro de cuentas nuevas, después de comprobar que hay una sola cuenta, la del dueño. Recargando la página, los dos cambios siguen guardados.
+- **Documentación:**
+  - [cuentas-y-login.md](cuentas-y-login.md#proyecto-actual): la quinta dirección de regreso y el registro cerrado en el proyecto de prueba;
+  - [desarrollo.md](desarrollo.md#app-web-de-prueba-en-la-vps): sección nueva *App web de prueba en la VPS*, con cómo funciona, cómo se instala, la contraseña, Supabase y cómo se apaga; la carpeta nueva en *Archivos de configuración* y la variable en *Variables de entorno*;
+  - [decisión 0021](decisiones/0021-app-web-de-prueba-en-la-vps.md), nueva, en el [índice de decisiones](decisiones/README.md);
+  - [roadmap/servidor-de-rutas-de-prueba.md](roadmap/servidor-de-rutas-de-prueba.md): la web también corre en la máquina compartida.
+
+## 2026-12-09 — Auditoría de la VPS de prueba y cuatro proyectos frenados
+
+El dueño quiere usar la VPS del servidor de rutas de prueba para correr la app completa, solo para él. Antes se auditó qué más corre en esa máquina.
+
+- **Clave nueva del agente:** `claude-motoya-vps`, generada en la PC (`~/.ssh/motoya_vps_claude`) y agregada por el dueño en el servidor. La anterior (`claude-motoya-valhalla`) sigue en el servidor y no está en la PC.
+- **Ubicación comprobada:** la VPS está en São Paulo, Brasil, según la ruta de red desde Buenos Aires; no se movió de región (lleva 46 días prendida).
+- **Auditoría, solo mirando:** sitios de nginx, procesos de pm2 y systemd, contenedores, tareas programadas, firewall y uso de los últimos 7 días de cada proyecto. El firewall bloquea todo salvo SSH, la web y un puerto de un juego.
+- **Cuatro proyectos de terceros frenados, a pedido del dueño** (no borrados): servicios y contenedores parados y sin arranque automático, tareas programadas comentadas con `#PAUSADO-2026-12-09`, sitios de nginx fuera de `sites-enabled` salvo uno que comparte su configuración con piezas que siguen. Copia para volver atrás en `/root/respaldo-pausa-2026-12-09`. Después se comprobó que los proyectos que siguen contestan y que el servidor de rutas responde 401 sin token, como antes. La memoria usada bajó de 8,8 GB a 3 GB.
+- **Documentación:**
+  - [motoya-maps.md](motoya-maps.md#servidor-de-prueba): la clave nueva del agente, la anterior que falta borrar y cómo se comprobó la ubicación;
+  - [roadmap/servidor-de-rutas-de-prueba.md](roadmap/servidor-de-rutas-de-prueba.md): qué se frenó, que la máquina sigue compartida y el pendiente nuevo de la clave sin contraseña. Los nombres de los otros proyectos no se anotan porque el repositorio es público.
+
 ## 2026-12-08 — El servidor de rutas de prueba se actualiza solo
 
 El dueño pidió que el servidor de prueba se actualice solo cuando entra una versión nueva a `main`. Como el repositorio es público, la VPS busca los cambios sola y GitHub no guarda ninguna clave para entrar ([decisión 0020](decisiones/0020-servidor-de-prueba-se-actualiza-solo.md)).
@@ -350,7 +403,7 @@ El dueño pidió que el mapa se viera como el de Waze y mandó una captura de Ca
   - lint, typecheck, las pruebas y `npm run docs:check` sin problemas: las nueve specs y la plantilla cumplen las reglas;
   - con una spec pasada a `Lista` a propósito, el chequeo la frenó en el renglón de *Preguntas abiertas*;
   - la tabla del roadmap no se abrió en Obsidian, porque la CLI no ve los worktrees.
-- **Specs y lo que ya avanzó en main:** en la [etapa 3](roadmap/etapa-3-mapa-y-ubicacion.md), la [etapa 4](roadmap/etapa-4-notificaciones-push.md) y la [política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md), la spec quedó debajo de lo hecho o anotado en main. La de la etapa 3 avisa que es anterior a la pestaña Mapa y que hay que ponerla al día con la [decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md) antes de pasarla a `Lista`.
+- **Specs y lo que ya avanzó en main:** en las etapas [3](roadmap/etapa-3-mapa-y-ubicacion.md), [4](roadmap/etapa-4-notificaciones-push.md) y [5](roadmap/etapa-5-tiendas.md) y en la [política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md), la spec quedó debajo de lo hecho o anotado en main. Dos specs avisan que hay que ponerlas al día antes de pasarlas a `Lista`: la de la etapa 3 es anterior a la pestaña Mapa ([decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md)), y la de la etapa 5, al identificador `com.motosargentina.app` y a `eas.json` ([decisión 0014](decisiones/0014-isla-dinamica-con-expo-widgets.md)).
 - **Documentos:** actualizados [desarrollo.md](desarrollo.md) (la fila de `CLAUDE.md` y qué revisa el chequeo) y [README.md](README.md) (*Cómo mantener esta carpeta*).
 
 ## 2026-12-06 — Mapa: arreglos de la revisión final
