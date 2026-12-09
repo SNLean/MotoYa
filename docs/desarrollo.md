@@ -50,6 +50,7 @@ Cómo se usan está en [identidad-visual.md](identidad-visual.md); acá, de dón
 - Van en `.env.local`, en la raíz (no se sube a GitHub): `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Cómo conseguirlas: [cuentas-y-login.md](cuentas-y-login.md).
 - La pestaña Mapa no lleva ninguna clave en la app. La de la ruta (Stadia Maps) no es una variable de la app: es el secreto `STADIA_MAPS_API_KEY` de las funciones de Supabase ([mapa-y-ubicacion.md](mapa-y-ubicacion.md#2-funci%C3%B3n-de-supabase)). Lo mismo el interruptor del servidor de rutas propio: los secretos `PROVEEDOR_DE_RUTAS`, `VALHALLA_URL` y `VALHALLA_TOKEN` ([MotoYa Maps](motoya-maps.md#el-interruptor)).
 - El servidor de rutas propio tiene su propia plantilla, `infra/valhalla/.env.example` (`DOMINIO` y `VALHALLA_TOKEN`), que se copia como `.env` en el servidor, nunca en el repositorio ([pasos](motoya-maps.md#servidor-de-rutas-propio)). En el servidor de prueba se le suma `COMPOSE_FILE`, que viene comentada en la plantilla ([servidor de prueba](motoya-maps.md#servidor-de-prueba)).
+- La [versión web de prueba en la VPS](#app-web-de-prueba-en-la-vps) usa las mismas dos variables, del proyecto de prueba, en un `.env` que está solo en el servidor (`/opt/motoya-web/.env`).
 - `.env.example` es la plantilla, y sí se sube: se copia como `.env.local` (en PowerShell, `Copy-Item .env.example .env.local`) y se completan los valores. Trae las variables vacías y nunca lleva valores reales.
 - Sin esas variables, o con los valores vacíos, la app funciona en **modo de prueba**: todo queda en el teléfono.
 - Si se agrega una variable nueva, se suma a `.env.example` (vacía y con un comentario), a esta sección y a `CLAUDE.md`.
@@ -86,6 +87,44 @@ La primera vez:
 Después, para trabajar: `npx expo start --dev-client --tunnel`, y se abre con la app de prueba, no con Expo Go. Los cambios de código llegan al instante, igual que en Expo Go. Solo hay que volver a compilar cuando se suma algo nativo: un paquete con código nativo o un cambio en `app.json`. Para seguir con Expo Go: `npm run telefono` (ver [Probar en el teléfono](#probar-en-el-tel%C3%A9fono)).
 
 Para ver la isla: con una moto cargada, aceptá un pedido en Viajes → Llevar y salí de la app. «Llegamos» o «Lo entregué» la apagan, y también cerrar sesión.
+
+## App web de prueba en la VPS
+
+Desde el 2026-12-09, la versión web se publica sola en la VPS del [servidor de rutas de prueba](motoya-maps.md#servidor-de-prueba), con contraseña, para que el dueño la use como si estuviera publicada ([decisión 0021](decisiones/0021-app-web-de-prueba-en-la-vps.md)). Apunta al proyecto de Supabase **de prueba** («MotoYa», EE.UU.), nunca a «MotoYa Producción».
+
+- **Dirección:** el nombre que Hostinger le da a la VPS (termina en `.hstgr.cloud` y está en el panel de Hostinger), con HTTPS de Let's Encrypt. No se anota acá porque el repositorio es público.
+- **Contraseña:** usuario y contraseña del navegador (`auth_basic` de nginx). Mientras el archivo esté vacío, nadie entra.
+- **Se actualiza sola:** cada 10 minutos, el temporizador `motoya-web-actualizar.timer` corre `infra/web-prueba/actualizar.sh`, que se fija si `main` tiene un commit nuevo y, si lo tiene:
+  1. baja ese commit de GitHub;
+  2. lo arma con `npm ci` y `npx expo export -p web` en un contenedor `node:24-slim`, como usuario sin privilegios, sin capacidades, con un tope de 3 GB de memoria, 2 núcleos y 25 minutos;
+  3. si quedó una página válida, la publica cambiando el enlace `/var/www/motoya-prueba/actual`, de una sola vez, y guarda las 3 últimas versiones en `versiones/`;
+  4. si algo falla, sigue la versión de antes y no reintenta ese commit hasta que `main` cambie.
+- **Qué va en el servidor:**
+  - `/opt/motoya-web/`: el script, el `.env` (solo `root`: `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` del proyecto de prueba), la caché de npm (`cache-npm/`) y las marcas `.publicado` y `.fallido`;
+  - `/etc/systemd/system/motoya-web-actualizar.service` y `.timer`;
+  - `/etc/nginx/sites-available/motoya-prueba.conf` (de `infra/web-prueba/nginx.conf`, con `__DOMINIO__` reemplazado) y su enlace en `sites-enabled/`;
+  - `/etc/nginx/motoya-prueba.htpasswd`, la contraseña, y `/var/www/motoya-prueba/`, lo publicado.
+
+**Instalación** (como `root`, con los archivos de `infra/web-prueba/` copiados en `/opt/motoya-web/`):
+
+1. Crear el `.env` con las dos variables del proyecto de prueba (`chmod 600`).
+2. Activar solo el primer bloque de `nginx.conf` (el del puerto 80), recargar nginx y sacar el certificado: `certbot certonly --webroot -w /var/www/letsencrypt -d <dominio>`. Certbot lo renueva solo, por el mismo camino.
+3. Copiar `nginx.conf` completo, con el dominio, a `sites-available/motoya-prueba.conf`; crear el archivo de contraseñas vacío (`install -m 640 -o root -g www-data /dev/null /etc/nginx/motoya-prueba.htpasswd`); `nginx -t` y recargar.
+4. Copiar las unidades a `/etc/systemd/system/`, `systemctl daemon-reload`, correr una vez `systemctl start motoya-web-actualizar.service` y prender el temporizador: `systemctl enable --now motoya-web-actualizar.timer`.
+
+El script y las unidades no se actualizan solos: si cambian en `main`, se vuelven a copiar a mano.
+
+**Poner o cambiar la contraseña** (en la VPS; pide la contraseña dos veces sin mostrarla):
+
+```sh
+printf 'motoya:%s\n' "$(openssl passwd -6)" > /etc/nginx/motoya-prueba.htpasswd
+```
+
+**Mirar cómo anda:** `systemctl list-timers motoya-web-actualizar.timer` (la próxima pasada) y `journalctl -u motoya-web-actualizar.service` (lo que hizo cada pasada). **Volver a una versión anterior:** `ln -sfn versiones/<commit> /var/www/motoya-prueba/actual`.
+
+**Supabase:** para entrar con Google o confirmar el mail desde esta dirección, tiene que estar entre las permitidas del proyecto de prueba (*Authentication → URL Configuration → Redirect URLs*, `https://<dominio>/**`). Y como la usa solo el dueño, el proyecto de prueba tiene que tener cerrado el registro de cuentas nuevas (*Authentication → Sign In / Providers*) una vez creada la suya. Las dos cosas quedaron hechas el 2026-12-09 ([proyecto actual](cuentas-y-login.md#proyecto-actual)).
+
+**Apagarla:** `systemctl disable --now motoya-web-actualizar.timer`, borrar el enlace de `sites-enabled/` y recargar nginx; después, si no se va a usar más, borrar `/opt/motoya-web`, `/var/www/motoya-prueba`, el archivo de contraseñas, las unidades y el certificado (`certbot delete --cert-name <dominio>`).
 
 ## Revisión automática (CI)
 
@@ -130,8 +169,9 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 | `jest.setup.js` | Preparación de las pruebas (AsyncStorage, `expo-secure-store` y `expo-crypto` de prueba, con AES-GCM, SHA y `getRandomValues`). |
 | `.env.example` | Plantilla de las variables de entorno, con los valores vacíos (ver *Variables de entorno*). |
 | `.gitignore` | Deja afuera, entre otros, `node_modules/`, `.expo/`, `.env` y `.env*.local` (en cualquier carpeta, también el `.env` de `infra/valhalla/`), `ios/`, `android/`, `.obsidian/` y `infra/valhalla/datos/` (las calles que arma Valhalla). |
-| `.gitattributes` | Fija el fin de línea LF en `infra/valhalla/`, que va a servidores Linux, aunque Git en Windows use `core.autocrlf`. Si no, bash y systemd no leen el script ni las unidades ([decisión 0020](decisiones/0020-servidor-de-prueba-se-actualiza-solo.md)). |
+| `.gitattributes` | Fija el fin de línea LF en `infra/valhalla/` y en `infra/web-prueba/`, que van a servidores Linux, aunque Git en Windows use `core.autocrlf`. Si no, bash y systemd no leen el script ni las unidades ([decisión 0020](decisiones/0020-servidor-de-prueba-se-actualiza-solo.md)). |
 | `infra/valhalla/` | El servidor de rutas propio: `compose.yaml` (Valhalla 3.9.3 y Caddy 2.11.9, con las versiones fijas y los registros que se borran solos), `Caddyfile` (HTTPS y el token), `.env.example` y `compose.prueba.yaml` (la versión de prueba: Caddy solo dentro del servidor y topes de memoria y procesador para Valhalla). Para el servidor de prueba, también `actualizar.sh` y su temporizador de systemd (`motoya-valhalla-actualizar.service` y `.timer`), que lo actualizan solo desde `main` ([se actualiza solo](motoya-maps.md#se-actualiza-solo)). No es parte de la app ni del CI. Ver [MotoYa Maps](motoya-maps.md#servidor-de-rutas-propio) y el [servidor de prueba](motoya-maps.md#servidor-de-prueba). |
+| `infra/web-prueba/` | La versión web de prueba en la VPS: `actualizar.sh` (la arma desde `main` en un contenedor y la publica), su temporizador de systemd (`motoya-web-actualizar.service` y `.timer`) y `nginx.conf` (el sitio, con contraseña y `noindex`). No es parte de la app ni del CI. Ver [App web de prueba en la VPS](#app-web-de-prueba-en-la-vps). |
 
 ## Editor (VS Code)
 
