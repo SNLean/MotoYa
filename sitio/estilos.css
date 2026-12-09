@@ -1,0 +1,200 @@
+/* Estilos comunes de la landing (docs/landing.md). Los usa la plantilla de sitio-fuente/ en todas las páginas.
+   La letra es Archivo, la de la app (docs/identidad-visual.md), servida desde este mismo sitio: ningún pedido a
+   Google Fonts, así la visita no le pasa datos a un tercero. */
+@font-face { font-family: "Archivo"; src: url("/fuentes/Archivo-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("/fuentes/Archivo-SemiBold.ttf") format("truetype"); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("/fuentes/Archivo-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Archivo Condensed"; src: url("/fuentes/ArchivoCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Archivo SemiExpanded"; src: url("/fuentes/ArchivoSemiExpanded-Black.ttf") format("truetype"); font-weight: 900; font-display: swap; }
+
+/* La paleta es la de la app (src/constants/theme.ts), pasada por start.mjs brand de la skill de diseño. Títulos
+   en Archivo Condensed ExtraBold y logotipo en Archivo SemiExpanded Black, como pide la identidad visual. */
+:root {
+  --p-bg: #f2eee3; --p-surface: #fbf8f0; --p-ink: #18201b; --p-muted: #56605a;
+  --p-accent: #0f6b45; --p-accent-ink: #ffffff; --p-action: #0f6b45; --p-action-ink: #ffffff;
+  --p-inv-bg: #141714; --p-inv-surface: #1e231f; --p-inv-ink: #ede9dd; --p-inv-muted: #a3aba2;
+  --p-inv-accent: #c6ec3f; --p-inv-accent-ink: #18201b; --p-inv-action: #c6ec3f; --p-inv-action-ink: #18201b;
+  --font-display: "Archivo Condensed", "Archivo", system-ui, sans-serif;
+  --font-text: "Archivo", system-ui, sans-serif;
+  --font-mono: "Archivo", system-ui, sans-serif;
+  --display-weight: 800;
+  --display-tracking: -0.01em;
+  --display-tracking-xl: -0.015em;
+  --display-stretch: 100%;
+  --ly-scale: 0.9;
+}
+
+/* Los colores de la app, para las pantallas dibujadas (docs/identidad-visual.md, Color) */
+:root {
+  --mY-papel: #f2eee3; --mY-tarjeta: #fbf8f0; --mY-gastado: #e8e2d2; --mY-linea: #ddd6c6; --mY-firme: #7e867d;
+  --mY-tinta: #18201b; --mY-gris: #56605a; --mY-verde: #0f6b45; --mY-verde-suave: #dfe8d8; --mY-sobre-suave: #0b4f33;
+  --mY-lima: #c6ec3f;
+  /* el fondo de los recuadros: el verde suave de la app, plano (la identidad no lleva degradés) */
+  --ground-bg: #dfe8d8; --ground-surface: #fbf8f0; --ground-ink: #18201b; --ground-muted: #56605a; --ground-accent: #0f6b45;
+}
+/* sin degradés ni viñetas: la identidad pide fondos planos y nada de sombras */
+:root .panel:not([data-fx], .panel--device), .panel { background: var(--ground-bg) !important; background-image: none !important; }
+.panel::before { display: none; }
+/* el peso de los títulos lo da el corte angosto; los botones van en Bold, como en la app */
+.btn { font-weight: 700; }
+.nav__logo { font: 900 22px/1 "Archivo SemiExpanded", var(--font-text); letter-spacing: -0.04em; gap: 10px; }
+.nav__logo img { height: 28px; width: 28px; border-radius: 7px; }
+.footer--dark .btn--primary { background: var(--p-action); color: var(--p-action-ink); }
+.footer--dark .btn--primary:hover { background: #0b5a3a; }
+.close__word { font-family: "Archivo SemiExpanded", var(--font-display); font-weight: 900; letter-spacing: -0.04em; }
+
+.marcas { font-size: 13px; color: var(--muted); max-width: 72ch; }
+@media (max-width: 379px) { .mapa { height: 140px; } #mapa .tel__estado { display: none; } }
+@media (min-width: 640px) { footer.closing.footer--dark { padding-top: var(--padt); } }
+@media (max-width: 379px) { .nav:not(.is-open) .nav__actions { display: none; } .nav__toggle { margin-left: auto; } }
+
+/* ---- un teléfono dibujado: la pantalla de la app, con su borde ---- */
+.tel { width: min(300px, 100%); color: var(--mY-tinta); font: 400 14px/1.4 var(--font-text); }
+.tel__pantalla { background: var(--mY-papel); border: 10px solid var(--mY-tinta); border-radius: 40px; overflow: hidden; }
+.tel__estado { display: flex; justify-content: space-between; align-items: center; padding: 12px 22px 6px; font: 600 13px/1 var(--font-text); }
+.tel__isla { width: 82px; height: 22px; background: var(--mY-tinta); border-radius: 11px; }
+.tel__cabeza { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 12px; background: var(--mY-tarjeta); border-bottom: 1px solid var(--mY-linea); }
+.tel__logo { font: 900 22px/1 "Archivo SemiExpanded", var(--font-text); letter-spacing: -0.04em; }
+.tel__titulo { font: 800 22px/1.1 "Archivo Condensed", var(--font-text); }
+.tel__cuerpo { display: grid; padding: 0 14px; }
+.tel__cuerpo > .post { background: none; border: 0; border-radius: 0; padding: 12px 0; border-bottom: 1px solid var(--mY-linea); }
+
+/* piezas de la app */
+.av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 700 13px/1 var(--font-text); flex: none; }
+.post { background: var(--mY-tarjeta); border: 1px solid var(--mY-linea); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+.post__quien { display: flex; gap: 10px; align-items: center; }
+.post__quien b { display: block; font: 700 14px/1.2 var(--font-text); }
+.post__quien small { color: var(--mY-gris); font: 600 13px/1.2 var(--font-text); }
+.post p { margin: 0; font-size: 14px; line-height: 1.45; }
+.post__acc { display: flex; gap: 16px; color: var(--mY-gris); font: 600 13px/1 var(--font-text); }
+.post__acc span { display: inline-flex; gap: 5px; align-items: center; }
+.post__acc svg { width: 16px; height: 16px; }
+.post__acc .on { color: var(--mY-verde); }
+.chip-lima { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--mY-lima); color: var(--mY-tinta); border: 1px solid var(--mY-tinta); font: 600 13px/1 var(--font-text); white-space: nowrap; }
+.chip-verde { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--mY-verde-suave); color: var(--mY-sobre-suave); font: 600 13px/1 var(--font-text); white-space: nowrap; }
+.boton-app { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 16px; border-radius: 12px; background: var(--mY-verde); color: #fff; font: 700 14px/1 var(--font-text); }
+.precio { font: 800 20px/1 "Archivo Condensed", var(--font-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* la tarjeta del pedido (el estado cambia en pasos: layout.js data-ly-steps) */
+.pedido { background: var(--mY-tarjeta); border: 1px solid var(--mY-linea); border-radius: 12px; padding: 14px; display: grid; gap: 10px; color: var(--mY-tinta); font: 400 14px/1.4 var(--font-text); }
+.pedido__fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pedido__fila b { font: 700 15px/1.2 var(--font-text); }
+.pedido__ruta { display: grid; gap: 4px; color: var(--mY-gris); font-size: 14px; }
+.pedido__ruta span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--mY-verde); margin-right: 8px; }
+.pedido__ruta span + span::before { background: var(--mY-lima); border: 1.5px solid var(--mY-tinta); width: 7px; height: 7px; }
+.pedido__paso { display: flex; gap: 10px; align-items: center; padding-top: 10px; border-top: 1px solid var(--mY-linea); }
+
+
+/* ---- portada: el teléfono en el recuadro, cortado por abajo ---- */
+.hero__art { background: var(--ground-bg); }
+.hero__art > .ly-piece--main { width: auto; left: var(--s-8); top: var(--s-8); }
+.hero__art > .ly-piece--note { right: var(--s-6); left: auto; bottom: var(--s-7); width: 290px; z-index: 2; }
+.hero__proof { font-size: var(--t-small); color: var(--ink); margin-top: var(--s-5); }
+@media (max-width: 1279px) { .hero__art > .ly-piece--note { right: var(--s-4); width: 260px; } }
+@media (max-width: 1023px) { .hero__art > .ly-piece--main { left: 50%; transform: translateX(-50%); top: var(--s-6); } }
+@media (max-width: 639px) { .hero__art > .ly-piece--main { top: var(--s-4); } .hero__art .tel { width: 280px; } }
+
+/* ---- funciones: cuatro recuadros con un pedazo de la app ---- */
+#funciones .panel { --p-h: 312px; }
+#funciones .post.frag, #funciones .pedido.frag, #funciones .chat { width: min(400px, 100%); }
+#funciones .market { width: min(420px, 100%); }
+#funciones .frag { width: 320px; }
+#funciones .fit { width: calc(100% - 2 * var(--ax)); }
+@media (max-width: 639px) { #funciones .fit { --ax: 16px; } }
+.market { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.articulo { background: var(--mY-tarjeta); border: 1px solid var(--mY-linea); border-radius: 12px; overflow: hidden; font: 400 13px/1.3 var(--font-text); color: var(--mY-tinta); }
+.articulo__foto { height: 96px; display: grid; place-items: center; background: var(--mY-gastado); color: var(--mY-gris); }
+.articulo__foto svg { width: 44px; height: 44px; }
+.articulo__datos { padding: 10px; display: grid; gap: 4px; }
+.articulo__datos b { font: 700 14px/1.25 var(--font-text); }
+.chat { width: 320px; background: var(--mY-tarjeta); border: 1px solid var(--mY-linea); border-radius: 12px; padding: 12px; display: grid; gap: 8px; font: 400 14px/1.4 var(--font-text); color: var(--mY-tinta); }
+.chat__cabeza { display: flex; gap: 10px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--mY-linea); }
+.chat__cabeza b { font: 700 15px/1.2 var(--font-text); }
+.chat__cabeza small { display: block; color: var(--mY-gris); font: 600 13px/1.2 var(--font-text); }
+.burbuja { max-width: 80%; padding: 8px 12px; border-radius: 12px; background: var(--mY-gastado); }
+.burbuja small { display: block; color: var(--mY-gris); font: 600 13px/1.2 var(--font-text); margin-bottom: 2px; }
+.burbuja--yo { justify-self: end; background: var(--mY-verde); color: #fff; }
+@media (max-width: 639px) { #funciones .panel { --p-h: 210px; } }
+
+/* ---- mapa: el teléfono con la ruta ---- */
+#mapa .frame { background: var(--ground-bg); border: 0; padding: 0; align-items: flex-start; }
+#mapa .frame .tel { margin-top: var(--s-7); }
+.mapa { position: relative; height: 360px; background: #fafdf9; }
+@media (max-width: 639px) { .mapa { height: 200px; } #mapa .frame { overflow: visible; } #mapa .frame .tel { margin-top: var(--s-5); } }
+.mapa svg { display: block; width: 100%; height: 100%; }
+.hoja { background: var(--mY-tarjeta); border-top: 1px solid var(--mY-linea); padding: 8px 16px 18px; display: grid; gap: 10px; }
+.hoja__manija { width: 36px; height: 4px; border-radius: 2px; background: var(--mY-firme); justify-self: center; }
+.hoja__fila { display: flex; gap: 12px; align-items: center; }
+.hoja__icono { width: 40px; height: 40px; border-radius: 50%; background: var(--mY-verde-suave); color: var(--mY-sobre-suave); display: grid; place-items: center; flex: none; }
+.hoja__icono svg { width: 22px; height: 22px; }
+.hoja small { display: block; color: var(--mY-gris); font: 600 13px/1.3 var(--font-text); }
+@media (max-width: 1023px) { #mapa .frame { min-height: 420px; } }
+@media (max-width: 639px) { #mapa .rows { display: none; } }
+
+/* ---- privacidad: tres tarjetas con lo que se ve y lo que no ---- */
+#privacidad .panel { --p-h: 260px; }
+.perfil { width: 300px; background: var(--mY-tarjeta); border: 1px solid var(--mY-linea); border-radius: 12px; padding: 14px; display: grid; gap: 8px; font: 400 14px/1.4 var(--font-text); color: var(--mY-tinta); }
+.perfil__fila { display: flex; justify-content: space-between; gap: 12px; padding-top: 8px; border-top: 1px solid var(--mY-linea); }
+.perfil__fila:first-of-type { border-top: 0; padding-top: 0; }
+.perfil__fila span:first-child { color: var(--mY-gris); }
+.perfil__fila b { font-weight: 700; }
+.perfil__oculto { color: var(--mY-gris); letter-spacing: .12em; }
+.perfil__titulo { font: 700 13px/1.2 var(--font-text); color: var(--mY-sobre-suave); }
+@media (max-width: 639px) { #privacidad .panel { --p-h: 168px; } }
+
+/* ---- descarga: sobre el verde de la marca ---- */
+#descargar .frame { background: transparent; border: 0; padding: 0; align-items: flex-start; }
+.bienvenida { height: 560px; display: flex; flex-direction: column; }
+.bienvenida__marca { flex: 1; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 0 24px; text-align: center; }
+.bienvenida__marca img { border-radius: 20px; }
+.bienvenida__logo { font: 900 40px/1 "Archivo SemiExpanded", var(--font-text); letter-spacing: -0.04em; }
+.bienvenida__lema { color: var(--mY-gris); font-size: 15px; line-height: 1.45; }
+.bienvenida__acciones { display: grid; gap: 10px; padding: 0 18px 26px; }
+.bienvenida__acciones .boton-app { height: 44px; }
+.boton-app--sec { background: var(--mY-tarjeta); color: var(--mY-tinta); border: 1px solid var(--mY-linea); }
+.pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; display: grid; gap: var(--s-4); }
+.pasos li { counter-increment: paso; display: flex; gap: var(--s-4); align-items: center; font-size: var(--t-body); line-height: 1.5; }
+.pasos li::before { content: counter(paso); flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--mY-lima); color: var(--mY-tinta); font: 700 16px/1 var(--font-text); }
+@media (max-width: 1023px) { #descargar .frame .tel { margin-inline: auto; } }
+/* las dos insignias a la misma altura visible: el PNG de Google trae su margen libre alrededor */
+.tiendas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); margin-top: var(--s-2); }
+.insignia { display: block; height: 48px; width: auto; }
+.insignia--google { height: 63px; margin: -7.5px -8px; }
+@media (max-width: 639px) { .bienvenida { height: 420px; } }
+
+/* ---- páginas por tema (docs/plan-paginas-por-tema.md) ---- */
+/* el cuerpo del teléfono cuando muestra el Market o un chat */
+.tel__cuerpo--market { display: grid; gap: 10px; padding: 12px; }
+.tel__cuerpo--chat { display: grid; gap: 8px; padding: 12px; font-size: 14px; }
+.tel__cuerpo--chat .burbuja { max-width: 85%; }
+.buscador-app { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--mY-firme); background: var(--mY-tarjeta); color: var(--mY-gris); font: 400 14px/1 var(--font-text); }
+.buscador-app svg { width: 16px; height: 16px; flex: none; }
+.chips-app { display: flex; gap: 6px; overflow: hidden; }
+.chips-app--envuelve { flex-wrap: wrap; }
+.chip-app { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--mY-linea); background: var(--mY-tarjeta); color: var(--mY-tinta); font: 600 13px/1 var(--font-text); white-space: nowrap; }
+.chip-app--on { background: var(--mY-tinta); color: var(--mY-papel); border-color: var(--mY-tinta); }
+/* la tarjeta chica de la portada cuando es un chat o una publicación */
+.hero__art > .ly-piece--note.chat, .hero__art > .ly-piece--note.post { width: 290px; }
+.hoja__dato { display: block; color: var(--mY-gris); font: 600 13px/1.3 var(--font-text); }
+/* la lista de la guía, como una tarjeta de la app, en el recuadro de la derecha */
+.frame:has(> .perfil--lista) { background: var(--ground-bg); border: 0; align-items: flex-start; padding-top: var(--s-7); }
+.perfil--lista { width: min(380px, 100%); }
+.perfil--lista .pedido__ruta { padding: 4px 0 8px; }
+.tilde::before { content: "✓ "; color: var(--mY-verde); }
+.mapa--alto { height: 520px; }
+.mapa--marco { width: 100%; height: 100%; min-height: 360px; border-radius: var(--r-lg); overflow: hidden; }
+.frame:has(> .mapa--marco) { padding: 0; border: 0; }
+/* enlaces a otras páginas, al pie de las preguntas */
+.relacionadas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); margin-top: var(--s-7); }
+.relacionadas--grandes { margin-top: var(--s-6); }
+.relacionada { display: grid; gap: 4px; padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); text-decoration: none; }
+.relacionada b { font: 700 18px/1.3 var(--font-text); }
+.relacionada span { color: var(--muted); font-size: var(--t-body); }
+.relacionada:hover b { text-decoration: underline; }
+@media (max-width: 639px) { .relacionadas { grid-template-columns: 1fr; gap: var(--s-3); } .mapa--alto { height: 420px; } }
+.no-existe h1 { font-size: var(--t-h1, 56px); }
+/* un enlace dentro de una frase: subrayado y en verde, sin la flecha ni el bloque de .link */
+.enlace-texto { color: var(--action); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.enlace-texto:hover { text-decoration-thickness: 2px; }
+/* el mapa del recuadro llena lo que le deja la fila, sin estirarla con el alto de su dibujo */
+.mapa--marco svg { position: absolute; inset: 0; }

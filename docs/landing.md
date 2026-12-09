@@ -2,7 +2,19 @@
 
 La página web que presenta MotoYa y lleva a bajarla de las tiendas. Es un sitio estático aparte de la app, en `sitio/` ([decisión 0022](decisiones/0022-landing-estatica-en-sitio.md)). Está publicada en **https://motosargentina.com** desde el 2026-12-09 ([cómo](#publicada-en-motosargentinacom)).
 
-## Qué muestra
+## Páginas
+
+| Dirección | Qué es |
+| --- | --- |
+| `/` | La portada (abajo). Apunta a «app para motoqueros», «red social de motos» y «comunidad motoquera». |
+| `/comprar-y-vender-motos/` | El Market: gratis y sin comisión, cómo funciona y qué revisar antes de pagar una moto usada (informe de dominio, deudas, números de motor y cuadro, verla en persona y la transferencia con el 08). |
+| `/grupos-para-salir-en-moto/` | Invitar desde el muro, sumar amigos y coordinar en un grupo, y cómo armar una rodada. |
+| `/ruta-en-moto/` | El mapa: elegir el destino, «Ir hacia», tiempo y distancia, por qué la ruta es de moto y qué pasa con la ubicación. Aclara que no hay indicaciones paso a paso. |
+| `/404.html` | La página de «no existe», con enlaces a las demás. No se indexa. |
+
+Cada página por tema tiene su portada con una pantalla dibujada de la app, cómo funciona, una parte útil del tema, sus preguntas frecuentes y enlaces a las otras ([plan](plan-paginas-por-tema.md)). El menú (*Funciones*, *Market*, *Grupos*, *Ruta*, *Preguntas*) y el pie llevan a todas.
+
+## Qué muestra la portada
 
 Una sección por pantalla, en este orden:
 
@@ -22,13 +34,15 @@ Los textos van en voseo, como la app. Todo lo que dicen sale de [producto.md](pr
 
 | Archivo | Qué es |
 | --- | --- |
-| `sitio/index.html` | La página. No lleva código JavaScript adentro: la política de seguridad del servidor lo prohíbe. Arriba lleva la paleta de la app (`--p-*` y los colores `--mY-*`) y el CSS de las pantallas dibujadas; el resto viene del kit. |
+| `sitio-fuente/` | La fuente de las páginas: `plantilla.html` (encabezado, menú y pie comunes), `paginas.json` (título, descripción, dirección y fecha de cada página) y `paginas/<id>.html` (el contenido). Ver [cómo se arman](#cómo-se-arman-las-páginas). |
+| `sitio/index.html`, `sitio/<página>/index.html` y `sitio/404.html` | Las páginas armadas por `npm run sitio:armar`. **No se editan a mano.** No llevan código JavaScript adentro: la política de seguridad del servidor lo prohíbe.|
+| `sitio/estilos.css` | Los estilos comunes: las letras, la paleta de la app (`--p-*` y los colores `--mY-*`) y el CSS de las pantallas dibujadas y de las páginas por tema. |
 | `sitio/assets/` | Lo que la página usa del kit de la skill `design-taste-frontend`, sin cambios: `system.css` y `system.js` (grilla, botones, navegación), `ui/` (tarjetas), `motion/` (las respuestas al pasar el mouse y al tocar), `layout/` (la portada y la tarjeta que se arma en pasos) y `moments/` (el círculo de la sección de descarga). No se edita a mano: si hace falta otra versión, se vuelve a copiar de la skill. |
 | `sitio/fuentes/` | Archivo Regular, SemiBold, Bold, Condensed ExtraBold y SemiExpanded Black, copiados de `assets/fonts/`, con su licencia (`OFL.txt`). |
 | `sitio/insignias/` | `app-store.svg` y `google-play.png`, las insignias oficiales (abajo). |
 | `sitio/arranque.js` | Lo que corre antes de pintar: marca que hay JavaScript para que la portada espere su entrada y la sección de descarga su círculo (si algo tarda, a los 0,7 s y a los 2,5 s se muestra todo igual). Va en un archivo aparte por la política de seguridad. |
 | `sitio/favicon.svg` | El ícono de la app, copia de `assets/marca/icono.svg`. |
-| `sitio/robots.txt` y `sitio/sitemap.xml` | Para los buscadores: todo se puede indexar, y el mapa del sitio con su única dirección ([buscadores](#buscadores)). |
+| `sitio/robots.txt` y `sitio/sitemap.xml` | Para los buscadores: todo se puede indexar, y el mapa del sitio con todas las páginas indexables, que arma el generador ([buscadores](#buscadores)). |
 | `sitio/apple-touch-icon.png` y `sitio/favicon-48.png` | El ícono en PNG para la pantalla de inicio del iPhone y para Google, copias de `assets/images/icon.png` y `favicon.png` (los arma `npm run iconos`). |
 | `sitio/share.jpg` | La imagen que muestran las redes al compartir el enlace: una captura de la portada. Si cambia la portada, se vuelve a sacar. |
 
@@ -53,7 +67,7 @@ Apple y Google piden que su insignia lleve a la ficha de la app. Mientras la app
 La sirve nginx en la VPS de prueba, por elección del dueño ([decisión 0023](decisiones/0023-landing-publicada-en-la-vps.md)). Los archivos están en `infra/landing/`.
 
 - **Se actualiza sola desde `main`:** cada 10 minutos, `actualizar.sh` (lo corren `motoya-landing-actualizar.service` y `.timer`) mira el último commit de `main` en GitHub. Si cambió, baja solo `sitio/`, comprueba que trae su `index.html` y la publica cambiando el enlace `/var/www/motoya-landing/actual` a `versiones/<commit>`. Guarda las 3 últimas versiones. Si algo falla, sigue la versión de antes y no reintenta ese commit.
-- **nginx** (`nginx.conf`, en `/etc/nginx/sites-available/motoya-landing.conf`): HTTP y `www` redirigen a `https://motosargentina.com`; sin registro de accesos; HSTS, política de contenido (solo archivos del propio sitio, sin código incrustado), `nosniff`, sin marcos y sin cámara, micrófono ni ubicación. Las letras, el kit y las insignias se guardan un día en el navegador; la página se pide siempre de nuevo.
+- **nginx** (`nginx.conf`, en `/etc/nginx/sites-available/motoya-landing.conf`): HTTP y `www` redirigen a `https://motosargentina.com`; una dirección que no existe muestra `404.html`; sin registro de accesos; HSTS, política de contenido (solo archivos del propio sitio, sin código incrustado), `nosniff`, sin marcos y sin cámara, micrófono ni ubicación. Las letras, el kit y las insignias se guardan un día en el navegador; la página se pide siempre de nuevo.
 - **Certificado:** Let's Encrypt para `motosargentina.com` y `www.motosargentina.com`, pedido con `certbot certonly --webroot -w /var/www/letsencrypt` y la cuenta que usan los otros sitios de la máquina. Se renueva solo y el gancho `reload-nginx.sh` recarga nginx.
 - **DNS (Hostinger, hPanel → Dominios → motosargentina.com → DNS / Nameservers):** el registro A de `@` apunta a la IP de la VPS, con TTL 300. `www` es un CNAME a `motosargentina.com`. Los registros del correo (MX, SPF, DKIM y DMARC) son los de Hostinger y no se tocan.
 
@@ -90,6 +104,32 @@ La página está pensada para que aparezca cuando alguien busca la app o una com
 - **Google Search Console** (desde el 2026-12-09): la propiedad es de **dominio** (`motosargentina.com`, con todos sus subdominios y con HTTP y HTTPS), a nombre de la cuenta de Google del dueño del repositorio. Se verificó con un registro **TXT `google-site-verification=…` en `@`** en Hostinger: **no hay que borrarlo**, porque sin él se pierde la verificación. El `sitemap.xml` está enviado (Google lo leyó bien, con 1 página) y se pidió la indexación de la portada. Para sumar a otra persona: Search Console → Configuración → Usuarios y permisos.
 - **Falta** Bing Webmaster Tools ([roadmap](roadmap/landing-publicada.md)). Bing puede importar la propiedad desde Search Console.
 
+## Cómo se arman las páginas
+
+Las páginas salen de un generador chico ([decisión 0024](decisiones/0024-landing-armada-con-un-generador.md)):
+
+```powershell
+npm run sitio:armar
+```
+
+`scripts/armar-sitio.ts` junta `sitio-fuente/plantilla.html` con el contenido de cada página. Le pone a cada una su título, su descripción, el `canonical`, las etiquetas para redes y la marca del menú, y le arma los datos estructurados:
+- en la portada, la organización, el sitio y la app;
+- en las páginas por tema, `WebPage` y la ruta de migas;
+- en todas, las preguntas frecuentes, que lee de la propia página.
+
+También escribe `sitio/sitemap.xml`. Lo armado se sube al repositorio: el servidor copia `sitio/` sin armar nada.
+
+- **Para cambiar una página:** se edita su archivo de `sitio-fuente/paginas/` (o `paginas.json`, o la plantilla), se corre `npm run sitio:armar` y se sube todo junto. Si cambió el contenido, se actualiza su `actualizada` en `paginas.json`, que va al `sitemap.xml`.
+- **Para sumar una página:** una entrada en `paginas.json` y su archivo en `paginas/`, y un enlace desde el menú, el pie o la portada.
+- **La prueba `scripts/__tests__/armar-sitio.test.ts`** falla si `sitio/` no está al día con la fuente. También revisa:
+  - que títulos y descripciones sean únicos y del largo justo;
+  - el `sitemap.xml` y los `canonical`;
+  - que las preguntas de los datos estructurados sean las visibles;
+  - que no haya código incrustado;
+  - que cada enlace interno lleve a algo que existe.
+- **Las direcciones del sitio son absolutas** (`/assets/…`, `/estilos.css`), para que sirvan desde cualquier carpeta.
+- **Cada página nueva se revisa también con los chequeos de la skill de diseño** (abajo), desde `sitio/`: `check.mjs --url <página>/index.html --root .` y `copy-lint.mjs`.
+
 ## Verla mientras se trabaja
 
 ```powershell
@@ -110,6 +150,8 @@ La skill `design-taste-frontend` revisa la página en Chrome a 1440, 1024, 820, 
   - a 320 px de ancho, el teléfono del mapa queda un poco más alto que su sección y roza el título de la de privacidad.
 
 ## Pendiente
+
+- Las páginas por tema que faltan (envíos en moto, después de una revisión legal): [plan-paginas-por-tema.md](plan-paginas-por-tema.md).
 
 - Lo que falta de la publicación: la política de privacidad enlazada y la licencia del kit ([roadmap](roadmap/landing-publicada.md)).
 - Confirmar la licencia del kit de la skill antes de publicar ([decisión 0022](decisiones/0022-landing-estatica-en-sitio.md)).

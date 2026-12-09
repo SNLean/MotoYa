@@ -57,6 +57,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "docs:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verificar-docs.ts",
+    "sitio:armar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/armar-sitio.ts",
     "iconos": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generar-iconos.ts",
     "rutas:comparar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/comparar-rutas.ts",
     "sitio": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/servir-sitio.ts",

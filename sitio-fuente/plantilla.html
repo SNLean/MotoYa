@@ -1,0 +1,122 @@
+<!doctype html>
+<!-- Generado por scripts/armar-sitio.ts (npm run sitio:armar) desde sitio-fuente/. No se edita a mano:
+     se cambia la fuente y se vuelve a armar (docs/landing.md#cómo-se-arman-las-páginas). -->
+<html lang="es-AR" data-type="software" data-radius="soft" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{titulo}}</title>
+<meta name="description" content="{{descripcion}}">
+<meta name="robots" content="{{robots}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MotoYa">
+<meta property="og:locale" content="es_AR">
+<meta property="og:title" content="{{og-titulo}}">
+<meta property="og:description" content="{{og-descripcion}}">
+<meta property="og:image" content="https://motosargentina.com/share.jpg">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="La portada de MotoYa: un teléfono con el muro de la app y un pedido de viaje en moto">
+<meta property="og:url" content="{{url}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{og-titulo}}">
+<meta name="twitter:description" content="{{descripcion}}">
+<meta name="twitter:image" content="https://motosargentina.com/share.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#f2eee3">
+{{canonical}}<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preload" href="/fuentes/ArchivoCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/fuentes/Archivo-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/ui/cards.css">
+<link rel="stylesheet" href="/assets/motion/motion.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/estilos.css">
+<script src="/arranque.js"></script>
+{{precargas}}<!-- Datos estructurados para los buscadores (schema.org). No se ejecutan: la política de contenido los deja pasar.
+     Las preguntas frecuentes salen solas de la sección de preguntas de la página. -->
+<script type="application/ld+json">
+{{datos}}
+</script>
+</head>
+<body>
+<!-- type: software (app para el teléfono)
+     deal: hero collage, nav nav-mega, close close-word, footer footer-dark, rhythm space,
+           buttons tonal → solid (la identidad pide el botón principal verde lleno), mark ring → el ícono propio de MotoYa
+     moments: iris-opens en la sección de descarga de la portada -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Saltar al contenido</a>
+    <a class="nav__logo" href="/"><img src="/favicon.svg" alt="" width="28" height="28">motoya</a>
+    <nav class="nav__links" aria-label="Principal">
+      <div class="nav__item">
+        <a class="nav__link" href="/#funciones">Funciones <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Comunidad</p>
+              <a href="/#funciones">Muro<span>Salidas, consejos y preguntas</span></a>
+              <a href="/grupos-para-salir-en-moto/">Grupos para rodar<span>Para coordinar la próxima salida</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">En la calle</p>
+              <a href="/comprar-y-vender-motos/">Market<span>Motos, repuestos y equipo</span></a>
+              <a href="/ruta-en-moto/">Ruta en moto<span>El camino por las calles</span></a>
+              <a href="/#funciones">Viajes y envíos<span>Con alguien que tiene moto</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="/comprar-y-vender-motos/">Market</a></div>
+      <div class="nav__item"><a class="nav__link" href="/grupos-para-salir-en-moto/">Grupos</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ruta-en-moto/">Ruta</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#preguntas">Preguntas</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="/#descargar">Descargar la app</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menú">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+{{contenido}}
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contacto" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Sumate a la comunidad motoquera de MotoYa</h2><p class="t-lead">Muy pronto en App Store y Google Play.</p></div>
+        <a class="btn btn--primary" href="/#descargar">Descargar la app<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">motoya</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-4">
+          <a class="nav__logo" href="/"><img src="/favicon.svg" alt="" width="28" height="28">motoya</a>
+          <p class="footer__lede">La app para motoqueros y motociclistas de Argentina.</p>
+        </div>
+        <div class="span-3 start-7 footer__col"><h3>La app</h3><ul><li><a href="/comprar-y-vender-motos/">Comprar y vender motos</a></li><li><a href="/grupos-para-salir-en-moto/">Grupos para salir en moto</a></li><li><a href="/ruta-en-moto/">Ruta en moto</a></li></ul></div>
+        <div class="span-3 footer__col"><h3>Ayuda</h3><ul><li><a href="/#privacidad">Privacidad</a></li><li><a href="/#preguntas">Preguntas</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 MotoYa</span>
+        <span class="marcas">Apple y el logo de Apple son marcas de Apple Inc. App Store es una marca de servicio de Apple Inc. Google Play y el logo de Google Play son marcas de Google LLC.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/system.js"></script>
+<script type="module" src="/assets/motion/motion.js"></script>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{
+  "sitio": "https://motosargentina.com",
+  "paginas": [
+    {
+      "id": "inicio",
+      "ruta": "/",
+      "titulo": "MotoYa: app para motoqueros y motociclistas de Argentina",
+      "descripcion": "La app de la comunidad motoquera argentina: red social de motos, compra y venta de motos y repuestos, grupos para salir a rodar, ruta en moto y envíos.",
+      "ogTitulo": "MotoYa: app para motoqueros y motociclistas de Argentina",
+      "ogDescripcion": "Contá por dónde anduviste, comprá y vendé motos y repuestos entre pares, armá grupos para rodar y pedí un viaje o un envío en moto.",
+      "actualizada": "2026-12-09",
+      "datos": [
+        {
+          "@type": "Organization",
+          "@id": "https://motosargentina.com/#organizacion",
+          "name": "MotoYa",
+          "url": "https://motosargentina.com/",
+          "logo": "https://motosargentina.com/apple-touch-icon.png"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://motosargentina.com/#sitio",
+          "name": "MotoYa",
+          "url": "https://motosargentina.com/",
+          "inLanguage": "es-AR",
+          "publisher": { "@id": "https://motosargentina.com/#organizacion" }
+        },
+        {
+          "@type": "MobileApplication",
+          "name": "MotoYa",
+          "operatingSystem": "Android, iOS",
+          "applicationCategory": "SocialNetworkingApplication",
+          "inLanguage": "es-AR",
+          "url": "https://motosargentina.com/",
+          "image": "https://motosargentina.com/apple-touch-icon.png",
+          "description": "La app de la comunidad motoquera argentina: red social de motos, compra y venta de motos y repuestos, grupos para salir a rodar, ruta en moto y envíos.",
+          "countriesSupported": "AR",
+          "publisher": { "@id": "https://motosargentina.com/#organizacion" }
+        }
+      ]
+    },
+    {
+      "id": "comprar-y-vender-motos",
+      "ruta": "/comprar-y-vender-motos/",
+      "miga": "Comprar y vender motos",
+      "titulo": "Comprar y vender motos usadas y repuestos | MotoYa",
+      "descripcion": "Publicá gratis tu moto, repuestos, cascos o equipo y hablá por chat con quien vende, sin comisión. Y antes de pagar una moto usada, lo que tenés que revisar.",
+      "ogTitulo": "Comprar y vender motos usadas y repuestos entre motoqueros",
+      "ogDescripcion": "El Market de MotoYa es gratis: motos, repuestos, cascos y equipo entre pares, con chat directo y sin comisión.",
+      "actualizada": "2026-12-09"
+    },
+    {
+      "id": "grupos-para-salir-en-moto",
+      "ruta": "/grupos-para-salir-en-moto/",
+      "miga": "Grupos para salir en moto",
+      "titulo": "Grupos para salir en moto y armar rodadas | MotoYa",
+      "descripcion": "Encontrá gente para salir a rodar, armá el grupo y coordiná la hora y el punto de encuentro por chat. Todas las cilindradas, y sin moto también.",
+      "ogTitulo": "Grupos para salir en moto y armar rodadas",
+      "ogDescripcion": "Invitá a la salida desde el muro, sumá amigos y coordiná la rodada en un grupo de chat de MotoYa.",
+      "actualizada": "2026-12-09"
+    },
+    {
+      "id": "ruta-en-moto",
+      "ruta": "/ruta-en-moto/",
+      "miga": "Ruta en moto",
+      "titulo": "Ruta en moto: el camino, el tiempo y la distancia | MotoYa",
+      "descripcion": "Elegí adónde vas y mirá la ruta en moto por las calles, con el tiempo y la distancia. Tu ubicación se usa solo con la app abierta y no se guarda.",
+      "ogTitulo": "Ruta en moto, no la del auto",
+      "ogDescripcion": "El mapa de MotoYa calcula el camino en moto, con el tiempo y la distancia, sobre datos abiertos de OpenStreetMap.",
+      "actualizada": "2026-12-09"
+    },
+    {
+      "id": "404",
+      "archivo": "404.html",
+      "titulo": "Esta página no existe | MotoYa",
+      "descripcion": "La dirección no existe en motosargentina.com. Volvé a la portada de MotoYa o entrá a una de sus partes.",
+      "ogTitulo": "Esta página no existe",
+      "ogDescripcion": "La dirección no existe en motosargentina.com.",
+      "noIndexar": true
+    }
+  ]
+}

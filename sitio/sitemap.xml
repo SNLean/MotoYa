@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Landing de MotoYa (docs/landing.md#buscadores). Una sola página; lastmod se cambia cuando cambia su contenido. -->
+<!-- Generado por scripts/armar-sitio.ts desde sitio-fuente/paginas.json (docs/landing.md#buscadores). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://motosargentina.com/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://motosargentina.com/comprar-y-vender-motos/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://motosargentina.com/grupos-para-salir-en-moto/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://motosargentina.com/ruta-en-moto/</loc>
     <lastmod>2026-12-09</lastmod>
   </url>
 </urlset>
