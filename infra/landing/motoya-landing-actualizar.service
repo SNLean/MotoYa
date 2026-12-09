@@ -1,0 +1,16 @@
+# Publica la landing (sitio/) desde `main` (actualizar.sh). Lo arranca
+# motoya-landing-actualizar.timer; instalación en docs/landing.md#publicada-en-motosargentinacom.
+[Unit]
+Description=MotoYa: publicar la landing desde main
+Documentation=https://github.com/SNLean/MotoYa/blob/main/docs/landing.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/motoya-landing/actualizar.sh
+TimeoutStartSec=10min
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true

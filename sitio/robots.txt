@@ -1,0 +1,5 @@
+# Landing de MotoYa (docs/landing.md#buscadores): todo se puede indexar.
+User-agent: *
+Allow: /
+
+Sitemap: https://motosargentina.com/sitemap.xml

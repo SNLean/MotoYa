@@ -4,3 +4,6 @@ infra/valhalla/** text eol=lf
 
 # Lo mismo para la versión web de prueba (script, unidades de systemd y sitio de nginx).
 infra/web-prueba/** text eol=lf
+
+# Lo mismo para la landing publicada (script, unidades de systemd y sitio de nginx).
+infra/landing/** text eol=lf

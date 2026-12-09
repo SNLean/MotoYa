@@ -19,6 +19,7 @@ const TIPOS: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.ttf': 'font/ttf',
   '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
 /** La ruta del archivo pedido, o `null` si sale de `sitio/`. */

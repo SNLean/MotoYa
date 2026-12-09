@@ -2,6 +2,51 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-09 — SEO de la landing
+
+El dueño pidió que la landing aparezca en las búsquedas de todo lo relacionado con la app ([buscadores](landing.md#buscadores)).
+
+- **Palabras:** se miró qué aparece en Google para motos en Argentina. Lo genérico lo dominan Mercado Libre, Uber y Cabify, así que los textos apuntan a búsquedas de comunidad: «app para motoqueros», «motociclistas», «comunidad motoquera», «red social de motos», «comprar y vender motos y repuestos», «grupos para rodar», «ruta en moto» y «envíos en moto».
+- **`sitio/index.html`:**
+  - título «MotoYa: app para motoqueros y motociclistas de Argentina» y una descripción nueva;
+  - `h1` «La app para motoqueros de Argentina»; frase de la portada, títulos de tarjetas, el del mapa, el del cierre y el pie con esas palabras;
+  - «¿Qué es MotoYa?» como primera pregunta frecuente, en lugar de «¿Y si nadie acepta mi pedido?»;
+  - `robots` que deja indexar, Open Graph completo (`es_AR`, nombre del sitio, tamaño y texto de la imagen) y etiquetas de Twitter;
+  - datos estructurados de schema.org: `Organization`, `WebSite`, `MobileApplication` y `FAQPage`, con las mismas preguntas que la página.
+- **`sitio/robots.txt` y `sitio/sitemap.xml`** (nuevos).
+- **`sitio/apple-touch-icon.png` y `sitio/favicon-48.png`** (nuevos): el ícono en PNG, copiado de `assets/images/`.
+- **`sitio/share.jpg`:** sacada de nuevo, con el título nuevo.
+- **`scripts/servir-sitio.ts`:** sirve los `.xml` con su tipo.
+- **`CLAUDE.md`:** las reglas del SEO de la landing.
+- **Revisado:** los datos estructurados son JSON válido y sus preguntas son iguales a las de la página; el chequeo de la skill no marca nada en los cinco anchos; en el navegador no hay errores.
+- **Pendiente:** el alta en Google Search Console y Bing Webmaster Tools ([roadmap](roadmap/landing-publicada.md)).
+- **Documentación:** [landing.md](landing.md#buscadores) y [roadmap/landing-publicada.md](roadmap/landing-publicada.md).
+
+## 2026-12-09 — Landing publicada en motosargentina.com
+
+El dueño pidió publicar la landing en el dominio y eligió servirla desde la VPS de prueba ([decisión 0023](decisiones/0023-landing-publicada-en-la-vps.md), [cómo está publicada](landing.md#publicada-en-motosargentinacom)).
+
+- **`infra/landing/`** (nuevo):
+  - `actualizar.sh` baja `sitio/` del último commit de `main` y la publica de una sola vez, guardando las 3 últimas versiones;
+  - `motoya-landing-actualizar.service` y `.timer` lo corren cada 10 minutos;
+  - `nginx.conf` sirve la landing con HTTPS, redirige HTTP y `www`, no guarda accesos y lleva las cabeceras de seguridad (HSTS, política de contenido, `nosniff`, sin marcos y sin cámara, micrófono ni ubicación). Las letras salen como `font/ttf`.
+- **`sitio/arranque.js`** (nuevo): los dos `<script>` que estaban dentro de `index.html`, para que la política de contenido pueda prohibir el código incrustado.
+- **`sitio/index.html`:** carga `arranque.js`, y lleva el `<link rel="canonical">` y la imagen para compartir con la dirección completa de `motosargentina.com`.
+- **`.gitattributes`:** `infra/landing/` siempre con fin de línea LF.
+- **`CLAUDE.md`:** que la landing está publicada, que lo que entra a `sitio/` se ve en internet en 10 minutos, y que no puede llevar código incrustado.
+- **Hecho fuera del repositorio:**
+  - en la VPS: el script en `/opt/motoya-landing/`, las unidades en `/etc/systemd/system/` con el temporizador prendido, el sitio de nginx y el certificado de Let's Encrypt para `motosargentina.com` y `www` (vence el 2027-03-09 y se renueva solo);
+  - en Hostinger: el registro A de `@` pasó de `2.57.91.91` (la página de dominio estacionado) a la IP de la VPS, con TTL 300 (Hostinger ya no acepta 50). Lo cambió Claude en hPanel, con la sesión del dueño. No se tocaron `www` ni los registros del correo.
+- **Comprobado:**
+  - HTTP y `www` redirigen a `https://motosargentina.com`, están todas las cabeceras y no queda ningún acceso registrado;
+  - las letras, el kit, las insignias y la imagen responden con su tipo correcto;
+  - en el navegador se ve entera. Hasta que entre este cambio a `main`, la consola muestra los dos `<script>` incrustados que la política de contenido bloquea; sin ellos solo se pierde la animación de entrada.
+- **Documentación:**
+  - [landing.md](landing.md#publicada-en-motosargentinacom): cómo está publicada, cómo reinstalarla, volver atrás o apagarla;
+  - [decisión 0023](decisiones/0023-landing-publicada-en-la-vps.md);
+  - [roadmap/landing-publicada.md](roadmap/landing-publicada.md), que pasa a «En curso», y [roadmap/servidor-de-rutas-de-prueba.md](roadmap/servidor-de-rutas-de-prueba.md), que suma la landing pública;
+  - [desarrollo.md](desarrollo.md): `infra/landing/` y `.gitattributes`.
+
 ## 2026-12-09 — Landing promocional con las insignias de las tiendas
 
 El dueño pidió una página web promocional para la app, con los dos botones de descarga de App Store y Google Play. Se armó con la skill de diseño `design-taste-frontend` como un sitio estático aparte de la app ([decisión 0022](decisiones/0022-landing-estatica-en-sitio.md), [landing.md](landing.md)). Todavía no está publicada.
