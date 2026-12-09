@@ -2,6 +2,17 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-09 — Landing dada de alta en Google Search Console
+
+El dueño pidió dar de alta la landing en Google Search Console ([buscadores](landing.md#buscadores)). Todo se hizo en el navegador de Claude, con las sesiones del dueño; en el repositorio solo cambia la documentación.
+
+- **Search Console:** propiedad de dominio `motosargentina.com`, a nombre de la cuenta de Google del dueño del repositorio (la eligió el dueño).
+- **Hostinger:** un registro TXT nuevo en `@` con el valor `google-site-verification=…` que dio Search Console, TTL 300. Hostinger también pasó el TXT del SPF de 3600 a 300, porque los dos registros TXT de `@` comparten el TTL; el valor del SPF no cambió. Hay que dejar el TXT de Google: sin él se pierde la verificación.
+- **Verificada** al primer intento, después de comprobar que el TXT ya resolvía en los servidores de Hostinger y en el DNS de Google.
+- **`sitemap.xml` enviado:** Google lo leyó como «Correcto», con 1 página descubierta.
+- **Indexación pedida** para `https://motosargentina.com/`, que quedó en la cola prioritaria de rastreo. Hasta que Google la rastree, la inspección dice «La URL no está en Google».
+- **Documentación:** [landing.md](landing.md#buscadores) y [roadmap/landing-publicada.md](roadmap/landing-publicada.md) (Search Console hecho; faltan Bing y confirmar la verificación en dos pasos de esa cuenta de Google).
+
 ## 2026-12-09 — SEO de la landing
 
 El dueño pidió que la landing aparezca en las búsquedas de todo lo relacionado con la app ([buscadores](landing.md#buscadores)).
