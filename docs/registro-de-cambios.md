@@ -2,6 +2,21 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-09 — Landing en Bing Webmaster Tools, y páginas nuevas pedidas a Google
+
+El dueño pidió dar de alta la landing en Bing Webmaster Tools, y pedir en Search Console la indexación de las páginas de la fase 1. Todo se hizo en el navegador de Claude, con la sesión del dueño; en el repositorio solo cambia la documentación ([buscadores](landing.md#buscadores)).
+
+- **Search Console:**
+  - se pidió la indexación de `/comprar-y-vender-motos/`, `/grupos-para-salir-en-moto/` y `/ruta-en-moto/`, después de comprobar que estaban en línea;
+  - se volvió a mandar el `sitemap.xml`: Google lo leyó como «Correcto», con 4 páginas.
+- **Bing Webmaster Tools:**
+  - cuenta creada con la cuenta de Google del dueño del repositorio, que elige el dueño. Bing recibió solo el nombre, la foto y el mail, y el dueño aceptó las dos pantallas de permiso de Google;
+  - sitio importado desde Search Console, sin verificarlo de nuevo. Bing tiene permiso de solo lectura sobre Search Console (`webmasters.readonly`) para revisar que la verificación siga vigente; no trae datos de visitas;
+  - `sitemap.xml` mandado a mano (la importación no lo trajo), y las cuatro direcciones mandadas con su envío de URLs.
+- **Documentación:**
+  - [landing.md](landing.md#buscadores): Bing hecho, qué permiso tiene y qué pasa si se quita; falta IndexNow;
+  - [roadmap/landing-publicada.md](roadmap/landing-publicada.md): Bing hecho; quedan IndexNow y la verificación en dos pasos de esa cuenta de Google, que ahora también es dueña de la cuenta de Bing.
+
 ## 2026-12-09 — Landing: páginas por tema (fase 1) y generador
 
 El dueño aprobó la lista de búsquedas del [plan](plan-paginas-por-tema.md) y pidió arrancar la fase 1: una página por tema para que la landing aparezca en más búsquedas.
