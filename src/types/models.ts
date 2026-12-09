@@ -82,6 +82,11 @@ export type Articulo = {
   titulo: string;
   /** Precio en pesos argentinos. */
   precio: number;
+  /**
+   * Precio antes de una rebaja: se muestra tachado junto al nuevo, en rojo. Solo existe
+   * mientras `precio` sea menor; lo pone y lo saca `editarArticulo` (`src/lib/rebaja.ts`).
+   */
+  precioAnterior?: number;
   categoria: CategoriaArticulo;
   estado: EstadoArticulo;
   descripcion: string;

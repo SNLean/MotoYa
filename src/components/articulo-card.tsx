@@ -3,12 +3,14 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { PrecioArticulo } from '@/components/precio-articulo';
 import { ThemedText } from '@/components/themed-text';
 import { Icon, type NombreIcono } from '@/components/ui/icon';
 import { Fuentes, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatearPrecio } from '@/lib/formato';
 import { portadaDe } from '@/lib/fotos';
+import { estaRebajado } from '@/lib/rebaja';
 import { uriDeFoto } from '@/lib/fotos-del-telefono';
 import type { Articulo, CategoriaArticulo } from '@/types/models';
 
@@ -73,7 +75,16 @@ export function ArticuloCard({ articulo }: { articulo: Articulo }) {
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={`${articulo.titulo}, ${formatearPrecio(articulo.precio)}${articulo.vendidoEn ? ', vendido' : ''}`}
+      accessibilityLabel={[
+        articulo.titulo,
+        formatearPrecio(articulo.precio),
+        articulo.precioAnterior !== undefined && estaRebajado(articulo)
+          ? `rebajado de ${formatearPrecio(articulo.precioAnterior)}`
+          : null,
+        articulo.vendidoEn ? 'vendido' : null,
+      ]
+        .filter(Boolean)
+        .join(', ')}
       onPress={() => router.push({ pathname: '/articulo/[id]', params: { id: articulo.id } })}
       style={({ pressed }) => [
         styles.card,
@@ -85,7 +96,7 @@ export function ArticuloCard({ articulo }: { articulo: Articulo }) {
         {articulo.vendidoEn ? <EtiquetaVendido style={styles.vendido} /> : null}
       </View>
       <View style={styles.textos}>
-        <ThemedText type="price">{formatearPrecio(articulo.precio)}</ThemedText>
+        <PrecioArticulo articulo={articulo} tamano="price" />
         <ThemedText type="small" numberOfLines={2}>
           {articulo.titulo}
         </ThemedText>

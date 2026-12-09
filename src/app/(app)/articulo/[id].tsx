@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EtiquetaVendido } from '@/components/articulo-card';
 import { FormScreen } from '@/components/form-screen';
+import { PrecioArticulo } from '@/components/precio-articulo';
 import { GaleriaDeFotos } from '@/components/galeria-de-fotos';
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
@@ -12,7 +13,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icon';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { formatearHora, formatearPrecio, tiempoRelativo } from '@/lib/formato';
+import { formatearHora, tiempoRelativo } from '@/lib/formato';
 import { seBorraEn } from '@/lib/vendidos';
 import { vibrarExito } from '@/lib/vibracion';
 import { useAppStore, usePerfil } from '@/store/app-store';
@@ -56,14 +57,24 @@ export default function ArticuloScreen() {
               />
             </View>
           ) : (
-            <Button
-              titulo="Marcar como vendido"
-              icono="checkCirculo"
-              onPress={() => {
-                marcarVendido(articulo.id);
-                vibrarExito();
-              }}
-            />
+            <View style={styles.botones}>
+              <Button
+                titulo="Editar"
+                icono="editar"
+                variante="secundario"
+                onPress={() => router.push({ pathname: '/vender', params: { id: articulo.id } })}
+                style={styles.flex}
+              />
+              <Button
+                titulo="Marcar como vendido"
+                icono="checkCirculo"
+                onPress={() => {
+                  marcarVendido(articulo.id);
+                  vibrarExito();
+                }}
+                style={styles.vendido}
+              />
+            </View>
           )
         ) : seBorra !== null ? (
           <ThemedText themeColor="textSecondary" style={styles.centrado}>
@@ -82,7 +93,7 @@ export default function ArticuloScreen() {
 
       <View style={styles.textos}>
         {seBorra !== null ? <EtiquetaVendido /> : null}
-        <ThemedText type="title">{formatearPrecio(articulo.precio)}</ThemedText>
+        <PrecioArticulo articulo={articulo} tamano="title" />
         <ThemedText type="subtitle">{articulo.titulo}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Publicado {tiempoRelativo(articulo.creadoEn)}
@@ -165,5 +176,12 @@ const styles = StyleSheet.create({
   },
   pie: {
     gap: Spacing.one,
+  },
+  botones: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  vendido: {
+    flex: 2,
   },
 });

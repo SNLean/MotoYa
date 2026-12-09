@@ -16,7 +16,10 @@ En el Market, cada tarjeta muestra la portada. En el detalle del artículo las f
 ## Mis artículos y vendidos
 
 - En *Perfil › Mis publicaciones* hay un selector **Muro / Market**. En *Market* están tus artículos, en grilla como en el Market, con la cantidad en el selector. Sin artículos, aparece *Vender algo*.
-- En el detalle de un artículo tuyo, el botón es **Marcar como vendido** (vibra al tocarlo). Desde ahí el artículo lleva la etiqueta lima **Vendido** en el Market, en tu perfil y en el detalle, y abajo dice a qué hora desaparece, con **No se vendió** para deshacerlo.
+- En el detalle de un artículo tuyo están **Editar** y **Marcar como vendido**.
+- **Editar** abre el mismo formulario de *Vender algo* (`/vender?id=<artículo>`), titulado *Editar artículo*, con los datos y las fotos cargados: se puede cambiar todo, también sumar, sacar y reordenar fotos (sigue haciendo falta al menos una). *Guardar cambios* vuelve al detalle. Las fotos que se sacaron se borran del teléfono recién al guardar; si se sale sin guardar, no cambia nada. Un artículo vendido o ajeno no se puede editar (el formulario muestra «Este artículo ya no se puede editar»).
+- **Rebajas:** si al editar se **baja** el precio, el artículo guarda el precio anterior (`precioAnterior`) y se muestra el nuevo en rojo (`rebaja`) con el anterior tachado al lado, en el Market, en tu perfil y en el detalle (`PrecioArticulo`). Si se baja varias veces, el tachado es el precio más alto que tuvo. Si se vuelve a subir hasta ese precio o más, la rebaja desaparece. Reglas puras en `src/lib/rebaja.ts`, con pruebas. Los lectores de pantalla leen «Rebajado: antes $ X, ahora $ Y».
+- **Marcar como vendido** vibra al tocarlo. Desde ahí el artículo lleva la etiqueta lima **Vendido** en el Market, en tu perfil y en el detalle, y abajo dice a qué hora desaparece, con **No se vendió** para deshacerlo.
 - Quien mira un artículo vendido ve «Este artículo ya se vendió.» en lugar de *Contactar al vendedor*.
 - **A los 10 minutos** el artículo se borra del todo, con sus fotos del teléfono (`borrarFotos`). Lo hace `useLimpiezaDeVendidos` (`src/hooks/`), montado en `(app)/_layout.tsx`: al abrir la app borra los que vencieron mientras estaba cerrada y, con la app abierta, espera justo hasta el próximo vencimiento (no revisa cada tantos segundos).
 - Las reglas puras están en `src/lib/vendidos.ts`, con pruebas.
@@ -41,7 +44,9 @@ Por ahora las fotos, como el resto del Market, **solo están en este teléfono**
 | `src/components/galeria-de-fotos.tsx` | Las fotos del detalle del artículo, deslizando de costado. Al tocar una abre el visor. |
 | `src/components/visor-de-fotos.tsx` | `VisorDeFotos`: las fotos a pantalla completa, en un `Modal`, deslizando de costado; en iOS cada foto es un `ScrollView` con `maximumZoomScale` para acercarla con dos dedos. Deslizar hacia abajo para cerrar es un `usePanGesture` de `react-native-gesture-handler` con Reanimated, como la hoja del mapa; como el `Modal` se dibuja fuera del resto de la app, lleva su propio `GestureHandlerRootView`. |
 | `src/components/articulo-card.tsx` | `FotoArticulo` muestra la foto con `expo-image` o, sin foto, el ícono de la categoría. |
-| `src/store/app-store.ts` | `publicarArticulo` no publica sin al menos una foto ni con más de 10. `marcarVendido`, `desmarcarVendido` y `quitarVendidos`. |
+| `src/store/app-store.ts` | `publicarArticulo` no publica sin al menos una foto ni con más de 10. `editarArticulo`, `marcarVendido`, `desmarcarVendido` y `quitarVendidos`. |
+| `src/lib/rebaja.ts` | Qué precio anterior queda al cambiar el precio y si hay rebaja para mostrar. |
+| `src/components/precio-articulo.tsx` | `PrecioArticulo`: el precio, o rebajado (nuevo en rojo y anterior tachado). |
 | `src/lib/vendidos.ts` | Los 10 minutos a la vista de un vendido (`VENDIDO_A_LA_VISTA_MS`), cuándo vence y el próximo vencimiento. |
 | `src/hooks/use-limpieza-de-vendidos.ts` | Borra los vendidos vencidos y sus fotos. |
 

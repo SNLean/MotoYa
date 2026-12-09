@@ -207,6 +207,54 @@ describe('market', () => {
     expect(estado().articulos).toHaveLength(antes);
   });
 
+  it('el vendedor edita su artículo sin cambiar id, vendedor ni fecha', () => {
+    registrar();
+    const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
+    const antes = estado().articulos.find((a) => a.id === id);
+    const cambios = {
+      ...datos,
+      titulo: 'Casco nuevo',
+      precio: 99_000,
+      fotos: ['motoya-foto:b.jpg'],
+    };
+    expect(estado().editarArticulo(id, cambios)).toBe(true);
+    const despues = estado().articulos.find((a) => a.id === id);
+    expect(despues).toMatchObject({
+      id,
+      vendedorId: antes?.vendedorId,
+      creadoEn: antes?.creadoEn,
+      titulo: 'Casco nuevo',
+      precio: 99_000,
+      fotos: ['motoya-foto:b.jpg'],
+    });
+  });
+
+  it('al bajar el precio guarda el anterior, y al volver a subirlo lo saca', () => {
+    registrar();
+    const fotos = ['motoya-foto:a.jpg'];
+    const id = estado().publicarArticulo({ ...datos, fotos });
+    const articulo = () => estado().articulos.find((a) => a.id === id);
+    estado().editarArticulo(id, { ...datos, precio: 100_000, fotos });
+    expect(articulo()?.precioAnterior).toBe(120_000);
+    estado().editarArticulo(id, { ...datos, precio: 90_000, fotos });
+    expect(articulo()?.precioAnterior).toBe(120_000);
+    estado().editarArticulo(id, { ...datos, precio: 120_000, fotos });
+    expect(articulo()).not.toHaveProperty('precioAnterior');
+  });
+
+  it('no se edita sin fotos, si es ajeno o si ya se vendió', () => {
+    registrar();
+    const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
+    expect(() => estado().editarArticulo(id, { ...datos, fotos: [] })).toThrow();
+    const ajeno = estado().articulos.find((a) => a.vendedorId !== estado().yo?.id);
+    if (!ajeno) throw new Error('La semilla no trae artículos ajenos');
+    expect(estado().editarArticulo(ajeno.id, { ...datos, fotos: ['x'] })).toBe(false);
+    expect(estado().articulos.find((a) => a.id === ajeno.id)?.titulo).toBe(ajeno.titulo);
+    estado().marcarVendido(id);
+    expect(estado().editarArticulo(id, { ...datos, titulo: 'Otro', fotos: ['x'] })).toBe(false);
+    expect(estado().articulos.find((a) => a.id === id)?.titulo).toBe(datos.titulo);
+  });
+
   it('el vendedor lo marca como vendido y lo puede deshacer', () => {
     registrar();
     const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
