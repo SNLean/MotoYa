@@ -1,4 +1,5 @@
-import { Link, useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EtiquetaVendido } from '@/components/articulo-card';
@@ -9,11 +10,13 @@ import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Confirmacion } from '@/components/ui/confirmacion';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icon';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatearHora, tiempoRelativo } from '@/lib/formato';
+import { borrarFotos } from '@/lib/fotos-del-telefono';
 import { seBorraEn } from '@/lib/vendidos';
 import { vibrarExito } from '@/lib/vibracion';
 import { useAppStore, usePerfil } from '@/store/app-store';
@@ -27,6 +30,8 @@ export default function ArticuloScreen() {
   const abrirChatDirecto = useAppStore((s) => s.abrirChatDirecto);
   const marcarVendido = useAppStore((s) => s.marcarVendido);
   const desmarcarVendido = useAppStore((s) => s.desmarcarVendido);
+  const borrarArticulo = useAppStore((s) => s.borrarArticulo);
+  const [confirmando, setConfirmando] = useState(false);
   const vendedor = usePerfil(articulo?.vendedorId);
 
   if (!articulo || !vendedor) {
@@ -35,6 +40,12 @@ export default function ArticuloScreen() {
 
   const esMio = articulo.vendedorId === miId;
   const seBorra = seBorraEn(articulo);
+  const borrar = () => {
+    setConfirmando(false);
+    const borrado = borrarArticulo(articulo.id);
+    if (borrado) borrarFotos(borrado.fotos);
+    router.back();
+  };
   const contactar = () => {
     const chatId = abrirChatDirecto(vendedor.id);
     router.push({ pathname: '/chat/[id]', params: { id: chatId } });
@@ -84,6 +95,30 @@ export default function ArticuloScreen() {
           <Button titulo="Contactar al vendedor" icono="chats" onPress={contactar} />
         )
       }>
+      {esMio ? (
+        <Stack.Screen
+          options={{
+            headerRight: () => (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Borrar artículo"
+                hitSlop={10}
+                onPress={() => setConfirmando(true)}
+                style={({ pressed }) => [styles.tacho, pressed && { opacity: 0.6 }]}>
+                <Icon nombre="borrar" color={c.danger} size={22} />
+              </Pressable>
+            ),
+          }}
+        />
+      ) : null}
+      <Confirmacion
+        visible={confirmando}
+        titulo="¿Borrar este artículo?"
+        mensaje="Se borra del Market con sus fotos. No se puede deshacer."
+        confirmar="Borrar"
+        onConfirmar={borrar}
+        onCancelar={() => setConfirmando(false)}
+      />
       <GaleriaDeFotos
         fotos={articulo.fotos}
         categoria={articulo.categoria}
@@ -176,6 +211,9 @@ const styles = StyleSheet.create({
   },
   pie: {
     gap: Spacing.one,
+  },
+  tacho: {
+    padding: Spacing.one,
   },
   botones: {
     flexDirection: 'row',

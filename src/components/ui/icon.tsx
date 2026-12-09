@@ -44,6 +44,7 @@ const ICONOS = {
   dni: { ios: 'person.text.rectangle', android: 'badge' },
   galeria: { ios: 'photo.on.rectangle', android: 'photo_library' },
   camara: { ios: 'camera.fill', android: 'photo_camera' },
+  borrar: { ios: 'trash', android: 'delete' },
 } as const satisfies Record<string, ParIcono>;
 
 export type NombreIcono = keyof typeof ICONOS;

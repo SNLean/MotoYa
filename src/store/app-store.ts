@@ -71,6 +71,8 @@ type Acciones = {
   marcarVendido: (articuloId: Id) => void;
   /** Deshace «vendido» (solo el vendedor), mientras el artículo siga a la vista. */
   desmarcarVendido: (articuloId: Id) => void;
+  /** Borra un artículo propio (vendido o no) y lo devuelve, para borrar sus fotos. */
+  borrarArticulo: (articuloId: Id) => Articulo | null;
   /** Borra los vendidos que ya pasaron sus 10 minutos y los devuelve (para borrar sus fotos). */
   quitarVendidos: (ahora: number) => Articulo[];
 
@@ -314,6 +316,14 @@ export const useAppStore = create<AppStore>()(
               return sinVender;
             }),
           }));
+        },
+
+        borrarArticulo: (articuloId) => {
+          const yo = miId();
+          const articulo = get().articulos.find((a) => a.id === articuloId && a.vendedorId === yo);
+          if (!articulo) return null;
+          set((s) => ({ articulos: s.articulos.filter((a) => a.id !== articuloId) }));
+          return articulo;
         },
 
         quitarVendidos: (ahora) => {
