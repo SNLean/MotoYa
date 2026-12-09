@@ -3,16 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MotoYa: la app de la comunidad motoquera de Argentina</title>
-<meta name="description" content="Muro, compra y venta entre pares, chats, mapa con la ruta en moto y viajes o envíos con gente que tiene moto. Muy pronto para iPhone y Android.">
+<title>MotoYa: app para motoqueros y motociclistas de Argentina</title>
+<meta name="description" content="La app de la comunidad motoquera argentina: red social de motos, compra y venta de motos y repuestos, grupos para salir a rodar, ruta en moto y envíos.">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
-<meta property="og:title" content="MotoYa: la app de la comunidad motoquera de Argentina">
-<meta property="og:description" content="Contá por dónde anduviste, comprá y vendé entre pares y pedí un viaje o un envío a alguien de la comunidad.">
-<meta property="og:image" content="share.jpg">
+<meta property="og:site_name" content="MotoYa">
+<meta property="og:locale" content="es_AR">
+<meta property="og:title" content="MotoYa: app para motoqueros y motociclistas de Argentina">
+<meta property="og:description" content="Contá por dónde anduviste, comprá y vendé motos y repuestos entre pares, armá grupos para rodar y pedí un viaje o un envío en moto.">
+<meta property="og:image" content="https://motosargentina.com/share.jpg">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="La portada de MotoYa: un teléfono con el muro de la app y un pedido de viaje en moto">
+<meta property="og:url" content="https://motosargentina.com/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MotoYa: app para motoqueros y motociclistas de Argentina">
+<meta name="twitter:description" content="La app de la comunidad motoquera argentina: red social de motos, compra y venta de motos y repuestos, grupos para salir a rodar, ruta en moto y envíos.">
+<meta name="twitter:image" content="https://motosargentina.com/share.jpg">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f2eee3">
-<!-- <link rel="canonical" href="https://motosargentina.com/"> cuando la página se publique en el dominio (decisión 0013) -->
+<link rel="canonical" href="https://motosargentina.com/">
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <!-- La letra es Archivo, la de la app (docs/identidad-visual.md), servida desde este mismo sitio:
@@ -48,8 +60,7 @@
   --ly-scale: 0.9;
 }
 </style>
-<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<script src="arranque.js"></script>
 <link rel="modulepreload" href="assets/moments/moments.js">
 <link rel="modulepreload" href="assets/moments/lib.js">
 <link rel="modulepreload" href="assets/moments/iris-opens/moment.js">
@@ -192,6 +203,92 @@
   .insignia--google { height: 63px; margin: -7.5px -8px; }
   @media (max-width: 639px) { .bienvenida { height: 420px; } }
 </style>
+<!-- Datos estructurados para los buscadores (schema.org). No se ejecutan: la política de contenido los deja pasar.
+     Las preguntas tienen que ser las mismas, palabra por palabra, que las de la sección #preguntas. -->
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://motosargentina.com/#organizacion",
+  "name": "MotoYa",
+  "url": "https://motosargentina.com/",
+  "logo": "https://motosargentina.com/apple-touch-icon.png"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://motosargentina.com/#sitio",
+  "name": "MotoYa",
+  "url": "https://motosargentina.com/",
+  "inLanguage": "es-AR",
+  "publisher": {
+   "@id": "https://motosargentina.com/#organizacion"
+  }
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  "name": "MotoYa",
+  "operatingSystem": "Android, iOS",
+  "applicationCategory": "SocialNetworkingApplication",
+  "inLanguage": "es-AR",
+  "url": "https://motosargentina.com/",
+  "image": "https://motosargentina.com/apple-touch-icon.png",
+  "description": "La app de la comunidad motoquera argentina: red social de motos, compra y venta de motos y repuestos, grupos para salir a rodar, ruta en moto y envíos.",
+  "countriesSupported": "AR",
+  "publisher": {
+   "@id": "https://motosargentina.com/#organizacion"
+  }
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+   {
+    "@type": "Question",
+    "name": "¿Qué es MotoYa?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Una app argentina para motoqueros y motociclistas: red social, compra y venta, grupos para rodar, ruta en moto y viajes o envíos."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "¿Necesito tener moto?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "No. Solo para aceptar los pedidos de viajes o envíos de otros."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "¿Quién ve mi DNI, mi teléfono y mi patente?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Nadie más que vos. Se piden para registrarte y no se muestran."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "¿Cómo se pone el precio de un viaje en moto?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Lo ofrecés vos. La app te sugiere uno según la ruta en moto."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "¿Guardan por dónde ando?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "No. La ubicación se usa solo con la app abierta, en el mapa."
+    }
+   }
+  ]
+ }
+]
+</script>
 </head>
 <body>
 <!-- type: software (app para el teléfono)
@@ -239,8 +336,8 @@
   <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
-        <h1 id="hero-h">La app de la comunidad motoquera argentina</h1>
-        <p class="hero__lead">Contá por dónde anduviste, comprá y vendé entre pares, y pedí un viaje o un envío a alguien que tiene moto. Si todavía no tenés, también entrás.</p>
+        <h1 id="hero-h">La app para motoqueros de Argentina</h1>
+        <p class="hero__lead">La red social de motos: contá por dónde anduviste, comprá y vendé motos y repuestos entre pares, y pedí un viaje o un envío en moto. Si todavía no tenés moto, también entrás.</p>
         <div class="btn-row">
           <a class="btn btn--primary" href="#descargar">Descargar la app<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           <a class="btn btn--secondary" href="#funciones">Ver las funciones</a>
@@ -284,11 +381,11 @@
     <div class="wrap">
       <div class="group">
         <div class="section-head">
-          <h2 id="funciones-h">Muro, Market, Viajes y Chats. <span class="muted">Las cuatro partes de MotoYa, con una sola cuenta.</span></h2>
+          <h2 id="funciones-h">Muro, Market, Viajes y Chats. <span class="muted">Todo lo de la moto en una app, con una sola cuenta.</span></h2>
         </div>
         <div class="grid">
           <article class="card card--row card--open span-6">
-            <h3>Contá por dónde anduviste</h3>
+            <h3>Contá por dónde anduviste en moto</h3>
             <p>Publicá la salida del domingo y compartí lo que le sirve a otros, como un consejo de mantenimiento.</p>
             <div class="panel" role="img" aria-label="Una publicación de Diego Herrera sobre la ruta 40 entre Uspallata y Villavicencio">
               <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:40px;--ay-sm:16px">
@@ -301,8 +398,8 @@
             </div>
           </article>
           <article class="card card--row card--open span-6">
-            <h3>Comprá y vendé entre pares</h3>
-            <p>Motos, repuestos y equipo. Le escribís a quien vende por chat, sin intermediarios.</p>
+            <h3>Comprá y vendé motos y repuestos</h3>
+            <p>Motos usadas, repuestos y equipo. Le escribís a quien vende por chat, sin intermediarios.</p>
             <div class="panel" role="img" aria-label="El Market con una Honda Wave 110 S y un casco LS2 a la venta">
               <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:40px;--ay-sm:16px">
                 <div class="market" aria-hidden="true">
@@ -318,7 +415,7 @@
       </div>
       <div class="grid">
         <article class="card card--row card--open span-6">
-          <h3>Pedí un viaje o mandá un paquete</h3>
+          <h3>Pedí un viaje o un envío en moto</h3>
           <p>Ofrecés un precio y lo acepta alguien de la comunidad que tiene moto. Al llegar, lo marca como terminado.</p>
           <div class="panel" role="img" aria-label="Un pedido de envío de Caballito a Almagro, una caja de dos kilos, buscando moto">
             <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:40px;--ay-sm:16px">
@@ -333,7 +430,7 @@
         </article>
         <article class="card card--row card--open span-6">
           <h3>Armá grupos para salir a rodar</h3>
-          <p>Sumá amigos, chateá y coordiná la hora y el punto de encuentro de la salida.</p>
+          <p>Sumá amigos, chateá y coordiná la hora y el punto de encuentro de la próxima rodada.</p>
           <div class="panel" role="img" aria-label="Un chat de grupo que confirma la salida del domingo a las 8:30">
             <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:40px;--ay-sm:16px">
               <div class="chat" aria-hidden="true">
@@ -352,7 +449,7 @@
   <section class="section" id="mapa" aria-labelledby="mapa-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="mapa-h">Mapa propio con la ruta en moto</h2>
+        <h2 id="mapa-h">Mapa con la ruta en moto, no en auto</h2>
       </div>
       <div class="grid grid--top fill">
         <div class="span-5 split-col">
@@ -488,10 +585,10 @@
         <h2 id="preguntas-h">Preguntas frecuentes</h2>
       </div>
       <div class="faq">
+        <div class="faq__item"><h3>¿Qué es MotoYa?</h3><p>Una app argentina para motoqueros y motociclistas: red social, compra y venta, grupos para rodar, ruta en moto y viajes o envíos.</p></div>
         <div class="faq__item"><h3>¿Necesito tener moto?</h3><p>No. Solo para aceptar los pedidos de viajes o envíos de otros.</p></div>
         <div class="faq__item"><h3>¿Quién ve mi DNI, mi teléfono y mi patente?</h3><p>Nadie más que vos. Se piden para registrarte y no se muestran.</p></div>
-        <div class="faq__item"><h3>¿Cómo se pone el precio de un viaje?</h3><p>Lo ofrecés vos. La app te sugiere uno según la ruta en moto.</p></div>
-        <div class="faq__item"><h3>¿Y si nadie acepta mi pedido?</h3><p>Lo podés cancelar mientras dice «Buscando moto».</p></div>
+        <div class="faq__item"><h3>¿Cómo se pone el precio de un viaje en moto?</h3><p>Lo ofrecés vos. La app te sugiere uno según la ruta en moto.</p></div>
         <div class="faq__item"><h3>¿Guardan por dónde ando?</h3><p>No. La ubicación se usa solo con la app abierta, en el mapa.</p></div>
       </div>
     </div>
@@ -502,7 +599,7 @@
   <div class="wrap">
     <div class="closing__cta close--word">
       <div class="section-head--split">
-        <div><h2 id="close-h">Sumate a la comunidad de MotoYa</h2><p class="t-lead">Muy pronto en App Store y Google Play.</p></div>
+        <div><h2 id="close-h">Sumate a la comunidad motoquera de MotoYa</h2><p class="t-lead">Muy pronto en App Store y Google Play.</p></div>
         <a class="btn btn--primary" href="#descargar">Descargar la app<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
       </div>
       <p class="close__word" aria-hidden="true">motoya</p>
@@ -511,7 +608,7 @@
       <div class="grid">
         <div class="span-6 stack-4">
           <a class="nav__logo" href="#top"><img src="favicon.svg" alt="" width="28" height="28">motoya</a>
-          <p class="footer__lede">La app de la comunidad motoquera argentina.</p>
+          <p class="footer__lede">La app para motoqueros y motociclistas de Argentina.</p>
         </div>
         <div class="span-3 start-7 footer__col"><h3>La app</h3><ul><li><a href="#funciones">Funciones</a></li><li><a href="#mapa">Mapa</a></li></ul></div>
         <div class="span-3 footer__col"><h3>Ayuda</h3><ul><li><a href="#privacidad">Privacidad</a></li><li><a href="#preguntas">Preguntas</a></li></ul></div>

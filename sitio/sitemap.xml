@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Landing de MotoYa (docs/landing.md#buscadores). Una sola página; lastmod se cambia cuando cambia su contenido. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://motosargentina.com/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+</urlset>
