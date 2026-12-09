@@ -21,6 +21,8 @@ export const Colors = {
     accent: '#C6EC3F',
     onAccent: '#18201B',
     danger: '#B42318',
+    /** Precio rebajado en el Market: el mismo rojo que `danger`, pedido por el dueño. */
+    rebaja: '#B42318',
     success: '#0F6B45',
   },
   dark: {
@@ -39,6 +41,7 @@ export const Colors = {
     accent: '#D4F25A',
     onAccent: '#141714',
     danger: '#F97066',
+    rebaja: '#F97066',
     success: '#47C58C',
   },
 } as const;

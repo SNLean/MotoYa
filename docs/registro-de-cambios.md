@@ -2,6 +2,18 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-09 — Editar artículos del Market, con rebajas
+
+El dueño pidió poder editar las propias publicaciones del Market ([market-y-fotos.md](market-y-fotos.md#mis-artículos-y-vendidos)).
+
+- **App:**
+  - el detalle de un artículo propio sin vender suma **Editar** junto a *Marcar como vendido* (`src/app/(app)/articulo/[id].tsx`);
+  - *Vender algo* (`src/app/(app)/vender.tsx`) con `?id=` pasa a *Editar artículo*: precarga datos y fotos, el botón es *Guardar cambios* y vuelve al detalle. Las fotos que se sacaron se borran del teléfono al guardar (`borrarFotos`). Si el artículo es ajeno, ya está vendido o no existe, muestra «Este artículo ya no se puede editar».
+- **Datos:** acción `editarArticulo` en el store: solo el vendedor, solo sin vender, entre 1 y 10 fotos; no cambia id, vendedor ni fecha.
+- **Pruebas:** en `src/store/__tests__/app-store.test.ts`, editar el propio, que no se pueda sin fotos, si es ajeno o si ya se vendió, y el precio anterior al bajar y volver a subir.
+- **Rebajas** (también pedido por el dueño): si al editar se baja el precio, se muestra el nuevo en rojo y el anterior tachado (`PrecioArticulo`, nuevo en `src/components/precio-articulo.tsx`, usado en `articulo-card.tsx` y en el detalle). `Articulo.precioAnterior` opcional (`src/types/models.ts`, fuera de `DatosArticulo`), puesto y sacado por `editarArticulo` con `precioAnteriorTrasCambio` (`src/lib/rebaja.ts`, nuevo, con `src/lib/__tests__/rebaja.test.ts`). Color nuevo `rebaja` en `src/constants/theme.ts`: el mismo rojo de `danger`, como excepción a «el rojo es solo para errores», anotada en [identidad-visual.md](identidad-visual.md).
+- **Documentación:** [market-y-fotos.md](market-y-fotos.md), [producto.md](producto.md), [modelo-de-datos.md](modelo-de-datos.md), [identidad-visual.md](identidad-visual.md) y `CLAUDE.md`.
+
 ## 2026-12-09 — Mis artículos en el perfil y artículos vendidos
 
 El dueño pidió ver los propios artículos del Market desde *Perfil › Mis publicaciones*, y poder marcarlos como vendidos desde el detalle, para que desaparezcan 10 minutos después ([market-y-fotos.md](market-y-fotos.md#mis-artículos-y-vendidos)).
