@@ -2,6 +2,48 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-09 — Landing: páginas por tema (fase 1) y generador
+
+El dueño aprobó la lista de búsquedas del [plan](plan-paginas-por-tema.md) y pidió arrancar la fase 1: una página por tema para que la landing aparezca en más búsquedas.
+
+- **Páginas nuevas:**
+  - `/comprar-y-vender-motos/`: el Market, gratis y sin comisión, y qué revisar antes de pagar una moto usada. Los datos se confirmaron con el trámite oficial del informe de dominio, sin dar montos;
+  - `/grupos-para-salir-en-moto/`: invitar, sumar amigos, coordinar en un grupo y cómo armar una rodada;
+  - `/ruta-en-moto/`: cómo se elige el destino y se ve la ruta, por qué es de moto y qué pasa con la ubicación. Aclara que no hay indicaciones paso a paso;
+  - `404.html`: «Esta página no existe», con enlaces a las demás. No se indexa.
+
+  Cada página lleva su portada con una pantalla dibujada de la app, cómo funciona, la parte útil, sus preguntas y enlaces a las otras. No promete nada que la app no haga: se sacaron dos frases que daban por gratis los grupos y los chats, porque eso no está confirmado.
+- **Generador** ([decisión 0024](decisiones/0024-landing-armada-con-un-generador.md)):
+  - `sitio-fuente/` (nuevo): la plantilla común, `paginas.json` y el contenido de cada página;
+  - `scripts/armar-sitio.ts` y `npm run sitio:armar` (nuevos): arman `sitio/` y `sitemap.xml`, con `canonical`, etiquetas para redes y datos estructurados (`WebPage`, `BreadcrumbList` y `FAQPage`, que sale de las preguntas visibles);
+  - `scripts/__tests__/armar-sitio.test.ts` (nuevo): 12 pruebas, entre ellas que lo subido esté al día con la fuente.
+- **Portada:**
+  - ahora sale del generador y se ve igual que antes;
+  - los estilos pasaron a `sitio/estilos.css` y las direcciones del sitio son absolutas;
+  - el menú pasa a *Funciones*, *Market*, *Grupos*, *Ruta* y *Preguntas*, y el pie lista las páginas nuevas;
+  - tres textos de la portada enlazan a ellas, con un estilo de enlace dentro de la frase (`.enlace-texto`).
+- **`infra/landing/nginx.conf`:** una dirección que no existe muestra `404.html`. Ya instalado en la VPS: `nginx -t` pasó y se recargó, con copia de la configuración anterior en `/root/motoya-landing.conf.antes`.
+- **`package.json`:** el script `sitio:armar`.
+- **`CLAUDE.md`:** cómo se arman las páginas y que no se editan a mano.
+- **Revisado:**
+  - el chequeo de estructura de la skill de diseño no marca nada en las cinco páginas, en 1440, 1024, 820, 768 y 390;
+  - el de textos no marca nada;
+  - en el navegador, todas las páginas, el `sitemap.xml` y los estilos responden bien.
+- **Documentación:** [landing.md](landing.md) (páginas, archivos y [cómo se arman](landing.md#cómo-se-arman-las-páginas)), [plan](plan-paginas-por-tema.md) (fase 1 hecha), [desarrollo.md](desarrollo.md), [decisión 0024](decisiones/0024-landing-armada-con-un-generador.md) en el índice.
+
+## 2026-12-09 — Plan de páginas por tema para la landing
+
+El dueño pidió armar el plan del punto 1 de la investigación sobre tráfico orgánico: una página por tema, para que la landing aparezca en más búsquedas. Es solo el plan; no cambia la página.
+
+- **[plan-paginas-por-tema.md](plan-paginas-por-tema.md)** (nuevo):
+  - las páginas, las búsquedas a las que apunta cada una y en qué orden;
+  - qué lleva cada página, el esqueleto común y los enlaces entre ellas;
+  - la parte técnica: direcciones, datos estructurados, `sitemap.xml`, una 404 y la propuesta de un generador con pruebas;
+  - cómo se mide en Search Console y qué falta definir con el dueño.
+- **Fase 1:** comprar y vender, grupos para salir en moto y ruta en moto. **Fase 2:** envíos, después de una revisión legal. Los viajes en moto quedan en espera: llevar pasajeros cobrando está en una zona gris en la Argentina, y en CABA la mensajería en moto tiene su propio registro (RUTRAMUR).
+- **El Market es gratis:** el dueño confirmó que publicar y comprar no cobra comisión. Queda en el plan y en [producto.md](producto.md).
+- **[README.md](README.md)** y **[landing.md](landing.md):** enlaces al plan.
+
 ## 2026-12-09 — Landing dada de alta en Google Search Console
 
 El dueño pidió dar de alta la landing en Google Search Console ([buscadores](landing.md#buscadores)). Todo se hizo en el navegador de Claude, con las sesiones del dueño; en el repositorio solo cambia la documentación.
