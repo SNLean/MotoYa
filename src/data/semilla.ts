@@ -156,6 +156,7 @@ export function crearSemilla(miId: Id, ahora: number = Date.now()): DatosComunid
       estado: 'Usado',
       descripcion: 'Modelo 2018, 32.000 km. Papeles al día, service recién hecho. Ideal ciudad.',
       ubicacion: 'Córdoba',
+      fotos: [],
       creadoEn: hace(60 * 3),
     },
     {
@@ -167,6 +168,7 @@ export function crearSemilla(miId: Id, ahora: number = Date.now()): DatosComunid
       estado: 'Nuevo',
       descripcion: 'Corona, piñón y cadena reforzada. Te lo coloco en el taller si querés.',
       ubicacion: 'Rosario',
+      fotos: [],
       creadoEn: hace(60 * 8),
     },
     {
@@ -178,6 +180,7 @@ export function crearSemilla(miId: Id, ahora: number = Date.now()): DatosComunid
       estado: 'Usado',
       descripcion: 'Un año de uso, sin golpes. Incluye visor oscuro de regalo.',
       ubicacion: 'Córdoba',
+      fotos: [],
       creadoEn: hace(60 * 20),
     },
     {
@@ -189,6 +192,7 @@ export function crearSemilla(miId: Id, ahora: number = Date.now()): DatosComunid
       estado: 'Usado',
       descripcion: 'Entran dos cascos. Tiene llave y base universal.',
       ubicacion: 'Mendoza',
+      fotos: [],
       creadoEn: hace(60 * 30),
     },
     {
@@ -200,6 +204,7 @@ export function crearSemilla(miId: Id, ahora: number = Date.now()): DatosComunid
       estado: 'Nuevo',
       descripcion: 'Talle L, protecciones en codos, hombros y espalda. Sin uso.',
       ubicacion: 'La Plata',
+      fotos: [],
       creadoEn: hace(60 * 48),
     },
     {
@@ -211,6 +216,7 @@ export function crearSemilla(miId: Id, ahora: number = Date.now()): DatosComunid
       estado: 'Nuevo',
       descripcion: 'Uso mixto, buena para lluvia.',
       ubicacion: 'Rosario',
+      fotos: [],
       creadoEn: hace(60 * 72),
     },
   ];

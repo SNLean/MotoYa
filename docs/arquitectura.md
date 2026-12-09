@@ -41,7 +41,7 @@ src/
   hooks/                  Tema, esquema de color, el achique al tocar (use-presion), la ubicación (use-ubicacion) y la isla del viaje en curso (use-viaje-en-la-isla)
   data/semilla.ts         Datos de prueba de la comunidad
   data/motos.ts           Marcas y modelos que se sugieren al cargar una moto
-  lib/                    Validaciones, formatos, sugerencias, cliente de Supabase, cuenta, sesión, almacenamiento, vibración, viaje en curso, precio sugerido, y destino, direcciones, ruta, estilo y toque largo del mapa
+  lib/                    Validaciones, formatos, sugerencias, cliente de Supabase, cuenta, sesión, almacenamiento, vibración, viaje en curso, precio sugerido, fotos de los artículos, y destino, direcciones, ruta, estilo y toque largo del mapa
   store/app-store.ts      Estado de la app y todas las acciones
   types/models.ts         Modelo de datos (pensado para las tablas de Supabase)
   widgets/viaje-en-curso.tsx  La isla dinámica del iPhone (Live Activity), que se compila aparte
@@ -115,7 +115,7 @@ Un único store de Zustand en `src/store/app-store.ts`:
 
 - Guarda el perfil propio (`yo`) y todos los datos de la comunidad: usuarios, publicaciones, artículos, chats, amigos, solicitudes y pedidos.
 - Contiene **todas** las acciones que modifican datos (publicar, comentar, aceptar un pedido, etc.). Las pantallas no modifican datos por su cuenta.
-- Se guarda en el teléfono con AsyncStorage bajo la clave `motoya`, versión `2` (la v2 trajo nombre completo, teléfono y mail; los perfiles de la v1 se descartan). Si cambia la forma de los datos guardados, hay que subir la versión y agregar una migración.
+- Se guarda en el teléfono con AsyncStorage bajo la clave `motoya`, versión `3`. `migrarEstado` (en el mismo archivo, con pruebas) lleva lo guardado a la forma actual: la v2 trajo nombre completo, teléfono y mail (los perfiles de la v1 se descartan) y la v3, las `fotos` de los artículos (los guardados antes quedan sin fotos). Si cambia la forma de los datos guardados, hay que subir la versión y sumar el paso a `migrarEstado`.
 - El perfil propio (`yo`, con DNI, teléfono, mail y patente) **no** va a AsyncStorage. `src/lib/almacenamiento.ts` lo separa al guardar y lo vuelve a juntar al cargar:
   - En el teléfono va a `expo-secure-store` (clave `motoya.perfil`).
   - En la web va a `sessionStorage`.
@@ -141,6 +141,7 @@ Cuando llegue Supabase, este store es el punto donde se reemplazan los datos loc
 - Las animaciones usan Reanimated: transiciones de estilo (`transitionProperty`, armadas con `css.create`) para lo que cambia de estado, como el borde de una opción o la barra de los pasos, y animaciones de entrada y salida (`entering`, `exiting`) para lo que aparece o se va, como cada paso del registro o los datos de la moto. Las de entrada y salida y la curva están en `src/constants/movimiento.ts`.
 - «¿Tenés moto?» es una sola pieza (`src/components/pregunta-moto.tsx`) que usan el registro, `completar-perfil` y `editar-moto`; los campos de la moto, con las sugerencias de marca y modelo, están en `src/components/moto-form.tsx`.
 - Los íconos se usan por nombre a través de `src/components/ui/icon.tsx`. Para un ícono nuevo se agrega el par iOS/Android a ese mapa.
+- Las fotos de los artículos se eligen en `SelectorDeFotos` (`src/components/selector-de-fotos.tsx`) y se ven en `GaleriaDeFotos` (`src/components/galeria-de-fotos.tsx`), que al tocar una abre `VisorDeFotos` a pantalla completa (`src/components/visor-de-fotos.tsx`), y en `FotoArticulo`; las reglas puras están en `src/lib/fotos.ts` y la galería, la cámara y los archivos en `src/lib/fotos-del-telefono.ts`. Ver [market-y-fotos.md](market-y-fotos.md).
 - La barra de pestañas usa su botón de serie, salvo la pestaña Mapa: su `tabBarButton` es `BotonMapa` (`src/components/boton-mapa.tsx`), el círculo que sobresale en el medio.
 - Los gestos que sigue el dedo (por ahora, arrastrar la hoja del mapa) usan react-native-gesture-handler con Reanimated, en el hilo de la interfaz. Para eso la raíz (`src/app/_layout.tsx`) envuelve toda la app en `GestureHandlerRootView`.
 - Un componente DOM de Expo (`'use dom'` arriba del archivo) corre código web: en la web se muestra tal cual y en el teléfono, dentro de una vista web, también en Expo Go. Así está hecho el mapa (`src/components/mapa/mapa-de-paradas.tsx`). Sus propiedades viajan serializadas y las funciones que recibe tienen que ser asíncronas.

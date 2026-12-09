@@ -86,6 +86,12 @@ export type Articulo = {
   estado: EstadoArticulo;
   descripcion: string;
   ubicacion: string;
+  /**
+   * Fotos en el orden que eligió el vendedor; la primera es la portada del Market.
+   * Por ahora son archivos del teléfono (`file://`, o `data:` en la web): se suben al
+   * servidor en la etapa de fotos. Al publicar se pide al menos una (`MIN_FOTOS`).
+   */
+  fotos: string[];
   creadoEn: FechaIso;
 };
 

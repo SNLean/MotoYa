@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { crearSemilla, type DatosComunidad } from '@/data/semilla';
 import { almacenamientoDelEstado } from '@/lib/almacenamiento';
+import { validarFotos } from '@/lib/fotos';
 import { nuevoId } from '@/lib/ids';
 import type {
   Articulo,
@@ -245,6 +246,8 @@ export const useAppStore = create<AppStore>()(
         publicarArticulo: (datos) => {
           const vendedorId = miId();
           if (!vendedorId) throw new Error('Se necesita una sesión para publicar.');
+          const errorDeFotos = validarFotos(datos.fotos);
+          if (errorDeFotos) throw new Error(errorDeFotos);
           const articulo: Articulo = {
             ...datos,
             id: nuevoId('a'),
@@ -308,15 +311,31 @@ export const useAppStore = create<AppStore>()(
     },
     {
       name: 'motoya',
-      // v2: nombre completo, teléfono y mail. Los perfiles de prueba de la v1 no
-      // tienen esos datos, así que se vuelve a empezar desde la bienvenida.
-      version: 2,
+      version: 3,
       // El perfil propio (`yo`) no va a AsyncStorage: ver `src/lib/almacenamiento.ts`.
       storage: createJSONStorage(() => almacenamientoDelEstado),
-      migrate: (guardado, version) => (version < 2 ? ESTADO_INICIAL : guardado) as AppStore,
+      migrate: (guardado, version) => migrarEstado(guardado, version) as AppStore,
     },
   ),
 );
+
+/**
+ * Lleva el estado guardado por una versión anterior a la forma actual.
+ * - v2: nombre completo, teléfono y mail. Los perfiles de prueba de la v1 no tienen esos
+ *   datos, así que se vuelve a empezar desde la bienvenida.
+ * - v3: los artículos tienen `fotos`; los guardados antes quedan sin fotos (`[]`).
+ */
+export function migrarEstado(guardado: unknown, version: number): unknown {
+  if (version < 2) return ESTADO_INICIAL;
+  const estado = guardado as { articulos?: Partial<Articulo>[] };
+  if (version < 3 && Array.isArray(estado.articulos)) {
+    return {
+      ...estado,
+      articulos: estado.articulos.map((a) => ({ ...a, fotos: a.fotos ?? [] })),
+    };
+  }
+  return guardado;
+}
 
 /** Versión pública del perfil propio (sin DNI ni patente). */
 export function perfilPublicoDe(yo: MiPerfil): PerfilPublico {

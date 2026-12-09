@@ -21,6 +21,7 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 | [cuentas-y-login.md](cuentas-y-login.md) | Crear cuenta, ingresar con mail o Google, y cómo configurar Supabase y Google. |
 | [mapa-y-ubicacion.md](mapa-y-ubicacion.md) | La pestaña Mapa: la hoja «¿Adónde vas?», el destino, la ruta en moto, qué se hace con la ubicación, cómo configurar Stadia Maps y la función de Supabase, y los errores conocidos. |
 | [motoya-maps.md](motoya-maps.md) | MotoYa Maps, los mapas propios por etapas: el interruptor entre Stadia y el Valhalla propio, cómo instalar y operar el servidor de rutas, el precio sugerido, las pruebas y mediciones en CABA y el GBA, las licencias y el diseño de las próximas etapas (Photon, PMTiles, seguimiento en vivo, asignación por tiempo de llegada y VROOM). |
+| [market-y-fotos.md](market-y-fotos.md) | Las fotos de los artículos del Market: galería o cámara, el orden y la portada, qué se hace con cada foto y qué falta. |
 | [plan-paginas-por-tema.md](plan-paginas-por-tema.md) | Plan para sumar a la landing una página por tema (comprar y vender, grupos, ruta en moto, envíos), para que aparezca en más búsquedas. |
 | [landing.md](landing.md) | La landing promocional de `sitio/`: qué muestra, sus archivos, las insignias oficiales de las tiendas y cómo verla. |
 | [desarrollo.md](desarrollo.md) | Entorno de trabajo: versiones de Node y npm, dependencias, variables, cómo probar en el teléfono, revisión automática (CI), pruebas, configuración, editor y archivos para agentes de IA. |

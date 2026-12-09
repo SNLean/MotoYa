@@ -49,6 +49,14 @@
           "motionUsagePermission": false
         }
       ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MotoYa abre tus fotos solo cuando elegís cuáles sumar a lo que vendés en el Market.",
+          "cameraPermission": "MotoYa usa la cámara solo cuando sacás una foto de lo que vendés en el Market.",
+          "microphonePermission": false
+        }
+      ],
       "expo-widgets"
     ],
     "experiments": {

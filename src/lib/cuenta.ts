@@ -8,6 +8,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
+import { borrarFotosGuardadas } from '@/lib/fotos-del-telefono';
 import { supabase } from '@/lib/supabase';
 import { useAppStore, type DatosRegistro } from '@/store/app-store';
 import type { MiPerfil, Moto } from '@/types/models';
@@ -177,6 +178,8 @@ export async function cerrarSesion(): Promise<void> {
     if (error) await supabase.auth.signOut({ scope: 'local' });
   }
   useAppStore.getState().cerrarSesion();
+  // Las fotos de los artículos son datos de esta cuenta: no quedan en el teléfono.
+  borrarFotosGuardadas();
 }
 
 export async function cargarPerfil(usuario: User): Promise<MiPerfil | null> {

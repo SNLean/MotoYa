@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
-import { perfilPublicoDe, useAppStore } from '@/store/app-store';
+import { migrarEstado, perfilPublicoDe, useAppStore } from '@/store/app-store';
 
 const estado = () => useAppStore.getState();
 
@@ -174,5 +174,61 @@ describe('viajes y envíos', () => {
     estado().aceptarPedido('pd-1');
     estado().terminarPedido('pd-1');
     expect(estado().pedidos.find((p) => p.id === 'pd-1')?.estado).toBe('terminado');
+  });
+});
+
+describe('market', () => {
+  const datos = {
+    titulo: 'Casco rebatible',
+    precio: 120_000,
+    categoria: 'Indumentaria' as const,
+    estado: 'Usado' as const,
+    descripcion: '',
+    ubicacion: 'Rosario',
+  };
+
+  it('publica con las fotos en el orden elegido', () => {
+    registrar();
+    const id = estado().publicarArticulo({
+      ...datos,
+      fotos: ['motoya-foto:b.jpg', 'motoya-foto:a.jpg'],
+    });
+    const articulo = estado().articulos.find((a) => a.id === id);
+    expect(articulo?.fotos).toEqual(['motoya-foto:b.jpg', 'motoya-foto:a.jpg']);
+    expect(estado().articulos[0].id).toBe(id);
+  });
+
+  it('no deja publicar sin al menos una foto', () => {
+    registrar();
+    const antes = estado().articulos.length;
+    expect(() => estado().publicarArticulo({ ...datos, fotos: [] })).toThrow(
+      'Sumá al menos una foto.',
+    );
+    expect(estado().articulos).toHaveLength(antes);
+  });
+
+  it('no deja publicar más de 10 fotos', () => {
+    registrar();
+    const fotos = Array.from({ length: 11 }, (_, i) => `motoya-foto:f${i}.jpg`);
+    expect(() => estado().publicarArticulo({ ...datos, fotos })).toThrow();
+  });
+});
+
+describe('migración del estado guardado', () => {
+  it('la v1 vuelve a empezar', () => {
+    expect(migrarEstado({ yo: { id: 'x' } }, 1)).toMatchObject({ yo: null, articulos: [] });
+  });
+
+  it('la v2 deja los artículos guardados sin fotos y conserva lo demás', () => {
+    const guardado = { usuarios: { u: 1 }, articulos: [{ id: 'a-1', titulo: 'Wave' }] };
+    expect(migrarEstado(guardado, 2)).toEqual({
+      usuarios: { u: 1 },
+      articulos: [{ id: 'a-1', titulo: 'Wave', fotos: [] }],
+    });
+  });
+
+  it('la v3 no cambia', () => {
+    const guardado = { articulos: [{ id: 'a-1', fotos: ['x'] }] };
+    expect(migrarEstado(guardado, 3)).toBe(guardado);
   });
 });

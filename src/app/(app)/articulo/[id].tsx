@@ -1,8 +1,8 @@
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { FotoArticulo } from '@/components/articulo-card';
 import { FormScreen } from '@/components/form-screen';
+import { GaleriaDeFotos } from '@/components/galeria-de-fotos';
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -44,9 +44,12 @@ export default function ArticuloScreen() {
           <Button titulo="Contactar al vendedor" icono="chats" onPress={contactar} />
         )
       }>
-      <View style={styles.foto}>
-        <FotoArticulo categoria={articulo.categoria} alto={220} />
-      </View>
+      <GaleriaDeFotos
+        fotos={articulo.fotos}
+        categoria={articulo.categoria}
+        titulo={articulo.titulo}
+        alto={260}
+      />
 
       <View style={styles.textos}>
         <ThemedText type="title">{formatearPrecio(articulo.precio)}</ThemedText>
@@ -102,10 +105,6 @@ function Etiqueta({ texto }: { texto: string }) {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-  },
-  foto: {
-    borderRadius: Radius.medium,
-    overflow: 'hidden',
   },
   textos: {
     gap: Spacing.one,

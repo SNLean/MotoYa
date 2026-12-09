@@ -1,11 +1,15 @@
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Icon, type NombreIcono } from '@/components/ui/icon';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatearPrecio } from '@/lib/formato';
+import { portadaDe } from '@/lib/fotos';
+import { uriDeFoto } from '@/lib/fotos-del-telefono';
 import type { Articulo, CategoriaArticulo } from '@/types/models';
 
 export const ICONO_CATEGORIA: Record<CategoriaArticulo, NombreIcono> = {
@@ -16,9 +20,32 @@ export const ICONO_CATEGORIA: Record<CategoriaArticulo, NombreIcono> = {
   Otros: 'etiqueta',
 };
 
-/** Espacio para la foto del artículo (las fotos llegan con el backend). */
-export function FotoArticulo({ categoria, alto }: { categoria: CategoriaArticulo; alto: number }) {
+/** Una foto del artículo; sin foto (los de prueba), el ícono de su categoría. */
+export function FotoArticulo({
+  categoria,
+  alto,
+  foto,
+  descripcion,
+}: {
+  categoria: CategoriaArticulo;
+  alto: number;
+  foto?: string;
+  /** Texto para lectores de pantalla. */
+  descripcion?: string;
+}) {
   const c = useTheme();
+  const sinMovimiento = useReducedMotion();
+  if (foto) {
+    return (
+      <Image
+        source={{ uri: uriDeFoto(foto) }}
+        style={[styles.foto, { height: alto, backgroundColor: c.primarySoft }]}
+        contentFit="cover"
+        transition={sinMovimiento ? 0 : 150}
+        accessibilityLabel={descripcion}
+      />
+    );
+  }
   return (
     <View style={[styles.foto, { height: alto, backgroundColor: c.primarySoft }]}>
       <Icon nombre={ICONO_CATEGORIA[categoria]} color={c.onPrimarySoft} size={alto * 0.35} />
@@ -40,7 +67,7 @@ export function ArticuloCard({ articulo }: { articulo: Articulo }) {
         { backgroundColor: c.card, borderColor: c.border },
         pressed && { opacity: 0.85 },
       ]}>
-      <FotoArticulo categoria={articulo.categoria} alto={110} />
+      <FotoArticulo categoria={articulo.categoria} alto={110} foto={portadaDe(articulo.fotos)} />
       <View style={styles.textos}>
         <ThemedText type="price">{formatearPrecio(articulo.precio)}</ThemedText>
         <ThemedText type="small" numberOfLines={2}>

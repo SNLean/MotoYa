@@ -13,7 +13,7 @@ Todas las fechas se guardan como texto ISO 8601. Los ids hoy los genera el telé
 | **Moto** | marca, modelo, anio, patente | Patente normalizada, sin espacios. |
 | **Publicacion** | autorId, texto, creadaEn, meGusta (ids), comentarios, repostDe | Un repost tiene texto vacío y `repostDe` apunta a la original. |
 | **Comentario** | autorId, texto, creadoEn | Vive dentro de la publicación. |
-| **Articulo** | vendedorId, titulo, precio, categoria, estado, descripcion, ubicacion | Categorías: Motos, Repuestos, Indumentaria, Accesorios, Otros. Estado: Nuevo o Usado. Precio en pesos. |
+| **Articulo** | vendedorId, titulo, precio, categoria, estado, descripcion, ubicacion, fotos | Categorías: Motos, Repuestos, Indumentaria, Accesorios, Otros. Estado: Nuevo o Usado. Precio en pesos. `fotos` va en el orden del vendedor y la primera es la portada; para publicar hace falta entre 1 y 10 (`publicarArticulo`). Por ahora son fotos del teléfono (`motoya-foto:<archivo>`, o `data:` en la web), ver [market-y-fotos.md](market-y-fotos.md). |
 | **Chat** | tipo (`directo` o `grupo`), nombre (solo grupos), miembros, mensajes | |
 | **Mensaje** | autorId, texto, enviadoEn | Vive dentro del chat. |
 | **SolicitudAmistad** | deId, paraId, creadaEn | Al aceptarla se borra y la persona pasa a `amigos`. |
@@ -132,6 +132,7 @@ erDiagram
         string estado "Nuevo o Usado"
         string descripcion
         string ubicacion
+        string[] fotos "la primera es la portada"
         FechaIso creadoEn
     }
     Pedido {
