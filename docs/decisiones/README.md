@@ -35,3 +35,4 @@ En Obsidian, [decisiones.base](decisiones.base) arma esta misma tabla sola a par
 | [0019](0019-motoya-maps-por-etapas.md) | MotoYa Maps: mapas propios por etapas, con interruptor y precio sugerido | Aceptada |
 | [0020](0020-servidor-de-prueba-se-actualiza-solo.md) | El servidor de rutas de prueba se actualiza solo desde `main` | Aceptada |
 | [0021](0021-app-web-de-prueba-en-la-vps.md) | La versión web de prueba corre en la VPS, solo para el dueño | Aceptada |
+| [0022](0022-landing-estatica-en-sitio.md) | Landing promocional estática en `sitio/`, con las insignias oficiales de las tiendas | Aceptada |

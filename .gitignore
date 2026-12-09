@@ -48,3 +48,7 @@ example
 
 # Calles del servidor de rutas propio, si se arma dentro del repo (docs/motoya-maps.md)
 /infra/valhalla/datos/
+
+# Landing (sitio/): lo que dejan los chequeos de la skill de diseño (perfil de Chrome, capturas)
+/sitio/.taste-skill/
+/sitio/shots/
