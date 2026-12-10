@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Fuentes, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { primerNombre } from '@/lib/formato';
+import { avisarError } from '@/lib/avisos';
 import { useAppStore } from '@/store/app-store';
 import type { MiPerfil } from '@/types/models';
 
@@ -41,9 +42,19 @@ function Composer({ yo }: { yo: MiPerfil }) {
   const publicar = useAppStore((s) => s.publicar);
   const [texto, setTexto] = useState('');
 
-  const enviar = () => {
-    publicar(texto);
-    setTexto('');
+  const [enviando, setEnviando] = useState(false);
+
+  // El texto queda escrito hasta que la publicación se guardó.
+  const enviar = async () => {
+    setEnviando(true);
+    try {
+      await publicar(texto);
+      setTexto('');
+    } catch (error) {
+      avisarError(error);
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
@@ -62,7 +73,14 @@ function Composer({ yo }: { yo: MiPerfil }) {
         />
       </View>
       {texto.trim() ? (
-        <Button titulo="Subilo" icono="enviar" compacto onPress={enviar} style={styles.publicar} />
+        <Button
+          titulo="Subilo"
+          icono="enviar"
+          compacto
+          cargando={enviando}
+          onPress={enviar}
+          style={styles.publicar}
+        />
       ) : null}
     </Card>
   );

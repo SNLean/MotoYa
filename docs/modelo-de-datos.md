@@ -12,8 +12,8 @@ Todas las fechas se guardan como texto ISO 8601. Los ids hoy los genera el telé
 | **AceptacionTerminos** | version, aceptadosEn | Qué versión de la política de privacidad y los términos aceptó la persona al crear la cuenta y cuándo ([decisión 0027](decisiones/0027-consentimiento-con-version-y-fecha.md)). Es `MiPerfil.terminos`; `null` solo en perfiles creados antes de pedirla. |
 | **PerfilPublico** | nombreCompleto, ciudad, bio, moto (marca, modelo, año) | Lo que ve el resto de la comunidad. En Supabase vive en la tabla `perfiles_publicos` (`nombre_completo`, `ciudad`, `bio`, `moto_marca`, `moto_modelo`, `moto_anio`), copiada de `perfiles` por un disparador. |
 | **Moto** | marca, modelo, anio, patente | Patente normalizada, sin espacios. |
-| **Publicacion** | autorId, texto, creadaEn, meGusta (ids), comentarios, repostDe | Un repost tiene texto vacío y `repostDe` apunta a la original. |
-| **Comentario** | autorId, texto, creadoEn | Vive dentro de la publicación. |
+| **Publicacion** | autorId, texto, creadaEn, meGusta (ids), comentarios, repostDe | Un repost tiene texto vacío y `repostDe` apunta a la original. En Supabase, tabla `publicaciones`; los «me gusta» van en `me_gusta` (uno por persona y publicación). |
+| **Comentario** | autorId, texto, creadoEn | Vive dentro de la publicación. En Supabase, tabla `comentarios`. |
 | **Articulo** | vendedorId, titulo, precio, categoria, estado, descripcion, ubicacion, fotos | Categorías: Motos, Repuestos, Indumentaria, Accesorios, Otros. Estado: Nuevo o Usado. Precio en pesos. `fotos` va en el orden del vendedor y la primera es la portada; para publicar hace falta entre 1 y 10 (`publicarArticulo`). Por ahora son fotos del teléfono (`motoya-foto:<archivo>`, o `data:` en la web), ver [market-y-fotos.md](market-y-fotos.md). `vendidoEn` (opcional) es cuándo el vendedor lo marcó como vendido. `precioAnterior` (opcional) es el precio antes de una rebaja. |
 | **Chat** | tipo (`directo` o `grupo`), nombre (solo grupos), miembros, mensajes | |
 | **Mensaje** | autorId, texto, enviadoEn | Vive dentro del chat. |
@@ -40,7 +40,7 @@ Son tres diagramas, uno por área, con los campos de `src/types/models.ts`. En l
 
   Por ejemplo, entre `Perfil` y `Publicacion`: cada publicación tiene un solo autor, y cada persona escribe cero o más publicaciones.
 - **No todo es una tabla aparte:** `Moto`, `Comentario` y `Mensaje` van dentro del perfil, de la publicación y del chat. Los amigos son la lista `amigos` del store, y solo existe la de quien usa la app; en Supabase salen de la tabla `amistades` (cada par una vez, con el id menor en `persona_a`).
-- Hoy están en Supabase el perfil (tabla `perfiles`), los perfiles públicos (`perfiles_publicos`) y las amistades (`amistades` y `solicitudes_amistad`). El resto son datos de prueba guardados en el teléfono; pasan tema por tema ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)).
+- Hoy están en Supabase el perfil (tabla `perfiles`), los perfiles públicos (`perfiles_publicos`) las amistades (`amistades` y `solicitudes_amistad`) y las publicaciones (`publicaciones`, `me_gusta` y `comentarios`). El resto son datos de prueba guardados en el teléfono; pasan tema por tema ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)).
 
 ### Perfil y publicaciones
 
@@ -157,6 +157,7 @@ erDiagram
 
 - `MiPerfil` tiene el DNI, el teléfono, el mail y la patente; `PerfilPublico` **nunca**.
 - En Supabase, la tabla `perfiles` solo la puede leer y editar la dueña o el dueño de la cuenta (reglas RLS en `supabase/schemas/perfiles.sql`). Un DNI solo puede tener una cuenta.
+- Las publicaciones, los «me gusta» y los comentarios (`supabase/schemas/publicaciones.sql`) los ve cualquier persona con sesión; cada una escribe solo en nombre propio y saca solo sus «me gusta». Nadie edita ni borra publicaciones ni comentarios (la app no lo ofrece). Un disparador (`repost_a_la_original`) rechaza un repost de un repost, y la publicación necesita texto (hasta 1000 caracteres) salvo que sea un repost. La prueba de RLS es `supabase/pruebas/publicaciones.sql`.
 - Las solicitudes y las amistades (`supabase/schemas/amistades.sql`) las ve solo cada persona involucrada: nadie ve con quién es amiga otra persona. Una amistad solo nace de una solicitud que la otra persona le mandó a quien la crea, y no se manda una solicitud a quien ya es amiga o amigo. La prueba de RLS es `supabase/pruebas/amistades.sql`.
 - Lo que ven otras personas está en `perfiles_publicos` (`supabase/schemas/perfiles_publicos.sql`): solo nombre, ciudad, bio y la moto sin patente. Con sesión se lee; nadie la escribe desde la app: la llena un disparador de `perfiles` (`copiar_perfil_publico`, que nadie puede llamar directo). La app pide las columnas por nombre (`src/lib/datos/perfiles-publicos.ts`), y una prueba revisa que ni la tabla ni la consulta tengan DNI, teléfono, mail, patente ni consentimiento. La prueba de RLS `supabase/pruebas/perfiles_publicos.sql` comprueba que una persona no lee el perfil privado de otra ni escribe la tabla pública.
 - Todo lo que se muestra a otra persona pasa por `PerfilPublico`. El perfil propio se convierte con `perfilPublicoDe()` en `src/store/app-store.ts`.

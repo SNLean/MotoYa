@@ -3,6 +3,15 @@
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
 
+## 2026-12-11 — Publicaciones, «me gusta» y comentarios en Supabase
+
+Paso 4 de la [decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md): con Supabase, el inicio sale de la base.
+
+- **Base:** `supabase/schemas/publicaciones.sql`, con las tablas `publicaciones` (texto de 1 a 1000 caracteres, o un repost sin texto), `me_gusta` (uno por persona y publicación) y `comentarios` (1 a 1000). RLS: con sesión se ve todo; cada persona escribe solo en nombre propio y saca solo sus «me gusta»; nadie edita ni borra publicaciones ni comentarios. El disparador `repost_a_la_original` (security invoker, sin permiso de ejecución para nadie) rechaza un repost de un repost. Migración `supabase/migrations/20261211000200_publicaciones.sql`, aplicada en «MotoYa» de prueba con la CLI; prueba de RLS `supabase/pruebas/publicaciones.sql` en verde, sin dejar datos; Security Advisor sin avisos nuevos. «MotoYa Producción», sin aplicar.
+- **App:** `src/lib/datos/publicaciones.ts` (las últimas 200, con sus «me gusta» y comentarios; `filaAPublicacion`, pura). `cargarComunidad` trae también las publicaciones. En el store, `publicar`, `alternarMeGusta`, `comentar` y `compartir` pasan a ser `async` y con Supabase escriben primero en la base; acción nueva `recibirPublicaciones`; con Supabase las publicaciones no salen de la semilla ni se guardan en el teléfono. El campo de publicar del inicio no se vacía hasta que la publicación se guardó (y muestra que está cargando); `MessageBar` devuelve el texto a la barra si el envío falla y acepta hasta 1000 caracteres; `PostCard` avisa los errores. Modo de prueba sin cambios.
+- **Pruebas:** `src/lib/datos/__tests__/publicaciones.test.ts` y pruebas del store.
+- **Documentación:** [modelo-de-datos.md](modelo-de-datos.md), [arquitectura.md](arquitectura.md#estado-de-la-app), [cuentas-y-login.md](cuentas-y-login.md#cambios-a-la-tabla-perfiles) y las notas [Etapa 1 — Supabase](roadmap/etapa-1-supabase.md) y [Seguridad por fila (RLS)](roadmap/seguridad-por-fila-rls.md).
+
 ## 2026-12-11 — Amistades y solicitudes de amistad en Supabase
 
 Paso 3 de la [decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md): con Supabase, mandar, aceptar, rechazar o cancelar una solicitud y terminar una amistad pasan por la base.

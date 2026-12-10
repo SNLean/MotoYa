@@ -5,6 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { crearSemilla, usuariosDePrueba, type DatosComunidad } from '@/data/semilla';
 import { almacenamientoDelEstado } from '@/lib/almacenamiento';
 import * as servidorAmistades from '@/lib/datos/amistades';
+import * as servidorPublicaciones from '@/lib/datos/publicaciones';
 import { validarFotos } from '@/lib/fotos';
 import { precioAnteriorTrasCambio } from '@/lib/rebaja';
 import { supabase } from '@/lib/supabase';
@@ -56,10 +57,13 @@ type Acciones = {
   recibirUsuarios: (perfiles: PerfilPublico[]) => void;
   actualizarMoto: (moto: Moto | null) => void;
 
-  publicar: (texto: string) => void;
-  alternarMeGusta: (publicacionId: Id) => void;
-  comentar: (publicacionId: Id, texto: string) => void;
-  compartir: (publicacionId: Id) => void;
+  // Con Supabase escriben primero en la base y rechazan con un `ErrorDatos` si falla.
+  publicar: (texto: string) => Promise<void>;
+  alternarMeGusta: (publicacionId: Id) => Promise<void>;
+  comentar: (publicacionId: Id, texto: string) => Promise<void>;
+  compartir: (publicacionId: Id) => Promise<void>;
+  /** Pone las publicaciones que vinieron de Supabase. */
+  recibirPublicaciones: (publicaciones: Publicacion[]) => void;
 
   // Con Supabase escriben primero en la base y rechazan con un `ErrorDatos` si falla.
   enviarSolicitud: (paraId: Id) => Promise<void>;
@@ -147,43 +151,45 @@ export const useAppStore = create<AppStore>()(
           if (yo) set({ yo: { ...yo, moto } });
         },
 
-        publicar: (texto) => {
+        publicar: async (texto) => {
           const autorId = miId();
           const limpio = texto.trim();
           if (!autorId || !limpio) return;
-          const publicacion: Publicacion = {
-            id: nuevoId('p'),
-            autorId,
-            texto: limpio,
-            creadaEn: ahoraIso(),
-            meGusta: [],
-            comentarios: [],
-          };
+          const publicacion: Publicacion = supabase
+            ? await servidorPublicaciones.guardarPublicacion(autorId, limpio)
+            : {
+                id: nuevoId('p'),
+                autorId,
+                texto: limpio,
+                creadaEn: ahoraIso(),
+                meGusta: [],
+                comentarios: [],
+              };
           set((s) => ({ publicaciones: [publicacion, ...s.publicaciones] }));
         },
 
-        alternarMeGusta: (publicacionId) => {
+        alternarMeGusta: async (publicacionId) => {
           const yo = miId();
-          if (!yo) return;
+          const publicacion = get().publicaciones.find((p) => p.id === publicacionId);
+          if (!yo || !publicacion) return;
+          const poner = !publicacion.meGusta.includes(yo);
+          if (supabase) await servidorPublicaciones.guardarMeGusta(publicacionId, yo, poner);
           set((s) => ({
-            publicaciones: s.publicaciones.map((p) =>
-              p.id !== publicacionId
-                ? p
-                : {
-                    ...p,
-                    meGusta: p.meGusta.includes(yo)
-                      ? p.meGusta.filter((id) => id !== yo)
-                      : [...p.meGusta, yo],
-                  },
-            ),
+            publicaciones: s.publicaciones.map((p) => {
+              if (p.id !== publicacionId) return p;
+              const sinMi = p.meGusta.filter((id) => id !== yo);
+              return { ...p, meGusta: poner ? [...sinMi, yo] : sinMi };
+            }),
           }));
         },
 
-        comentar: (publicacionId, texto) => {
+        comentar: async (publicacionId, texto) => {
           const autorId = miId();
           const limpio = texto.trim();
           if (!autorId || !limpio) return;
-          const comentario = { id: nuevoId('c'), autorId, texto: limpio, creadoEn: ahoraIso() };
+          const comentario = supabase
+            ? await servidorPublicaciones.guardarComentario(publicacionId, autorId, limpio)
+            : { id: nuevoId('c'), autorId, texto: limpio, creadoEn: ahoraIso() };
           set((s) => ({
             publicaciones: s.publicaciones.map((p) =>
               p.id === publicacionId ? { ...p, comentarios: [...p.comentarios, comentario] } : p,
@@ -191,20 +197,23 @@ export const useAppStore = create<AppStore>()(
           }));
         },
 
-        compartir: (publicacionId) => {
+        compartir: async (publicacionId) => {
           const autorId = miId();
           const original = get().publicaciones.find((p) => p.id === publicacionId);
           if (!autorId || !original) return;
-          const repost: Publicacion = {
-            id: nuevoId('p'),
-            autorId,
-            texto: '',
-            creadaEn: ahoraIso(),
-            meGusta: [],
-            comentarios: [],
-            // Compartir un repost comparte la publicación original.
-            repostDe: original.repostDe ?? original.id,
-          };
+          // Compartir un repost comparte la publicación original.
+          const repostDe = original.repostDe ?? original.id;
+          const repost: Publicacion = supabase
+            ? await servidorPublicaciones.guardarPublicacion(autorId, '', repostDe)
+            : {
+                id: nuevoId('p'),
+                autorId,
+                texto: '',
+                creadaEn: ahoraIso(),
+                meGusta: [],
+                comentarios: [],
+                repostDe,
+              };
           set((s) => ({ publicaciones: [repost, ...s.publicaciones] }));
         },
 
@@ -244,6 +253,10 @@ export const useAppStore = create<AppStore>()(
           if (!yo) return;
           if (supabase) await servidorAmistades.terminarAmistad(yo, personaId);
           set((s) => ({ amigos: s.amigos.filter((id) => id !== personaId) }));
+        },
+
+        recibirPublicaciones: (publicaciones) => {
+          if (miId()) set({ publicaciones });
         },
 
         recibirAmistades: ({ amigos, solicitudes }) => {
@@ -459,16 +472,16 @@ export function migrarEstado(guardado: unknown, version: number): unknown {
  */
 export function semillaDeLaCuenta(id: Id, conSupabase: boolean): DatosComunidad {
   const semilla = crearSemilla(id);
-  return conSupabase ? { ...semilla, amigos: [], solicitudes: [] } : semilla;
+  return conSupabase ? { ...semilla, amigos: [], solicitudes: [], publicaciones: [] } : semilla;
 }
 
 /**
- * Lo que se guarda en el teléfono. Con Supabase, los perfiles de otras personas no se
- * guardan: se vuelven a pedir al abrir la app (decisión 0028). Quedan las personas de
+ * Lo que se guarda en el teléfono. Con Supabase, los perfiles y las publicaciones de otras
+ * personas no se guardan: se vuelven a pedir al abrir la app (decisión 0028). Quedan las personas de
  * prueba, que usan los temas que todavía salen de la semilla.
  */
 export function estadoParaGuardar<T extends EstadoApp>(estado: T, conSupabase: boolean): T {
-  return conSupabase ? { ...estado, usuarios: usuariosDePrueba() } : estado;
+  return conSupabase ? { ...estado, usuarios: usuariosDePrueba(), publicaciones: [] } : estado;
 }
 
 /** Versión pública del perfil propio (sin DNI ni patente). */
