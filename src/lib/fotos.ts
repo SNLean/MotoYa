@@ -64,3 +64,21 @@ export function archivoDeFotoGuardada(foto: string): string | null {
   // Solo un nombre de archivo: nada de carpetas ni «..».
   return /^[\w-]+\.jpg$/.test(archivo) ? archivo : null;
 }
+
+/**
+ * Con Supabase, las fotos van al bucket `fotos-articulos` (carpeta de quien vende) y se
+ * anotan como `motoya-servidor:<cuenta>/<archivo>.jpg` (decisión 0028).
+ */
+const PREFIJO_SERVIDOR = 'motoya-servidor:';
+
+export function referenciaDeFotoEnServidor(ruta: string): string {
+  return `${PREFIJO_SERVIDOR}${ruta}`;
+}
+
+/** Ruta dentro del bucket de una foto subida, o `null` si no es una. */
+export function rutaDeFotoEnServidor(foto: string): string | null {
+  if (!foto.startsWith(PREFIJO_SERVIDOR)) return null;
+  const ruta = foto.slice(PREFIJO_SERVIDOR.length);
+  // Una carpeta (el id de la cuenta) y un archivo: nada de «..».
+  return /^[0-9a-f-]{36}\/[\w-]+\.jpg$/.test(ruta) ? ruta : null;
+}

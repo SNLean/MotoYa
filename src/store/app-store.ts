@@ -5,6 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { crearSemilla, usuariosDePrueba, type DatosComunidad } from '@/data/semilla';
 import { almacenamientoDelEstado } from '@/lib/almacenamiento';
 import * as servidorAmistades from '@/lib/datos/amistades';
+import * as servidorMarket from '@/lib/datos/market';
 import * as servidorPublicaciones from '@/lib/datos/publicaciones';
 import { validarFotos } from '@/lib/fotos';
 import { precioAnteriorTrasCambio } from '@/lib/rebaja';
@@ -79,19 +80,25 @@ type Acciones = {
   enviarMensaje: (chatId: Id, texto: string) => void;
   crearGrupo: (nombre: string, miembros: Id[]) => Id;
 
-  publicarArticulo: (datos: DatosArticulo) => Id;
+  // Con Supabase escriben primero en la base y rechazan con un `ErrorDatos` si falla.
+  publicarArticulo: (datos: DatosArticulo) => Promise<Id>;
   /**
    * Cambia los datos y las fotos de un artículo propio que no esté vendido.
    * Devuelve si lo cambió.
    */
-  editarArticulo: (articuloId: Id, datos: DatosArticulo) => boolean;
+  editarArticulo: (articuloId: Id, datos: DatosArticulo) => Promise<boolean>;
   /** Solo el vendedor, y solo si todavía no estaba vendido. */
-  marcarVendido: (articuloId: Id) => void;
+  marcarVendido: (articuloId: Id) => Promise<void>;
   /** Deshace «vendido» (solo el vendedor), mientras el artículo siga a la vista. */
-  desmarcarVendido: (articuloId: Id) => void;
+  desmarcarVendido: (articuloId: Id) => Promise<void>;
   /** Borra un artículo propio (vendido o no) y lo devuelve, para borrar sus fotos. */
-  borrarArticulo: (articuloId: Id) => Articulo | null;
-  /** Borra los vendidos que ya pasaron sus 10 minutos y los devuelve (para borrar sus fotos). */
+  borrarArticulo: (articuloId: Id) => Promise<Articulo | null>;
+  /** Pone los artículos que vinieron de Supabase. */
+  recibirArticulos: (articulos: Articulo[]) => void;
+  /**
+   * Saca del store los vendidos que ya pasaron sus 10 minutos y los devuelve (para borrar
+   * sus fotos y, con Supabase, los propios de la base).
+   */
   quitarVendidos: (ahora: number) => Articulo[];
 
   crearPedido: (datos: DatosPedido) => Id;
@@ -255,6 +262,10 @@ export const useAppStore = create<AppStore>()(
           set((s) => ({ amigos: s.amigos.filter((id) => id !== personaId) }));
         },
 
+        recibirArticulos: (articulos) => {
+          if (miId()) set({ articulos });
+        },
+
         recibirPublicaciones: (publicaciones) => {
           if (miId()) set({ publicaciones });
         },
@@ -307,67 +318,75 @@ export const useAppStore = create<AppStore>()(
           return chat.id;
         },
 
-        publicarArticulo: (datos) => {
+        publicarArticulo: async (datos) => {
           const vendedorId = miId();
           if (!vendedorId) throw new Error('Se necesita una sesión para publicar.');
           const errorDeFotos = validarFotos(datos.fotos);
           if (errorDeFotos) throw new Error(errorDeFotos);
-          const articulo: Articulo = {
-            ...datos,
-            id: nuevoId('a'),
-            vendedorId,
-            creadoEn: ahoraIso(),
-          };
+          const articulo: Articulo = supabase
+            ? await servidorMarket.guardarArticuloNuevo(vendedorId, datos)
+            : { ...datos, id: nuevoId('a'), vendedorId, creadoEn: ahoraIso() };
           set((s) => ({ articulos: [articulo, ...s.articulos] }));
           return articulo.id;
         },
 
-        editarArticulo: (articuloId, datos) => {
+        editarArticulo: async (articuloId, datos) => {
           const errorDeFotos = validarFotos(datos.fotos);
           if (errorDeFotos) throw new Error(errorDeFotos);
           const yo = miId();
-          const editable = get().articulos.some(
+          const original = get().articulos.find(
             (a) => a.id === articuloId && a.vendedorId === yo && !a.vendidoEn,
           );
-          if (!editable) return false;
-          set((s) => ({
-            articulos: s.articulos.map((a) => {
-              if (a.id !== articuloId) return a;
-              // Lo que no viene del formulario (id, vendedor, fecha) no cambia.
-              const { precioAnterior: _, ...sinRebaja } = { ...a, ...datos };
-              const precioAnterior = precioAnteriorTrasCambio(a, datos.precio);
-              return precioAnterior === undefined ? sinRebaja : { ...sinRebaja, precioAnterior };
-            }),
-          }));
+          if (!original) return false;
+          const precioAnterior = precioAnteriorTrasCambio(original, datos.precio);
+          let editado: Articulo;
+          if (supabase) {
+            editado = await servidorMarket.guardarCambios(articuloId, datos, precioAnterior);
+          } else {
+            // Lo que no viene del formulario (id, vendedor, fecha) no cambia.
+            const { precioAnterior: _, ...sinRebaja } = { ...original, ...datos };
+            editado = precioAnterior === undefined ? sinRebaja : { ...sinRebaja, precioAnterior };
+          }
+          set((s) => ({ articulos: s.articulos.map((a) => (a.id === articuloId ? editado : a)) }));
           return true;
         },
 
-        marcarVendido: (articuloId) => {
+        marcarVendido: async (articuloId) => {
           const yo = miId();
+          const vendible = get().articulos.some(
+            (a) => a.id === articuloId && a.vendedorId === yo && !a.vendidoEn,
+          );
+          if (!vendible) return;
+          const vendidoEn = supabase
+            ? await servidorMarket.guardarVendido(articuloId, true)
+            : ahoraIso();
+          if (!vendidoEn) return;
           set((s) => ({
-            articulos: s.articulos.map((a) =>
-              a.id === articuloId && a.vendedorId === yo && !a.vendidoEn
-                ? { ...a, vendidoEn: ahoraIso() }
-                : a,
-            ),
+            articulos: s.articulos.map((a) => (a.id === articuloId ? { ...a, vendidoEn } : a)),
           }));
         },
 
-        desmarcarVendido: (articuloId) => {
+        desmarcarVendido: async (articuloId) => {
           const yo = miId();
+          const vendido = get().articulos.some(
+            (a) => a.id === articuloId && a.vendedorId === yo && a.vendidoEn,
+          );
+          if (!vendido) return;
+          if (supabase) await servidorMarket.guardarVendido(articuloId, false);
           set((s) => ({
             articulos: s.articulos.map((a) => {
-              if (a.id !== articuloId || a.vendedorId !== yo || !a.vendidoEn) return a;
+              if (a.id !== articuloId) return a;
               const { vendidoEn: _, ...sinVender } = a;
               return sinVender;
             }),
           }));
         },
 
-        borrarArticulo: (articuloId) => {
+        borrarArticulo: async (articuloId) => {
           const yo = miId();
           const articulo = get().articulos.find((a) => a.id === articuloId && a.vendedorId === yo);
           if (!articulo) return null;
+          if (supabase) await servidorMarket.borrarArticuloDelServidor(articuloId);
           set((s) => ({ articulos: s.articulos.filter((a) => a.id !== articuloId) }));
           return articulo;
         },
@@ -472,16 +491,20 @@ export function migrarEstado(guardado: unknown, version: number): unknown {
  */
 export function semillaDeLaCuenta(id: Id, conSupabase: boolean): DatosComunidad {
   const semilla = crearSemilla(id);
-  return conSupabase ? { ...semilla, amigos: [], solicitudes: [], publicaciones: [] } : semilla;
+  return conSupabase
+    ? { ...semilla, amigos: [], solicitudes: [], publicaciones: [], articulos: [] }
+    : semilla;
 }
 
 /**
- * Lo que se guarda en el teléfono. Con Supabase, los perfiles y las publicaciones de otras
- * personas no se guardan: se vuelven a pedir al abrir la app (decisión 0028). Quedan las personas de
+ * Lo que se guarda en el teléfono. Con Supabase, los perfiles, las publicaciones y los
+ * artículos no se guardan: se vuelven a pedir al abrir la app (decisión 0028). Quedan las personas de
  * prueba, que usan los temas que todavía salen de la semilla.
  */
 export function estadoParaGuardar<T extends EstadoApp>(estado: T, conSupabase: boolean): T {
-  return conSupabase ? { ...estado, usuarios: usuariosDePrueba(), publicaciones: [] } : estado;
+  return conSupabase
+    ? { ...estado, usuarios: usuariosDePrueba(), publicaciones: [], articulos: [] }
+    : estado;
 }
 
 /** Versión pública del perfil propio (sin DNI ni patente). */

@@ -3,6 +3,15 @@
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
 
+## 2026-12-11 — Market y sus fotos en Supabase
+
+Paso 5 de la [decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md): con Supabase, el Market sale de la base y las fotos van a Storage.
+
+- **Base:** `supabase/schemas/market.sql`: tabla `articulos` (las mismas reglas que el formulario; fotos de 1 a 10, todas en la carpeta de quien vende, comprobado por `fotos_de_quien_vende`), RLS (con sesión se ven los artículos; cada persona publica, edita, marca vendido y borra solo los suyos; un vendido de hace más de 10 minutos solo lo ve quien lo vende) y el disparador `reglas_de_articulo` (un vendido no se edita; la hora de la venta la pone la base). Bucket privado `fotos-articulos` (solo JPEG, hasta 2 MB) con políticas: leer con sesión, subir y borrar solo en la carpeta propia. Migración `supabase/migrations/20261211000300_market.sql`, aplicada en «MotoYa» de prueba con la CLI; prueba de RLS `supabase/pruebas/market.sql` en verde, sin dejar datos; Security Advisor sin avisos nuevos. «MotoYa Producción», sin aplicar.
+- **App:** `src/lib/datos/market.ts` (artículos, subir y borrar fotos, direcciones firmadas de 12 horas). `src/lib/fotos.ts` suma la referencia `motoya-servidor:`. `src/lib/fotos-del-telefono.ts`: con Supabase, `guardarFotos` (ahora recibe la cuenta) sube las fotos ya recodificadas y sin EXIF, `uriDeFoto` usa la dirección firmada y `borrarFotos` borra también las subidas. `cargarComunidad` trae el Market. En el store, `publicarArticulo`, `editarArticulo`, `marcarVendido`, `desmarcarVendido` y `borrarArticulo` pasan a ser `async` y con Supabase escriben primero en la base; acción nueva `recibirArticulos`; con Supabase los artículos no salen de la semilla ni se guardan en el teléfono. `vender.tsx` y `articulo/[id].tsx` esperan las acciones y muestran sus errores; `use-limpieza-de-vendidos.ts` borra solo los vendidos propios (y, con Supabase, de la base). `cerrarSesion` olvida las direcciones firmadas. Modo de prueba sin cambios.
+- **Pruebas:** `src/lib/datos/__tests__/market.test.ts`; las del Market del store pasan a esperar las acciones.
+- **Documentación:** [market-y-fotos.md](market-y-fotos.md), [modelo-de-datos.md](modelo-de-datos.md), [arquitectura.md](arquitectura.md#estado-de-la-app), [cuentas-y-login.md](cuentas-y-login.md#cambios-a-la-tabla-perfiles), [decisión 0025](decisiones/0025-fotos-de-articulos-en-el-telefono.md) (consecuencia cumplida) y las notas [Etapa 1](roadmap/etapa-1-supabase.md), [Etapa 2 — Fotos](roadmap/etapa-2-fotos.md), [Seguridad por fila (RLS)](roadmap/seguridad-por-fila-rls.md) y [Política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md) (la línea de Supabase de la política queda para corregir al final de la migración).
+
 ## 2026-12-11 — Publicaciones, «me gusta» y comentarios en Supabase
 
 Paso 4 de la [decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md): con Supabase, el inicio sale de la base.

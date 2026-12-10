@@ -3,12 +3,25 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { Platform } from 'react-native';
 
-import { archivoDeFotoGuardada, referenciaDeFotoGuardada } from '@/lib/fotos';
+import {
+  borrarFotosDelServidor,
+  direccionFirmada,
+  firmarFotos,
+  subirFoto,
+} from '@/lib/datos/market';
+import {
+  archivoDeFotoGuardada,
+  referenciaDeFotoEnServidor,
+  referenciaDeFotoGuardada,
+  rutaDeFotoEnServidor,
+} from '@/lib/fotos';
 import { nuevoId } from '@/lib/ids';
+import { supabase } from '@/lib/supabase';
 
 /**
  * Fotos de los artículos del Market: elegirlas de la galería o sacarlas con la cámara,
- * achicarlas y guardarlas en el teléfono (docs/market-y-fotos.md).
+ * achicarlas y guardarlas: en el teléfono (modo de prueba) o en Supabase Storage
+ * (docs/market-y-fotos.md, decisiones 0025 y 0028).
  *
  * Cada foto se vuelve a codificar en JPEG: así pesa menos y pierde los metadatos EXIF,
  * que pueden traer la ubicación donde se sacó.
@@ -104,10 +117,12 @@ function carpeta(): Directory {
 }
 
 /**
- * Pasa las fotos del borrador (en la caché, que el sistema puede vaciar) a la carpeta de
- * la app, y devuelve cómo anotarlas en el artículo. En la web ya están listas.
+ * Pasa las fotos del borrador (en la caché, que el sistema puede vaciar) a donde quedan, y
+ * devuelve cómo anotarlas en el artículo. Con Supabase se suben a la carpeta de quien vende;
+ * sin Supabase van a la carpeta de la app (en la web ya están listas).
  */
-export async function guardarFotos(fotos: readonly string[]): Promise<string[]> {
+export async function guardarFotos(fotos: readonly string[], duenoId: string): Promise<string[]> {
+  if (supabase) return subirFotos(fotos, duenoId);
   if (Platform.OS === 'web') return [...fotos];
   const destino = carpeta();
   destino.create({ intermediates: true, idempotent: true });
@@ -124,15 +139,42 @@ export async function guardarFotos(fotos: readonly string[]): Promise<string[]> 
   return guardadas;
 }
 
+async function subirFotos(fotos: readonly string[], duenoId: string): Promise<string[]> {
+  const subidas: string[] = [];
+  for (const foto of fotos) {
+    if (rutaDeFotoEnServidor(foto)) {
+      subidas.push(foto);
+      continue;
+    }
+    // Ya está recodificada en JPEG y sin EXIF (`prepararFoto`): se sube tal cual.
+    const bytes =
+      Platform.OS === 'web'
+        ? await (await fetch(foto)).arrayBuffer()
+        : await new File(foto).arrayBuffer();
+    const ruta = await subirFoto(duenoId, bytes, `${nuevoId('foto')}.jpg`);
+    subidas.push(referenciaDeFotoEnServidor(ruta));
+  }
+  // Para poder mostrarlas enseguida.
+  await firmarFotos(subidas);
+  return subidas;
+}
+
 /** Dirección para mostrar una foto con `expo-image`. */
 export function uriDeFoto(foto: string): string {
+  const ruta = rutaDeFotoEnServidor(foto);
+  if (ruta) return direccionFirmada(ruta) ?? '';
   const archivo = archivoDeFotoGuardada(foto);
   if (!archivo || Platform.OS === 'web') return foto;
   return new File(carpeta(), archivo).uri;
 }
 
-/** Borra del teléfono las fotos de un artículo que ya no está (por ejemplo, un vendido). */
+/**
+ * Borra las fotos de un artículo que ya no está (por ejemplo, un vendido): las del teléfono
+ * y, con Supabase, las subidas (solo las de la carpeta propia: la base no deja otras).
+ */
 export function borrarFotos(fotos: readonly string[]): void {
+  const subidas = fotos.map(rutaDeFotoEnServidor).filter((r): r is string => r !== null);
+  if (supabase && subidas.length) void borrarFotosDelServidor(subidas).catch(() => {});
   if (Platform.OS === 'web') return;
   for (const foto of fotos) {
     const archivo = archivoDeFotoGuardada(foto);

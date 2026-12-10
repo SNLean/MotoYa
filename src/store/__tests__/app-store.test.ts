@@ -196,9 +196,9 @@ describe('market', () => {
     ubicacion: 'Rosario',
   };
 
-  it('publica con las fotos en el orden elegido', () => {
+  it('publica con las fotos en el orden elegido', async () => {
     registrar();
-    const id = estado().publicarArticulo({
+    const id = await estado().publicarArticulo({
       ...datos,
       fotos: ['motoya-foto:b.jpg', 'motoya-foto:a.jpg'],
     });
@@ -207,18 +207,18 @@ describe('market', () => {
     expect(estado().articulos[0].id).toBe(id);
   });
 
-  it('no deja publicar sin al menos una foto', () => {
+  it('no deja publicar sin al menos una foto', async () => {
     registrar();
     const antes = estado().articulos.length;
-    expect(() => estado().publicarArticulo({ ...datos, fotos: [] })).toThrow(
+    await expect(estado().publicarArticulo({ ...datos, fotos: [] })).rejects.toThrow(
       'Sumá al menos una foto.',
     );
     expect(estado().articulos).toHaveLength(antes);
   });
 
-  it('el vendedor edita su artículo sin cambiar id, vendedor ni fecha', () => {
+  it('el vendedor edita su artículo sin cambiar id, vendedor ni fecha', async () => {
     registrar();
-    const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
+    const id = await estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
     const antes = estado().articulos.find((a) => a.id === id);
     const cambios = {
       ...datos,
@@ -226,7 +226,7 @@ describe('market', () => {
       precio: 99_000,
       fotos: ['motoya-foto:b.jpg'],
     };
-    expect(estado().editarArticulo(id, cambios)).toBe(true);
+    expect(await estado().editarArticulo(id, cambios)).toBe(true);
     const despues = estado().articulos.find((a) => a.id === id);
     expect(despues).toMatchObject({
       id,
@@ -238,73 +238,75 @@ describe('market', () => {
     });
   });
 
-  it('al bajar el precio guarda el anterior, y al volver a subirlo lo saca', () => {
+  it('al bajar el precio guarda el anterior, y al volver a subirlo lo saca', async () => {
     registrar();
     const fotos = ['motoya-foto:a.jpg'];
-    const id = estado().publicarArticulo({ ...datos, fotos });
+    const id = await estado().publicarArticulo({ ...datos, fotos });
     const articulo = () => estado().articulos.find((a) => a.id === id);
-    estado().editarArticulo(id, { ...datos, precio: 100_000, fotos });
+    await estado().editarArticulo(id, { ...datos, precio: 100_000, fotos });
     expect(articulo()?.precioAnterior).toBe(120_000);
-    estado().editarArticulo(id, { ...datos, precio: 90_000, fotos });
+    await estado().editarArticulo(id, { ...datos, precio: 90_000, fotos });
     expect(articulo()?.precioAnterior).toBe(120_000);
-    estado().editarArticulo(id, { ...datos, precio: 120_000, fotos });
+    await estado().editarArticulo(id, { ...datos, precio: 120_000, fotos });
     expect(articulo()).not.toHaveProperty('precioAnterior');
   });
 
-  it('no se edita sin fotos, si es ajeno o si ya se vendió', () => {
+  it('no se edita sin fotos, si es ajeno o si ya se vendió', async () => {
     registrar();
-    const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
-    expect(() => estado().editarArticulo(id, { ...datos, fotos: [] })).toThrow();
+    const id = await estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
+    await expect(estado().editarArticulo(id, { ...datos, fotos: [] })).rejects.toThrow();
     const ajeno = estado().articulos.find((a) => a.vendedorId !== estado().yo?.id);
     if (!ajeno) throw new Error('La semilla no trae artículos ajenos');
-    expect(estado().editarArticulo(ajeno.id, { ...datos, fotos: ['x'] })).toBe(false);
+    expect(await estado().editarArticulo(ajeno.id, { ...datos, fotos: ['x'] })).toBe(false);
     expect(estado().articulos.find((a) => a.id === ajeno.id)?.titulo).toBe(ajeno.titulo);
-    estado().marcarVendido(id);
-    expect(estado().editarArticulo(id, { ...datos, titulo: 'Otro', fotos: ['x'] })).toBe(false);
+    await estado().marcarVendido(id);
+    expect(await estado().editarArticulo(id, { ...datos, titulo: 'Otro', fotos: ['x'] })).toBe(
+      false,
+    );
     expect(estado().articulos.find((a) => a.id === id)?.titulo).toBe(datos.titulo);
   });
 
-  it('el vendedor borra su artículo y recibe sus fotos para borrarlas', () => {
+  it('el vendedor borra su artículo y recibe sus fotos para borrarlas', async () => {
     registrar();
-    const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
-    expect(estado().borrarArticulo(id)?.fotos).toEqual(['motoya-foto:a.jpg']);
+    const id = await estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
+    expect((await estado().borrarArticulo(id))?.fotos).toEqual(['motoya-foto:a.jpg']);
     expect(estado().articulos.some((a) => a.id === id)).toBe(false);
-    expect(estado().borrarArticulo(id)).toBeNull();
+    expect(await estado().borrarArticulo(id)).toBeNull();
   });
 
-  it('nadie más puede borrar un artículo ajeno', () => {
+  it('nadie más puede borrar un artículo ajeno', async () => {
     registrar();
     const ajeno = estado().articulos.find((a) => a.vendedorId !== estado().yo?.id);
     if (!ajeno) throw new Error('La semilla no trae artículos ajenos');
-    expect(estado().borrarArticulo(ajeno.id)).toBeNull();
+    expect(await estado().borrarArticulo(ajeno.id)).toBeNull();
     expect(estado().articulos.some((a) => a.id === ajeno.id)).toBe(true);
   });
 
-  it('el vendedor lo marca como vendido y lo puede deshacer', () => {
+  it('el vendedor lo marca como vendido y lo puede deshacer', async () => {
     registrar();
-    const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
-    estado().marcarVendido(id);
+    const id = await estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
+    await estado().marcarVendido(id);
     const vendidoEn = estado().articulos.find((a) => a.id === id)?.vendidoEn;
     expect(vendidoEn).toBeDefined();
     // Marcarlo otra vez no corre los 10 minutos.
-    estado().marcarVendido(id);
+    await estado().marcarVendido(id);
     expect(estado().articulos.find((a) => a.id === id)?.vendidoEn).toBe(vendidoEn);
-    estado().desmarcarVendido(id);
+    await estado().desmarcarVendido(id);
     expect(estado().articulos.find((a) => a.id === id)?.vendidoEn).toBeUndefined();
   });
 
-  it('nadie más puede marcar como vendido un artículo ajeno', () => {
+  it('nadie más puede marcar como vendido un artículo ajeno', async () => {
     registrar();
     const ajeno = estado().articulos.find((a) => a.vendedorId !== estado().yo?.id);
     if (!ajeno) throw new Error('La semilla no trae artículos ajenos');
-    estado().marcarVendido(ajeno.id);
+    await estado().marcarVendido(ajeno.id);
     expect(estado().articulos.find((a) => a.id === ajeno.id)?.vendidoEn).toBeUndefined();
   });
 
-  it('a los 10 minutos de vendido se borra y devuelve sus fotos', () => {
+  it('a los 10 minutos de vendido se borra y devuelve sus fotos', async () => {
     registrar();
-    const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
-    estado().marcarVendido(id);
+    const id = await estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
+    await estado().marcarVendido(id);
     const vendidoEn = Date.parse(estado().articulos.find((a) => a.id === id)?.vendidoEn ?? '');
     expect(estado().quitarVendidos(vendidoEn + 9 * 60 * 1000)).toEqual([]);
     expect(estado().articulos.some((a) => a.id === id)).toBe(true);
@@ -313,10 +315,10 @@ describe('market', () => {
     expect(estado().articulos.some((a) => a.id === id)).toBe(false);
   });
 
-  it('no deja publicar más de 10 fotos', () => {
+  it('no deja publicar más de 10 fotos', async () => {
     registrar();
     const fotos = Array.from({ length: 11 }, (_, i) => `motoya-foto:f${i}.jpg`);
-    expect(() => estado().publicarArticulo({ ...datos, fotos })).toThrow();
+    await expect(estado().publicarArticulo({ ...datos, fotos })).rejects.toThrow();
   });
 });
 
@@ -381,6 +383,7 @@ describe('perfiles públicos de Supabase', () => {
     expect(estadoParaGuardar(estado(), true).usuarios['u-lucia']).toBeDefined();
     expect(estadoParaGuardar(estado(), false).usuarios.beto).toEqual(beto);
     expect(estadoParaGuardar(estado(), true).publicaciones).toEqual([]);
+    expect(estadoParaGuardar(estado(), true).articulos).toEqual([]);
     expect(estadoParaGuardar(estado(), false).publicaciones.length).toBeGreaterThan(0);
   });
 });
@@ -407,7 +410,8 @@ describe('amistades de Supabase', () => {
     expect(conSupabase.amigos).toEqual([]);
     expect(conSupabase.solicitudes).toEqual([]);
     expect(conSupabase.publicaciones).toEqual([]);
-    expect(conSupabase.articulos.length).toBeGreaterThan(0);
+    expect(conSupabase.articulos).toEqual([]);
+    expect(conSupabase.pedidos.length).toBeGreaterThan(0);
     expect(semillaDeLaCuenta('yo', false).amigos.length).toBeGreaterThan(0);
   });
 

@@ -15,7 +15,7 @@ Las fotos se suman ya, guardadas en el teléfono como el resto del Market, con m
 
 ## Consecuencias
 
-- El formulario y la grilla ya funcionan con fotos; al pasar el Market a Supabase solo cambia dónde se guardan (Storage) y `fotos` pasa a tener direcciones del servidor.
+- El formulario y la grilla ya funcionan con fotos; al pasar el Market a Supabase solo cambia dónde se guardan (Storage) y `fotos` pasa a tener direcciones del servidor. Hecho con la [decisión 0028](0028-datos-de-la-comunidad-en-supabase.md): con Supabase van al bucket privado `fotos-articulos`; sin Supabase, siguen en el teléfono.
 - El estado guardado pasa a la versión 3: `migrarEstado` deja sin fotos (`[]`) los artículos guardados antes, sin borrar nada más.
 - Se quita el EXIF antes de guardar, así ninguna foto lleva la ubicación de quien vende (ISO/IEC 27701, minimizar datos personales; control 5.34 de ISO/IEC 27001).
 - Las fotos solo existen en ese teléfono hasta la etapa de fotos; en la web ocupan `localStorage`, que tiene poco lugar. Ver [market-y-fotos.md](../market-y-fotos.md#pendiente).
