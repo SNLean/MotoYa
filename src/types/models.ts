@@ -43,6 +43,19 @@ export type MiPerfil = {
   bio?: string;
   moto: Moto | null;
   creadoEn: FechaIso;
+  /**
+   * Qué versión de la política de privacidad y de los términos aceptó y
+   * cuándo (`src/lib/terminos.ts`). `null` solo en perfiles creados antes de
+   * que la app lo pidiera.
+   */
+  terminos: AceptacionTerminos | null;
+};
+
+/** Consentimiento expreso a la política de privacidad y a los términos (Ley 25.326). */
+export type AceptacionTerminos = {
+  /** Versión aceptada (`VERSION_TERMINOS`). */
+  version: number;
+  aceptadosEn: FechaIso;
 };
 
 export type Comentario = {

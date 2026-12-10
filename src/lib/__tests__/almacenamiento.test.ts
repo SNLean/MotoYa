@@ -21,6 +21,7 @@ const yo = {
   email: 'ana@gmail.com',
   moto: { marca: 'Honda', modelo: 'Wave 110', anio: 2020, patente: 'A123BCD' },
   creadoEn: '2026-12-05T00:00:00.000Z',
+  terminos: { version: 1, aceptadosEn: '2026-12-05T00:00:00.000Z' },
 };
 
 const guardado = (perfil: unknown) =>
@@ -112,6 +113,7 @@ describe('almacenamiento del estado', () => {
       telefono: yo.telefono,
       email: yo.email,
       moto: yo.moto,
+      terminos: yo.terminos,
     });
     await esperarEscrituras();
     const enAsyncStorage = (await AsyncStorage.getItem('motoya')) ?? '';

@@ -31,6 +31,7 @@ Es la regla principal del proyecto: toda la app tiene que cumplir ISO/IEC 27001 
 - [ ] [Créditos del mapa plegados antes de lo que pide OpenStreetMap](roadmap/creditos-del-mapa.md)
 - [ ] [Avisos de licencias en la app](roadmap/avisos-de-licencias.md)
 - [ ] [Landing publicada](roadmap/landing-publicada.md)
+- [ ] [Términos y condiciones](roadmap/terminos-y-condiciones.md)
 
 **Seguridad técnica** (controles del Anexo A)
 

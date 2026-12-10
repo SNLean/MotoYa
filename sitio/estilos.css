@@ -196,5 +196,16 @@
 /* un enlace dentro de una frase: subrayado y en verde, sin la flecha ni el bloque de .link */
 .enlace-texto { color: var(--action); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .enlace-texto:hover { text-decoration-thickness: 2px; }
+/* páginas legales (/privacidad/ y /terminos/): texto largo, a un ancho cómodo de leer */
+.legal h1 { font-size: var(--t-h1, 56px); }
+.legal__version { margin-top: var(--s-4); font-size: var(--t-small, 14px); color: var(--muted); }
+.legal__texto { max-width: 68ch; color: var(--ink); }
+.legal__texto h2 { font: 700 24px/1.25 var(--font-text); letter-spacing: 0; margin: var(--s-7) 0 var(--s-3); scroll-margin-top: 96px; }
+.legal__texto p, .legal__texto ul { margin-top: var(--s-3); line-height: 1.6; }
+.legal__texto ul { padding-left: 1.25em; display: grid; gap: var(--s-2); }
+.legal__texto b { font-weight: 700; }
+.legal__resumen { padding: var(--s-5) var(--s-6); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.legal__resumen h2 { margin-top: 0; }
+@media (max-width: 639px) { .legal__resumen { padding: var(--s-4); } .legal__texto h2 { font-size: 20px; } }
 /* el mapa del recuadro llena lo que le deja la fila, sin estirarla con el alto de su dibujo */
 .mapa--marco svg { position: absolute; inset: 0; }

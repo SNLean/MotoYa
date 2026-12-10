@@ -51,7 +51,8 @@ assets/
   marca/                  El ícono en SVG, para usar fuera de la app
 scripts/                  Revisión de la documentación, generador de íconos y comparación de rutas (Stadia y el Valhalla propio)
 supabase/
-  schemas/                Tablas de Supabase (perfiles.sql)
+  schemas/                Tablas de Supabase (perfiles.sql), siempre completas
+  migrations/             Cambios a las tablas para proyectos que ya las tienen; se aplican a mano (docs/cuentas-y-login.md)
   functions/calcular-ruta/ Función que pide la ruta en moto a Stadia Maps o al Valhalla propio y calcula el precio sugerido (Deno)
 infra/valhalla/           Servidor de rutas propio: Valhalla detrás de Caddy, con Docker Compose (docs/motoya-maps.md)
 ```
@@ -115,7 +116,7 @@ Un único store de Zustand en `src/store/app-store.ts`:
 
 - Guarda el perfil propio (`yo`) y todos los datos de la comunidad: usuarios, publicaciones, artículos, chats, amigos, solicitudes y pedidos.
 - Contiene **todas** las acciones que modifican datos (publicar, comentar, aceptar un pedido, etc.). Las pantallas no modifican datos por su cuenta.
-- Se guarda en el teléfono con AsyncStorage bajo la clave `motoya`, versión `3`. `migrarEstado` (en el mismo archivo, con pruebas) lleva lo guardado a la forma actual: la v2 trajo nombre completo, teléfono y mail (los perfiles de la v1 se descartan) y la v3, las `fotos` de los artículos (los guardados antes quedan sin fotos). Si cambia la forma de los datos guardados, hay que subir la versión y sumar el paso a `migrarEstado`.
+- Se guarda en el teléfono con AsyncStorage bajo la clave `motoya`, versión `4`. `migrarEstado` (en el mismo archivo, con pruebas) lleva lo guardado a la forma actual, paso por paso: la v2 trajo nombre completo, teléfono y mail (los perfiles de la v1 se descartan); la v3, las `fotos` de los artículos (los guardados antes quedan sin fotos), y la v4, la aceptación de la política y los términos en el perfil propio (`terminos`; los perfiles guardados antes quedan en `null`, sin inventar una aceptación). Si cambia la forma de los datos guardados, hay que subir la versión y sumar el paso a `migrarEstado`.
 - El perfil propio (`yo`, con DNI, teléfono, mail y patente) **no** va a AsyncStorage. `src/lib/almacenamiento.ts` lo separa al guardar y lo vuelve a juntar al cargar:
   - En el teléfono va a `expo-secure-store` (clave `motoya.perfil`).
   - En la web va a `sessionStorage`.

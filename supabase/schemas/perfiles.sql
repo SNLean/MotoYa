@@ -20,6 +20,13 @@ create table if not exists public.perfiles (
   ciudad text check (char_length(ciudad) <= 60),
   bio text check (char_length(bio) <= 300),
   creado_en timestamptz not null default now(),
+  -- Consentimiento expreso a la política de privacidad y a los términos (Ley 25.326, arts. 5
+  -- y 6): qué versión se aceptó y cuándo. Toda fila nueva los trae (ver la política de
+  -- INSERT); quedan vacíos solo en los perfiles creados antes de pedirlo (migración
+  -- 20261210000000). Los dos van juntos.
+  terminos_version smallint check (terminos_version >= 1),
+  terminos_aceptados_en timestamptz,
+  constraint terminos_completos check ((terminos_version is null) = (terminos_aceptados_en is null)),
   -- La moto va completa o no va.
   constraint moto_completa check (
     (moto_marca is null and moto_modelo is null and moto_anio is null and moto_patente is null)
@@ -32,18 +39,28 @@ alter table public.perfiles enable row level security;
 -- Según cómo se creó el proyecto, Supabase les da a anon y authenticated todos los permisos
 -- sobre las tablas nuevas (también DELETE y TRUNCATE). Se sacan todos y se dan solo los que
 -- hacen falta: sin sesión (anon) no se toca nada; con sesión, leer, crear y editar.
+-- Editar, solo los datos del perfil: el id, la fecha de alta y el consentimiento (qué versión
+-- se aceptó y cuándo) quedan como se crearon, para que sirvan de constancia.
 revoke all on table public.perfiles from anon, authenticated;
-grant select, insert, update on table public.perfiles to authenticated;
+grant select, insert on table public.perfiles to authenticated;
+grant update (
+  nombre_completo, dni, telefono, moto_marca, moto_modelo, moto_anio, moto_patente, ciudad, bio
+) on table public.perfiles to authenticated;
 
 create policy "Cada persona ve su perfil"
   on public.perfiles for select
   to authenticated
   using ((select auth.uid()) = id);
 
+-- Sin el consentimiento a la política y los términos no se crea ningún perfil.
 create policy "Cada persona crea su perfil"
   on public.perfiles for insert
   to authenticated
-  with check ((select auth.uid()) = id);
+  with check (
+    (select auth.uid()) = id
+    and terminos_version is not null
+    and terminos_aceptados_en is not null
+  );
 
 create policy "Cada persona edita su perfil"
   on public.perfiles for update

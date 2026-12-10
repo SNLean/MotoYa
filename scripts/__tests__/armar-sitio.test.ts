@@ -144,6 +144,22 @@ describe('el sitio armado', () => {
     }
   });
 
+  it('una página con datos por completar ([NOMBRE], [CUIT]…) no se indexa', () => {
+    const pendiente = /\[[A-ZÁÉÍÓÚÑ ]{3,}\]/;
+    for (const pagina of fuente.paginas) {
+      if (pendiente.test(fuente.contenidos[pagina.id])) expect(pagina.noIndexar).toBe(true);
+    }
+  });
+
+  it('las páginas legales existen y el pie de todas lleva a ellas', () => {
+    for (const ruta of ['/privacidad/', '/terminos/']) {
+      expect(fuente.paginas.some((p) => p.ruta === ruta)).toBe(true);
+      for (const [archivo, html] of armado) {
+        if (archivo.endsWith('.html')) expect(html).toContain(`<a href="${ruta}">`);
+      }
+    }
+  });
+
   it('no lleva código incrustado (la política de contenido del servidor lo bloquea)', () => {
     for (const [archivo, html] of armado) {
       if (!archivo.endsWith('.html')) continue;

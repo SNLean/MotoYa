@@ -10,9 +10,30 @@ La página web que presenta MotoYa y lleva a bajarla de las tiendas. Es un sitio
 | `/comprar-y-vender-motos/` | El Market: gratis y sin comisión, cómo funciona y qué revisar antes de pagar una moto usada (informe de dominio, deudas, números de motor y cuadro, verla en persona y la transferencia con el 08). |
 | `/grupos-para-salir-en-moto/` | Invitar desde el muro, sumar amigos y coordinar en un grupo, y cómo armar una rodada. |
 | `/ruta-en-moto/` | El mapa: elegir el destino, «Ir hacia», tiempo y distancia, por qué la ruta es de moto y qué pasa con la ubicación. Aclara que no hay indicaciones paso a paso. |
+| `/privacidad/` | La política de privacidad ([páginas legales](#páginas-legales)). No se indexa mientras tenga datos sin completar. |
+| `/terminos/` | Los términos y condiciones ([páginas legales](#páginas-legales)). No se indexa mientras tenga datos sin completar. |
 | `/404.html` | La página de «no existe», con enlaces a las demás. No se indexa. |
 
-Cada página por tema tiene su portada con una pantalla dibujada de la app, cómo funciona, una parte útil del tema, sus preguntas frecuentes y enlaces a las otras ([plan](plan-paginas-por-tema.md)). El menú (*Funciones*, *Market*, *Grupos*, *Ruta*, *Preguntas*) y el pie llevan a todas.
+Cada página por tema tiene su portada con una pantalla dibujada de la app, cómo funciona, una parte útil del tema, sus preguntas frecuentes y enlaces a las otras ([plan](plan-paginas-por-tema.md)). El menú (*Funciones*, *Market*, *Grupos*, *Ruta*, *Preguntas*) y el pie llevan a todas. El pie, además, lleva a las dos páginas legales.
+
+## Páginas legales
+
+La política de privacidad (`/privacidad/`) y los términos y condiciones (`/terminos/`) están desde el 2026-12-10 ([decisión 0026](decisiones/0026-paginas-legales-en-la-landing.md)). Son las direcciones que van a enlazar las tiendas y la app.
+
+- **Fuente:** `sitio-fuente/paginas/privacidad.html` y `terminos.html`, con el estilo `.legal` de `sitio/estilos.css` (texto a 68 caracteres de ancho y un recuadro con el resumen arriba).
+- **Qué dicen:** solo lo que la app hace hoy, sacado de [producto.md](producto.md), [modelo-de-datos.md](modelo-de-datos.md), [mapa-y-ubicacion.md](mapa-y-ubicacion.md) y [market-y-fotos.md](market-y-fotos.md). Si la app suma un dato, un uso o un proveedor, se actualiza el texto en el mismo cambio, con una versión y una fecha nuevas, y su `actualizada` en `paginas.json`.
+- **Contacto:** `privacidad@motosargentina.com`, para los derechos sobre los datos, las denuncias y los reclamos. Hay que crear la casilla en Hostinger.
+- **Datos por completar:** van entre corchetes, en mayúsculas. El kit de diseño los marca en la página con un recuadro rojo punteado.
+
+  | Dato | Dónde |
+  | --- | --- |
+  | `[NOMBRE O RAZÓN SOCIAL]`, `[CUIT]`, `[DOMICILIO]` | Las dos páginas |
+  | `[FECHA DE VIGENCIA]` | Las dos páginas, debajo del título |
+  | `[NÚMERO DE INSCRIPCIÓN]` | Privacidad, punto 1 ([inscribir la base](roadmap/inscribir-la-base-de-datos.md)) |
+
+- **Para completarlos:** reemplazar los corchetes en `sitio-fuente/paginas/`, sacar `"noIndexar": true` de las dos páginas en `paginas.json`, correr `npm run sitio:armar` y subir todo junto. Recién ahí entran al `sitemap.xml` y llevan `canonical`. La prueba del generador falla si una página indexable todavía tiene algo entre corchetes.
+- **Versión:** las dos páginas dicen «Versión 1». La app guarda qué versión aceptó cada persona al crear la cuenta (`VERSION_TERMINOS` en `src/lib/terminos.ts`, [decisión 0027](decisiones/0027-consentimiento-con-version-y-fecha.md)) y una prueba controla que coincida con la de las páginas: si cambia algo importante, se sube en los tres lugares a la vez. Mientras la versión 1 no tenga fecha de vigencia se la puede corregir sin subirla (así se sumó, el 2026-12-10, que se guarda la constancia del consentimiento).
+- **Antes de publicar la app:** la revisión de un abogado ([privacidad](roadmap/politica-de-privacidad-y-consentimiento.md), [términos](roadmap/terminos-y-condiciones.md)). El consentimiento al registrarse ya está en la app ([cuentas-y-login.md](cuentas-y-login.md#consentimiento-a-la-política-y-los-términos)).
 
 ## Qué muestra la portada
 
@@ -127,7 +148,9 @@ También escribe `sitio/sitemap.xml`. Lo armado se sube al repositorio: el servi
   - el `sitemap.xml` y los `canonical`;
   - que las preguntas de los datos estructurados sean las visibles;
   - que no haya código incrustado;
-  - que cada enlace interno lleve a algo que existe.
+  - que cada enlace interno lleve a algo que existe;
+  - que una página con datos entre corchetes (`[CUIT]`) no se indexe;
+  - que existan `/privacidad/` y `/terminos/` y que el pie de todas las páginas lleve a ellas.
 - **Las direcciones del sitio son absolutas** (`/assets/…`, `/estilos.css`), para que sirvan desde cualquier carpeta.
 - **Cada página nueva se revisa también con los chequeos de la skill de diseño** (abajo), desde `sitio/`: `check.mjs --url <página>/index.html --root .` y `copy-lint.mjs`.
 
@@ -154,7 +177,7 @@ La skill `design-taste-frontend` revisa la página en Chrome a 1440, 1024, 820, 
 
 - Las páginas por tema que faltan (envíos en moto, después de una revisión legal): [plan-paginas-por-tema.md](plan-paginas-por-tema.md).
 
-- Lo que falta de la publicación: la política de privacidad enlazada y la licencia del kit ([roadmap](roadmap/landing-publicada.md)).
+- Lo que falta de la publicación: completar los datos de las [páginas legales](#páginas-legales) y la licencia del kit ([roadmap](roadmap/landing-publicada.md)).
 - Confirmar la licencia del kit de la skill antes de publicar ([decisión 0022](decisiones/0022-landing-estatica-en-sitio.md)).
 - Sumar IndexNow ([buscadores](#buscadores)).
 - Achicar las fuentes (también ayuda en los buscadores, que miden la velocidad): hoy van en TTF (unos 600 KB las cinco). En WOFF2 y solo con los caracteres del español pesarían bastante menos.

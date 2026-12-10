@@ -13,14 +13,24 @@ const usuario = (metadatos: Record<string, unknown>) =>
   ({ id: 'u1', email: 'ana@gmail.com', user_metadata: metadatos }) as unknown as User;
 
 describe('datos guardados con la cuenta', () => {
+  const registro = {
+    nombreCompleto: 'Ana López',
+    dni: '35123456',
+    telefono: '1123456789',
+    moto: null,
+    terminos: { version: 1, aceptadosEn: '2026-12-10T15:30:00.000Z' },
+  };
+
   it('lee los datos del registro con mail y contraseña', () => {
-    const registro = {
-      nombreCompleto: 'Ana López',
-      dni: '35123456',
-      telefono: '1123456789',
-      moto: null,
-    };
     expect(datosDeRegistro(usuario({ registro }))).toEqual(registro);
+  });
+
+  it('sin la aceptación de la política y los términos, el registro no vale', () => {
+    const { terminos: _terminos, ...sinTerminos } = registro;
+    expect(datosDeRegistro(usuario({ registro: sinTerminos }))).toBeNull();
+    expect(
+      datosDeRegistro(usuario({ registro: { ...registro, terminos: { version: 0 } } })),
+    ).toBeNull();
   });
 
   it('una cuenta de Google no trae datos de registro', () => {
