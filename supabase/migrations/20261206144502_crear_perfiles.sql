@@ -29,10 +29,8 @@ create table if not exists public.perfiles (
 
 alter table public.perfiles enable row level security;
 
--- Según cómo se creó el proyecto, Supabase les da a anon y authenticated todos los permisos
--- sobre las tablas nuevas (también DELETE y TRUNCATE). Se sacan todos y se dan solo los que
--- hacen falta: sin sesión (anon) no se toca nada; con sesión, leer, crear y editar.
-revoke all on table public.perfiles from anon, authenticated;
+-- Desde 2026 las tablas nuevas no quedan expuestas a la API solas: se habilita a mano
+-- y solo para personas con sesión. Sin sesión (anon) no se puede leer nada.
 grant select, insert, update on table public.perfiles to authenticated;
 
 create policy "Cada persona ve su perfil"
@@ -50,3 +48,4 @@ create policy "Cada persona edita su perfil"
   to authenticated
   using ((select auth.uid()) = id)
   with check ((select auth.uid()) = id);
+;

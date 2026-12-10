@@ -183,6 +183,35 @@ printf 'motoya:%s\n' "$(openssl passwd -6)" > /etc/nginx/motoya-prueba.htpasswd
 
 **Apagarla:** `systemctl disable --now motoya-web-actualizar.timer`, borrar el enlace de `sites-enabled/` y recargar nginx; después, si no se va a usar más, borrar `/opt/motoya-web`, `/var/www/motoya-prueba`, el archivo de contraseñas, las unidades y el certificado (`certbot delete --cert-name <dominio>`).
 
+## Base de datos: migraciones de Supabase
+
+La estructura de la base vive en `supabase/migrations/`, un archivo SQL por cambio, con la versión (fecha y hora) adelante del nombre. Es la única fuente: los dos proyectos de Supabase, «MotoYa» (prueba) y «MotoYa Producción», se arman aplicando esas mismas migraciones en orden, y cada cambio pasa por un pull request (gestión de cambios, control 8.32). Hasta el 2026-12-10 la tabla estaba en `supabase/schemas/perfiles.sql` y se pegaba a mano en el SQL Editor; ese archivo se borró.
+
+| Archivo | Para qué |
+| --- | --- |
+| `supabase/migrations/20261206144502_crear_perfiles.sql` | Crea `perfiles`, prende RLS y deja a cada persona leer, crear y editar solo su fila. |
+| `supabase/migrations/20261206144626_ajustar_permisos.sql` | Saca los permisos que el proyecto da por defecto a `anon` y `authenticated` (todos, también borrar y vaciar) y cierra `rls_auto_enable()` a la API. |
+| `supabase/config.jsonc` | Configuración de la CLI, creada con `npx supabase init` (`project_id: motoya`). Solo sirve para una base local. |
+| `supabase/.gitignore` | Deja fuera del repositorio `.temp/` (el proyecto vinculado y otros datos de la CLI) y los archivos `.env` de Supabase. |
+| `supabase/README.md` | El texto que deja `supabase init`. |
+
+Las dos migraciones son las que se aplicaron el 2026-12-06 en el proyecto de prueba con el conector de Supabase. Se bajaron tal cual con `npx supabase migration fetch --remote`, así que su contenido y su versión coinciden con el historial del proyecto (`npx supabase migration list --remote` muestra las dos del lado local y del remoto).
+
+**La CLI** se usa con `npx supabase` (3.6.0 el 2026-12-10). No es una dependencia del proyecto. Para entrar a los proyectos hace falta `npx supabase login`, que abre el navegador y guarda en la PC un token con acceso a **toda** la cuenta de Supabase, los dos proyectos incluidos; se cierra con `npx supabase logout` (pendiente en [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md)). `npx supabase link --project-ref <ref>` elige el proyecto y lo anota en `supabase/.temp/`, en cada copia del proyecto por separado.
+
+**Sin base local:** la PC no tiene Docker, que la CLI necesita para levantar una base local y para generar migraciones comparando esquemas. Por eso las migraciones se escriben a mano y la primera prueba es el proyecto de prueba:
+
+1. `npx supabase migration new <nombre>` crea el archivo con la versión. Se escribe el SQL ahí, con RLS y permisos explícitos en cada tabla nueva ([Seguridad por fila](roadmap/seguridad-por-fila-rls.md)).
+2. `npx supabase migration list --remote` muestra a qué proyecto está vinculada la CLI y qué migraciones le faltan. Antes de aplicar, confirmar que es «MotoYa».
+3. `npx supabase db push` aplica en ese proyecto las migraciones que le faltan.
+4. Revisar el Security Advisor y probar las reglas con la app.
+5. Recién después, vincular «MotoYa Producción» y repetir los pasos 2 y 3.
+
+Reglas:
+
+- **Nunca editar una migración ya aplicada:** su versión queda en el historial del proyecto y no se vuelve a correr. Un arreglo es una migración nueva.
+- **Nunca `npx supabase config push`:** subiría la configuración local de `config.jsonc` (Auth, direcciones de regreso, mails) encima de la de los proyectos.
+
 ## Revisión automática (CI)
 
 `.github/workflows/ci.yml` corre en GitHub Actions en cada pull request y en cada cambio en `main`, con Node 24:

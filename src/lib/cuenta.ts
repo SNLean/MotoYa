@@ -26,7 +26,7 @@ export class ErrorCuenta extends Error {
 /** Datos del registro que viajan con la cuenta hasta que se crea el perfil. */
 export type DatosPerfil = Omit<DatosRegistro, 'email'>;
 
-/** Fila de la tabla `perfiles` (ver `supabase/schemas/perfiles.sql`). */
+/** Fila de la tabla `perfiles` (ver `supabase/migrations/`). */
 type FilaPerfil = {
   id: string;
   nombre_completo: string;

@@ -32,7 +32,7 @@ Si faltan las variables de Supabase, la app funciona como antes: el registro cre
 | `src/app/completar-perfil.tsx` | Datos que faltan después de Google (o si el DNI ya estaba usado). |
 | `src/app/nueva-contrasena.tsx` | *Elegí una contraseña nueva*, después del enlace de recuperación. *Cancelar* cierra la sesión del enlace y deja la contraseña de antes. |
 | `src/app/auth-callback.tsx` | Adonde vuelve la app desde Google o desde un enlace del mail (confirmación o recuperación). El de recuperación trae `tipo=recuperar`: si no sirve (venció, ya se usó o se abrió en otro dispositivo) muestra *No pudimos abrir el enlace* con *Pedir otro enlace*. |
-| `supabase/schemas/perfiles.sql` | La tabla `perfiles` con sus reglas de acceso. |
+| `supabase/migrations/` | Las migraciones de la base: la tabla `perfiles` con sus reglas de acceso y sus permisos ([cómo se usan](desarrollo.md#base-de-datos-migraciones-de-supabase)). |
 
 ## Qué pasa al entrar
 
@@ -73,14 +73,8 @@ where raw_user_meta_data ? 'registro'
 ### 1. Proyecto de Supabase
 
 1. Crear un proyecto gratis en [supabase.com](https://supabase.com). Antes, ver la región en [Región de Supabase y transferencia internacional](roadmap/region-de-supabase.md): no se puede cambiar después.
-2. En **SQL Editor**, pegar el contenido de `supabase/schemas/perfiles.sql` y tocar **Run**. El archivo saca los permisos que Supabase da por defecto a `anon` y `authenticated` y deja solo leer, crear y editar con sesión.
-   - Si el proyecto se creó con **RLS automático**, Supabase agrega la función `public.rls_auto_enable()`, que prende RLS en cada tabla nueva, y el **Security Advisor** avisa que cualquiera la puede llamar desde la API. Se cierra con:
-
-     ```sql
-     revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
-     ```
-
-     RLS automático sigue andando igual.
+2. Aplicar las migraciones de `supabase/migrations/` con la CLI, como explica [Base de datos: migraciones de Supabase](desarrollo.md#base-de-datos-migraciones-de-supabase). Crean la tabla `perfiles`, sacan los permisos que Supabase da por defecto a `anon` y `authenticated` y dejan solo leer, crear y editar con sesión.
+   - La segunda migración también cierra la función `public.rls_auto_enable()`, que Supabase agrega si el proyecto se creó con **RLS automático**: prende RLS en cada tabla nueva, y el **Security Advisor** avisa que cualquiera la puede llamar desde la API. RLS automático sigue andando igual. Un proyecto creado sin RLS automático no tiene esa función, y esa migración falla.
    - Al terminar, el **Security Advisor** (en **Advisors**) no tiene que mostrar avisos.
 3. En **Project Settings → API Keys** copiar la **publishable key** (`sb_publishable_…`), y en **Data API** la **URL** del proyecto.
 4. En la raíz del proyecto, copiar `.env.example` como `.env.local` (no se sube a GitHub) y completar los dos valores:

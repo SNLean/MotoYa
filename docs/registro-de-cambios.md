@@ -2,6 +2,15 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-10 — Migraciones de Supabase en el repositorio
+
+Primer paso para armar «MotoYa Producción»: que la estructura de la base esté en el repositorio como migraciones, para aplicar exactamente lo mismo en el proyecto de prueba y en el de producción, con cada cambio en un pull request (control 8.32). El dueño eligió seguir sin Docker y entrar con `npx supabase login`.
+
+- **Base de datos:** carpeta nueva `supabase/migrations/` con las dos migraciones que ya tenía el proyecto de prueba (`20261206144502_crear_perfiles.sql` y `20261206144626_ajustar_permisos.sql`), bajadas tal cual con `npx supabase migration fetch --remote`. `npx supabase migration list --remote` muestra las dos iguales del lado local y del remoto. No se aplicó nada en ningún proyecto: solo se leyó el historial del de prueba.
+- **Se borró `supabase/schemas/perfiles.sql`:** repetía lo de las migraciones y podía quedar distinto. El comentario de `PerfilFila` en `src/lib/cuenta.ts` ahora apunta a `supabase/migrations/`.
+- **Configuración:** `npx supabase init` creó `supabase/config.jsonc` (con `project_id` cambiado a `motoya`), `supabase/.gitignore` (deja fuera `.temp/`, donde la CLI anota el proyecto vinculado) y `supabase/README.md`.
+- **Documentación:** sección nueva [Base de datos: migraciones de Supabase](desarrollo.md#base-de-datos-migraciones-de-supabase) en `desarrollo.md` (cómo se escribe, prueba y aplica una migración sin Docker, y qué no hacer). En [cuentas-y-login.md](cuentas-y-login.md#1-proyecto-de-supabase), el paso 1 aplica las migraciones en vez de pegar el archivo, y la tabla de piezas nombra `supabase/migrations/`. [modelo-de-datos.md](modelo-de-datos.md#privacidad) e [informe-normas-iso.md](informe-normas-iso.md) apuntan a las migraciones. [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md) suma el token de la CLI, que da acceso a toda la cuenta, como pendiente. `CLAUDE.md`: párrafo nuevo *Database migrations* y la referencia a la tabla.
+
 ## 2026-12-09 — Primer APK de Android, armado en la PC
 
 El dueño pidió un APK para probar la app en Android. Se armó en la PC, sin Android Studio ni EAS, apuntando al proyecto de Supabase de prueba.
