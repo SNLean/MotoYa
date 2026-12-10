@@ -92,6 +92,29 @@ Después, para trabajar: `npx expo start --dev-client --tunnel`, y se abre con l
 
 Para ver la isla: con una moto cargada, aceptá un pedido en Viajes → Llevar y salí de la app. «Llegamos» o «Lo entregué» la apagan, y también cerrar sesión.
 
+## Probar en el emulador de Android (Windows)
+
+Para probar Android sin teléfono, en la misma PC.
+
+**Preparar la PC (una sola vez):**
+
+1. Instalar [Android Studio](https://developer.android.com/studio). En *SDK Manager*, bajar un SDK reciente y las *Android SDK Platform-Tools*.
+2. En *Device Manager*, crear un emulador (por ejemplo un Pixel, con una imagen que traiga Google Play) y arrancarlo.
+3. Definir las variables de entorno de Windows y abrir una terminal nueva:
+   - `ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`;
+   - sumar `%ANDROID_HOME%\platform-tools` al `PATH`;
+   - para compilar (camino B), `JAVA_HOME` apuntando a un JDK 17. Sirve el que trae Android Studio: `C:\Program Files\Android\Android Studio\jbr`.
+
+**Camino A, con Expo Go (sin compilar):** con el emulador abierto, `npm run android`. Expo instala Expo Go en el emulador y abre la app. Alcanza para todo lo que ya anda en Expo Go, el mapa incluido (es un componente DOM). No cambia nada del repositorio.
+
+**Camino B, compilando una app de prueba propia en la PC:** hace falta cuando se suma una librería con código nativo que Expo Go no trae.
+
+1. `npx expo install expo-dev-client`, si todavía no está (ver [App de prueba propia](#app-de-prueba-propia-development-build): instalado, `npx expo start` deja de abrir Expo Go por defecto, y para seguir con Expo Go se usa `--go`). Es un cambio de dependencias: va con su entrada en el registro de cambios.
+2. `npx expo run:android` compila con Gradle e instala la app en el emulador. Genera la carpeta `android/`, que no se sube (está en `.gitignore`) y nunca se edita a mano: lo nativo se configura en `app.json`.
+3. Después, para trabajar: `npx expo start --dev-client`. Solo se vuelve a compilar al sumar algo nativo o cambiar `app.json`.
+
+Ojo con la ruta: Gradle y CMake fallan en Windows con rutas de más de 260 caracteres, y las carpetas de `.claude/worktrees/` son largas. Compilar desde la carpeta principal del proyecto, o activar las rutas largas de Windows (`LongPathsEnabled`). `expo-widgets` (la isla dinámica) es solo de iOS y no afecta a Android.
+
 ## App web de prueba en la VPS
 
 Desde el 2026-12-09, la versión web se publica sola en la VPS del [servidor de rutas de prueba](motoya-maps.md#servidor-de-prueba), con contraseña, para que el dueño la use como si estuviera publicada ([decisión 0021](decisiones/0021-app-web-de-prueba-en-la-vps.md)). Apunta al proyecto de Supabase **de prueba** («MotoYa», EE.UU.), nunca a «MotoYa Producción».

@@ -2,6 +2,12 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-09 — Cómo probar en el emulador de Android
+
+El dueño preguntó cómo compilar la app para Android y probarla en un emulador en Windows.
+
+- **Documentación:** sección nueva [Probar en el emulador de Android (Windows)](desarrollo.md#probar-en-el-emulador-de-android-windows) en `desarrollo.md`: preparar Android Studio, el emulador y las variables `ANDROID_HOME` y `JAVA_HOME`; probar con Expo Go (`npm run android`) o compilar una app de prueba propia (`npx expo install expo-dev-client`, `npx expo run:android`); y el límite de 260 caracteres de las rutas en Windows. No cambia código ni dependencias.
+
 ## 2026-12-09 — Borrar artículos del Market
 
 El dueño pidió poder borrar las propias publicaciones del Market con un tacho rojo y un botón de confirmación ([market-y-fotos.md](market-y-fotos.md#mis-artículos-y-vendidos)).
