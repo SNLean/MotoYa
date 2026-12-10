@@ -1,7 +1,15 @@
 # Registro de cambios
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
-
+
+
+## 2026-12-10 — Decisión: datos de la comunidad en Supabase, con el store como caché
+
+Primer paso para llevar feed, amistades, Market, pedidos y chats de la semilla local a Supabase. Solo documentación; el código llega en un PR por tema.
+
+- **Decisión nueva:** [0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md), aceptada por el dueño: el store de Zustand queda como caché, se carga al entrar y sus acciones escriben primero en Supabase (pasan a ser `async`); la base valida las reglas; con Supabase no se guardan en el teléfono los datos de otras personas; el modo de prueba sigue igual; las pruebas de RLS son scripts para el SQL Editor (`supabase/pruebas/`) porque no hay Docker.
+- **Documentación:** [decisión 0002](decisiones/0002-estado-local-con-zustand.md) (reemplazada en parte, con Supabase), [arquitectura.md](arquitectura.md#estado-de-la-app), índice de [decisiones](decisiones/README.md) y la nota [Etapa 1 — Supabase](roadmap/etapa-1-supabase.md).
+
 ## 2026-12-10 — Verificación en dos pasos activa en Supabase
 
 El dueño configuró la verificación en dos pasos de su cuenta de Supabase con Authy (Account → Security). La página Team de la organización «MotoYa» la muestra activa.
