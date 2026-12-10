@@ -1,4 +1,7 @@
 import { Stack } from 'expo-router';
+import { View } from 'react-native';
+
+import { AvisoDeError } from '@/components/aviso-de-error';
 
 import { Fuentes } from '@/constants/theme';
 import { useCargaDeLaComunidad } from '@/hooks/use-carga-de-la-comunidad';
@@ -10,23 +13,29 @@ export default function AppLayout() {
   useCargaDeLaComunidad();
   useLimpiezaDeVendidos();
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: c.card },
-        headerTintColor: c.text,
-        headerTitleStyle: { fontFamily: Fuentes.titulo, fontSize: 22 },
-        headerBackTitleStyle: { fontFamily: Fuentes.regular },
-        headerBackTitle: 'Volver',
-        contentStyle: { backgroundColor: c.background },
-      }}>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="publicacion/[id]" options={{ title: 'Publicación' }} />
-      <Stack.Screen name="usuario/[id]" options={{ title: 'Perfil' }} />
-      <Stack.Screen name="articulo/[id]" options={{ title: 'Artículo' }} />
-      <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
-      <Stack.Screen name="vender" options={{ title: 'Vender algo', presentation: 'modal' }} />
-      <Stack.Screen name="nuevo-grupo" options={{ title: 'Nuevo grupo', presentation: 'modal' }} />
-      <Stack.Screen name="editar-moto" options={{ title: 'Mi moto', presentation: 'modal' }} />
-    </Stack>
+    <View style={{ flex: 1 }}>
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: c.card },
+          headerTintColor: c.text,
+          headerTitleStyle: { fontFamily: Fuentes.titulo, fontSize: 22 },
+          headerBackTitleStyle: { fontFamily: Fuentes.regular },
+          headerBackTitle: 'Volver',
+          contentStyle: { backgroundColor: c.background },
+        }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="publicacion/[id]" options={{ title: 'Publicación' }} />
+        <Stack.Screen name="usuario/[id]" options={{ title: 'Perfil' }} />
+        <Stack.Screen name="articulo/[id]" options={{ title: 'Artículo' }} />
+        <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
+        <Stack.Screen name="vender" options={{ title: 'Vender algo', presentation: 'modal' }} />
+        <Stack.Screen
+          name="nuevo-grupo"
+          options={{ title: 'Nuevo grupo', presentation: 'modal' }}
+        />
+        <Stack.Screen name="editar-moto" options={{ title: 'Mi moto', presentation: 'modal' }} />
+      </Stack>
+      <AvisoDeError />
+    </View>
   );
 }

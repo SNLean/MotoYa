@@ -45,6 +45,7 @@ Si faltan las variables de Supabase, la app funciona como antes: el registro cre
 | `src/lib/terminos.ts` | La versión vigente de la política y los términos (`VERSION_TERMINOS`), sus direcciones y la aceptación que se guarda. |
 | `src/components/aceptar-terminos.tsx` | La casilla obligatoria con los enlaces a las dos páginas. |
 | `supabase/schemas/perfiles.sql` | La tabla `perfiles` con sus reglas de acceso. Es la forma completa de la tabla, para un proyecto nuevo. |
+| `supabase/schemas/amistades.sql` | Las solicitudes de amistad, las amistades y la función `aceptar_solicitud`. Se corre después de `perfiles.sql`. |
 | `supabase/schemas/perfiles_publicos.sql` | La tabla `perfiles_publicos` (lo que ven otras personas) y el disparador que la copia de `perfiles`. Se corre después de `perfiles.sql`. |
 | `supabase/migrations/` | Los cambios a la tabla para un proyecto que ya la tiene. Se aplican a mano en el SQL Editor (ver [Cambios a la tabla](#cambios-a-la-tabla-perfiles)). |
 
@@ -177,6 +178,7 @@ También se puede aplicar desde la PC con la CLI de Supabase, con la sesión ini
 
 | Migración | Qué cambia | Prueba | Producción |
 | --- | --- | --- | --- |
+| `20261211000100_amistades.sql` | Tablas `solicitudes_amistad` y `amistades`, su RLS y la función `aceptar_solicitud` (security invoker) ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)). Después, correr `supabase/pruebas/amistades.sql`. | Aplicada el 2026-12-10, con la CLI; las pruebas de RLS de amistades y de perfiles públicos dieron «todo bien», sin dejar datos. Security Advisor: sin avisos nuevos | Sin aplicar |
 | `20261211000000_perfiles_publicos.sql` | Tabla `perfiles_publicos` (solo lectura con sesión), el disparador que la copia de `perfiles` y la copia de los perfiles que ya existen ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)). Después, correr `supabase/pruebas/perfiles_publicos.sql`. | Aplicada el 2026-12-10, con la CLI; la prueba de RLS dio «todo bien», sin dejar datos, y el perfil existente se copió. Security Advisor: sin avisos de tablas (solo el de contraseñas filtradas, que ya estaba) | Sin aplicar |
 | `20261210000000_consentimiento_terminos.sql` | Columnas `terminos_version` y `terminos_aceptados_en`, la política de INSERT que las exige y el UPDATE solo de las columnas del perfil ([decisión 0027](decisiones/0027-consentimiento-con-version-y-fecha.md)). | Aplicada el 2026-12-10, con la CLI; comprobadas las columnas, la restricción, la política de INSERT y los permisos de UPDATE | Sin aplicar |
 

@@ -4,6 +4,7 @@ import {
   estadoParaGuardar,
   migrarEstado,
   perfilPublicoDe,
+  semillaDeLaCuenta,
   useAppStore,
 } from '@/store/app-store';
 
@@ -379,5 +380,23 @@ describe('perfiles públicos de Supabase', () => {
     expect(estadoParaGuardar(estado(), true).usuarios.beto).toBeUndefined();
     expect(estadoParaGuardar(estado(), true).usuarios['u-lucia']).toBeDefined();
     expect(estadoParaGuardar(estado(), false).usuarios.beto).toEqual(beto);
+  });
+});
+
+describe('amistades de Supabase', () => {
+  it('con Supabase, una cuenta nueva arranca sin amigos ni solicitudes de prueba', () => {
+    const conSupabase = semillaDeLaCuenta('yo', true);
+    expect(conSupabase.amigos).toEqual([]);
+    expect(conSupabase.solicitudes).toEqual([]);
+    expect(conSupabase.publicaciones.length).toBeGreaterThan(0);
+    expect(semillaDeLaCuenta('yo', false).amigos.length).toBeGreaterThan(0);
+  });
+
+  it('pone los amigos y las solicitudes recibidos', () => {
+    const yo = registrar();
+    const solicitud = { id: 's9', deId: 'beto', paraId: yo.id, creadaEn: '2026-12-10T00:00:00Z' };
+    estado().recibirAmistades({ amigos: ['caro'], solicitudes: [solicitud] });
+    expect(estado().amigos).toEqual(['caro']);
+    expect(estado().solicitudes).toEqual([solicitud]);
   });
 });

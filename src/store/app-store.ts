@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { crearSemilla, usuariosDePrueba, type DatosComunidad } from '@/data/semilla';
 import { almacenamientoDelEstado } from '@/lib/almacenamiento';
+import * as servidorAmistades from '@/lib/datos/amistades';
 import { validarFotos } from '@/lib/fotos';
 import { precioAnteriorTrasCambio } from '@/lib/rebaja';
 import { supabase } from '@/lib/supabase';
@@ -60,11 +61,14 @@ type Acciones = {
   comentar: (publicacionId: Id, texto: string) => void;
   compartir: (publicacionId: Id) => void;
 
-  enviarSolicitud: (paraId: Id) => void;
-  aceptarSolicitud: (solicitudId: Id) => void;
+  // Con Supabase escriben primero en la base y rechazan con un `ErrorDatos` si falla.
+  enviarSolicitud: (paraId: Id) => Promise<void>;
+  aceptarSolicitud: (solicitudId: Id) => Promise<void>;
   /** Rechaza una solicitud recibida o cancela una enviada. */
-  eliminarSolicitud: (solicitudId: Id) => void;
-  eliminarAmigo: (personaId: Id) => void;
+  eliminarSolicitud: (solicitudId: Id) => Promise<void>;
+  eliminarAmigo: (personaId: Id) => Promise<void>;
+  /** Pone los amigos y las solicitudes que vinieron de Supabase. */
+  recibirAmistades: (datos: Pick<EstadoApp, 'amigos' | 'solicitudes'>) => void;
 
   /** Devuelve el chat directo con esa persona, creándolo si no existe. */
   abrirChatDirecto: (personaId: Id) => Id;
@@ -126,7 +130,7 @@ export const useAppStore = create<AppStore>()(
 
         iniciarSesion: (perfil) => {
           if (get().yo?.id === perfil.id) set({ yo: perfil });
-          else set({ ...crearSemilla(perfil.id), yo: perfil });
+          else set({ ...semillaDeLaCuenta(perfil.id, supabase !== null), yo: perfil });
         },
 
         cerrarSesion: () => set(ESTADO_INICIAL),
@@ -204,7 +208,7 @@ export const useAppStore = create<AppStore>()(
           set((s) => ({ publicaciones: [repost, ...s.publicaciones] }));
         },
 
-        enviarSolicitud: (paraId) => {
+        enviarSolicitud: async (paraId) => {
           const deId = miId();
           if (!deId || deId === paraId) return;
           const { amigos, solicitudes } = get();
@@ -213,26 +217,38 @@ export const useAppStore = create<AppStore>()(
               (s.deId === deId && s.paraId === paraId) || (s.deId === paraId && s.paraId === deId),
           );
           if (amigos.includes(paraId) || yaExiste) return;
-          set({
-            solicitudes: [...solicitudes, { id: nuevoId('s'), deId, paraId, creadaEn: ahoraIso() }],
-          });
+          const solicitud = supabase
+            ? await servidorAmistades.mandarSolicitud(deId, paraId)
+            : { id: nuevoId('s'), deId, paraId, creadaEn: ahoraIso() };
+          set((s) => ({ solicitudes: [...s.solicitudes, solicitud] }));
         },
 
-        aceptarSolicitud: (solicitudId) => {
+        aceptarSolicitud: async (solicitudId) => {
           const yo = miId();
           const solicitud = get().solicitudes.find((s) => s.id === solicitudId);
           if (!yo || !solicitud || solicitud.paraId !== yo) return;
+          if (supabase) await servidorAmistades.aceptarSolicitud(solicitudId);
           set((s) => ({
             solicitudes: s.solicitudes.filter((x) => x.id !== solicitudId),
             amigos: s.amigos.includes(solicitud.deId) ? s.amigos : [...s.amigos, solicitud.deId],
           }));
         },
 
-        eliminarSolicitud: (solicitudId) =>
-          set((s) => ({ solicitudes: s.solicitudes.filter((x) => x.id !== solicitudId) })),
+        eliminarSolicitud: async (solicitudId) => {
+          if (supabase) await servidorAmistades.borrarSolicitud(solicitudId);
+          set((s) => ({ solicitudes: s.solicitudes.filter((x) => x.id !== solicitudId) }));
+        },
 
-        eliminarAmigo: (personaId) =>
-          set((s) => ({ amigos: s.amigos.filter((id) => id !== personaId) })),
+        eliminarAmigo: async (personaId) => {
+          const yo = miId();
+          if (!yo) return;
+          if (supabase) await servidorAmistades.terminarAmistad(yo, personaId);
+          set((s) => ({ amigos: s.amigos.filter((id) => id !== personaId) }));
+        },
+
+        recibirAmistades: ({ amigos, solicitudes }) => {
+          if (miId()) set({ amigos, solicitudes });
+        },
 
         abrirChatDirecto: (personaId) => {
           const yo = miId();
@@ -434,6 +450,16 @@ export function migrarEstado(guardado: unknown, version: number): unknown {
     estado = { ...estado, yo: { ...estado.yo, terminos: estado.yo.terminos ?? null } };
   }
   return estado;
+}
+
+/**
+ * La comunidad con la que arranca una cuenta. Con Supabase, los temas que ya pasaron a la
+ * base empiezan vacíos y se llenan con `cargarComunidad` (decisión 0028); el resto sale de
+ * la semilla mientras dure la transición.
+ */
+export function semillaDeLaCuenta(id: Id, conSupabase: boolean): DatosComunidad {
+  const semilla = crearSemilla(id);
+  return conSupabase ? { ...semilla, amigos: [], solicitudes: [] } : semilla;
 }
 
 /**
