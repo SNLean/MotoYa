@@ -2,6 +2,52 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-10 — Supabase: una sola cuenta, y el MFA de Supabase sin activar
+
+- **Ninguna cuenta compartida:** la organización «MotoYa» tiene un solo miembro, el dueño (Owner), según el dueño y la página Team del panel.
+- **Corrección:** la misma página muestra la verificación en dos pasos **sin activar** en esa cuenta de Supabase. [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md) deja de darla por hecha en Supabase hasta que se active y se compruebe.
+
+## 2026-12-10 — Claves viejas de Supabase deshabilitadas en producción
+
+A pedido del dueño, después de confirmar en la app que la ruta sigue andando en el proyecto de prueba, se deshabilitaron las claves `anon` y `service_role` de «MotoYa Producción» (Settings → API Keys → Legacy), que ya tenía su clave publicable y su clave secreta nuevas.
+
+- **Documentación:** [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md), con los dos proyectos hechos.
+
+## 2026-12-10 — Claves viejas de Supabase deshabilitadas en el proyecto de prueba
+
+A pedido del dueño, en «MotoYa» de prueba (Settings → API Keys → Legacy) se deshabilitaron las claves `anon` y `service_role`. Antes se comprobó que la app (`src/lib/supabase.ts`), la web de prueba de la VPS y la función `calcular-ruta` no las usan; después, que la función sigue contestando. El dueño probó «Ir hacia» en la app (Expo Go, cuenta de prueba) y la ruta se calcula bien. «MotoYa Producción» queda como siguiente paso.
+
+- **Documentación:** [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md), con lo hecho, cómo volver atrás y lo que falta.
+
+## 2026-12-10 — Conector de Supabase para Claude revocado
+
+- **Revocado** el acceso del conector de Supabase: en claude.ai ya no hay conector de Supabase, la configuración de Claude Code no tiene MCP de Supabase y, en el panel de Supabase (organización «MotoYa» → Organization Settings → OAuth Apps → Authorized apps), se quitó la app «Claude», que tenía acceso a nivel organización (proyecto de prueba y «MotoYa Producción»). La lista quedó vacía.
+- **Regla si se vuelve a necesitar:** conector personalizado con `https://mcp.supabase.com/mcp?project_ref=<ref del proyecto de prueba>&read_only=true`, nunca con acceso a «MotoYa Producción».
+- **Documentos:** [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md) marca el punto del conector como hecho; [desarrollo.md](desarrollo.md#agentes-de-ia) pasa el párrafo del conector a pasado; [mapa-y-ubicacion.md](mapa-y-ubicacion.md) ya no dice que Claude publica la función con el conector.
+
+## 2026-12-10 — DPA de Supabase: incluido en los términos
+
+- **Roadmap:** [DPA de Supabase](roadmap/dpa-de-supabase.md) pasa a `Hecho`: el DPA está incorporado a los Términos de Servicio de Supabase, no hay nada que firmar; la nota anota la fecha, dónde se verificó y que los informes SOC2 e ISO 27001 requieren el plan Team.
+- **Índice:** [roadmap.md](roadmap.md) marca el ítem como hecho.
+- **Transferencia internacional:** [Región de Supabase y transferencia internacional](roadmap/region-de-supabase.md) anota que el TIA del Trust Center de Supabase sirve para el análisis del mecanismo.
+
+## 2026-12-10 — Roadmap: verificación en dos pasos
+
+- **Cuentas de administración:** el dueño confirmó que todas sus cuentas personales tienen la verificación en dos pasos activa. Marcado en [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md), [Landing publicada](roadmap/landing-publicada.md) y [Dominio y correo protegidos](roadmap/dominio-y-correo-protegidos.md).
+- **Usuarios de la app:** nota nueva [Código por mail para ingresar a la app](roadmap/codigo-por-mail-al-ingresar.md), con la decisión del dueño (código por mail que vence a los 10 minutos), cómo armarlo y lo que no cubre; sumada a [roadmap.md](roadmap.md).
+
+## 2026-12-10 — Roadmap: Supabase sigue en el plan gratis por ahora
+
+El dueño decidió empezar por todo lo de Supabase sin pasar al plan Pro por el momento.
+
+- **Documentación:** [Plan Pro, entornos separados y backups](roadmap/plan-pro-entornos-y-backups.md) anota la decisión y lo que deja abierto: backups (control 8.13, copias a mano con `npx supabase db dump` mientras tanto), la pausa por inactividad y los límites más bajos.
+
+## 2026-12-10 — Roadmap: los datos legales del responsable, al final
+
+El dueño pidió dejar los nombres y datos legales para lo último del camino a producción.
+
+- **Documentación:** [roadmap.md](roadmap.md#camino-hacia-la-certificación-iso) lo anota en «Ley y tiendas»; [Política de privacidad y consentimiento](roadmap/politica-de-privacidad-y-consentimiento.md) y [Términos y condiciones](roadmap/terminos-y-condiciones.md) marcan completar `[NOMBRE O RAZÓN SOCIAL]`, `[CUIT]`, `[DOMICILIO]`, `[NÚMERO DE INSCRIPCIÓN]` y `[FECHA DE VIGENCIA]` como lo último; [Inscribir la base de datos](roadmap/inscribir-la-base-de-datos.md) va junto con eso, porque pide los mismos datos.
+
 ## 2026-12-10 — Landing: la marca MotoYa más clara para los buscadores
 
 El dueño preguntó cómo va la indexación y cómo aparecer primero al buscar «MotoYa». En Search Console, la inspección de URLs dio las cuatro páginas como «La URL está en Google». Al buscar «MotoYa», el sitio salía tercero, detrás de otros negocios con el mismo nombre, y Google lo nombraba «motosargentina.com».
