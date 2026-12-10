@@ -172,13 +172,15 @@ No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recup
 
 `supabase/schemas/perfiles.sql` es siempre la tabla completa. Cuando cambia, el cambio va también en un archivo de `supabase/migrations/`, para los proyectos que ya tienen la tabla. No se aplica solo: se pega en **SQL Editor** y se toca **Run**, primero en el proyecto de prueba («MotoYa») y, comprobado, en «MotoYa Producción», antes de publicar la versión de la app que lo necesita.
 
+También se puede aplicar desde la PC con la CLI de Supabase, con la sesión iniciada (`npx supabase login`) y sin vincular el repositorio: `npx supabase db query --remote=<ref del proyecto> -f supabase/migrations/<archivo>.sql`. La CLI pide confirmar cualquier cambio en un proyecto alojado, y a todos los llama «production» aunque sea el de prueba: antes de confirmar, mirar que el nombre y el ref sean los del proyecto que corresponde (`npx supabase projects list`). Para comprobar sin cambiar nada, `--read-only`.
+
 | Migración | Qué cambia | Prueba | Producción |
 | --- | --- | --- | --- |
-| `20261210000000_consentimiento_terminos.sql` | Columnas `terminos_version` y `terminos_aceptados_en`, la política de INSERT que las exige y el UPDATE solo de las columnas del perfil ([decisión 0027](decisiones/0027-consentimiento-con-version-y-fecha.md)). | Sin aplicar | Sin aplicar |
+| `20261210000000_consentimiento_terminos.sql` | Columnas `terminos_version` y `terminos_aceptados_en`, la política de INSERT que las exige y el UPDATE solo de las columnas del perfil ([decisión 0027](decisiones/0027-consentimiento-con-version-y-fecha.md)). | Aplicada el 2026-12-10, con la CLI; comprobadas las columnas, la restricción, la política de INSERT y los permisos de UPDATE | Sin aplicar |
 
 ## Pendiente
 
-- **Aplicar la migración del consentimiento** en el proyecto de prueba y en «MotoYa Producción» (ver la tabla de arriba), antes de usar con Supabase la versión de la app que la necesita: sin ella, crear un perfil falla con «No pudimos guardar tu perfil».
+- **Aplicar la migración del consentimiento en «MotoYa Producción»** (ver la tabla de arriba), antes de usar con ese proyecto la versión de la app que la necesita: sin ella, crear un perfil falla con «No pudimos guardar tu perfil». En el de prueba ya está.
 - **Pedir la aceptación** a los perfiles que no tienen la versión vigente (los creados antes y, cuando suba la versión, todos), con una función de la base porque desde la app no se pueden editar esas columnas.
 - Perfiles públicos en Supabase (nombre y moto, sin DNI, teléfono ni patente) para que otras personas los vean.
 - Cambiar el mail o el teléfono desde *Mi perfil*.

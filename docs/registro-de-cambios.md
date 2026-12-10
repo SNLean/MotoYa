@@ -2,6 +2,13 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-10 — Migración del consentimiento aplicada en el proyecto de prueba
+
+El dueño pidió aplicar `supabase/migrations/20261210000000_consentimiento_terminos.sql` en el proyecto de prueba («MotoYa», us-east-1), después de mergear el consentimiento en la app.
+
+- **Supabase (solo prueba):** aplicada con la CLI (`npx supabase db query --remote=<ref> -f …`, con la sesión del dueño y confirmando el cambio), sin vincular el repositorio. Comprobado con consultas de solo lectura: las dos columnas nuevas, la restricción `terminos_completos`, la política de INSERT que exige el consentimiento y que `authenticated` puede editar los datos del perfil pero no `terminos_version` ni `terminos_aceptados_en`. No se leyeron datos personales. «MotoYa Producción» no se tocó.
+- **Documentación:** [cuentas-y-login.md](cuentas-y-login.md#cambios-a-la-tabla-perfiles) (la tabla de migraciones marca la de prueba como aplicada, cómo aplicar una migración con la CLI y el aviso de que la CLI llama «production» a todos los proyectos; el pendiente queda solo para producción) y [Política de privacidad y consentimiento](roadmap/politica-de-privacidad-y-consentimiento.md).
+
 ## 2026-12-10 — Consentimiento a la política de privacidad y los términos en la app
 
 Se pidió sumar a la app el consentimiento expreso que pide la Ley 25.326 (arts. 5 y 6), guardando la versión aceptada y la fecha ([decisión 0027](decisiones/0027-consentimiento-con-version-y-fecha.md), [cuentas-y-login.md](cuentas-y-login.md#consentimiento-a-la-política-y-los-términos)).
