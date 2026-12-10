@@ -2,6 +2,16 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-10 — Política de privacidad y términos y condiciones en la landing
+
+El dueño pidió armar `/terminos` y `/privacidad`, con los datos que todavía no están marcados para completar después ([páginas legales](landing.md#páginas-legales), [decisión 0026](decisiones/0026-paginas-legales-en-la-landing.md)).
+
+- **Landing:** páginas nuevas `sitio-fuente/paginas/privacidad.html` y `terminos.html`, con sus entradas en `paginas.json` (`"noIndexar": true` mientras tengan datos sin completar). El pie de `plantilla.html` cambia «Privacidad» (que llevaba a `/#privacidad`) por «Política de privacidad» y «Términos y condiciones». Estilo `.legal` nuevo en `sitio/estilos.css`. Armado con `npm run sitio:armar`: `sitio/privacidad/`, `sitio/terminos/` y el pie nuevo en las demás páginas; el `sitemap.xml` no cambia.
+- **Qué dicen:** la política cubre lo que pide el art. 6 de la Ley 25.326, los proveedores (Supabase en Frankfurt, el servidor de rutas o Stadia Maps, OpenFreeMap, el buscador del teléfono, Google y Hostinger), la transferencia, los plazos de los arts. 14 y 16, la leyenda de la AAIP, 18 años como edad mínima y que la web no usa cookies. Los términos cubren cuenta, conducta, contenido, Market, viajes y envíos (MotoYa no es una empresa de transporte ni de mensajería), mapa, responsabilidad, suspensión y ley aplicable. Contacto: `privacidad@motosargentina.com`.
+- **Por completar:** `[NOMBRE O RAZÓN SOCIAL]`, `[CUIT]`, `[DOMICILIO]`, `[FECHA DE VIGENCIA]` y `[NÚMERO DE INSCRIPCIÓN]`, y crear la casilla en Hostinger.
+- **Pruebas:** dos nuevas en `scripts/__tests__/armar-sitio.test.ts`: una página con datos entre corchetes no se puede indexar, y el pie de todas las páginas lleva a `/privacidad/` y `/terminos/`.
+- **Documentación:** [landing.md](landing.md) (tabla de páginas, sección *Páginas legales*, lo que revisa la prueba, pendientes); [decisión 0026](decisiones/0026-paginas-legales-en-la-landing.md) y su renglón en `decisiones/README.md`; nota nueva del roadmap [Términos y condiciones](roadmap/terminos-y-condiciones.md) (En curso) en `roadmap.md`; [Política de privacidad y consentimiento](roadmap/politica-de-privacidad-y-consentimiento.md) pasa a En curso, con lo hecho y lo que falta; [Landing publicada](roadmap/landing-publicada.md) actualizada. `CLAUDE.md`: las páginas legales en la sección de la landing.
+
 ## 2026-12-09 — Primer APK de Android, armado en la PC
 
 El dueño pidió un APK para probar la app en Android. Se armó en la PC, sin Android Studio ni EAS, apuntando al proyecto de Supabase de prueba.
