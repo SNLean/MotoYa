@@ -17,7 +17,7 @@ Todas las fechas se guardan como texto ISO 8601. Los ids hoy los genera el telé
 | **Articulo** | vendedorId, titulo, precio, categoria, estado, descripcion, ubicacion, fotos | Categorías: Motos, Repuestos, Indumentaria, Accesorios, Otros. Estado: Nuevo o Usado. Precio en pesos. `fotos` va en el orden del vendedor y la primera es la portada; para publicar hace falta entre 1 y 10 (`publicarArticulo`). Por ahora son fotos del teléfono (`motoya-foto:<archivo>`, o `data:` en la web), ver [market-y-fotos.md](market-y-fotos.md). `vendidoEn` (opcional) es cuándo el vendedor lo marcó como vendido. `precioAnterior` (opcional) es el precio antes de una rebaja. |
 | **Chat** | tipo (`directo` o `grupo`), nombre (solo grupos), miembros, mensajes | |
 | **Mensaje** | autorId, texto, enviadoEn | Vive dentro del chat. |
-| **SolicitudAmistad** | deId, paraId, creadaEn | Al aceptarla se borra y la persona pasa a `amigos`. |
+| **SolicitudAmistad** | deId, paraId, creadaEn | Al aceptarla se borra y la persona pasa a `amigos`. En Supabase, tabla `solicitudes_amistad` (una sola entre dos personas); aceptar es la función `aceptar_solicitud`, que crea la amistad y borra la solicitud juntas. |
 | **Pedido** | tipo (`viaje` o `paquete`), solicitanteId, origen, destino, detalle, precioOfrecido, estado, conductorId | Estados: `buscando`, `aceptado`, `terminado`, `cancelado`. |
 
 ## Cómo se relacionan
@@ -39,8 +39,8 @@ Son tres diagramas, uno por área, con los campos de `src/types/models.ts`. En l
   | Raya y pata de gallo | Uno o más |
 
   Por ejemplo, entre `Perfil` y `Publicacion`: cada publicación tiene un solo autor, y cada persona escribe cero o más publicaciones.
-- **No todo es una tabla aparte:** `Moto`, `Comentario` y `Mensaje` van dentro del perfil, de la publicación y del chat. Los amigos son la lista `amigos` del store, y solo existe la de quien usa la app.
-- Hoy están en Supabase el perfil (tabla `perfiles`) y los perfiles públicos (tabla `perfiles_publicos`). El resto son datos de prueba guardados en el teléfono; pasan tema por tema ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)).
+- **No todo es una tabla aparte:** `Moto`, `Comentario` y `Mensaje` van dentro del perfil, de la publicación y del chat. Los amigos son la lista `amigos` del store, y solo existe la de quien usa la app; en Supabase salen de la tabla `amistades` (cada par una vez, con el id menor en `persona_a`).
+- Hoy están en Supabase el perfil (tabla `perfiles`), los perfiles públicos (`perfiles_publicos`) y las amistades (`amistades` y `solicitudes_amistad`). El resto son datos de prueba guardados en el teléfono; pasan tema por tema ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)).
 
 ### Perfil y publicaciones
 
@@ -157,6 +157,7 @@ erDiagram
 
 - `MiPerfil` tiene el DNI, el teléfono, el mail y la patente; `PerfilPublico` **nunca**.
 - En Supabase, la tabla `perfiles` solo la puede leer y editar la dueña o el dueño de la cuenta (reglas RLS en `supabase/schemas/perfiles.sql`). Un DNI solo puede tener una cuenta.
+- Las solicitudes y las amistades (`supabase/schemas/amistades.sql`) las ve solo cada persona involucrada: nadie ve con quién es amiga otra persona. Una amistad solo nace de una solicitud que la otra persona le mandó a quien la crea, y no se manda una solicitud a quien ya es amiga o amigo. La prueba de RLS es `supabase/pruebas/amistades.sql`.
 - Lo que ven otras personas está en `perfiles_publicos` (`supabase/schemas/perfiles_publicos.sql`): solo nombre, ciudad, bio y la moto sin patente. Con sesión se lee; nadie la escribe desde la app: la llena un disparador de `perfiles` (`copiar_perfil_publico`, que nadie puede llamar directo). La app pide las columnas por nombre (`src/lib/datos/perfiles-publicos.ts`), y una prueba revisa que ni la tabla ni la consulta tengan DNI, teléfono, mail, patente ni consentimiento. La prueba de RLS `supabase/pruebas/perfiles_publicos.sql` comprueba que una persona no lee el perfil privado de otra ni escribe la tabla pública.
 - Todo lo que se muestra a otra persona pasa por `PerfilPublico`. El perfil propio se convierte con `perfilPublicoDe()` en `src/store/app-store.ts`.
 - Hay una prueba automática que verifica que el perfil público no tenga DNI, teléfono, mail ni patente.

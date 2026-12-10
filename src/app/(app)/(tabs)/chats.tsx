@@ -13,6 +13,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { describirMoto, tiempoRelativo } from '@/lib/formato';
+import { conAviso } from '@/lib/avisos';
 import { useAppStore, usePerfil } from '@/store/app-store';
 import type { Chat, Id, PerfilPublico } from '@/types/models';
 
@@ -133,9 +134,9 @@ function Amigos() {
   const amigos = useAppStore((s) => s.amigos);
   const solicitudes = useAppStore((s) => s.solicitudes);
   const usuarios = useAppStore((s) => s.usuarios);
-  const aceptarSolicitud = useAppStore((s) => s.aceptarSolicitud);
-  const eliminarSolicitud = useAppStore((s) => s.eliminarSolicitud);
-  const enviarSolicitud = useAppStore((s) => s.enviarSolicitud);
+  const aceptarSolicitud = conAviso(useAppStore((s) => s.aceptarSolicitud));
+  const eliminarSolicitud = conAviso(useAppStore((s) => s.eliminarSolicitud));
+  const enviarSolicitud = conAviso(useAppStore((s) => s.enviarSolicitud));
 
   const recibidas = solicitudes.filter((s) => s.paraId === miId);
   const enviadas = solicitudes.filter((s) => s.deId === miId);

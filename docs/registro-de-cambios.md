@@ -3,6 +3,16 @@
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
 
+## 2026-12-11 — Amistades y solicitudes de amistad en Supabase
+
+Paso 3 de la [decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md): con Supabase, mandar, aceptar, rechazar o cancelar una solicitud y terminar una amistad pasan por la base.
+
+- **Base:** `supabase/schemas/amistades.sql`, con las tablas `solicitudes_amistad` (una sola entre dos personas) y `amistades` (cada par una vez), RLS (cada persona ve solo las suyas; la amistad solo nace de una solicitud recibida; no hay solicitud entre quienes ya son amigos) y la función `aceptar_solicitud` (security invoker: crea la amistad y borra la solicitud juntas). Migración `supabase/migrations/20261211000100_amistades.sql`, aplicada en «MotoYa» de prueba con la CLI; prueba de RLS `supabase/pruebas/amistades.sql` en verde (y la de perfiles públicos de nuevo), sin dejar datos; Security Advisor sin avisos nuevos. «MotoYa Producción», sin aplicar.
+- **App:** `src/lib/datos/amistades.ts` (carga, mandar, aceptar, borrar y terminar; `amigosDe` y `filaASolicitud`, puras). `cargarComunidad` trae también las amistades. En el store, `enviarSolicitud`, `aceptarSolicitud`, `eliminarSolicitud` y `eliminarAmigo` pasan a ser `async` y con Supabase escriben primero en la base; acción nueva `recibirAmistades`; `semillaDeLaCuenta` hace que, con Supabase, una cuenta nueva arranque sin amigos ni solicitudes de prueba. Modo de prueba sin cambios.
+- **Errores en pantalla:** `ErrorDatos` y `mensajeDeError` (`src/lib/datos/error.ts`: solo se muestran nuestros mensajes, nunca el texto de un error cualquiera), `src/lib/avisos.ts` (`conAviso`, `avisarError`) y el componente `src/components/aviso-de-error.tsx`, montado en `src/app/(app)/_layout.tsx`. Lo usan `chats.tsx` (Amigos) y `usuario/[id].tsx`.
+- **Pruebas:** `src/lib/datos/__tests__/amistades.test.ts` y dos pruebas nuevas del store.
+- **Documentación:** [modelo-de-datos.md](modelo-de-datos.md), [arquitectura.md](arquitectura.md#estado-de-la-app), [cuentas-y-login.md](cuentas-y-login.md#cambios-a-la-tabla-perfiles) y las notas [Etapa 1 — Supabase](roadmap/etapa-1-supabase.md) y [Seguridad por fila (RLS)](roadmap/seguridad-por-fila-rls.md).
+
 ## 2026-12-11 — Perfiles públicos en Supabase
 
 Paso 2 de la [decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md): con Supabase, las personas de la comunidad salen de la base, sin DNI, teléfono, mail ni patente.

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Spacing } from '@/constants/theme';
 import { primerNombre } from '@/lib/formato';
+import { conAviso } from '@/lib/avisos';
 import { useAppStore, usePerfil, useRelacion } from '@/store/app-store';
 
 export default function UsuarioScreen() {
@@ -17,10 +18,10 @@ export default function UsuarioScreen() {
   const perfil = usePerfil(id);
   const relacion = useRelacion(id);
   const publicaciones = useAppStore((s) => s.publicaciones);
-  const enviarSolicitud = useAppStore((s) => s.enviarSolicitud);
-  const aceptarSolicitud = useAppStore((s) => s.aceptarSolicitud);
-  const eliminarSolicitud = useAppStore((s) => s.eliminarSolicitud);
-  const eliminarAmigo = useAppStore((s) => s.eliminarAmigo);
+  const enviarSolicitud = conAviso(useAppStore((s) => s.enviarSolicitud));
+  const aceptarSolicitud = conAviso(useAppStore((s) => s.aceptarSolicitud));
+  const eliminarSolicitud = conAviso(useAppStore((s) => s.eliminarSolicitud));
+  const eliminarAmigo = conAviso(useAppStore((s) => s.eliminarAmigo));
   const abrirChatDirecto = useAppStore((s) => s.abrirChatDirecto);
 
   if (relacion.tipo === 'yo') return <Redirect href="/perfil" />;
