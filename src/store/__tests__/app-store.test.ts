@@ -380,6 +380,24 @@ describe('perfiles públicos de Supabase', () => {
     expect(estadoParaGuardar(estado(), true).usuarios.beto).toBeUndefined();
     expect(estadoParaGuardar(estado(), true).usuarios['u-lucia']).toBeDefined();
     expect(estadoParaGuardar(estado(), false).usuarios.beto).toEqual(beto);
+    expect(estadoParaGuardar(estado(), true).publicaciones).toEqual([]);
+    expect(estadoParaGuardar(estado(), false).publicaciones.length).toBeGreaterThan(0);
+  });
+});
+
+describe('publicaciones de Supabase', () => {
+  it('pone las publicaciones recibidas', () => {
+    registrar();
+    const publicacion = {
+      id: 'p9',
+      autorId: 'beto',
+      texto: 'Hola',
+      creadaEn: '2026-12-10T00:00:00Z',
+      meGusta: [],
+      comentarios: [],
+    };
+    estado().recibirPublicaciones([publicacion]);
+    expect(estado().publicaciones).toEqual([publicacion]);
   });
 });
 
@@ -388,7 +406,8 @@ describe('amistades de Supabase', () => {
     const conSupabase = semillaDeLaCuenta('yo', true);
     expect(conSupabase.amigos).toEqual([]);
     expect(conSupabase.solicitudes).toEqual([]);
-    expect(conSupabase.publicaciones.length).toBeGreaterThan(0);
+    expect(conSupabase.publicaciones).toEqual([]);
+    expect(conSupabase.articulos.length).toBeGreaterThan(0);
     expect(semillaDeLaCuenta('yo', false).amigos.length).toBeGreaterThan(0);
   });
 

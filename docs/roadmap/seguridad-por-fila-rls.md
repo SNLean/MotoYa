@@ -6,7 +6,7 @@ orden: 4
 ---
 # Seguridad por fila (RLS) y Realtime
 
-- Políticas de seguridad por fila (RLS) en cada tabla nueva, con pruebas de que una persona no lee los datos de otra. Hecho para `perfiles_publicos`, `solicitudes_amistad` y `amistades` (pruebas en `supabase/pruebas/`); faltan las tablas que vienen ([decisión 0028](../decisiones/0028-datos-de-la-comunidad-en-supabase.md)).
+- Políticas de seguridad por fila (RLS) en cada tabla nueva, con pruebas de que una persona no lee los datos de otra. Hecho para `perfiles_publicos`, `solicitudes_amistad`, `amistades`, `publicaciones`, `me_gusta` y `comentarios` (pruebas en `supabase/pruebas/`); faltan las tablas que vienen ([decisión 0028](../decisiones/0028-datos-de-la-comunidad-en-supabase.md)).
 - Permisos para los canales de Realtime de los chats.
 - Revisar el Security Advisor de Supabase en cada entrega.
 

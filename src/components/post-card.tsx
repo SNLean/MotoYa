@@ -16,6 +16,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { tiempoRelativo } from '@/lib/formato';
 import { vibrarSuave } from '@/lib/vibracion';
+import { conAviso } from '@/lib/avisos';
 import { useAppStore, usePerfil } from '@/store/app-store';
 import type { Publicacion } from '@/types/models';
 
@@ -30,8 +31,8 @@ export function PostCard({ publicacion, enDetalle = false }: Props) {
   const router = useRouter();
   const miId = useAppStore((s) => s.yo?.id);
   const publicaciones = useAppStore((s) => s.publicaciones);
-  const alternarMeGusta = useAppStore((s) => s.alternarMeGusta);
-  const compartir = useAppStore((s) => s.compartir);
+  const alternarMeGusta = conAviso(useAppStore((s) => s.alternarMeGusta));
+  const compartir = conAviso(useAppStore((s) => s.compartir));
 
   const original = publicacion.repostDe
     ? publicaciones.find((p) => p.id === publicacion.repostDe)

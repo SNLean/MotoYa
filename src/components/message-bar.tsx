@@ -5,10 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/ui/icon';
 import { Fuentes, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { avisarError } from '@/lib/avisos';
 
 type Props = {
   placeholder: string;
-  onEnviar: (texto: string) => void;
+  /** Si devuelve una promesa que falla, el texto vuelve a la barra y se avisa el error. */
+  onEnviar: (texto: string) => void | Promise<unknown>;
 };
 
 /** Barra inferior para escribir un comentario o un mensaje. */
@@ -18,10 +20,17 @@ export function MessageBar({ placeholder, onEnviar }: Props) {
   const [texto, setTexto] = useState('');
   const vacio = !texto.trim();
 
-  const enviar = () => {
+  const enviar = async () => {
     if (vacio) return;
-    onEnviar(texto);
+    const escrito = texto;
     setTexto('');
+    try {
+      await onEnviar(escrito);
+    } catch (error) {
+      // No se pierde lo escrito.
+      setTexto((ahora) => ahora || escrito);
+      avisarError(error);
+    }
   };
 
   return (
@@ -41,6 +50,7 @@ export function MessageBar({ placeholder, onEnviar }: Props) {
         value={texto}
         onChangeText={setTexto}
         onSubmitEditing={enviar}
+        maxLength={1000}
         submitBehavior="submit"
         returnKeyType="send"
         multiline
