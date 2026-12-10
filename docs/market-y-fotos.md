@@ -33,14 +33,17 @@ En el Market, cada tarjeta muestra la portada. En el detalle del artículo las f
 4. **En la web** no hay carpeta propia: la foto se guarda entera como `data:image/jpeg;base64,…` dentro del estado, en `localStorage`. Por eso va más chica.
 5. **Al cerrar sesión**, `borrarFotosGuardadas` borra la carpeta `fotos-articulos/`: las fotos son datos de esa cuenta.
 
-Por ahora las fotos, como el resto del Market, **solo están en este teléfono**: nadie más las ve. Se suben al servidor en la [etapa de fotos](roadmap/etapa-2-fotos.md), junto con los artículos.
+**Con Supabase** ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)), el paso 3 cambia: `guardarFotos` sube cada foto (ya recodificada y sin EXIF: sale del teléfono así) al bucket privado `fotos-articulos`, en la carpeta de quien vende (`<cuenta>/<archivo>.jpg`), y el artículo la anota como `motoya-servidor:<ruta>`. Se ven solo con sesión: `src/lib/datos/market.ts` pide direcciones firmadas que duran 12 horas (al cargar el Market, que se repite al volver a la app, y al subir), y `uriDeFoto` las usa. `borrarFotos` borra también las subidas (solo las propias: la base no deja otras) y al cerrar sesión se olvidan las direcciones firmadas. El artículo va a la tabla `articulos` (`supabase/schemas/market.sql`).
+
+En modo de prueba las fotos, como el resto del Market, **solo están en este teléfono**.
 
 ## Archivos
 
 | Archivo | Qué hace |
 | --- | --- |
 | `src/lib/fotos.ts` | Reglas puras: `MIN_FOTOS` (1), `MAX_FOTOS` (10), portada, sumar sin repetir, sacar, mover, `validarFotos` y la referencia `motoya-foto:`. Probadas en `src/lib/__tests__/fotos.test.ts`. |
-| `src/lib/fotos-del-telefono.ts` | Galería, cámara (con su permiso), achicar y recodificar, guardar en la carpeta de la app, mostrar y borrar. Sus errores son `ErrorFotos`. |
+| `src/lib/fotos-del-telefono.ts` | Galería, cámara (con su permiso), achicar y recodificar, guardar (en la carpeta de la app o, con Supabase, en Storage), mostrar y borrar. Sus errores son `ErrorFotos`. |
+| `src/lib/datos/market.ts` | Con Supabase: los artículos de la tabla `articulos`, subir y borrar fotos del bucket `fotos-articulos` y sus direcciones firmadas. Probado en `src/lib/datos/__tests__/market.test.ts`. |
 | `src/components/selector-de-fotos.tsx` | La sección *Fotos* del formulario. |
 | `src/components/galeria-de-fotos.tsx` | Las fotos del detalle del artículo, deslizando de costado. Al tocar una abre el visor. |
 | `src/components/visor-de-fotos.tsx` | `VisorDeFotos`: las fotos a pantalla completa, en un `Modal`, deslizando de costado; en iOS cada foto es un `ScrollView` con `maximumZoomScale` para acercarla con dos dedos. Deslizar hacia abajo para cerrar es un `usePanGesture` de `react-native-gesture-handler` con Reanimated, como la hoja del mapa; como el `Modal` se dibuja fuera del resto de la app, lleva su propio `GestureHandlerRootView`. |
@@ -50,12 +53,13 @@ Por ahora las fotos, como el resto del Market, **solo están en este teléfono**
 | `src/components/ui/confirmacion.tsx` | `Confirmacion`: cartel para confirmar una acción que borra, con *Cancelar* y el botón rojo. |
 | `src/components/precio-articulo.tsx` | `PrecioArticulo`: el precio, o rebajado (nuevo en rojo y anterior tachado). |
 | `src/lib/vendidos.ts` | Los 10 minutos a la vista de un vendido (`VENDIDO_A_LA_VISTA_MS`), cuándo vence y el próximo vencimiento. |
-| `src/hooks/use-limpieza-de-vendidos.ts` | Borra los vendidos vencidos y sus fotos. |
+| `src/hooks/use-limpieza-de-vendidos.ts` | Saca los vendidos vencidos y borra las fotos de los propios; con Supabase, borra también los propios de la base. |
 
 ## Pendiente
 
-- **Vendidos con el teléfono cerrado:** el borrado corre en el teléfono, así que un vendido se borra recién cuando la app vuelve a abrirse. Con el Market en Supabase, conviene que lo borre el servidor (por ejemplo, una tarea programada) y que el Market filtre por `vendido_en`.
-- **Subir las fotos al servidor** (Supabase Storage), con el resto del Market, en la [etapa de fotos](roadmap/etapa-2-fotos.md). Al subirlas hay que mantener lo que ya se hace en el teléfono: recodificar sin EXIF antes de que la foto salga del teléfono.
+- **Vendidos con el teléfono cerrado:** con Supabase, pasados los 10 minutos la base ya no se los muestra a nadie más que a quien vende, pero la fila y sus fotos se borran recién cuando su app vuelve a abrirse. Falta que lo borre el servidor (una tarea programada que borre la fila y las fotos de Storage).
+- **Fotos de una cuenta borrada:** al borrarse una cuenta se borran sus artículos (en cascada), pero no sus fotos de Storage; va con [borrar la cuenta](roadmap/borrar-la-cuenta.md).
+- **Fotos subidas de un artículo que no se llegó a guardar:** si la subida o el guardado fallan a mitad de camino, alguna foto puede quedar en la carpeta de Storage de quien vende.
 - **Fotos de un artículo que no se llegó a publicar:** si la copia falla a mitad de camino, alguna puede quedar en `fotos-articulos/` hasta cerrar sesión.
 - **Web:** `localStorage` tiene un límite de unos 5 MB para todo el estado. Con muchas fotos reales se puede llenar; la web es solo de prueba y se resuelve al subirlas al servidor.
 - **Acercar con dos dedos en Android y en la web:** por ahora solo en iOS (lo da el `ScrollView` del sistema). En Android haría falta un gesto propio con `react-native-gesture-handler`.

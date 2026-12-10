@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 
+import { borrarArticuloDelServidor } from '@/lib/datos/market';
 import { borrarFotos } from '@/lib/fotos-del-telefono';
+import { supabase } from '@/lib/supabase';
 import { proximoVencimiento } from '@/lib/vendidos';
 import { useAppStore } from '@/store/app-store';
 
@@ -15,7 +17,14 @@ export function useLimpiezaDeVendidos() {
 
   useEffect(() => {
     const limpiar = () => {
-      for (const articulo of quitarVendidos(Date.now())) borrarFotos(articulo.fotos);
+      const yo = useAppStore.getState().yo?.id;
+      for (const articulo of quitarVendidos(Date.now())) {
+        // Con Supabase, los propios se borran también de la base (los ajenos los borra su
+        // vendedor; mientras tanto la base ya no los muestra).
+        if (articulo.vendedorId !== yo) continue;
+        if (supabase) void borrarArticuloDelServidor(articulo.id).catch(() => {});
+        borrarFotos(articulo.fotos);
+      }
     };
     limpiar();
     const proximo = proximoVencimiento(useAppStore.getState().articulos);

@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { validarFotos } from '@/lib/fotos';
+import { ErrorDatos } from '@/lib/datos/error';
 import { borrarFotos, guardarFotos } from '@/lib/fotos-del-telefono';
 import { hayErrores, soloDigitos, validarPrecio, validarRequerido } from '@/lib/validacion';
 import { useAppStore } from '@/store/app-store';
@@ -48,6 +49,7 @@ function Formulario({ original }: { original?: Articulo }) {
   const publicarArticulo = useAppStore((s) => s.publicarArticulo);
   const editarArticulo = useAppStore((s) => s.editarArticulo);
   const ciudad = useAppStore((s) => s.yo?.ciudad ?? '');
+  const miId = useAppStore((s) => s.yo?.id ?? '');
   const [titulo, setTitulo] = useState(original?.titulo ?? '');
   const [precio, setPrecio] = useState(original ? String(original.precio) : '');
   const [categoria, setCategoria] = useState<CategoriaArticulo>(original?.categoria ?? 'Repuestos');
@@ -82,23 +84,26 @@ function Formulario({ original }: { original?: Articulo }) {
         estado,
         descripcion: descripcion.trim(),
         ubicacion: ubicacion.trim(),
-        fotos: await guardarFotos(fotos),
+        fotos: await guardarFotos(fotos, miId),
       };
       if (original) {
         // Se pudo vender mientras se editaba: no se pisa.
-        if (!editarArticulo(original.id, datos)) throw new Error('No se pudo editar.');
+        if (!(await editarArticulo(original.id, datos))) throw new Error('No se pudo editar.');
         // Las fotos que se sacaron ya no las usa nadie.
         borrarFotos(original.fotos.filter((f) => !datos.fotos.includes(f)));
         id = original.id;
       } else {
-        id = publicarArticulo(datos);
+        id = await publicarArticulo(datos);
       }
-    } catch {
+    } catch (error) {
       setPublicando(false);
       setErrores({
-        fotos: original
-          ? 'No pudimos guardar los cambios. Probá de nuevo.'
-          : 'No pudimos guardar las fotos. Probá de nuevo.',
+        fotos:
+          error instanceof ErrorDatos
+            ? error.message
+            : original
+              ? 'No pudimos guardar los cambios. Probá de nuevo.'
+              : 'No pudimos guardar las fotos. Probá de nuevo.',
       });
       return;
     }

@@ -8,6 +8,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
+import { olvidarDireccionesFirmadas } from '@/lib/datos/market';
 import { borrarFotosGuardadas } from '@/lib/fotos-del-telefono';
 import { supabase } from '@/lib/supabase';
 import { leerAceptacion } from '@/lib/terminos';
@@ -184,6 +185,7 @@ export async function cerrarSesion(): Promise<void> {
   useAppStore.getState().cerrarSesion();
   // Las fotos de los artículos son datos de esta cuenta: no quedan en el teléfono.
   borrarFotosGuardadas();
+  olvidarDireccionesFirmadas();
 }
 
 export async function cargarPerfil(usuario: User): Promise<MiPerfil | null> {

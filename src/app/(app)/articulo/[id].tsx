@@ -16,6 +16,7 @@ import { Icon } from '@/components/ui/icon';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatearHora, tiempoRelativo } from '@/lib/formato';
+import { avisarError, conAviso } from '@/lib/avisos';
 import { borrarFotos } from '@/lib/fotos-del-telefono';
 import { seBorraEn } from '@/lib/vendidos';
 import { vibrarExito } from '@/lib/vibracion';
@@ -29,7 +30,7 @@ export default function ArticuloScreen() {
   const miId = useAppStore((s) => s.yo?.id);
   const abrirChatDirecto = useAppStore((s) => s.abrirChatDirecto);
   const marcarVendido = useAppStore((s) => s.marcarVendido);
-  const desmarcarVendido = useAppStore((s) => s.desmarcarVendido);
+  const desmarcarVendido = conAviso(useAppStore((s) => s.desmarcarVendido));
   const borrarArticulo = useAppStore((s) => s.borrarArticulo);
   const [confirmando, setConfirmando] = useState(false);
   const vendedor = usePerfil(articulo?.vendedorId);
@@ -40,11 +41,15 @@ export default function ArticuloScreen() {
 
   const esMio = articulo.vendedorId === miId;
   const seBorra = seBorraEn(articulo);
-  const borrar = () => {
+  const borrar = async () => {
     setConfirmando(false);
-    const borrado = borrarArticulo(articulo.id);
-    if (borrado) borrarFotos(borrado.fotos);
-    router.back();
+    try {
+      const borrado = await borrarArticulo(articulo.id);
+      if (borrado) borrarFotos(borrado.fotos);
+      router.back();
+    } catch (error) {
+      avisarError(error);
+    }
   };
   const contactar = () => {
     const chatId = abrirChatDirecto(vendedor.id);
@@ -79,9 +84,13 @@ export default function ArticuloScreen() {
               <Button
                 titulo="Marcar como vendido"
                 icono="checkCirculo"
-                onPress={() => {
-                  marcarVendido(articulo.id);
-                  vibrarExito();
+                onPress={async () => {
+                  try {
+                    await marcarVendido(articulo.id);
+                    vibrarExito();
+                  } catch (error) {
+                    avisarError(error);
+                  }
                 }}
                 style={styles.vendido}
               />
