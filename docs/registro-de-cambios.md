@@ -2,6 +2,18 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-10 — Landing: la marca MotoYa más clara para los buscadores
+
+El dueño preguntó cómo va la indexación y cómo aparecer primero al buscar «MotoYa». En Search Console, la inspección de URLs dio las cuatro páginas como «La URL está en Google». Al buscar «MotoYa», el sitio salía tercero, detrás de otros negocios con el mismo nombre, y Google lo nombraba «motosargentina.com».
+
+- **`sitio-fuente/paginas.json`** (portada):
+  - `Organization`, `WebSite` y `MobileApplication` llevan `alternateName` «Moto Ya»;
+  - la organización suma una descripción y `areaServed` Argentina;
+  - la app tiene `@id` `https://motosargentina.com/#app`;
+  - `actualizada` pasa a 2026-12-10.
+- **`sitio/index.html` y `sitio/sitemap.xml`:** armados de nuevo con `npm run sitio:armar` (el `lastmod` de la portada pasa a 2026-12-10).
+- **Documentación:** [landing.md](landing.md#buscadores), con los datos estructurados nuevos, lo que falta (`sameAs`, tiendas y precio, cuando existan) y el estado de la indexación en Google.
+
 ## 2026-12-10 — Migración del consentimiento aplicada en el proyecto de prueba
 
 El dueño pidió aplicar `supabase/migrations/20261210000000_consentimiento_terminos.sql` en el proyecto de prueba («MotoYa», us-east-1), después de mergear el consentimiento en la app.
