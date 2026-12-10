@@ -76,6 +76,28 @@
       "actualizada": "2026-12-09"
     },
     {
+      "id": "privacidad",
+      "ruta": "/privacidad/",
+      "miga": "Política de privacidad",
+      "titulo": "Política de privacidad | MotoYa",
+      "descripcion": "Qué datos usa MotoYa, para qué, quién más los ve y cómo pedir verlos, corregirlos o borrarlos. Tu DNI, teléfono, mail y patente no se muestran.",
+      "ogTitulo": "Política de privacidad de MotoYa",
+      "ogDescripcion": "Qué datos usa MotoYa, quién los ve y cómo pedir verlos, corregirlos o borrarlos.",
+      "actualizada": "2026-12-10",
+      "noIndexar": true
+    },
+    {
+      "id": "terminos",
+      "ruta": "/terminos/",
+      "miga": "Términos y condiciones",
+      "titulo": "Términos y condiciones | MotoYa",
+      "descripcion": "Las reglas para usar MotoYa: la cuenta, cómo nos tratamos, el Market, los viajes y envíos en moto, el mapa y hasta dónde responde la app.",
+      "ogTitulo": "Términos y condiciones de MotoYa",
+      "ogDescripcion": "Las reglas para usar MotoYa: la cuenta, el Market, los viajes y envíos y el mapa.",
+      "actualizada": "2026-12-10",
+      "noIndexar": true
+    },
+    {
       "id": "404",
       "archivo": "404.html",
       "titulo": "Esta página no existe | MotoYa",

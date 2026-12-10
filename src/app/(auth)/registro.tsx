@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { css, useReducedMotion } from 'react-native-reanimated';
 
+import { AceptarTerminos } from '@/components/aceptar-terminos';
 import { FormScreen } from '@/components/form-screen';
 import { formularioAMoto, MOTO_VACIA } from '@/components/moto-form';
 import { PreguntaMoto } from '@/components/pregunta-moto';
@@ -17,6 +18,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { crearCuenta, ErrorCuenta } from '@/lib/cuenta';
 import { formatearDni, formatearPatente, formatearTelefono } from '@/lib/formato';
 import { supabaseConfigurado } from '@/lib/supabase';
+import { aceptarTerminos, validarAceptacion } from '@/lib/terminos';
 import {
   hayErrores,
   LARGO_MINIMO_CONTRASENA,
@@ -55,6 +57,8 @@ export default function RegistroScreen() {
   const [errorTieneMoto, setErrorTieneMoto] = useState<string | undefined>();
   const [moto, setMoto] = useState<MotoForm>(MOTO_VACIA);
   const [erroresMoto, setErroresMoto] = useState<Errores<keyof MotoForm>>({});
+  const [aceptaTerminos, setAceptaTerminos] = useState(false);
+  const [errorTerminos, setErrorTerminos] = useState<string | undefined>();
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
 
@@ -110,8 +114,16 @@ export default function RegistroScreen() {
     irA(3);
   };
 
+  const cambiarAceptacion = (valor: boolean) => {
+    setErrorTerminos(undefined);
+    setAceptaTerminos(valor);
+  };
+
   const crear = async () => {
     setErrorEnvio(null);
+    const sinAceptar = validarAceptacion(aceptaTerminos) ?? undefined;
+    setErrorTerminos(sinAceptar);
+    if (sinAceptar) return;
     setEnviando(true);
     const email = normalizarEmail(cuenta.email);
     try {
@@ -122,6 +134,8 @@ export default function RegistroScreen() {
         email,
         moto: tieneMoto ? formularioAMoto(moto) : null,
         contrasena: cuenta.contrasena,
+        // Se guarda el momento en que se crea la cuenta con la casilla marcada.
+        terminos: aceptarTerminos(),
       });
       if (resultado === 'confirmar-mail') {
         router.replace({ pathname: '/confirmar-mail', params: { email } });
@@ -290,6 +304,11 @@ export default function RegistroScreen() {
               )}
             </Card>
             <AvisoPrivacidad />
+            <AceptarTerminos
+              aceptada={aceptaTerminos}
+              onCambiar={cambiarAceptacion}
+              error={errorTerminos}
+            />
             {errorEnvio ? (
               <ThemedText themeColor="danger" accessibilityLiveRegion="polite">
                 {errorEnvio}

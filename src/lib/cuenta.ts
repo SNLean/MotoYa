@@ -10,6 +10,7 @@ import { Platform } from 'react-native';
 
 import { borrarFotosGuardadas } from '@/lib/fotos-del-telefono';
 import { supabase } from '@/lib/supabase';
+import { leerAceptacion } from '@/lib/terminos';
 import { useAppStore, type DatosRegistro } from '@/store/app-store';
 import type { MiPerfil, Moto } from '@/types/models';
 
@@ -39,6 +40,9 @@ type FilaPerfil = {
   ciudad: string | null;
   bio: string | null;
   creado_en: string;
+  /** `null` solo en perfiles creados antes de pedir el consentimiento. */
+  terminos_version: number | null;
+  terminos_aceptados_en: string | null;
 };
 
 const CODIGO_DNI_REPETIDO = '23505';
@@ -200,6 +204,8 @@ export async function crearPerfil(usuario: User, datos: DatosPerfil): Promise<Mi
     dni: datos.dni,
     telefono: datos.telefono,
     ...motoAColumnas(datos.moto),
+    terminos_version: datos.terminos.version,
+    terminos_aceptados_en: datos.terminos.aceptadosEn,
   };
   const { data, error } = await requerirSupabase()
     .from('perfiles')
@@ -244,11 +250,18 @@ export async function borrarDatosDeRegistro(usuario: User): Promise<void> {
   }
 }
 
-/** Lee los datos de registro guardados con la cuenta, si son válidos. */
+/**
+ * Lee los datos de registro guardados con la cuenta, si son válidos. Sin la
+ * aceptación de la política y los términos no valen (por ejemplo, una cuenta
+ * creada antes de pedirla): la persona los completa y acepta en "completá tu perfil".
+ */
 export function datosDeRegistro(usuario: User): DatosPerfil | null {
-  const registro = usuario.user_metadata?.registro as Partial<DatosPerfil> | undefined;
+  const registro = usuario.user_metadata?.registro as
+    (Partial<Omit<DatosPerfil, 'terminos'>> & { terminos?: unknown }) | undefined;
+  const terminos = leerAceptacion(registro?.terminos);
   if (
     !registro ||
+    !terminos ||
     typeof registro.nombreCompleto !== 'string' ||
     typeof registro.dni !== 'string' ||
     typeof registro.telefono !== 'string'
@@ -260,6 +273,7 @@ export function datosDeRegistro(usuario: User): DatosPerfil | null {
     dni: registro.dni,
     telefono: registro.telefono,
     moto: registro.moto ?? null,
+    terminos,
   };
 }
 
@@ -290,6 +304,10 @@ function filaAPerfil(fila: FilaPerfil, email: string): MiPerfil {
     bio: fila.bio ?? undefined,
     moto,
     creadoEn: fila.creado_en,
+    terminos:
+      fila.terminos_version !== null && fila.terminos_aceptados_en !== null
+        ? { version: fila.terminos_version, aceptadosEn: fila.terminos_aceptados_en }
+        : null,
   };
 }
 

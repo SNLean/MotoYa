@@ -9,6 +9,7 @@ import { precioAnteriorTrasCambio } from '@/lib/rebaja';
 import { estaVencido } from '@/lib/vendidos';
 import { nuevoId } from '@/lib/ids';
 import type {
+  AceptacionTerminos,
   Articulo,
   Chat,
   Id,
@@ -24,7 +25,10 @@ export type EstadoApp = DatosComunidad & { yo: MiPerfil | null };
 export type DatosRegistro = Pick<
   MiPerfil,
   'nombreCompleto' | 'dni' | 'telefono' | 'email' | 'moto'
->;
+> & {
+  /** Sin la casilla de la política y los términos marcada no se crea la cuenta. */
+  terminos: AceptacionTerminos;
+};
 export type DatosArticulo = Omit<
   Articulo,
   'id' | 'vendedorId' | 'creadoEn' | 'vendidoEn' | 'precioAnterior'
@@ -387,7 +391,7 @@ export const useAppStore = create<AppStore>()(
     },
     {
       name: 'motoya',
-      version: 3,
+      version: 4,
       // El perfil propio (`yo`) no va a AsyncStorage: ver `src/lib/almacenamiento.ts`.
       storage: createJSONStorage(() => almacenamientoDelEstado),
       migrate: (guardado, version) => migrarEstado(guardado, version) as AppStore,
@@ -396,26 +400,39 @@ export const useAppStore = create<AppStore>()(
 );
 
 /**
- * Lleva el estado guardado por una versión anterior a la forma actual.
+ * Lleva el estado guardado por una versión anterior a la forma actual. Los pasos van en orden.
  * - v2: nombre completo, teléfono y mail. Los perfiles de prueba de la v1 no tienen esos
  *   datos, así que se vuelve a empezar desde la bienvenida.
  * - v3: los artículos tienen `fotos`; los guardados antes quedan sin fotos (`[]`).
+ * - v4: el perfil propio tiene `terminos`. Los creados antes no aceptaron ninguna versión:
+ *   quedan en `null` (nunca se inventa una aceptación).
  */
 export function migrarEstado(guardado: unknown, version: number): unknown {
   if (version < 2) return ESTADO_INICIAL;
-  const estado = guardado as { articulos?: Partial<Articulo>[] };
+  let estado = guardado as { articulos?: Partial<Articulo>[]; yo?: Partial<MiPerfil> | null };
   if (version < 3 && Array.isArray(estado.articulos)) {
-    return {
+    estado = {
       ...estado,
       articulos: estado.articulos.map((a) => ({ ...a, fotos: a.fotos ?? [] })),
     };
   }
-  return guardado;
+  if (version < 4 && estado.yo) {
+    estado = { ...estado, yo: { ...estado.yo, terminos: estado.yo.terminos ?? null } };
+  }
+  return estado;
 }
 
 /** Versión pública del perfil propio (sin DNI ni patente). */
 export function perfilPublicoDe(yo: MiPerfil): PerfilPublico {
-  const { dni: _dni, telefono: _telefono, email: _email, creadoEn: _creadoEn, moto, ...resto } = yo;
+  const {
+    dni: _dni,
+    telefono: _telefono,
+    email: _email,
+    creadoEn: _creadoEn,
+    terminos: _terminos,
+    moto,
+    ...resto
+  } = yo;
   return {
     ...resto,
     moto: moto ? { marca: moto.marca, modelo: moto.modelo, anio: moto.anio } : null,
