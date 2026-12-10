@@ -7,6 +7,7 @@ orden: 1
 # Etapa 1 — Supabase
 
 - ✅ Cuentas reales: registro, ingreso con mail y contraseña o con Google, recuperar la contraseña por mail, perfil en la base ([cuentas-y-login.md](../cuentas-y-login.md)).
-- Falta: perfiles públicos, amistades, publicaciones, market, pedidos y chats en tiempo real en la base. Cómo se hace, tema por tema y un PR por paso: [decisión 0028](../decisiones/0028-datos-de-la-comunidad-en-supabase.md).
+- ✅ Perfiles públicos en la base (`perfiles_publicos`, sin datos privados), aplicado en el proyecto de prueba; falta «MotoYa Producción».
+- Falta: amistades, publicaciones, market, pedidos y chats en tiempo real en la base. Cómo se hace, tema por tema y un PR por paso: [decisión 0028](../decisiones/0028-datos-de-la-comunidad-en-supabase.md).
 
 Parte de las [etapas del roadmap](../roadmap.md#etapas).

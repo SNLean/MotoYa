@@ -1,7 +1,7 @@
 -- Perfil privado de cada cuenta de MotoYa (uno por cuenta de Supabase Auth).
 -- Tiene DNI, teléfono y patente: solo la dueña o el dueño de la cuenta puede leerlo.
--- Cuando haya perfiles públicos (para que otras personas vean nombre y moto),
--- irán en una vista o tabla aparte, sin estos datos.
+-- Lo que ven otras personas (nombre, ciudad, bio y moto sin patente) se copia a
+-- perfiles_publicos con un disparador (ver perfiles_publicos.sql).
 --
 -- Para crearla: Supabase > SQL Editor > pegar este archivo > Run.
 

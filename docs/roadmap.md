@@ -40,7 +40,7 @@ Los nombres y datos legales del responsable (nombre o razón social, CUIT, domic
 - [x] [Datos privados fuera del perfil público](roadmap/datos-privados-fuera-del-perfil-publico.md)
 - [x] [Perfil y sesión protegidos en el teléfono](roadmap/perfil-y-sesion-protegidos.md)
 - [x] [Dependencias sin vulnerabilidades conocidas](roadmap/dependencias-sin-vulnerabilidades.md)
-- [ ] [Seguridad por fila (RLS) y Realtime](roadmap/seguridad-por-fila-rls.md)
+- [ ] [Seguridad por fila (RLS) y Realtime](roadmap/seguridad-por-fila-rls.md) — 🚧 en curso
 - [x] [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md)
 - [ ] [Plan Pro, entornos separados y backups](roadmap/plan-pro-entornos-y-backups.md)
 - [ ] [Procedimiento de incidentes](roadmap/procedimiento-de-incidentes.md)

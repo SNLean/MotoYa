@@ -10,7 +10,7 @@ Todas las fechas se guardan como texto ISO 8601. Los ids hoy los genera el telé
 | --- | --- | --- |
 | **MiPerfil** | id (el de la cuenta de Supabase), nombreCompleto, **dni**, **telefono**, **email**, ciudad, bio, moto (con **patente**), creadoEn, **terminos** | Perfil completo de quien usa la app. Incluye datos privados. En Supabase vive en la tabla `perfiles` (columnas `nombre_completo`, `dni`, `telefono`, `moto_marca`, `moto_modelo`, `moto_anio`, `moto_patente`, `terminos_version`, `terminos_aceptados_en`…); el mail sale de la cuenta. |
 | **AceptacionTerminos** | version, aceptadosEn | Qué versión de la política de privacidad y los términos aceptó la persona al crear la cuenta y cuándo ([decisión 0027](decisiones/0027-consentimiento-con-version-y-fecha.md)). Es `MiPerfil.terminos`; `null` solo en perfiles creados antes de pedirla. |
-| **PerfilPublico** | nombreCompleto, ciudad, bio, moto (marca, modelo, año) | Lo que ve el resto de la comunidad. |
+| **PerfilPublico** | nombreCompleto, ciudad, bio, moto (marca, modelo, año) | Lo que ve el resto de la comunidad. En Supabase vive en la tabla `perfiles_publicos` (`nombre_completo`, `ciudad`, `bio`, `moto_marca`, `moto_modelo`, `moto_anio`), copiada de `perfiles` por un disparador. |
 | **Moto** | marca, modelo, anio, patente | Patente normalizada, sin espacios. |
 | **Publicacion** | autorId, texto, creadaEn, meGusta (ids), comentarios, repostDe | Un repost tiene texto vacío y `repostDe` apunta a la original. |
 | **Comentario** | autorId, texto, creadoEn | Vive dentro de la publicación. |
@@ -40,7 +40,7 @@ Son tres diagramas, uno por área, con los campos de `src/types/models.ts`. En l
 
   Por ejemplo, entre `Perfil` y `Publicacion`: cada publicación tiene un solo autor, y cada persona escribe cero o más publicaciones.
 - **No todo es una tabla aparte:** `Moto`, `Comentario` y `Mensaje` van dentro del perfil, de la publicación y del chat. Los amigos son la lista `amigos` del store, y solo existe la de quien usa la app.
-- Hoy solo el perfil está en Supabase (tabla `perfiles`). El resto son datos de prueba guardados en el teléfono.
+- Hoy están en Supabase el perfil (tabla `perfiles`) y los perfiles públicos (tabla `perfiles_publicos`). El resto son datos de prueba guardados en el teléfono; pasan tema por tema ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)).
 
 ### Perfil y publicaciones
 
@@ -157,6 +157,7 @@ erDiagram
 
 - `MiPerfil` tiene el DNI, el teléfono, el mail y la patente; `PerfilPublico` **nunca**.
 - En Supabase, la tabla `perfiles` solo la puede leer y editar la dueña o el dueño de la cuenta (reglas RLS en `supabase/schemas/perfiles.sql`). Un DNI solo puede tener una cuenta.
+- Lo que ven otras personas está en `perfiles_publicos` (`supabase/schemas/perfiles_publicos.sql`): solo nombre, ciudad, bio y la moto sin patente. Con sesión se lee; nadie la escribe desde la app: la llena un disparador de `perfiles` (`copiar_perfil_publico`, que nadie puede llamar directo). La app pide las columnas por nombre (`src/lib/datos/perfiles-publicos.ts`), y una prueba revisa que ni la tabla ni la consulta tengan DNI, teléfono, mail, patente ni consentimiento. La prueba de RLS `supabase/pruebas/perfiles_publicos.sql` comprueba que una persona no lee el perfil privado de otra ni escribe la tabla pública.
 - Todo lo que se muestra a otra persona pasa por `PerfilPublico`. El perfil propio se convierte con `perfilPublicoDe()` en `src/store/app-store.ts`.
 - Hay una prueba automática que verifica que el perfil público no tenga DNI, teléfono, mail ni patente.
 - En el teléfono, el perfil propio se guarda en el almacenamiento seguro del sistema, no en AsyncStorage; en la web, en `sessionStorage`. Otra prueba verifica que el DNI, el teléfono, el mail y la patente no queden en AsyncStorage. Ver [arquitectura.md](arquitectura.md#estado-de-la-app).
