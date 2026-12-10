@@ -149,9 +149,9 @@ describe('chats y grupos', () => {
 });
 
 describe('viajes y envíos', () => {
-  it('crea y cancela un pedido propio', () => {
+  it('crea y cancela un pedido propio', async () => {
     registrar(false);
-    const id = estado().crearPedido({
+    const id = await estado().crearPedido({
       tipo: 'paquete',
       origen: 'Centro',
       destino: 'Nueva Córdoba',
@@ -159,29 +159,29 @@ describe('viajes y envíos', () => {
       precioOfrecido: 3000,
     });
     expect(estado().pedidos[0]).toMatchObject({ id, estado: 'buscando' });
-    estado().cancelarPedido(id);
+    await estado().cancelarPedido(id);
     expect(estado().pedidos[0].estado).toBe('cancelado');
   });
 
-  it('solo quien tiene moto puede aceptar un pedido', () => {
+  it('solo quien tiene moto puede aceptar un pedido', async () => {
     registrar(false);
-    estado().aceptarPedido('pd-1');
+    await estado().aceptarPedido('pd-1');
     expect(estado().pedidos.find((p) => p.id === 'pd-1')?.estado).toBe('buscando');
 
     estado().actualizarMoto({ marca: 'Honda', modelo: 'Wave 110', anio: 2020, patente: '123ABC' });
-    estado().aceptarPedido('pd-1');
+    await estado().aceptarPedido('pd-1');
     const pedido = estado().pedidos.find((p) => p.id === 'pd-1');
     expect(pedido).toMatchObject({ estado: 'aceptado', conductorId: estado().yo?.id });
   });
 
-  it('solo quien lleva el pedido lo termina, y solo si estaba aceptado', () => {
+  it('solo quien lleva el pedido lo termina, y solo si estaba aceptado', async () => {
     registrar(false);
-    estado().terminarPedido('pd-1');
+    await estado().terminarPedido('pd-1');
     expect(estado().pedidos.find((p) => p.id === 'pd-1')?.estado).toBe('buscando');
 
     estado().actualizarMoto({ marca: 'Honda', modelo: 'Wave 110', anio: 2020, patente: '123ABC' });
-    estado().aceptarPedido('pd-1');
-    estado().terminarPedido('pd-1');
+    await estado().aceptarPedido('pd-1');
+    await estado().terminarPedido('pd-1');
     expect(estado().pedidos.find((p) => p.id === 'pd-1')?.estado).toBe('terminado');
   });
 });
@@ -384,6 +384,7 @@ describe('perfiles públicos de Supabase', () => {
     expect(estadoParaGuardar(estado(), false).usuarios.beto).toEqual(beto);
     expect(estadoParaGuardar(estado(), true).publicaciones).toEqual([]);
     expect(estadoParaGuardar(estado(), true).articulos).toEqual([]);
+    expect(estadoParaGuardar(estado(), true).pedidos).toEqual([]);
     expect(estadoParaGuardar(estado(), false).publicaciones.length).toBeGreaterThan(0);
   });
 });
@@ -411,7 +412,8 @@ describe('amistades de Supabase', () => {
     expect(conSupabase.solicitudes).toEqual([]);
     expect(conSupabase.publicaciones).toEqual([]);
     expect(conSupabase.articulos).toEqual([]);
-    expect(conSupabase.pedidos.length).toBeGreaterThan(0);
+    expect(conSupabase.pedidos).toEqual([]);
+    expect(conSupabase.chats.length).toBeGreaterThan(0);
     expect(semillaDeLaCuenta('yo', false).amigos.length).toBeGreaterThan(0);
   });
 

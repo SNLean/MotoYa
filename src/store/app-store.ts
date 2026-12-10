@@ -6,6 +6,7 @@ import { crearSemilla, usuariosDePrueba, type DatosComunidad } from '@/data/semi
 import { almacenamientoDelEstado } from '@/lib/almacenamiento';
 import * as servidorAmistades from '@/lib/datos/amistades';
 import * as servidorMarket from '@/lib/datos/market';
+import * as servidorPedidos from '@/lib/datos/pedidos';
 import * as servidorPublicaciones from '@/lib/datos/publicaciones';
 import { validarFotos } from '@/lib/fotos';
 import { precioAnteriorTrasCambio } from '@/lib/rebaja';
@@ -101,10 +102,13 @@ type Acciones = {
    */
   quitarVendidos: (ahora: number) => Articulo[];
 
-  crearPedido: (datos: DatosPedido) => Id;
-  cancelarPedido: (pedidoId: Id) => void;
-  aceptarPedido: (pedidoId: Id) => void;
-  terminarPedido: (pedidoId: Id) => void;
+  // Con Supabase escriben primero en la base, que valida las mismas reglas.
+  crearPedido: (datos: DatosPedido) => Promise<Id>;
+  cancelarPedido: (pedidoId: Id) => Promise<void>;
+  aceptarPedido: (pedidoId: Id) => Promise<void>;
+  terminarPedido: (pedidoId: Id) => Promise<void>;
+  /** Pone los pedidos que vinieron de Supabase. */
+  recibirPedidos: (pedidos: Pedido[]) => void;
 };
 
 export type AppStore = EstadoApp & Acciones;
@@ -399,54 +403,80 @@ export const useAppStore = create<AppStore>()(
           return vencidos;
         },
 
-        crearPedido: (datos) => {
+        crearPedido: async (datos) => {
           const solicitanteId = miId();
           if (!solicitanteId) throw new Error('Se necesita una sesión para pedir.');
-          const pedido: Pedido = {
-            ...datos,
-            id: nuevoId('pd'),
-            solicitanteId,
-            estado: 'buscando',
-            creadoEn: ahoraIso(),
-          };
+          const pedido: Pedido = supabase
+            ? await servidorPedidos.guardarPedido(solicitanteId, datos)
+            : {
+                ...datos,
+                id: nuevoId('pd'),
+                solicitanteId,
+                estado: 'buscando',
+                creadoEn: ahoraIso(),
+              };
           set((s) => ({ pedidos: [pedido, ...s.pedidos] }));
           return pedido.id;
         },
 
-        cancelarPedido: (pedidoId) => {
+        cancelarPedido: async (pedidoId) => {
           const yo = miId();
+          const cancelable = get().pedidos.some(
+            (p) => p.id === pedidoId && p.solicitanteId === yo && p.estado === 'buscando',
+          );
+          if (!cancelable) return;
+          const cancelado = supabase
+            ? await servidorPedidos.cambiarEstado(pedidoId, { estado: 'cancelado' })
+            : null;
           set((s) => ({
             pedidos: s.pedidos.map((p) =>
-              p.id === pedidoId && p.solicitanteId === yo && p.estado === 'buscando'
-                ? { ...p, estado: 'cancelado' }
-                : p,
+              p.id === pedidoId ? (cancelado ?? { ...p, estado: 'cancelado' }) : p,
             ),
           }));
         },
 
-        aceptarPedido: (pedidoId) => {
+        aceptarPedido: async (pedidoId) => {
           const yo = get().yo;
           // Solo quien tiene moto puede llevar viajes o paquetes.
           if (!yo?.moto) return;
+          const aceptable = get().pedidos.some(
+            (p) => p.id === pedidoId && p.estado === 'buscando' && p.solicitanteId !== yo.id,
+          );
+          if (!aceptable) return;
+          const aceptado = supabase
+            ? await servidorPedidos.cambiarEstado(pedidoId, {
+                estado: 'aceptado',
+                conductor_id: yo.id,
+              })
+            : null;
           set((s) => ({
             pedidos: s.pedidos.map((p) =>
-              p.id === pedidoId && p.estado === 'buscando' && p.solicitanteId !== yo.id
-                ? { ...p, estado: 'aceptado', conductorId: yo.id }
+              p.id === pedidoId
+                ? (aceptado ?? { ...p, estado: 'aceptado', conductorId: yo.id })
                 : p,
             ),
           }));
         },
 
-        terminarPedido: (pedidoId) => {
+        terminarPedido: async (pedidoId) => {
           const yo = miId();
           // Lo termina quien lo lleva, cuando llegó o entregó el paquete.
+          const terminable = get().pedidos.some(
+            (p) => p.id === pedidoId && p.estado === 'aceptado' && p.conductorId === yo,
+          );
+          if (!terminable) return;
+          const terminado = supabase
+            ? await servidorPedidos.cambiarEstado(pedidoId, { estado: 'terminado' })
+            : null;
           set((s) => ({
             pedidos: s.pedidos.map((p) =>
-              p.id === pedidoId && p.estado === 'aceptado' && p.conductorId === yo
-                ? { ...p, estado: 'terminado' }
-                : p,
+              p.id === pedidoId ? (terminado ?? { ...p, estado: 'terminado' }) : p,
             ),
           }));
+        },
+
+        recibirPedidos: (pedidos) => {
+          if (miId()) set({ pedidos });
         },
       };
     },
@@ -492,18 +522,18 @@ export function migrarEstado(guardado: unknown, version: number): unknown {
 export function semillaDeLaCuenta(id: Id, conSupabase: boolean): DatosComunidad {
   const semilla = crearSemilla(id);
   return conSupabase
-    ? { ...semilla, amigos: [], solicitudes: [], publicaciones: [], articulos: [] }
+    ? { ...semilla, amigos: [], solicitudes: [], publicaciones: [], articulos: [], pedidos: [] }
     : semilla;
 }
 
 /**
- * Lo que se guarda en el teléfono. Con Supabase, los perfiles, las publicaciones y los
- * artículos no se guardan: se vuelven a pedir al abrir la app (decisión 0028). Quedan las personas de
+ * Lo que se guarda en el teléfono. Con Supabase, los perfiles, las publicaciones, los
+ * artículos y los pedidos no se guardan: se vuelven a pedir al abrir la app (decisión 0028). Quedan las personas de
  * prueba, que usan los temas que todavía salen de la semilla.
  */
 export function estadoParaGuardar<T extends EstadoApp>(estado: T, conSupabase: boolean): T {
   return conSupabase
-    ? { ...estado, usuarios: usuariosDePrueba(), publicaciones: [], articulos: [] }
+    ? { ...estado, usuarios: usuariosDePrueba(), publicaciones: [], articulos: [], pedidos: [] }
     : estado;
 }
 
