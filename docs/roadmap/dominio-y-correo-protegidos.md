@@ -21,7 +21,7 @@ Así estaba el 2026-12-06, según el registro de Verisign (RDAP) y el DNS públi
 
 Además:
 
-- Verificación en dos pasos en la cuenta de Hostinger, y ninguna cuenta compartida.
+- Verificación en dos pasos en la cuenta de Hostinger (hecho: el dueño confirmó el 2026-12-10 que todas sus cuentas personales tienen la verificación en dos pasos activa), y ninguna cuenta compartida.
 - Una contraseña larga y única para `no-reply@`. Se guarda solo en el panel de Supabase, cuando se configure el SMTP: nunca en `.env`, en la app ni en el repositorio.
 - Datos del titular ocultos en la consulta pública del dominio (protección de privacidad de Hostinger).
 - Cuando se publique la web, un registro CAA que diga qué autoridades pueden emitir certificados para el dominio.

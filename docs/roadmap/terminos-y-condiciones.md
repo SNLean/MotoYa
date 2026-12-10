@@ -16,7 +16,7 @@ Hecho (2026-12-10):
 
 Lo que falta:
 
-- **Completar los datos marcados** en el texto: `[NOMBRE O RAZÓN SOCIAL]`, `[CUIT]`, `[DOMICILIO]` y `[FECHA DE VIGENCIA]`. Después, sacar `"noIndexar": true` de la página en `sitio-fuente/paginas.json`.
+- **Completar los datos marcados** en el texto (es **lo último** del camino a producción; el dueño decidió el 2026-12-10 dejar los nombres y datos legales del responsable para el final, después de todo lo demás): `[NOMBRE O RAZÓN SOCIAL]`, `[CUIT]`, `[DOMICILIO]` y `[FECHA DE VIGENCIA]`. Después, sacar `"noIndexar": true` de la página en `sitio-fuente/paginas.json`.
 - **Crear la casilla `privacidad@motosargentina.com`** en Hostinger: es el contacto de los términos y de la política.
 - **Revisión de un abogado,** sobre todo la parte de viajes y envíos: llevar personas en moto cobrando está en una zona gris y en CABA la mensajería en moto tiene su propio registro (RUTRAMUR) ([plan de páginas por tema](../plan-paginas-por-tema.md)).
 - **Pedir la aceptación de nuevo** cuando cambie la versión (y a los perfiles de antes de la casilla): está en la nota de la [política de privacidad](politica-de-privacidad-y-consentimiento.md).

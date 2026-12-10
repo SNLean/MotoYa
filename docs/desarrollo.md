@@ -252,7 +252,7 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 
 Si cambia algo que estos archivos describen (un comando, una regla, la arquitectura), se actualizan en el mismo cambio que la documentación.
 
-Fuera del repositorio, la cuenta de Claude tiene el **conector de Supabase** (servidor MCP oficial, `mcp.supabase.com`). Con él Claude ve la organización y el proyecto `MotoYa`, aplica migraciones, lee la URL y la publishable key y revisa el Security Advisor (ver [cuentas-y-login.md](cuentas-y-login.md#proyecto-actual)). Tiene permisos de administración sobre todo el proyecto: antes de cargar datos reales hay que limitarlo o desconectarlo, como dice [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md).
+Fuera del repositorio, la cuenta de Claude tuvo el **conector de Supabase** (servidor MCP oficial, `mcp.supabase.com`). Con él Claude veía la organización y el proyecto `MotoYa`, aplicaba migraciones, leía la URL y la publishable key y revisaba el Security Advisor (ver [cuentas-y-login.md](cuentas-y-login.md#proyecto-actual)). Tenía permisos de administración sobre toda la organización, así que se revocó el 2026-12-10 (se quitó la app «Claude» de Authorized apps en el panel de Supabase). Si hace falta de nuevo, se agrega como conector personalizado con `https://mcp.supabase.com/mcp?project_ref=<ref del proyecto de prueba>&read_only=true`, solo lectura y solo el proyecto de prueba, nunca con acceso a «MotoYa Producción»; el detalle está en [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md).
 
 ## Documentación
 

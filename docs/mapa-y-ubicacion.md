@@ -82,7 +82,7 @@ Sin nada de esto la pestaña ya anda: el mapa no pide ninguna clave y la ruta va
    npx supabase functions deploy calcular-ruta --project-ref <ref-del-proyecto>
    ```
 
-   La revisión del token (`verify_jwt`) queda prendida, como viene: solo llega a la función quien tiene sesión. También se le puede pedir a Claude, que la publica con el conector de Supabase. Cada cambio en `supabase/functions/calcular-ruta/` se publica de nuevo de la misma forma.
+   La revisión del token (`verify_jwt`) queda prendida, como viene: solo llega a la función quien tiene sesión. Si hace falta, se publica desde el panel o con la CLI de Supabase (el conector que usaba Claude se revocó el 2026-12-10, ver [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md)). Cada cambio en `supabase/functions/calcular-ruta/` se publica de nuevo de la misma forma.
 
 Hasta que esté publicada y con su secreto, la hoja dice que las rutas todavía no están configuradas, ofrece *Probar de nuevo* y la ruta sigue en línea recta. `src/lib/ruta.ts` lo distingue de «no hay camino» por el código que manda la función (`sin-ruta`, `sin-clave`). En la web, mientras la función no esté publicada, dice «No pudimos trazar la ruta. Revisá la conexión…»: Supabase contesta sin los permisos de CORS y el navegador no deja leer la respuesta. Publicada, la función ya los manda.
 

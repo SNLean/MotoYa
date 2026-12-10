@@ -21,11 +21,13 @@ Es la regla principal del proyecto: toda la app tiene que cumplir ISO/IEC 27001 
 
 **Ley y tiendas** (antes de cargar datos reales o publicar: Ley 25.326 y tiendas)
 
+Los nombres y datos legales del responsable (nombre o razón social, CUIT, domicilio, fecha de vigencia y la inscripción de la base) van **al final**, después de todo lo demás: lo decidió el dueño el 2026-12-10.
+
 - [ ] [Región de Supabase y transferencia internacional](roadmap/region-de-supabase.md)
 - [ ] [Política de privacidad y consentimiento](roadmap/politica-de-privacidad-y-consentimiento.md)
 - [ ] [Inscribir la base de datos](roadmap/inscribir-la-base-de-datos.md)
 - [ ] [Pedidos de acceso, rectificación y supresión](roadmap/pedidos-de-acceso-rectificacion-y-supresion.md)
-- [ ] [DPA de Supabase](roadmap/dpa-de-supabase.md)
+- [x] [DPA de Supabase](roadmap/dpa-de-supabase.md)
 - [ ] [Borrar la cuenta y formularios de las tiendas](roadmap/borrar-la-cuenta.md)
 - [ ] [Condiciones del buscador de direcciones](roadmap/condiciones-del-buscador.md)
 - [ ] [Créditos del mapa plegados antes de lo que pide OpenStreetMap](roadmap/creditos-del-mapa.md)
@@ -46,6 +48,7 @@ Es la regla principal del proyecto: toda la app tiene que cumplir ISO/IEC 27001 
 - [ ] [Dominio y correo protegidos](roadmap/dominio-y-correo-protegidos.md)
 - [ ] [Proveedores del mapa](roadmap/proveedores-del-mapa.md)
 - [ ] [Servidor de rutas de prueba compartido](roadmap/servidor-de-rutas-de-prueba.md)
+- [ ] [Código por mail para ingresar a la app](roadmap/codigo-por-mail-al-ingresar.md)
 
 **SGSI y certificación** (sistema de gestión)
 

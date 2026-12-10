@@ -18,7 +18,7 @@ Hecho (2026-12-10):
 
 Lo que falta:
 
-- **Completar los datos marcados** en el texto: `[NOMBRE O RAZÓN SOCIAL]`, `[CUIT]`, `[DOMICILIO]`, `[NÚMERO DE INSCRIPCIÓN]` (sale de [inscribir la base de datos](inscribir-la-base-de-datos.md)) y `[FECHA DE VIGENCIA]`. Después, sacar `"noIndexar": true` de la página en `sitio-fuente/paginas.json`. Una prueba impide indexar una página que todavía tenga datos sin completar.
+- **Completar los datos marcados** en el texto (es **lo último** del camino a producción; el dueño decidió el 2026-12-10 dejar los nombres y datos legales del responsable para el final, después de todo lo demás): `[NOMBRE O RAZÓN SOCIAL]`, `[CUIT]`, `[DOMICILIO]`, `[NÚMERO DE INSCRIPCIÓN]` (sale de [inscribir la base de datos](inscribir-la-base-de-datos.md)) y `[FECHA DE VIGENCIA]`. Después, sacar `"noIndexar": true` de la página en `sitio-fuente/paginas.json`. Una prueba impide indexar una página que todavía tenga datos sin completar.
 - **Crear la casilla `privacidad@motosargentina.com`** en Hostinger: es la dirección para los pedidos de acceso, rectificación y supresión ([circuito](pedidos-de-acceso-rectificacion-y-supresion.md)).
 - **Revisión de un abogado** especializado en datos personales, incluido el texto exacto que pide la Res. AAIP 14/2018 ([informe](../informe-normas-iso.md)).
 - **Aplicar la migración del consentimiento en «MotoYa Producción»** (`supabase/migrations/20261210000000_consentimiento_terminos.sql`), antes de usar esa versión de la app con ese proyecto. En el de prueba se aplicó el 2026-12-10 ([cambios a la tabla](../cuentas-y-login.md#cambios-a-la-tabla-perfiles)).
