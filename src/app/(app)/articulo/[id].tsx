@@ -51,9 +51,13 @@ export default function ArticuloScreen() {
       avisarError(error);
     }
   };
-  const contactar = () => {
-    const chatId = abrirChatDirecto(vendedor.id);
-    router.push({ pathname: '/chat/[id]', params: { id: chatId } });
+  const contactar = async () => {
+    try {
+      const chatId = await abrirChatDirecto(vendedor.id);
+      router.push({ pathname: '/chat/[id]', params: { id: chatId } });
+    } catch (error) {
+      avisarError(error);
+    }
   };
 
   return (

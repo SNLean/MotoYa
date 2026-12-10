@@ -3,6 +3,15 @@
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
 
+## 2026-12-11 — Chats en Supabase, con los mensajes en vivo
+
+Paso 7 de la [decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md): con Supabase, los chats y sus mensajes salen de la base y los mensajes nuevos llegan en vivo. Con este paso termina la transición: con Supabase la semilla ya no se usa.
+
+- **Base:** `supabase/schemas/chats.sql`: tablas `chats` (uno directo por par de personas), `chat_miembros` y `mensajes`. RLS: un chat, sus integrantes y sus mensajes los ven solo quienes están en él (función `privado.estoy_en_el_chat`, en un esquema que la API no expone); cada persona escribe en nombre propio y en sus chats; nadie edita ni borra. Los chats se crean solo con `abrir_chat_directo` (devuelve el existente; no con una misma) y `crear_grupo` (solo con amigas o amigos). `mensajes` va en la publicación `supabase_realtime`: los cambios en vivo respetan la RLS. Migración `supabase/migrations/20261211000500_chats.sql`, aplicada en «MotoYa» de prueba con la CLI; prueba de RLS `supabase/pruebas/chats.sql` en verde, sin dejar datos. Security Advisor: marca `abrir_chat_directo` y `crear_grupo` como `security definer` que se pueden llamar con sesión, aceptado porque son las RPC que crean chats y validan a quien llama (anotado en [modelo-de-datos.md](modelo-de-datos.md)). «MotoYa Producción», sin aplicar.
+- **App:** `src/lib/datos/chats.ts` (`filaAChat` y `sumarMensaje`, puras; carga con los últimos 200 mensajes de cada chat; `escucharMensajes` por Realtime). `useCargaDeLaComunidad` también escucha los mensajes nuevos mientras la app está abierta. En el store, `abrirChatDirecto`, `enviarMensaje` y `crearGrupo` pasan a ser `async`; acciones nuevas `recibirChats` y `recibirMensaje` (sin repetir; si el chat no estaba, recarga). `semillaDeLaCuenta` y `estadoParaGuardar`: con Supabase la cuenta arranca sin nada de la semilla y en el teléfono queda solo la cuenta propia; `recibirUsuarios` ya no mezcla a las personas de prueba y `src/data/semilla.ts` deja de exportar `usuariosDePrueba`. Viajes, el perfil de otra persona, el artículo y el grupo nuevo esperan las acciones y avisan los errores. Modo de prueba sin cambios.
+- **Pruebas:** `src/lib/datos/__tests__/chats.test.ts`; las de chats del store pasan a esperar las acciones, y suman `recibirMensaje` y `recibirChats`.
+- **Documentación:** [modelo-de-datos.md](modelo-de-datos.md), [arquitectura.md](arquitectura.md#estado-de-la-app), [cuentas-y-login.md](cuentas-y-login.md#cambios-a-la-tabla-perfiles), las notas [Etapa 1](roadmap/etapa-1-supabase.md), [Seguridad por fila (RLS)](roadmap/seguridad-por-fila-rls.md) y [Política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md), y el párrafo de estado de `CLAUDE.md`.
+
 ## 2026-12-11 — Pedidos en Supabase, con las reglas en la base
 
 Paso 6 de la [decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md): con Supabase, los pedidos de viaje y de envío salen de la base, que valida las mismas reglas que el store.

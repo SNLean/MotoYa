@@ -12,6 +12,7 @@ orden: 1
 - ✅ Publicaciones, «me gusta», comentarios y reposts en la base, aplicado en el proyecto de prueba; falta «MotoYa Producción».
 - ✅ Market con las fotos en Storage, aplicado en el proyecto de prueba; falta «MotoYa Producción».
 - ✅ Pedidos con sus reglas en la base, aplicado en el proyecto de prueba; falta «MotoYa Producción». El origen y el destino son el texto que escribe quien pide; guardar puntos elegidos en el mapa está pendiente.
-- Falta: publicaciones, market, pedidos y chats en tiempo real en la base. Cómo se hace, tema por tema y un PR por paso: [decisión 0028](../decisiones/0028-datos-de-la-comunidad-en-supabase.md).
+- ✅ Chats directos y de grupo en la base, con los mensajes en vivo por Realtime, aplicado en el proyecto de prueba; falta «MotoYa Producción». Con Supabase, la semilla ya no se usa (queda para el modo de prueba).
+- Falta: aplicar las migraciones de la [decisión 0028](../decisiones/0028-datos-de-la-comunidad-en-supabase.md) en «MotoYa Producción», el mail propio con el código al ingresar y el límite de rutas por persona.
 
 Parte de las [etapas del roadmap](../roadmap.md#etapas).

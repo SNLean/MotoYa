@@ -169,9 +169,13 @@ function MisPedidos() {
   const abrirChatDirecto = useAppStore((s) => s.abrirChatDirecto);
   const mios = pedidos.filter((p) => p.solicitanteId === miId);
 
-  const chatCon = (personaId: string) => {
-    const id = abrirChatDirecto(personaId);
-    router.push({ pathname: '/chat/[id]', params: { id } });
+  const chatCon = async (personaId: string) => {
+    try {
+      const id = await abrirChatDirecto(personaId);
+      router.push({ pathname: '/chat/[id]', params: { id } });
+    } catch (error) {
+      avisarError(error);
+    }
   };
 
   if (!mios.length) {
@@ -243,9 +247,13 @@ function ParaLlevar() {
     );
   }
 
-  const chatCon = (personaId: string) => {
-    const id = abrirChatDirecto(personaId);
-    router.push({ pathname: '/chat/[id]', params: { id } });
+  const chatCon = async (personaId: string) => {
+    try {
+      const id = await abrirChatDirecto(personaId);
+      router.push({ pathname: '/chat/[id]', params: { id } });
+    } catch (error) {
+      avisarError(error);
+    }
   };
 
   return (

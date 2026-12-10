@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Spacing } from '@/constants/theme';
 import { primerNombre } from '@/lib/formato';
-import { conAviso } from '@/lib/avisos';
+import { avisarError, conAviso } from '@/lib/avisos';
 import { useAppStore, usePerfil, useRelacion } from '@/store/app-store';
 
 export default function UsuarioScreen() {
@@ -30,9 +30,13 @@ export default function UsuarioScreen() {
   }
 
   const suyas = publicaciones.filter((p) => p.autorId === perfil.id);
-  const mensaje = () => {
-    const chatId = abrirChatDirecto(perfil.id);
-    router.push({ pathname: '/chat/[id]', params: { id: chatId } });
+  const mensaje = async () => {
+    try {
+      const chatId = await abrirChatDirecto(perfil.id);
+      router.push({ pathname: '/chat/[id]', params: { id: chatId } });
+    } catch (error) {
+      avisarError(error);
+    }
   };
 
   return (

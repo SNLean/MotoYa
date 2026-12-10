@@ -125,24 +125,24 @@ describe('amistades', () => {
 });
 
 describe('chats y grupos', () => {
-  it('reutiliza el chat directo existente', () => {
+  it('reutiliza el chat directo existente', async () => {
     registrar();
-    expect(estado().abrirChatDirecto('u-lucia')).toBe('ch-lucia');
-    const nuevo = estado().abrirChatDirecto('u-martin');
-    expect(estado().abrirChatDirecto('u-martin')).toBe(nuevo);
+    expect(await estado().abrirChatDirecto('u-lucia')).toBe('ch-lucia');
+    const nuevo = await estado().abrirChatDirecto('u-martin');
+    expect(await estado().abrirChatDirecto('u-martin')).toBe(nuevo);
   });
 
-  it('crea un grupo con la persona registrada incluida', () => {
+  it('crea un grupo con la persona registrada incluida', async () => {
     const yo = registrar();
-    const id = estado().crearGrupo(' Salida del sábado ', ['u-lucia', 'u-diego']);
+    const id = await estado().crearGrupo(' Salida del sábado ', ['u-lucia', 'u-diego']);
     const grupo = estado().chats.find((c) => c.id === id);
     expect(grupo).toMatchObject({ tipo: 'grupo', nombre: 'Salida del sábado' });
     expect(grupo?.miembros).toEqual([yo.id, 'u-lucia', 'u-diego']);
   });
 
-  it('envía mensajes', () => {
+  it('envía mensajes', async () => {
     registrar();
-    estado().enviarMensaje('ch-lucia', '¡Sí, voy!');
+    await estado().enviarMensaje('ch-lucia', '¡Sí, voy!');
     const chat = estado().chats.find((c) => c.id === 'ch-lucia');
     expect(chat?.mensajes.at(-1)?.texto).toBe('¡Sí, voy!');
   });
@@ -361,12 +361,11 @@ describe('migración del estado guardado', () => {
 describe('perfiles públicos de Supabase', () => {
   const beto = { id: 'beto', nombreCompleto: 'Beto Ruiz', moto: null };
 
-  it('suma los perfiles recibidos a las personas de prueba, sin el propio', () => {
+  it('pone los perfiles recibidos, sin el propio', () => {
     const yo = registrar();
     estado().recibirUsuarios([beto, perfilPublicoDe(yo)]);
-    expect(estado().usuarios.beto).toEqual(beto);
+    expect(estado().usuarios).toEqual({ beto });
     expect(estado().usuarios[yo.id]).toBeUndefined();
-    expect(estado().usuarios['u-lucia']).toBeDefined();
   });
 
   it('un perfil que ya no vino deja de estar', () => {
@@ -376,15 +375,23 @@ describe('perfiles públicos de Supabase', () => {
     expect(estado().usuarios.beto).toBeUndefined();
   });
 
-  it('con Supabase no guarda en el teléfono los perfiles de otras personas', () => {
-    registrar();
+  it('con Supabase no guarda en el teléfono nada de la comunidad', () => {
+    const yo = registrar();
     estado().recibirUsuarios([beto]);
-    expect(estadoParaGuardar(estado(), true).usuarios.beto).toBeUndefined();
-    expect(estadoParaGuardar(estado(), true).usuarios['u-lucia']).toBeDefined();
+    const guardado = estadoParaGuardar(estado(), true);
+    expect(guardado.yo).toEqual(yo);
+    for (const tema of [
+      'publicaciones',
+      'articulos',
+      'chats',
+      'amigos',
+      'solicitudes',
+      'pedidos',
+    ] as const) {
+      expect(guardado[tema]).toEqual([]);
+    }
+    expect(guardado.usuarios).toEqual({});
     expect(estadoParaGuardar(estado(), false).usuarios.beto).toEqual(beto);
-    expect(estadoParaGuardar(estado(), true).publicaciones).toEqual([]);
-    expect(estadoParaGuardar(estado(), true).articulos).toEqual([]);
-    expect(estadoParaGuardar(estado(), true).pedidos).toEqual([]);
     expect(estadoParaGuardar(estado(), false).publicaciones.length).toBeGreaterThan(0);
   });
 });
@@ -406,14 +413,17 @@ describe('publicaciones de Supabase', () => {
 });
 
 describe('amistades de Supabase', () => {
-  it('con Supabase, una cuenta nueva arranca sin amigos ni solicitudes de prueba', () => {
+  it('con Supabase, una cuenta nueva arranca sin nada de la semilla', () => {
     const conSupabase = semillaDeLaCuenta('yo', true);
-    expect(conSupabase.amigos).toEqual([]);
-    expect(conSupabase.solicitudes).toEqual([]);
-    expect(conSupabase.publicaciones).toEqual([]);
-    expect(conSupabase.articulos).toEqual([]);
-    expect(conSupabase.pedidos).toEqual([]);
-    expect(conSupabase.chats.length).toBeGreaterThan(0);
+    expect(conSupabase).toEqual({
+      usuarios: {},
+      publicaciones: [],
+      articulos: [],
+      chats: [],
+      amigos: [],
+      solicitudes: [],
+      pedidos: [],
+    });
     expect(semillaDeLaCuenta('yo', false).amigos.length).toBeGreaterThan(0);
   });
 
@@ -423,5 +433,28 @@ describe('amistades de Supabase', () => {
     estado().recibirAmistades({ amigos: ['caro'], solicitudes: [solicitud] });
     expect(estado().amigos).toEqual(['caro']);
     expect(estado().solicitudes).toEqual([solicitud]);
+  });
+});
+
+describe('chats de Supabase', () => {
+  const mensaje = {
+    id: 'm9',
+    autorId: 'u-lucia',
+    texto: 'Hola',
+    enviadoEn: '2026-12-10T00:00:00Z',
+  };
+
+  it('suma un mensaje en vivo una sola vez', () => {
+    registrar();
+    estado().recibirMensaje('ch-lucia', mensaje);
+    estado().recibirMensaje('ch-lucia', mensaje);
+    const chat = estado().chats.find((c) => c.id === 'ch-lucia');
+    expect(chat?.mensajes.filter((m) => m.id === 'm9')).toHaveLength(1);
+  });
+
+  it('pone los chats recibidos', () => {
+    registrar();
+    estado().recibirChats([]);
+    expect(estado().chats).toEqual([]);
   });
 });

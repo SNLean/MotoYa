@@ -12,6 +12,7 @@ import { TextField } from '@/components/ui/text-field';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
+import { avisarError } from '@/lib/avisos';
 import { validarRequerido } from '@/lib/validacion';
 import { useAppStore, usePerfil } from '@/store/app-store';
 import type { Id } from '@/types/models';
@@ -29,11 +30,22 @@ export default function NuevoGrupoScreen() {
       actual.includes(id) ? actual.filter((x) => x !== id) : [...actual, id],
     );
 
-  const crear = () => {
+  const [creando, setCreando] = useState(false);
+
+  const crear = async () => {
     const mensaje = validarRequerido(nombre, 'Poné un nombre para el grupo.', 40);
     setError(mensaje ?? undefined);
     if (mensaje || !elegidos.length) return;
-    const id = crearGrupo(nombre, elegidos);
+    setCreando(true);
+    let id: Id;
+    try {
+      id = await crearGrupo(nombre, elegidos);
+    } catch (e) {
+      avisarError(e);
+      return;
+    } finally {
+      setCreando(false);
+    }
     router.dismiss();
     router.push({ pathname: '/chat/[id]', params: { id } });
   };
@@ -48,6 +60,7 @@ export default function NuevoGrupoScreen() {
               : 'Elegí al menos un amigo'
           }
           onPress={crear}
+          cargando={creando}
           deshabilitado={!elegidos.length}
         />
       }>
