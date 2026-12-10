@@ -2,6 +2,13 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-09 — Caché de Metro propia de cada copia del proyecto
+
+Al abrir el Mapa en el iPhone, Metro falló con `Unable to resolve "./../../../../../../src/components/mapa/mapa-de-paradas.tsx" from "node_modules\expo\dom\entry.js"`. La causa era la caché de Metro, una sola en la carpeta temporal de Windows para la carpeta principal y todos los worktrees: una copia reusaba el componente DOM convertido por otra, con la ruta absoluta de esa otra copia adentro ([errores conocidos del mapa](mapa-y-ubicacion.md#errores-conocidos)).
+
+- **Configuración:** `metro.config.js` (nuevo) toma la configuración de Expo y pone la caché en `node_modules/.cache/metro` de cada copia, con la misma clase de almacén que usa Expo. En los builds de EAS deja la caché de build de Expo como está. Se probó con `npx expo export -p ios`: la app y el componente DOM del mapa se armaron bien, con la caché en la carpeta nueva.
+- **Documentación:** [desarrollo.md](desarrollo.md#archivos-de-configuración) (fila de `metro.config.js`), [mapa-y-ubicacion.md](mapa-y-ubicacion.md#errores-conocidos) (el error y su arreglo). `CLAUDE.md`: la caché propia de cada copia.
+
 ## 2026-12-09 — Market: fotos de los artículos
 
 El dueño pidió que quien vende pueda subir varias fotos de su artículo, de la galería o con la cámara, ordenarlas, con la primera como portada y al menos una obligatoria ([market-y-fotos.md](market-y-fotos.md), [decisión 0025](decisiones/0025-fotos-de-articulos-en-el-telefono.md)).
