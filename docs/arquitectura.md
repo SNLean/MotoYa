@@ -131,7 +131,7 @@ Un único store de Zustand en `src/store/app-store.ts`:
 - Exporta hooks derivados: `usePerfil(id)`, `useRelacion(personaId)` y `useHidratado()`.
 - La sesión de Supabase **no** vive en este store: la guarda Supabase y la sigue `src/lib/sesion.ts`, que al entrar copia el perfil en `yo`.
 
-Cuando llegue Supabase, este store es el punto donde se reemplazan los datos locales por llamadas al servidor. Ver [decisiones/0002-estado-local-con-zustand.md](decisiones/0002-estado-local-con-zustand.md).
+Con Supabase, este store pasa a ser una caché de lo que está en la base: se carga al entrar y sus acciones escriben primero en Supabase, tema por tema ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)). Antes era la única fuente de los datos ([decisión 0002](decisiones/0002-estado-local-con-zustand.md)); en modo de prueba lo sigue siendo.
 
 ## Interfaz
 

@@ -41,3 +41,4 @@ En Obsidian, [decisiones.base](decisiones.base) arma esta misma tabla sola a par
 | [0025](0025-fotos-de-articulos-en-el-telefono.md) | Fotos de los artículos: primero en el teléfono, sin EXIF | Aceptada |
 | [0026](0026-paginas-legales-en-la-landing.md) | Política de privacidad y términos en la landing, sin indexar hasta completar los datos | Aceptada |
 | [0027](0027-consentimiento-con-version-y-fecha.md) | Consentimiento a la política y los términos, con versión y fecha en `perfiles` | Aceptada |
+| [0028](0028-datos-de-la-comunidad-en-supabase.md) | Datos de la comunidad en Supabase, con el store como caché | Aceptada |
