@@ -9,6 +9,41 @@ Al abrir el Mapa en el iPhone, Metro falló con `Unable to resolve "./../../../.
 - **Configuración:** `metro.config.js` (nuevo) toma la configuración de Expo y pone la caché en `node_modules/.cache/metro` de cada copia, con la misma clase de almacén que usa Expo. En los builds de EAS deja la caché de build de Expo como está. Se probó con `npx expo export -p ios`: la app y el componente DOM del mapa se armaron bien, con la caché en la carpeta nueva.
 - **Documentación:** [desarrollo.md](desarrollo.md#archivos-de-configuración) (fila de `metro.config.js`), [mapa-y-ubicacion.md](mapa-y-ubicacion.md#errores-conocidos) (el error y su arreglo). `CLAUDE.md`: la caché propia de cada copia.
 
+## 2026-12-09 — Borrar artículos del Market
+
+El dueño pidió poder borrar las propias publicaciones del Market con un tacho rojo y un botón de confirmación ([market-y-fotos.md](market-y-fotos.md#mis-artículos-y-vendidos)).
+
+- **App:** el detalle de un artículo propio (vendido o no) lleva un tacho rojo arriba a la derecha (`src/app/(app)/articulo/[id].tsx`, con `Stack.Screen` `headerRight`). Abre el cartel de confirmación; al confirmar borra el artículo y sus fotos del teléfono y vuelve atrás.
+- **Pieza nueva:** `Confirmacion` (`src/components/ui/confirmacion.tsx`), un `Modal` propio con *Cancelar* y el botón `peligro`, porque `Alert.alert` no anda en la web. Ícono nuevo `borrar` (`trash` / `delete`) en `src/components/ui/icon.tsx`.
+- **Datos:** acción `borrarArticulo` en el store (`src/store/app-store.ts`): solo el vendedor; devuelve el artículo borrado para borrar sus fotos.
+- **Pruebas:** en `src/store/__tests__/app-store.test.ts`, borrar el propio y no poder borrar uno ajeno.
+- **Documentación:** [market-y-fotos.md](market-y-fotos.md), [producto.md](producto.md), [modelo-de-datos.md](modelo-de-datos.md), [identidad-visual.md](identidad-visual.md) y `CLAUDE.md`.
+
+## 2026-12-09 — Editar artículos del Market, con rebajas
+
+El dueño pidió poder editar las propias publicaciones del Market ([market-y-fotos.md](market-y-fotos.md#mis-artículos-y-vendidos)).
+
+- **App:**
+  - el detalle de un artículo propio sin vender suma **Editar** junto a *Marcar como vendido* (`src/app/(app)/articulo/[id].tsx`);
+  - *Vender algo* (`src/app/(app)/vender.tsx`) con `?id=` pasa a *Editar artículo*: precarga datos y fotos, el botón es *Guardar cambios* y vuelve al detalle. Las fotos que se sacaron se borran del teléfono al guardar (`borrarFotos`). Si el artículo es ajeno, ya está vendido o no existe, muestra «Este artículo ya no se puede editar».
+- **Datos:** acción `editarArticulo` en el store: solo el vendedor, solo sin vender, entre 1 y 10 fotos; no cambia id, vendedor ni fecha.
+- **Pruebas:** en `src/store/__tests__/app-store.test.ts`, editar el propio, que no se pueda sin fotos, si es ajeno o si ya se vendió, y el precio anterior al bajar y volver a subir.
+- **Rebajas** (también pedido por el dueño): si al editar se baja el precio, se muestra el nuevo en rojo y el anterior tachado (`PrecioArticulo`, nuevo en `src/components/precio-articulo.tsx`, usado en `articulo-card.tsx` y en el detalle). `Articulo.precioAnterior` opcional (`src/types/models.ts`, fuera de `DatosArticulo`), puesto y sacado por `editarArticulo` con `precioAnteriorTrasCambio` (`src/lib/rebaja.ts`, nuevo, con `src/lib/__tests__/rebaja.test.ts`). Color nuevo `rebaja` en `src/constants/theme.ts`: el mismo rojo de `danger`, como excepción a «el rojo es solo para errores», anotada en [identidad-visual.md](identidad-visual.md).
+- **Documentación:** [market-y-fotos.md](market-y-fotos.md), [producto.md](producto.md), [modelo-de-datos.md](modelo-de-datos.md), [identidad-visual.md](identidad-visual.md) y `CLAUDE.md`.
+
+## 2026-12-09 — Mis artículos en el perfil y artículos vendidos
+
+El dueño pidió ver los propios artículos del Market desde *Perfil › Mis publicaciones*, y poder marcarlos como vendidos desde el detalle, para que desaparezcan 10 minutos después ([market-y-fotos.md](market-y-fotos.md#mis-artículos-y-vendidos)).
+
+- **App:**
+  - *Perfil › Mis publicaciones* suma el selector **Muro / Market** (`src/app/(app)/(tabs)/perfil.tsx`); *Market* muestra tus artículos en grilla, o *Vender algo* si no hay;
+  - el detalle de un artículo propio tiene **Marcar como vendido**; ya vendido muestra a qué hora desaparece y **No se vendió** para deshacerlo. Quien no es el vendedor ve «Este artículo ya se vendió.» (`src/app/(app)/articulo/[id].tsx`);
+  - etiqueta lima **Vendido** (`EtiquetaVendido` en `src/components/articulo-card.tsx`) en las tarjetas y en el detalle;
+  - `useLimpiezaDeVendidos` (nuevo, `src/hooks/`, montado en `src/app/(app)/_layout.tsx`) borra los vendidos a los 10 minutos, con sus fotos (`borrarFotos`, nuevo en `src/lib/fotos-del-telefono.ts`).
+- **Datos:** `Articulo.vendidoEn` opcional (`src/types/models.ts`), sin cambio de versión del estado guardado porque los artículos sin ese campo siguen sin vender. Acciones `marcarVendido`, `desmarcarVendido` y `quitarVendidos` en el store; reglas en `src/lib/vendidos.ts` (nuevo); `formatearHora` en `src/lib/formato.ts`.
+- **Pruebas:** `src/lib/__tests__/vendidos.test.ts` (nuevo); en el store, marcar y deshacer, que nadie más pueda marcar un artículo ajeno y el borrado a los 10 minutos con sus fotos; `formatearHora`.
+- **Documentación:** [market-y-fotos.md](market-y-fotos.md), [producto.md](producto.md), [modelo-de-datos.md](modelo-de-datos.md) (campo y reglas del Market), [arquitectura.md](arquitectura.md) y `CLAUDE.md`.
+
 ## 2026-12-09 — Market: fotos de los artículos
 
 El dueño pidió que quien vende pueda subir varias fotos de su artículo, de la galería o con la cámara, ordenarlas, con la primera como portada y al menos una obligatoria ([market-y-fotos.md](market-y-fotos.md), [decisión 0025](decisiones/0025-fotos-de-articulos-en-el-telefono.md)).

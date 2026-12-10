@@ -69,6 +69,7 @@ Los colores viven en `src/constants/theme.ts` y se leen con `useTheme()`. Cada u
 | `accent` | Lima chaleco | `#C6EC3F` | `#D4F25A` | Lo que pide atención: la pestaña activa, «Buscando moto», los avisos de «ojo». |
 | `onAccent` | — | `#18201B` | `#141714` | Texto e íconos sobre el lima. |
 | `danger` | Rojo | `#B42318` | `#F97066` | Solo errores y acciones que borran o cancelan. |
+| `rebaja` | Rojo | `#B42318` | `#F97066` | Solo el precio rebajado de un artículo del Market. Es el mismo rojo que `danger`, con otro nombre para que no se mezcle con los errores. |
 | `success` | — | `#0F6B45` | `#47C58C` | Lo que salió bien. Es el mismo verde de la marca. |
 
 Reglas:
@@ -76,6 +77,7 @@ Reglas:
 - **Verde para hacer, lima para mirar, rojo para lo que salió mal.** No hay otro color de acento.
 - El lima **nunca** es color de texto ni de ícono sobre un fondo claro (contraste 1,2:1): va siempre de relleno, con `onAccent` encima. En modo claro, un relleno lima chico (una etiqueta) puede llevar un borde de 1 px de `text` para despegarse del papel.
 - El rojo no se usa como decoración ni para el «me gusta».
+- **Única excepción, pedida por el dueño:** el precio rebajado de un artículo va en `rebaja` (rojo), con el anterior tachado al lado en `textSecondary` (`PrecioArticulo`, `src/components/precio-articulo.tsx`). Nada más en la app usa `rebaja`.
 - Las fotos y los dibujos no llevan filtros ni degradés de color encima.
 
 ### Contraste
@@ -92,7 +94,7 @@ Medido con la fórmula de WCAG 2.1. El mínimo es 4,5:1 para el texto y 3:1 para
 | `primary` sobre `card` | 6,2:1 | 7,3:1 |
 | `onPrimarySoft` sobre `primarySoft` | 7,7:1 | 7,5:1 |
 | `onAccent` sobre `accent` | 12,3:1 | 14,3:1 |
-| `danger` sobre `card` | 6,2:1 | 5,7:1 |
+| `danger` (y `rebaja`) sobre `card` | 6,2:1 | 5,7:1 |
 | `borderStrong` sobre `background` | 3,2:1 | 3,6:1 |
 | `accent` sobre `background` | 1,2:1 (por eso nunca es texto) | — |
 
@@ -147,6 +149,7 @@ Todas viven en `src/components/ui/` y leen colores y letra del tema.
   - `secundario`: `card` con borde `border` y texto `text`;
   - `texto`: sin fondo, texto `primary`;
   - `peligro`: sin fondo, texto `danger` y borde `border`.
+- **Confirmación** (`Confirmacion`, en `src/components/ui/confirmacion.tsx`): antes de borrar algo, un cartel `card` con borde `border`, radio grande, sobre un fondo negro al 50 % que aparece con un fundido. Arriba el título en `subtitle` como pregunta («¿Borrar este artículo?»), debajo qué pasa en `textSecondary`, y dos botones del mismo ancho: *Cancelar* (`secundario`) y la acción (`peligro`, con el ícono del tacho). Tocar afuera cancela. El botón que lo abre es solo el ícono del tacho en `danger`, en la barra de arriba.
 - **Chip:** forma de píldora. Sin elegir: borde `border` y texto `text`. Elegido: fondo `text` y letra del color del fondo, como un cartel pintado.
 - **Etiqueta de estado** («Buscando moto»): píldora lima con `onAccent`. «Aceptado» va en `primarySoft` con `onPrimarySoft`; «Llegó» o «Entregado», en `backgroundElement` con `text`, y «Cancelado», en `backgroundElement` con `textSecondary`.
 - **Campo de texto:** fondo `card`, borde `borderStrong` de 1,5 px, etiqueta arriba en Bold 14 y, abajo, el error en `danger` y la ayuda en `textSecondary`. El error se suma a la ayuda en vez de taparla, así el aviso de privacidad del DNI o del teléfono no se pierde. El error se borra en cuanto corregís el campo y vuelve a aparecer, si sigue mal, al tocar el botón del formulario. En la web no se dibuja el contorno del navegador al enfocar: el foco lo marca el borde.

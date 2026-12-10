@@ -82,6 +82,11 @@ export type Articulo = {
   titulo: string;
   /** Precio en pesos argentinos. */
   precio: number;
+  /**
+   * Precio antes de una rebaja: se muestra tachado junto al nuevo, en rojo. Solo existe
+   * mientras `precio` sea menor; lo pone y lo saca `editarArticulo` (`src/lib/rebaja.ts`).
+   */
+  precioAnterior?: number;
   categoria: CategoriaArticulo;
   estado: EstadoArticulo;
   descripcion: string;
@@ -93,6 +98,11 @@ export type Articulo = {
    */
   fotos: string[];
   creadoEn: FechaIso;
+  /**
+   * Cuándo el vendedor lo marcó como vendido. Sigue a la vista, con la etiqueta «Vendido»,
+   * durante `VENDIDO_A_LA_VISTA_MS` (10 minutos) y después se borra (`src/lib/vendidos.ts`).
+   */
+  vendidoEn?: FechaIso;
 };
 
 export type Mensaje = {

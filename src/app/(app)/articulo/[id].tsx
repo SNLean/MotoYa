@@ -1,17 +1,24 @@
-import { Link, useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { EtiquetaVendido } from '@/components/articulo-card';
 import { FormScreen } from '@/components/form-screen';
+import { PrecioArticulo } from '@/components/precio-articulo';
 import { GaleriaDeFotos } from '@/components/galeria-de-fotos';
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Confirmacion } from '@/components/ui/confirmacion';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icon';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { formatearPrecio, tiempoRelativo } from '@/lib/formato';
+import { formatearHora, tiempoRelativo } from '@/lib/formato';
+import { borrarFotos } from '@/lib/fotos-del-telefono';
+import { seBorraEn } from '@/lib/vendidos';
+import { vibrarExito } from '@/lib/vibracion';
 import { useAppStore, usePerfil } from '@/store/app-store';
 
 export default function ArticuloScreen() {
@@ -21,6 +28,10 @@ export default function ArticuloScreen() {
   const articulo = useAppStore((s) => s.articulos.find((a) => a.id === id));
   const miId = useAppStore((s) => s.yo?.id);
   const abrirChatDirecto = useAppStore((s) => s.abrirChatDirecto);
+  const marcarVendido = useAppStore((s) => s.marcarVendido);
+  const desmarcarVendido = useAppStore((s) => s.desmarcarVendido);
+  const borrarArticulo = useAppStore((s) => s.borrarArticulo);
+  const [confirmando, setConfirmando] = useState(false);
   const vendedor = usePerfil(articulo?.vendedorId);
 
   if (!articulo || !vendedor) {
@@ -28,6 +39,13 @@ export default function ArticuloScreen() {
   }
 
   const esMio = articulo.vendedorId === miId;
+  const seBorra = seBorraEn(articulo);
+  const borrar = () => {
+    setConfirmando(false);
+    const borrado = borrarArticulo(articulo.id);
+    if (borrado) borrarFotos(borrado.fotos);
+    router.back();
+  };
   const contactar = () => {
     const chatId = abrirChatDirecto(vendedor.id);
     router.push({ pathname: '/chat/[id]', params: { id: chatId } });
@@ -37,13 +55,70 @@ export default function ArticuloScreen() {
     <FormScreen
       pie={
         esMio ? (
+          seBorra !== null ? (
+            <View style={styles.pie}>
+              <ThemedText themeColor="textSecondary" style={styles.centrado}>
+                Lo marcaste como vendido. Desaparece del Market a las {formatearHora(seBorra)}.
+              </ThemedText>
+              <Button
+                titulo="No se vendió"
+                variante="texto"
+                compacto
+                onPress={() => desmarcarVendido(articulo.id)}
+              />
+            </View>
+          ) : (
+            <View style={styles.botones}>
+              <Button
+                titulo="Editar"
+                icono="editar"
+                variante="secundario"
+                onPress={() => router.push({ pathname: '/vender', params: { id: articulo.id } })}
+                style={styles.flex}
+              />
+              <Button
+                titulo="Marcar como vendido"
+                icono="checkCirculo"
+                onPress={() => {
+                  marcarVendido(articulo.id);
+                  vibrarExito();
+                }}
+                style={styles.vendido}
+              />
+            </View>
+          )
+        ) : seBorra !== null ? (
           <ThemedText themeColor="textSecondary" style={styles.centrado}>
-            Esta es tu publicación. Los interesados te van a escribir por chat.
+            Este artículo ya se vendió.
           </ThemedText>
         ) : (
           <Button titulo="Contactar al vendedor" icono="chats" onPress={contactar} />
         )
       }>
+      {esMio ? (
+        <Stack.Screen
+          options={{
+            headerRight: () => (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Borrar artículo"
+                hitSlop={10}
+                onPress={() => setConfirmando(true)}
+                style={({ pressed }) => [styles.tacho, pressed && { opacity: 0.6 }]}>
+                <Icon nombre="borrar" color={c.danger} size={22} />
+              </Pressable>
+            ),
+          }}
+        />
+      ) : null}
+      <Confirmacion
+        visible={confirmando}
+        titulo="¿Borrar este artículo?"
+        mensaje="Se borra del Market con sus fotos. No se puede deshacer."
+        confirmar="Borrar"
+        onConfirmar={borrar}
+        onCancelar={() => setConfirmando(false)}
+      />
       <GaleriaDeFotos
         fotos={articulo.fotos}
         categoria={articulo.categoria}
@@ -52,7 +127,8 @@ export default function ArticuloScreen() {
       />
 
       <View style={styles.textos}>
-        <ThemedText type="title">{formatearPrecio(articulo.precio)}</ThemedText>
+        {seBorra !== null ? <EtiquetaVendido /> : null}
+        <PrecioArticulo articulo={articulo} tamano="title" />
         <ThemedText type="subtitle">{articulo.titulo}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Publicado {tiempoRelativo(articulo.creadoEn)}
@@ -132,5 +208,18 @@ const styles = StyleSheet.create({
   },
   centrado: {
     textAlign: 'center',
+  },
+  pie: {
+    gap: Spacing.one,
+  },
+  tacho: {
+    padding: Spacing.one,
+  },
+  botones: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  vendido: {
+    flex: 2,
   },
 });

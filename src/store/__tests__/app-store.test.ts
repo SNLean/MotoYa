@@ -207,6 +207,103 @@ describe('market', () => {
     expect(estado().articulos).toHaveLength(antes);
   });
 
+  it('el vendedor edita su artículo sin cambiar id, vendedor ni fecha', () => {
+    registrar();
+    const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
+    const antes = estado().articulos.find((a) => a.id === id);
+    const cambios = {
+      ...datos,
+      titulo: 'Casco nuevo',
+      precio: 99_000,
+      fotos: ['motoya-foto:b.jpg'],
+    };
+    expect(estado().editarArticulo(id, cambios)).toBe(true);
+    const despues = estado().articulos.find((a) => a.id === id);
+    expect(despues).toMatchObject({
+      id,
+      vendedorId: antes?.vendedorId,
+      creadoEn: antes?.creadoEn,
+      titulo: 'Casco nuevo',
+      precio: 99_000,
+      fotos: ['motoya-foto:b.jpg'],
+    });
+  });
+
+  it('al bajar el precio guarda el anterior, y al volver a subirlo lo saca', () => {
+    registrar();
+    const fotos = ['motoya-foto:a.jpg'];
+    const id = estado().publicarArticulo({ ...datos, fotos });
+    const articulo = () => estado().articulos.find((a) => a.id === id);
+    estado().editarArticulo(id, { ...datos, precio: 100_000, fotos });
+    expect(articulo()?.precioAnterior).toBe(120_000);
+    estado().editarArticulo(id, { ...datos, precio: 90_000, fotos });
+    expect(articulo()?.precioAnterior).toBe(120_000);
+    estado().editarArticulo(id, { ...datos, precio: 120_000, fotos });
+    expect(articulo()).not.toHaveProperty('precioAnterior');
+  });
+
+  it('no se edita sin fotos, si es ajeno o si ya se vendió', () => {
+    registrar();
+    const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
+    expect(() => estado().editarArticulo(id, { ...datos, fotos: [] })).toThrow();
+    const ajeno = estado().articulos.find((a) => a.vendedorId !== estado().yo?.id);
+    if (!ajeno) throw new Error('La semilla no trae artículos ajenos');
+    expect(estado().editarArticulo(ajeno.id, { ...datos, fotos: ['x'] })).toBe(false);
+    expect(estado().articulos.find((a) => a.id === ajeno.id)?.titulo).toBe(ajeno.titulo);
+    estado().marcarVendido(id);
+    expect(estado().editarArticulo(id, { ...datos, titulo: 'Otro', fotos: ['x'] })).toBe(false);
+    expect(estado().articulos.find((a) => a.id === id)?.titulo).toBe(datos.titulo);
+  });
+
+  it('el vendedor borra su artículo y recibe sus fotos para borrarlas', () => {
+    registrar();
+    const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
+    expect(estado().borrarArticulo(id)?.fotos).toEqual(['motoya-foto:a.jpg']);
+    expect(estado().articulos.some((a) => a.id === id)).toBe(false);
+    expect(estado().borrarArticulo(id)).toBeNull();
+  });
+
+  it('nadie más puede borrar un artículo ajeno', () => {
+    registrar();
+    const ajeno = estado().articulos.find((a) => a.vendedorId !== estado().yo?.id);
+    if (!ajeno) throw new Error('La semilla no trae artículos ajenos');
+    expect(estado().borrarArticulo(ajeno.id)).toBeNull();
+    expect(estado().articulos.some((a) => a.id === ajeno.id)).toBe(true);
+  });
+
+  it('el vendedor lo marca como vendido y lo puede deshacer', () => {
+    registrar();
+    const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
+    estado().marcarVendido(id);
+    const vendidoEn = estado().articulos.find((a) => a.id === id)?.vendidoEn;
+    expect(vendidoEn).toBeDefined();
+    // Marcarlo otra vez no corre los 10 minutos.
+    estado().marcarVendido(id);
+    expect(estado().articulos.find((a) => a.id === id)?.vendidoEn).toBe(vendidoEn);
+    estado().desmarcarVendido(id);
+    expect(estado().articulos.find((a) => a.id === id)?.vendidoEn).toBeUndefined();
+  });
+
+  it('nadie más puede marcar como vendido un artículo ajeno', () => {
+    registrar();
+    const ajeno = estado().articulos.find((a) => a.vendedorId !== estado().yo?.id);
+    if (!ajeno) throw new Error('La semilla no trae artículos ajenos');
+    estado().marcarVendido(ajeno.id);
+    expect(estado().articulos.find((a) => a.id === ajeno.id)?.vendidoEn).toBeUndefined();
+  });
+
+  it('a los 10 minutos de vendido se borra y devuelve sus fotos', () => {
+    registrar();
+    const id = estado().publicarArticulo({ ...datos, fotos: ['motoya-foto:a.jpg'] });
+    estado().marcarVendido(id);
+    const vendidoEn = Date.parse(estado().articulos.find((a) => a.id === id)?.vendidoEn ?? '');
+    expect(estado().quitarVendidos(vendidoEn + 9 * 60 * 1000)).toEqual([]);
+    expect(estado().articulos.some((a) => a.id === id)).toBe(true);
+    const quitados = estado().quitarVendidos(vendidoEn + 10 * 60 * 1000);
+    expect(quitados.map((a) => a.fotos)).toEqual([['motoya-foto:a.jpg']]);
+    expect(estado().articulos.some((a) => a.id === id)).toBe(false);
+  });
+
   it('no deja publicar más de 10 fotos', () => {
     registrar();
     const fotos = Array.from({ length: 11 }, (_, i) => `motoya-foto:f${i}.jpg`);

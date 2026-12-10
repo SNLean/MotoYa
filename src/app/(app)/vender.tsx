@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -8,25 +8,53 @@ import { SelectorDeFotos } from '@/components/selector-de-fotos';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
+import { EmptyState } from '@/components/ui/empty-state';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { validarFotos } from '@/lib/fotos';
-import { guardarFotos } from '@/lib/fotos-del-telefono';
+import { borrarFotos, guardarFotos } from '@/lib/fotos-del-telefono';
 import { hayErrores, soloDigitos, validarPrecio, validarRequerido } from '@/lib/validacion';
 import { useAppStore } from '@/store/app-store';
-import { CATEGORIAS_ARTICULO, type CategoriaArticulo, type EstadoArticulo } from '@/types/models';
+import {
+  CATEGORIAS_ARTICULO,
+  type Articulo,
+  type CategoriaArticulo,
+  type EstadoArticulo,
+} from '@/types/models';
 
+/**
+ * Publicar un artículo o, con `?id=`, editar uno propio que no esté vendido
+ * (mismo formulario, con los datos y las fotos cargados).
+ */
 export default function VenderScreen() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const miId = useAppStore((s) => s.yo?.id);
+  const original = useAppStore((s) => (id ? s.articulos.find((a) => a.id === id) : undefined));
+
+  if (!id) return <Formulario />;
+  if (!original || original.vendedorId !== miId || original.vendidoEn) {
+    return (
+      <>
+        <Stack.Screen options={{ title: 'Editar artículo' }} />
+        <EmptyState icono="market" titulo="Este artículo ya no se puede editar" />
+      </>
+    );
+  }
+  return <Formulario original={original} />;
+}
+
+function Formulario({ original }: { original?: Articulo }) {
   const router = useRouter();
   const publicarArticulo = useAppStore((s) => s.publicarArticulo);
+  const editarArticulo = useAppStore((s) => s.editarArticulo);
   const ciudad = useAppStore((s) => s.yo?.ciudad ?? '');
-  const [titulo, setTitulo] = useState('');
-  const [precio, setPrecio] = useState('');
-  const [categoria, setCategoria] = useState<CategoriaArticulo>('Repuestos');
-  const [estado, setEstado] = useState<EstadoArticulo>('Usado');
-  const [descripcion, setDescripcion] = useState('');
-  const [ubicacion, setUbicacion] = useState(ciudad);
-  const [fotos, setFotos] = useState<string[]>([]);
+  const [titulo, setTitulo] = useState(original?.titulo ?? '');
+  const [precio, setPrecio] = useState(original ? String(original.precio) : '');
+  const [categoria, setCategoria] = useState<CategoriaArticulo>(original?.categoria ?? 'Repuestos');
+  const [estado, setEstado] = useState<EstadoArticulo>(original?.estado ?? 'Usado');
+  const [descripcion, setDescripcion] = useState(original?.descripcion ?? '');
+  const [ubicacion, setUbicacion] = useState(original?.ubicacion ?? ciudad);
+  const [fotos, setFotos] = useState<string[]>(original?.fotos ?? []);
   const [publicando, setPublicando] = useState(false);
   const [errores, setErrores] = useState<Record<string, string | undefined>>({});
 
@@ -47,7 +75,7 @@ export default function VenderScreen() {
     setPublicando(true);
     let id: string;
     try {
-      id = publicarArticulo({
+      const datos = {
         titulo: titulo.trim(),
         precio: Number(soloDigitos(precio)),
         categoria,
@@ -55,10 +83,27 @@ export default function VenderScreen() {
         descripcion: descripcion.trim(),
         ubicacion: ubicacion.trim(),
         fotos: await guardarFotos(fotos),
-      });
+      };
+      if (original) {
+        // Se pudo vender mientras se editaba: no se pisa.
+        if (!editarArticulo(original.id, datos)) throw new Error('No se pudo editar.');
+        // Las fotos que se sacaron ya no las usa nadie.
+        borrarFotos(original.fotos.filter((f) => !datos.fotos.includes(f)));
+        id = original.id;
+      } else {
+        id = publicarArticulo(datos);
+      }
     } catch {
       setPublicando(false);
-      setErrores({ fotos: 'No pudimos guardar las fotos. Probá de nuevo.' });
+      setErrores({
+        fotos: original
+          ? 'No pudimos guardar los cambios. Probá de nuevo.'
+          : 'No pudimos guardar las fotos. Probá de nuevo.',
+      });
+      return;
+    }
+    if (original) {
+      router.back();
       return;
     }
     router.dismiss();
@@ -66,7 +111,15 @@ export default function VenderScreen() {
   };
 
   return (
-    <FormScreen pie={<Button titulo="Subilo" onPress={publicar} cargando={publicando} />}>
+    <FormScreen
+      pie={
+        <Button
+          titulo={original ? 'Guardar cambios' : 'Subilo'}
+          onPress={publicar}
+          cargando={publicando}
+        />
+      }>
+      {original ? <Stack.Screen options={{ title: 'Editar artículo' }} /> : null}
       <SelectorDeFotos fotos={fotos} onCambiar={cambiarFotos} error={errores.fotos} />
       <TextField
         etiqueta="Título"

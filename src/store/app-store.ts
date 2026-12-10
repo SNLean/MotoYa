@@ -5,6 +5,8 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { crearSemilla, type DatosComunidad } from '@/data/semilla';
 import { almacenamientoDelEstado } from '@/lib/almacenamiento';
 import { validarFotos } from '@/lib/fotos';
+import { precioAnteriorTrasCambio } from '@/lib/rebaja';
+import { estaVencido } from '@/lib/vendidos';
 import { nuevoId } from '@/lib/ids';
 import type {
   Articulo,
@@ -23,7 +25,10 @@ export type DatosRegistro = Pick<
   MiPerfil,
   'nombreCompleto' | 'dni' | 'telefono' | 'email' | 'moto'
 >;
-export type DatosArticulo = Omit<Articulo, 'id' | 'vendedorId' | 'creadoEn'>;
+export type DatosArticulo = Omit<
+  Articulo,
+  'id' | 'vendedorId' | 'creadoEn' | 'vendidoEn' | 'precioAnterior'
+>;
 export type DatosPedido = Pick<
   Pedido,
   'tipo' | 'origen' | 'destino' | 'detalle' | 'precioOfrecido'
@@ -57,6 +62,19 @@ type Acciones = {
   crearGrupo: (nombre: string, miembros: Id[]) => Id;
 
   publicarArticulo: (datos: DatosArticulo) => Id;
+  /**
+   * Cambia los datos y las fotos de un artículo propio que no esté vendido.
+   * Devuelve si lo cambió.
+   */
+  editarArticulo: (articuloId: Id, datos: DatosArticulo) => boolean;
+  /** Solo el vendedor, y solo si todavía no estaba vendido. */
+  marcarVendido: (articuloId: Id) => void;
+  /** Deshace «vendido» (solo el vendedor), mientras el artículo siga a la vista. */
+  desmarcarVendido: (articuloId: Id) => void;
+  /** Borra un artículo propio (vendido o no) y lo devuelve, para borrar sus fotos. */
+  borrarArticulo: (articuloId: Id) => Articulo | null;
+  /** Borra los vendidos que ya pasaron sus 10 minutos y los devuelve (para borrar sus fotos). */
+  quitarVendidos: (ahora: number) => Articulo[];
 
   crearPedido: (datos: DatosPedido) => Id;
   cancelarPedido: (pedidoId: Id) => void;
@@ -256,6 +274,64 @@ export const useAppStore = create<AppStore>()(
           };
           set((s) => ({ articulos: [articulo, ...s.articulos] }));
           return articulo.id;
+        },
+
+        editarArticulo: (articuloId, datos) => {
+          const errorDeFotos = validarFotos(datos.fotos);
+          if (errorDeFotos) throw new Error(errorDeFotos);
+          const yo = miId();
+          const editable = get().articulos.some(
+            (a) => a.id === articuloId && a.vendedorId === yo && !a.vendidoEn,
+          );
+          if (!editable) return false;
+          set((s) => ({
+            articulos: s.articulos.map((a) => {
+              if (a.id !== articuloId) return a;
+              // Lo que no viene del formulario (id, vendedor, fecha) no cambia.
+              const { precioAnterior: _, ...sinRebaja } = { ...a, ...datos };
+              const precioAnterior = precioAnteriorTrasCambio(a, datos.precio);
+              return precioAnterior === undefined ? sinRebaja : { ...sinRebaja, precioAnterior };
+            }),
+          }));
+          return true;
+        },
+
+        marcarVendido: (articuloId) => {
+          const yo = miId();
+          set((s) => ({
+            articulos: s.articulos.map((a) =>
+              a.id === articuloId && a.vendedorId === yo && !a.vendidoEn
+                ? { ...a, vendidoEn: ahoraIso() }
+                : a,
+            ),
+          }));
+        },
+
+        desmarcarVendido: (articuloId) => {
+          const yo = miId();
+          set((s) => ({
+            articulos: s.articulos.map((a) => {
+              if (a.id !== articuloId || a.vendedorId !== yo || !a.vendidoEn) return a;
+              const { vendidoEn: _, ...sinVender } = a;
+              return sinVender;
+            }),
+          }));
+        },
+
+        borrarArticulo: (articuloId) => {
+          const yo = miId();
+          const articulo = get().articulos.find((a) => a.id === articuloId && a.vendedorId === yo);
+          if (!articulo) return null;
+          set((s) => ({ articulos: s.articulos.filter((a) => a.id !== articuloId) }));
+          return articulo;
+        },
+
+        quitarVendidos: (ahora) => {
+          const vencidos = get().articulos.filter((a) => estaVencido(a, ahora));
+          if (vencidos.length > 0) {
+            set((s) => ({ articulos: s.articulos.filter((a) => !estaVencido(a, ahora)) }));
+          }
+          return vencidos;
         },
 
         crearPedido: (datos) => {
