@@ -1,11 +1,13 @@
 import { Stack } from 'expo-router';
 
 import { Fuentes } from '@/constants/theme';
+import { useCargaDeLaComunidad } from '@/hooks/use-carga-de-la-comunidad';
 import { useLimpiezaDeVendidos } from '@/hooks/use-limpieza-de-vendidos';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function AppLayout() {
   const c = useTheme();
+  useCargaDeLaComunidad();
   useLimpiezaDeVendidos();
   return (
     <Stack

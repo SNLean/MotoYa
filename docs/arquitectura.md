@@ -51,8 +51,9 @@ assets/
   marca/                  El ícono en SVG, para usar fuera de la app
 scripts/                  Revisión de la documentación, generador de íconos y comparación de rutas (Stadia y el Valhalla propio)
 supabase/
-  schemas/                Tablas de Supabase (perfiles.sql), siempre completas
+  schemas/                Tablas de Supabase (perfiles.sql, perfiles_publicos.sql), siempre completas
   migrations/             Cambios a las tablas para proyectos que ya las tienen; se aplican a mano (docs/cuentas-y-login.md)
+  pruebas/                Pruebas de RLS para correr a mano en el SQL Editor del proyecto de prueba; terminan en rollback
   functions/calcular-ruta/ Función que pide la ruta en moto a Stadia Maps o al Valhalla propio y calcula el precio sugerido (Deno)
 infra/valhalla/           Servidor de rutas propio: Valhalla detrás de Caddy, con Docker Compose (docs/motoya-maps.md)
 ```
@@ -128,6 +129,7 @@ Un único store de Zustand en `src/store/app-store.ts`:
   - En la web va sin cifrar a `localStorage`.
 - Al registrarse o ingresar (`registrar` en modo de prueba, `iniciarSesion` con Supabase) se carga una comunidad de prueba (`src/data/semilla.ts`) con fechas relativas al momento del registro.
 - Sin sesión, las acciones no hacen nada (o dan error las que tienen que devolver un id).
+- Con Supabase, los perfiles públicos de la comunidad vienen de la base: `useCargaDeLaComunidad` (montado en `(app)/_layout.tsx`) llama a `cargarComunidad()` (`src/lib/datos/comunidad.ts`) al entrar y cada vez que la app vuelve al frente, y la acción `recibirUsuarios` los pone en `usuarios`, junto a las personas de prueba que siguen usando los temas que todavía salen de la semilla. Si la carga falla, queda lo que había. Esos perfiles no se guardan en el teléfono (`estadoParaGuardar`, en `partialize`): solo las personas de prueba. Las llamadas a Supabase de cada tema van en `src/lib/datos/` ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)).
 - Exporta hooks derivados: `usePerfil(id)`, `useRelacion(personaId)` y `useHidratado()`.
 - La sesión de Supabase **no** vive en este store: la guarda Supabase y la sigue `src/lib/sesion.ts`, que al entrar copia el perfil en `yo`.
 

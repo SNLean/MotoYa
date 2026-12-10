@@ -2,10 +2,11 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { crearSemilla, type DatosComunidad } from '@/data/semilla';
+import { crearSemilla, usuariosDePrueba, type DatosComunidad } from '@/data/semilla';
 import { almacenamientoDelEstado } from '@/lib/almacenamiento';
 import { validarFotos } from '@/lib/fotos';
 import { precioAnteriorTrasCambio } from '@/lib/rebaja';
+import { supabase } from '@/lib/supabase';
 import { estaVencido } from '@/lib/vendidos';
 import { nuevoId } from '@/lib/ids';
 import type {
@@ -47,6 +48,11 @@ type Acciones = {
    */
   iniciarSesion: (perfil: MiPerfil) => void;
   cerrarSesion: () => void;
+  /**
+   * Pone los perfiles públicos que vinieron de Supabase (sin el propio), junto a las
+   * personas de prueba que siguen haciendo falta para los temas que todavía no pasaron.
+   */
+  recibirUsuarios: (perfiles: PerfilPublico[]) => void;
   actualizarMoto: (moto: Moto | null) => void;
 
   publicar: (texto: string) => void;
@@ -124,6 +130,13 @@ export const useAppStore = create<AppStore>()(
         },
 
         cerrarSesion: () => set(ESTADO_INICIAL),
+
+        recibirUsuarios: (perfiles) => {
+          const yo = miId();
+          if (!yo) return;
+          const reales = perfiles.filter((p) => p.id !== yo).map((p) => [p.id, p]);
+          set({ usuarios: { ...usuariosDePrueba(), ...Object.fromEntries(reales) } });
+        },
 
         actualizarMoto: (moto) => {
           const yo = get().yo;
@@ -394,6 +407,7 @@ export const useAppStore = create<AppStore>()(
       version: 4,
       // El perfil propio (`yo`) no va a AsyncStorage: ver `src/lib/almacenamiento.ts`.
       storage: createJSONStorage(() => almacenamientoDelEstado),
+      partialize: (estado) => estadoParaGuardar(estado, supabase !== null),
       migrate: (guardado, version) => migrarEstado(guardado, version) as AppStore,
     },
   ),
@@ -420,6 +434,15 @@ export function migrarEstado(guardado: unknown, version: number): unknown {
     estado = { ...estado, yo: { ...estado.yo, terminos: estado.yo.terminos ?? null } };
   }
   return estado;
+}
+
+/**
+ * Lo que se guarda en el teléfono. Con Supabase, los perfiles de otras personas no se
+ * guardan: se vuelven a pedir al abrir la app (decisión 0028). Quedan las personas de
+ * prueba, que usan los temas que todavía salen de la semilla.
+ */
+export function estadoParaGuardar<T extends EstadoApp>(estado: T, conSupabase: boolean): T {
+  return conSupabase ? { ...estado, usuarios: usuariosDePrueba() } : estado;
 }
 
 /** Versión pública del perfil propio (sin DNI ni patente). */

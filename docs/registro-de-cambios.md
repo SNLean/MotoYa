@@ -3,6 +3,16 @@
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
 
+## 2026-12-11 — Perfiles públicos en Supabase
+
+Paso 2 de la [decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md): con Supabase, las personas de la comunidad salen de la base, sin DNI, teléfono, mail ni patente.
+
+- **Base:** tabla nueva `perfiles_publicos` (`supabase/schemas/perfiles_publicos.sql`): solo nombre, ciudad, bio y moto sin patente; RLS, sin permisos para `anon` y solo lectura para `authenticated`. La llena el disparador `copiar_perfil_publico` de `perfiles` (security definer, `search_path` vacío, sin permiso de ejecución para nadie). Migración `supabase/migrations/20261211000000_perfiles_publicos.sql`, que además copia los perfiles existentes; todavía sin aplicar. Comentario de `supabase/schemas/perfiles.sql` al día.
+- **Prueba de RLS:** `supabase/pruebas/perfiles_publicos.sql`, carpeta nueva para correr a mano en el SQL Editor del proyecto de prueba (termina en `rollback`).
+- **App:** `src/lib/datos/perfiles-publicos.ts` (`cargarPerfilesPublicos`, columnas por nombre, hasta 1000; `filaAPerfilPublico`), `src/lib/datos/comunidad.ts` (`cargarComunidad`), `src/hooks/use-carga-de-la-comunidad.ts` (al entrar y al volver al frente), montado en `src/app/(app)/_layout.tsx`. En el store, la acción `recibirUsuarios` y `estadoParaGuardar` (`partialize`): con Supabase, los perfiles de otras personas no se guardan en el teléfono. `src/data/semilla.ts` exporta `usuariosDePrueba()`. Modo de prueba sin cambios.
+- **Pruebas:** `src/lib/datos/__tests__/perfiles-publicos.test.ts` (traducción de filas; ni la tabla ni la consulta tienen datos privados) y tres pruebas nuevas del store.
+- **Documentación:** [modelo-de-datos.md](modelo-de-datos.md), [arquitectura.md](arquitectura.md#estado-de-la-app), [desarrollo.md](desarrollo.md#pruebas) (pruebas de RLS y `src/lib/datos`), [cuentas-y-login.md](cuentas-y-login.md#cambios-a-la-tabla-perfiles) (archivo y migración), las notas [Etapa 1 — Supabase](roadmap/etapa-1-supabase.md) y [Seguridad por fila (RLS)](roadmap/seguridad-por-fila-rls.md) (pasa a «En curso») y [roadmap.md](roadmap.md). `CLAUDE.md`: los perfiles públicos, cómo pasan los temas a Supabase y la carpeta de pruebas `src/lib/datos`.
+
 ## 2026-12-10 — Decisión: datos de la comunidad en Supabase, con el store como caché
 
 Primer paso para llevar feed, amistades, Market, pedidos y chats de la semilla local a Supabase. Solo documentación; el código llega en un PR por tema.

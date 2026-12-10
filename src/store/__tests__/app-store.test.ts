@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
-import { migrarEstado, perfilPublicoDe, useAppStore } from '@/store/app-store';
+import {
+  estadoParaGuardar,
+  migrarEstado,
+  perfilPublicoDe,
+  useAppStore,
+} from '@/store/app-store';
 
 const estado = () => useAppStore.getState();
 
@@ -347,5 +352,32 @@ describe('migración del estado guardado', () => {
   it('la v4 no cambia', () => {
     const guardado = { yo: null, articulos: [{ id: 'a-1', fotos: ['x'] }] };
     expect(migrarEstado(guardado, 4)).toBe(guardado);
+  });
+});
+
+describe('perfiles públicos de Supabase', () => {
+  const beto = { id: 'beto', nombreCompleto: 'Beto Ruiz', moto: null };
+
+  it('suma los perfiles recibidos a las personas de prueba, sin el propio', () => {
+    const yo = registrar();
+    estado().recibirUsuarios([beto, perfilPublicoDe(yo)]);
+    expect(estado().usuarios.beto).toEqual(beto);
+    expect(estado().usuarios[yo.id]).toBeUndefined();
+    expect(estado().usuarios['u-lucia']).toBeDefined();
+  });
+
+  it('un perfil que ya no vino deja de estar', () => {
+    registrar();
+    estado().recibirUsuarios([beto]);
+    estado().recibirUsuarios([]);
+    expect(estado().usuarios.beto).toBeUndefined();
+  });
+
+  it('con Supabase no guarda en el teléfono los perfiles de otras personas', () => {
+    registrar();
+    estado().recibirUsuarios([beto]);
+    expect(estadoParaGuardar(estado(), true).usuarios.beto).toBeUndefined();
+    expect(estadoParaGuardar(estado(), true).usuarios['u-lucia']).toBeDefined();
+    expect(estadoParaGuardar(estado(), false).usuarios.beto).toEqual(beto);
   });
 });
