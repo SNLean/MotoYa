@@ -8,26 +8,32 @@
       "descripcion": "La app de la comunidad motoquera argentina: red social de motos, compra y venta de motos y repuestos, grupos para salir a rodar, ruta en moto y envíos.",
       "ogTitulo": "MotoYa: app para motoqueros y motociclistas de Argentina",
       "ogDescripcion": "Contá por dónde anduviste, comprá y vendé motos y repuestos entre pares, armá grupos para rodar y pedí un viaje o un envío en moto.",
-      "actualizada": "2026-12-09",
+      "actualizada": "2026-12-10",
       "datos": [
         {
           "@type": "Organization",
           "@id": "https://motosargentina.com/#organizacion",
           "name": "MotoYa",
+          "alternateName": "Moto Ya",
           "url": "https://motosargentina.com/",
-          "logo": "https://motosargentina.com/apple-touch-icon.png"
+          "logo": "https://motosargentina.com/apple-touch-icon.png",
+          "description": "La app de la comunidad motoquera argentina.",
+          "areaServed": { "@type": "Country", "name": "Argentina" }
         },
         {
           "@type": "WebSite",
           "@id": "https://motosargentina.com/#sitio",
           "name": "MotoYa",
+          "alternateName": "Moto Ya",
           "url": "https://motosargentina.com/",
           "inLanguage": "es-AR",
           "publisher": { "@id": "https://motosargentina.com/#organizacion" }
         },
         {
           "@type": "MobileApplication",
+          "@id": "https://motosargentina.com/#app",
           "name": "MotoYa",
+          "alternateName": "Moto Ya",
           "operatingSystem": "Android, iOS",
           "applicationCategory": "SocialNetworkingApplication",
           "inLanguage": "es-AR",
