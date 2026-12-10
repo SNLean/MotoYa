@@ -134,6 +134,11 @@ No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recup
 
 ### Proyecto actual
 
+- **Proyecto `MotoYa Producción`**, en la misma organización, región `eu-central-1` (Unión Europea), creado el 2026-12-08. Es para los usuarios reales, y ningún servidor ni web de prueba apunta a él ([decisión 0021](decisiones/0021-app-web-de-prueba-en-la-vps.md)). Estado al 2026-12-10, mirado con consultas de solo lectura:
+  - Tiene `perfiles` con el mismo esquema, las mismas reglas y los mismos permisos que el de prueba. Se había creado el 2026-12-08 con una migración propia (`20261208222908`) que el repositorio no tenía. El 2026-12-10 se reparó el historial: esa versión quedó como revertida y las dos de `supabase/migrations/` como aplicadas, así que los dos proyectos y el repositorio tienen el mismo historial ([migraciones](desarrollo.md#base-de-datos-migraciones-de-supabase)).
+  - No tiene `rls_auto_enable()`: se creó sin RLS automático. Cada tabla nueva tiene que prender RLS en su migración.
+  - No tiene cuentas ni perfiles.
+  - Todavía no se revisó su configuración de Auth. Antes de abrirlo tiene que quedar: direcciones de regreso (solo `motoya://**` y la web real), Google, confirmación de mail, SMTP propio y CAPTCHA, cerrar el registro mientras no esté lo legal, y lo de [Plan Pro, entornos separados y backups](roadmap/plan-pro-entornos-y-backups.md) y [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md).
 - **Proyecto `MotoYa`**, en la organización `MotoYa`, región `us-east-1` (EE.UU.), creado el 2026-12-06 y con plan gratis. Es para desarrollar y probar con datos inventados: antes de cargar datos reales falta decidir la región ([Región de Supabase y transferencia internacional](roadmap/region-de-supabase.md)).
 - **Paso 1 hecho** el 2026-12-06 desde Claude, con el conector de Supabase (ver [desarrollo.md](desarrollo.md#agentes-de-ia)), en dos migraciones:
   - `crear_perfiles`: la tabla `perfiles` con sus reglas.
