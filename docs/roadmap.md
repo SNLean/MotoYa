@@ -41,7 +41,7 @@ Los nombres y datos legales del responsable (nombre o razón social, CUIT, domic
 - [x] [Perfil y sesión protegidos en el teléfono](roadmap/perfil-y-sesion-protegidos.md)
 - [x] [Dependencias sin vulnerabilidades conocidas](roadmap/dependencias-sin-vulnerabilidades.md)
 - [ ] [Seguridad por fila (RLS) y Realtime](roadmap/seguridad-por-fila-rls.md)
-- [ ] [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md)
+- [x] [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md)
 - [ ] [Plan Pro, entornos separados y backups](roadmap/plan-pro-entornos-y-backups.md)
 - [ ] [Procedimiento de incidentes](roadmap/procedimiento-de-incidentes.md)
 - [x] [PKCE con S256 en el teléfono](roadmap/pkce-s256.md)

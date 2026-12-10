@@ -1,6 +1,12 @@
 # Registro de cambios
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
+
+## 2026-12-10 — Verificación en dos pasos activa en Supabase
+
+El dueño configuró la verificación en dos pasos de su cuenta de Supabase con Authy (Account → Security). La página Team de la organización «MotoYa» la muestra activa.
+
+- **Documentación:** [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md) pasa a `Hecho` (todos sus puntos cumplidos) y queda tildada en [roadmap.md](roadmap.md).
 
 ## 2026-12-10 — Supabase: una sola cuenta, y el MFA de Supabase sin activar
 
