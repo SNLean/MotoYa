@@ -2,6 +2,14 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-09 — Primer APK de Android, armado en la PC
+
+El dueño pidió un APK para probar la app en Android. Se armó en la PC, sin Android Studio ni EAS, apuntando al proyecto de Supabase de prueba.
+
+- **Documentación:** subsección nueva [Armar un APK para probar](desarrollo.md#armar-un-apk-para-probar) en `desarrollo.md`. Cubre las herramientas (JDK 17 con winget, las *command-line tools* del SDK, los paquetes que pide React Native y CMake 4.1.2), el arreglo de las rutas largas (`cmake.dir` en `android/local.properties`, compilar en una carpeta corta), los pasos (`expo prebuild`, `gradlew assembleRelease`), los datos que lleva el APK y el error de la caché de Metro compartida, que `metro.config.js` ya evita. Se sacó el consejo de `LongPathsEnabled` de la sección del emulador: no alcanza.
+- No cambia código, dependencias ni `app.json`. `android/` sigue fuera del repositorio.
+- **iOS:** en [App de prueba propia](desarrollo.md#app-de-prueba-propia-development-build), cómo inscribirse en Apple Developer desde Argentina: la app del iPhone rechaza el DNI; por la web se paga y Apple verifica el documento a mano. Sin datos personales del dueño.
+
 ## 2026-12-09 — Cómo probar en el emulador de Android
 
 El dueño preguntó cómo compilar la app para Android y probarla en un emulador en Windows.

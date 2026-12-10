@@ -80,6 +80,13 @@ Hace falta:
 - una cuenta de Expo;
 - un iPhone con iOS 16.1 o posterior y el Modo desarrollador activado (Ajustes → Privacidad y seguridad).
 
+**La cuenta de Apple Developer desde Argentina** (2026-12-10, cuando el dueño se inscribió):
+
+- La app Apple Developer del iPhone rechaza el DNI argentino en la verificación automática («Invalid Submission: the ID you submitted isn't accepted for your region or doesn't match the document type you selected»), aunque la región de la cuenta sea Argentina y el nombre coincida con el documento.
+- La inscripción por la web ([developer.apple.com/account](https://developer.apple.com/account), *Enroll*) sí deja pagar (US$ 99, en dólares). Después Apple pide verificar la identidad a mano: manda un mail desde `developer@email.apple.com` con un enlace para subir el pasaporte o el DNI a `developer.apple.com/contact/file-upload/`. La activación tarda hasta 2 días hábiles.
+- Antes de pagar, el nombre del Apple ID tiene que ser igual al del documento, con todos los nombres y apellidos (se cambia en [account.apple.com](https://account.apple.com), *Información personal*). Si la tarjeta es de otra persona, Apple igual pide el documento del desarrollador.
+- El documento se sube solo en esa página de Apple, con fotos sin reflejos, una por cara. Nunca va al repositorio ni a ningún otro lado.
+
 La primera vez:
 
 1. `npx expo install expo-dev-client`. Se suma recién ahora porque, instalado, `npx expo start` deja de abrir Expo Go por defecto.
@@ -113,7 +120,30 @@ Para probar Android sin teléfono, en la misma PC.
 2. `npx expo run:android` compila con Gradle e instala la app en el emulador. Genera la carpeta `android/`, que no se sube (está en `.gitignore`) y nunca se edita a mano: lo nativo se configura en `app.json`.
 3. Después, para trabajar: `npx expo start --dev-client`. Solo se vuelve a compilar al sumar algo nativo o cambiar `app.json`.
 
-Ojo con la ruta: Gradle y CMake fallan en Windows con rutas de más de 260 caracteres, y las carpetas de `.claude/worktrees/` son largas. Compilar desde la carpeta principal del proyecto, o activar las rutas largas de Windows (`LongPathsEnabled`). `expo-widgets` (la isla dinámica) es solo de iOS y no afecta a Android.
+`expo-widgets` (la isla dinámica) es solo de iOS y no afecta a Android.
+
+### Armar un APK para probar
+
+Un APK *release* lleva el JavaScript adentro: se instala en cualquier Android (o en el emulador) y anda sin la PC. Se armó así por primera vez el 2026-12-09, en Windows 10, sin Android Studio. Está firmado con la clave de depuración que genera Expo (`CN=Android Debug`): sirve para probar, **nunca** para la Play Store.
+
+**Herramientas (una sola vez):**
+
+1. Java: `winget install --id Microsoft.OpenJDK.17 -e`, y `JAVA_HOME` = `C:\Program Files\Microsoft\jdk-17.0.21.103-hotspot` (la carpeta cambia con la versión).
+2. SDK de Android sin Android Studio: las *command-line tools* de Google (`commandlinetools-win-…_latest.zip` de `dl.google.com/android/repository/`) descomprimidas en `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest`, y `ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`.
+3. Con `sdkmanager` (desde Git Bash, porque `cmd` corta los argumentos en el `;`): aceptar las licencias (`yes | sdkmanager.bat --licenses`) e instalar `platform-tools`, `platforms;android-37.0`, `build-tools;37.0.0`, `ndk;27.1.12297006` y `cmake;3.22.1` (las versiones que pide React Native, en `node_modules/react-native/gradle/libs.versions.toml`), más **CMake 4.1.2** (`sdkmanager.bat --install "cmake/4.1.2"`; las *command-line tools* 24 listan los paquetes con `/`).
+
+**Las rutas largas:** el `ninja` 1.10.2 que trae CMake 3.22.1 no puede con las rutas de los objetos de C++ (`ninja: error: mkdir(...): No such file or directory`), aunque Windows tenga `LongPathsEnabled`, y pasa incluso en `C:\mya`. El `ninja` 1.12.1 de CMake 4.1.2 sí puede. Por eso `android/local.properties` lleva `cmake.dir=C:\\Users\\<usuario>\\AppData\\Local\\Android\\Sdk\\cmake\\4.1.2`. Ese archivo está dentro de `android/`, así que hay que volver a agregar la línea después de cada `prebuild`. Además conviene compilar desde una ruta corta: una carpeta de trabajo aparte, sin rama (`git worktree add --detach C:\mya HEAD`, con `npm ci` y el `.env.local` copiado). Una unidad hecha con `subst` no sirve: Node resuelve la ruta real y Gradle usa la de la unidad (`this and base files have different roots`).
+
+**Compilar:**
+
+1. `npx expo prebuild -p android --no-install`. Genera `android/`, pero además reescribe los scripts `android` e `ios` de `package.json`: se deshace con `git checkout -- package.json`.
+2. Sumar la línea `cmake.dir` en `android/local.properties`.
+3. En `android/`, con `NODE_ENV=production`: `.\gradlew.bat assembleRelease "-PreactNativeArchitectures=arm64-v8a,x86_64"` (en PowerShell va entre comillas por la coma; teléfonos de 64 bits y emulador). La primera vez tardó 8 min 23 s.
+4. El APK queda en `android/app/build/outputs/apk/release/app-release.apk` (59 MB). Se instala con `adb install` o copiándolo al teléfono (permitiendo instalar apps de origen desconocido).
+
+**Datos:** el APK toma las variables del `.env.local` de la carpeta desde donde se compila y deja la URL y la clave publicable dentro de la app. Solo se compila con las del proyecto de **prueba** («MotoYa»), nunca con las de «MotoYa Producción». Sin `.env.local`, queda en modo de prueba.
+
+**Caché de Metro:** el primer APK se armó antes de `metro.config.js`, cuando la caché de Metro (`%TEMP%\metro-cache`) era una sola para todas las carpetas. El componente DOM del mapa apuntaba a la ruta de otra copia (`Unable to resolve "./../../…/mapa-de-paradas.tsx" from "node_modules\expo\dom\entry.js"`), y se arregló borrando esa carpeta. Con `metro.config.js`, cada copia guarda su caché en `node_modules/.cache/metro` y ya no debería pasar.
 
 ## App web de prueba en la VPS
 
