@@ -3,6 +3,16 @@
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
 
+## 2026-12-11 — Pedidos en Supabase, con las reglas en la base
+
+Paso 6 de la [decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md): con Supabase, los pedidos de viaje y de envío salen de la base, que valida las mismas reglas que el store.
+
+- **Base:** `supabase/schemas/pedidos.sql`: tabla `pedidos` (las mismas validaciones que el formulario; un paquete dice qué se envía; aceptado o terminado tiene conductor), RLS (los que buscan los ve cualquier persona con sesión; el resto, solo quien pidió y quien lleva; se crea en nombre propio y buscando) y el disparador `reglas_de_pedido` (solo quien pidió cancela, mientras busca; acepta quien tiene moto y no es el propio; solo quien lleva termina; nada más del pedido cambia). Migración `supabase/migrations/20261211000400_pedidos.sql`, aplicada en «MotoYa» de prueba con la CLI; prueba de RLS `supabase/pruebas/pedidos.sql` en verde, sin dejar datos; Security Advisor sin avisos nuevos. «MotoYa Producción», sin aplicar.
+- **App:** `src/lib/datos/pedidos.ts` (`filaAPedido`, pura; `cambiarEstado` avisa «Ese pedido ya cambió» si otra persona se adelantó). `cargarComunidad` trae los pedidos. En el store, `crearPedido`, `cancelarPedido`, `aceptarPedido` y `terminarPedido` pasan a ser `async` y con Supabase escriben primero en la base; acción nueva `recibirPedidos`; con Supabase los pedidos no salen de la semilla ni se guardan en el teléfono. La pestaña Viajes espera las acciones (el botón de pedir muestra que está cargando) y avisa los errores. Modo de prueba sin cambios.
+- **Pendiente:** guardar el origen y el destino elegidos en el mapa (con su propia RLS); hoy el pedido guarda solo el texto que escribe quien pide.
+- **Pruebas:** `src/lib/datos/__tests__/pedidos.test.ts`; las de pedidos del store pasan a esperar las acciones.
+- **Documentación:** [modelo-de-datos.md](modelo-de-datos.md), [arquitectura.md](arquitectura.md#estado-de-la-app), [cuentas-y-login.md](cuentas-y-login.md#cambios-a-la-tabla-perfiles) y las notas [Etapa 1](roadmap/etapa-1-supabase.md), [Seguridad por fila (RLS)](roadmap/seguridad-por-fila-rls.md) y [Política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md).
+
 ## 2026-12-11 — Market y sus fotos en Supabase
 
 Paso 5 de la [decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md): con Supabase, el Market sale de la base y las fotos van a Storage.

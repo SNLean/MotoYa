@@ -14,6 +14,7 @@ import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { hayErrores, soloDigitos, validarPrecio, validarRequerido } from '@/lib/validacion';
 import { vibrarExito } from '@/lib/vibracion';
+import { avisarError, conAviso } from '@/lib/avisos';
 import { useAppStore } from '@/store/app-store';
 import type { TipoPedido } from '@/types/models';
 
@@ -58,7 +59,9 @@ function NuevoPedido({ onCreado }: { onCreado: () => void }) {
   const [precio, setPrecio] = useState('');
   const [errores, setErrores] = useState<Record<string, string | undefined>>({});
 
-  const solicitar = () => {
+  const [pidiendo, setPidiendo] = useState(false);
+
+  const solicitar = async () => {
     const nuevos = {
       origen: validarRequerido(origen, '¿Desde dónde?', 80) ?? undefined,
       destino: validarRequerido(destino, '¿Hasta dónde?', 80) ?? undefined,
@@ -70,13 +73,21 @@ function NuevoPedido({ onCreado }: { onCreado: () => void }) {
     };
     setErrores(nuevos);
     if (hayErrores(nuevos)) return;
-    crearPedido({
-      tipo,
-      origen: origen.trim(),
-      destino: destino.trim(),
-      detalle: detalle.trim(),
-      precioOfrecido: Number(soloDigitos(precio)),
-    });
+    setPidiendo(true);
+    try {
+      await crearPedido({
+        tipo,
+        origen: origen.trim(),
+        destino: destino.trim(),
+        detalle: detalle.trim(),
+        precioOfrecido: Number(soloDigitos(precio)),
+      });
+    } catch (error) {
+      avisarError(error);
+      return;
+    } finally {
+      setPidiendo(false);
+    }
     setOrigen('');
     setDestino('');
     setDetalle('');
@@ -138,7 +149,11 @@ function NuevoPedido({ onCreado }: { onCreado: () => void }) {
           setErrores((anteriores) => ({ ...anteriores, precio: undefined }));
         }}
       />
-      <Button titulo={tipo === 'viaje' ? 'Pedir viaje' : 'Enviar paquete'} onPress={solicitar} />
+      <Button
+        titulo={tipo === 'viaje' ? 'Pedir viaje' : 'Enviar paquete'}
+        cargando={pidiendo}
+        onPress={solicitar}
+      />
       <ThemedText type="caption" themeColor="textSecondary">
         MotoYa conecta personas de la comunidad. Acordá los detalles por chat antes de salir.
       </ThemedText>
@@ -150,7 +165,7 @@ function MisPedidos() {
   const router = useRouter();
   const miId = useAppStore((s) => s.yo?.id);
   const pedidos = useAppStore((s) => s.pedidos);
-  const cancelarPedido = useAppStore((s) => s.cancelarPedido);
+  const cancelarPedido = conAviso(useAppStore((s) => s.cancelarPedido));
   const abrirChatDirecto = useAppStore((s) => s.abrirChatDirecto);
   const mios = pedidos.filter((p) => p.solicitanteId === miId);
 
@@ -200,7 +215,7 @@ function ParaLlevar() {
   const yo = useAppStore((s) => s.yo);
   const pedidos = useAppStore((s) => s.pedidos);
   const aceptarPedido = useAppStore((s) => s.aceptarPedido);
-  const terminarPedido = useAppStore((s) => s.terminarPedido);
+  const terminarPedido = conAviso(useAppStore((s) => s.terminarPedido));
   const abrirChatDirecto = useAppStore((s) => s.abrirChatDirecto);
   if (!yo) return null;
 
@@ -242,9 +257,13 @@ function ParaLlevar() {
               titulo={pedido.tipo === 'viaje' ? 'Te llevo' : 'Lo llevo'}
               icono="check"
               compacto
-              onPress={() => {
-                aceptarPedido(pedido.id);
-                vibrarExito();
+              onPress={async () => {
+                try {
+                  await aceptarPedido(pedido.id);
+                  vibrarExito();
+                } catch (error) {
+                  avisarError(error);
+                }
               }}
             />
           ) : (

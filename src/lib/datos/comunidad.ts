@@ -5,6 +5,7 @@
  */
 import { cargarAmistades } from '@/lib/datos/amistades';
 import { cargarArticulos } from '@/lib/datos/market';
+import { cargarPedidos } from '@/lib/datos/pedidos';
 import { cargarPerfilesPublicos } from '@/lib/datos/perfiles-publicos';
 import { cargarPublicaciones } from '@/lib/datos/publicaciones';
 import { supabase } from '@/lib/supabase';
@@ -13,11 +14,12 @@ import { useAppStore } from '@/store/app-store';
 export async function cargarComunidad(): Promise<void> {
   const yo = useAppStore.getState().yo?.id;
   if (!supabase || !yo) return;
-  const [perfiles, amistades, publicaciones, articulos] = await Promise.all([
+  const [perfiles, amistades, publicaciones, articulos, pedidos] = await Promise.all([
     cargarPerfilesPublicos(),
     cargarAmistades(yo),
     cargarPublicaciones(),
     cargarArticulos(),
+    cargarPedidos(),
   ]);
   // Si mientras tanto se cerró la sesión o entró otra cuenta, no sirve.
   if (useAppStore.getState().yo?.id !== yo) return;
@@ -25,4 +27,5 @@ export async function cargarComunidad(): Promise<void> {
   useAppStore.getState().recibirAmistades(amistades);
   useAppStore.getState().recibirPublicaciones(publicaciones);
   useAppStore.getState().recibirArticulos(articulos);
+  useAppStore.getState().recibirPedidos(pedidos);
 }
