@@ -14,13 +14,15 @@ Hecho (2026-12-10):
 
 - [x] Primera versión publicada en `https://motosargentina.com/privacidad/` ([páginas legales](../landing.md#páginas-legales), [decisión 0026](../decisiones/0026-paginas-legales-en-la-landing.md)). Cubre lo del art. 6 (responsable y domicilio, finalidad, destinatarios, datos obligatorios, derechos y cómo ejercerlos), los proveedores (Supabase en Frankfurt, el servidor de rutas o Stadia Maps, OpenFreeMap, el buscador del teléfono, Google y Hostinger), la transferencia internacional, los plazos de los arts. 14 y 16, la leyenda de la AAIP, la edad mínima (18 años) y que la web no usa cookies ni analíticas.
 - [x] Enlazada desde el pie de todas las páginas de la landing, en lugar de la sección `#privacidad` de la portada.
+- [x] **El consentimiento en la app** ([decisión 0027](../decisiones/0027-consentimiento-con-version-y-fecha.md), [cuentas-y-login.md](../cuentas-y-login.md#consentimiento-a-la-política-y-los-términos)): casilla obligatoria y desmarcada en el último paso del registro y en `completar-perfil`, con enlaces a las dos páginas. Guarda la versión aceptada (`VERSION_TERMINOS`, hoy 1) y el momento en `perfiles` (`terminos_version`, `terminos_aceptados_en`) y, en modo de prueba, en el perfil del teléfono. La base no deja crear un perfil sin ellos ni cambiarlos desde la app. La política suma ese dato a «Qué datos usamos».
 
 Lo que falta:
 
 - **Completar los datos marcados** en el texto: `[NOMBRE O RAZÓN SOCIAL]`, `[CUIT]`, `[DOMICILIO]`, `[NÚMERO DE INSCRIPCIÓN]` (sale de [inscribir la base de datos](inscribir-la-base-de-datos.md)) y `[FECHA DE VIGENCIA]`. Después, sacar `"noIndexar": true` de la página en `sitio-fuente/paginas.json`. Una prueba impide indexar una página que todavía tenga datos sin completar.
 - **Crear la casilla `privacidad@motosargentina.com`** en Hostinger: es la dirección para los pedidos de acceso, rectificación y supresión ([circuito](pedidos-de-acceso-rectificacion-y-supresion.md)).
 - **Revisión de un abogado** especializado en datos personales, incluido el texto exacto que pide la Res. AAIP 14/2018 ([informe](../informe-normas-iso.md)).
-- **El consentimiento en la app:** una casilla en el último paso del registro (y en `completar-perfil`, para quien entra con Google) con enlaces a las dos páginas, guardando en `perfiles` la versión aceptada y la fecha. Hoy el registro muestra solo `AvisoPrivacidad`.
+- **Aplicar la migración del consentimiento** (`supabase/migrations/20261210000000_consentimiento_terminos.sql`) a mano en el proyecto de prueba y en «MotoYa Producción», antes de usar esa versión de la app con Supabase ([cambios a la tabla](../cuentas-y-login.md#cambios-a-la-tabla-perfiles)).
+- **Pedir la aceptación de nuevo:** a los perfiles creados antes (tienen `terminos_version` en `null`) y a todos cuando suba la versión, antes de seguir usando la app, como promete la política. Como desde la app no se pueden editar esas columnas, va con una función de la base.
 - **Mantenerla al día:** cada vez que la app sume un dato o un proveedor (fotos o chats en Supabase, notificaciones push, pedidos en el servidor), se actualiza el texto y su versión. Hoy las publicaciones, el Market, los chats y los pedidos viven solo en el teléfono.
 - **El enlace en la ficha de cada tienda,** al publicar ([etapa 5](etapa-5-tiendas.md)).
 

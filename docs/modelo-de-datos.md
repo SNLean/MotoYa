@@ -8,7 +8,8 @@ Todas las fechas se guardan como texto ISO 8601. Los ids hoy los genera el telé
 
 | Entidad | Campos principales | Notas |
 | --- | --- | --- |
-| **MiPerfil** | id (el de la cuenta de Supabase), nombreCompleto, **dni**, **telefono**, **email**, ciudad, bio, moto (con **patente**), creadoEn | Perfil completo de quien usa la app. Incluye datos privados. En Supabase vive en la tabla `perfiles` (columnas `nombre_completo`, `dni`, `telefono`, `moto_marca`, `moto_modelo`, `moto_anio`, `moto_patente`…); el mail sale de la cuenta. |
+| **MiPerfil** | id (el de la cuenta de Supabase), nombreCompleto, **dni**, **telefono**, **email**, ciudad, bio, moto (con **patente**), creadoEn, **terminos** | Perfil completo de quien usa la app. Incluye datos privados. En Supabase vive en la tabla `perfiles` (columnas `nombre_completo`, `dni`, `telefono`, `moto_marca`, `moto_modelo`, `moto_anio`, `moto_patente`, `terminos_version`, `terminos_aceptados_en`…); el mail sale de la cuenta. |
+| **AceptacionTerminos** | version, aceptadosEn | Qué versión de la política de privacidad y los términos aceptó la persona al crear la cuenta y cuándo ([decisión 0027](decisiones/0027-consentimiento-con-version-y-fecha.md)). Es `MiPerfil.terminos`; `null` solo en perfiles creados antes de pedirla. |
 | **PerfilPublico** | nombreCompleto, ciudad, bio, moto (marca, modelo, año) | Lo que ve el resto de la comunidad. |
 | **Moto** | marca, modelo, anio, patente | Patente normalizada, sin espacios. |
 | **Publicacion** | autorId, texto, creadaEn, meGusta (ids), comentarios, repostDe | Un repost tiene texto vacío y `repostDe` apunta a la original. |
@@ -61,6 +62,7 @@ erDiagram
         string ciudad "opcional"
         string bio "opcional"
         FechaIso creadoEn
+        AceptacionTerminos terminos "privado, null en perfiles viejos"
     }
     Moto {
         string marca
@@ -158,7 +160,8 @@ erDiagram
 - Todo lo que se muestra a otra persona pasa por `PerfilPublico`. El perfil propio se convierte con `perfilPublicoDe()` en `src/store/app-store.ts`.
 - Hay una prueba automática que verifica que el perfil público no tenga DNI, teléfono, mail ni patente.
 - En el teléfono, el perfil propio se guarda en el almacenamiento seguro del sistema, no en AsyncStorage; en la web, en `sessionStorage`. Otra prueba verifica que el DNI, el teléfono, el mail y la patente no queden en AsyncStorage. Ver [arquitectura.md](arquitectura.md#estado-de-la-app).
-- Los datos del registro que viajan con la cuenta (`user_metadata.registro`) se borran cuando el perfil ya existe en `perfiles`.
+- Los datos del registro que viajan con la cuenta (`user_metadata.registro`, con la aceptación de la política y los términos) se borran cuando el perfil ya existe en `perfiles`.
+- La aceptación de la política y los términos (`terminos`) es privada como el resto de `MiPerfil`: `perfilPublicoDe` la saca y la prueba del perfil público lo controla. En Supabase, nadie la puede cambiar desde la app: el permiso de editar `perfiles` es solo de las columnas del perfil, y no se puede crear un perfil sin ella.
 - La ubicación y el destino de la pestaña Mapa (`Coordenada` y `Parada`, en `src/lib/paradas.ts`) no son parte del modelo: viven en la memoria de la pantalla y no se guardan en el teléfono ni en Supabase. Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md#privacidad).
 
 ## Reglas de negocio

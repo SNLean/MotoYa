@@ -4,16 +4,26 @@ Cómo funcionan las cuentas de MotoYa y qué hay que configurar para que anden d
 
 ## Cómo funciona
 
-- **Crear cuenta con mail y contraseña.** El registro tiene 4 pasos: *Tus datos* (nombre completo, DNI, teléfono), *Tu cuenta* (mail y contraseña), *Tu moto* (¿tenés moto? y, si tenés, marca, modelo, año y patente) y *Revisá*.
+- **Crear cuenta con mail y contraseña.** El registro tiene 4 pasos: *Tus datos* (nombre completo, DNI, teléfono), *Tu cuenta* (mail y contraseña), *Tu moto* (¿tenés moto? y, si tenés, marca, modelo, año y patente) y *Revisá*. En *Revisá*, la casilla obligatoria «Acepto la política de privacidad y los términos y condiciones.» (ver [Consentimiento](#consentimiento-a-la-política-y-los-términos)).
 - **Ingresar con mail y contraseña.** El mail es el usuario.
 - **¿Olvidaste tu contraseña?** Desde *Ingresar* se pide un mail con un enlace. Al tocarlo, la app abre *Elegí una contraseña nueva* (mismas reglas que al crear la cuenta: 8 a 72 caracteres, con letras y números) y, al guardarla, entra. Por seguridad, pedir el mail responde siempre lo mismo, exista o no una cuenta con ese mail. El enlace hay que abrirlo en el mismo dispositivo (o navegador) donde se pidió.
-- **Continuar con Google.** Sirve para entrar y para crear la cuenta. La primera vez, después de Google se pide *Completá tu perfil*: nombre completo (viene de Google, se puede corregir), DNI, teléfono y moto.
+- **Continuar con Google.** Sirve para entrar y para crear la cuenta. La primera vez, después de Google se pide *Completá tu perfil*: nombre completo (viene de Google, se puede corregir), DNI, teléfono, moto y la misma casilla de la política y los términos.
 - **Confirmación de mail.** Si Supabase tiene activada la confirmación (viene así por defecto), después de crear la cuenta se muestra *Revisá tu mail*. El enlace del mail abre la app y entra directo.
 - **Cerrar sesión** desde *Mi perfil*.
 
 Las cuentas las maneja **Supabase Auth**. El perfil (nombre completo, DNI, teléfono y moto) se guarda en la tabla `perfiles`, que cada persona solo puede leer y editar para su propia cuenta. El mail no se repite en la tabla: sale de la cuenta.
 
 Las publicaciones, el market, los viajes y los chats **siguen siendo datos de prueba del teléfono**; pasan a Supabase en los próximos pasos de la etapa 1 (ver [roadmap.md](roadmap.md)).
+
+### Consentimiento a la política y los términos
+
+La Ley 25.326 pide el consentimiento expreso ([decisión 0027](decisiones/0027-consentimiento-con-version-y-fecha.md)):
+
+- La casilla (`AceptarTerminos`, en `src/components/aceptar-terminos.tsx`, armada con la pieza `Casilla`) viene desmarcada, en el último paso del registro y en *Completá tu perfil*. Debajo lleva *Leer la política de privacidad* y *Leer los términos y condiciones*, que abren `https://motosargentina.com/privacidad/` y `/terminos/` en el navegador (`expo-web-browser`; en la web, en otra pestaña), sin perder lo escrito. Sin marcarla, *Crear mi cuenta* o *Guardar y entrar* muestran «Para crear tu cuenta tenés que aceptar la política de privacidad y los términos.» y no crean nada.
+- Al crear la cuenta se guardan la versión vigente (`VERSION_TERMINOS`, en `src/lib/terminos.ts`, hoy `1`) y el momento (`aceptarTerminos()`): en `perfiles`, `terminos_version` y `terminos_aceptados_en`; en el teléfono, `MiPerfil.terminos`. Con mail y contraseña viajan en `user_metadata.registro` hasta que se crea el perfil; si faltan o no son válidos (`leerAceptacion`), el registro no vale y se pide *Completá tu perfil*.
+- En modo de prueba se guarda lo mismo en el perfil del teléfono.
+- La base no deja crear un perfil sin esas dos columnas (política de INSERT) y no deja cambiarlas desde la app (el permiso de UPDATE es solo de las columnas del perfil).
+- Los perfiles creados antes tienen `null`. Pedirles que acepten, y pedirlo de nuevo a todos cuando suba la versión, está pendiente.
 
 ### Modo de prueba (sin Supabase)
 
@@ -32,7 +42,10 @@ Si faltan las variables de Supabase, la app funciona como antes: el registro cre
 | `src/app/completar-perfil.tsx` | Datos que faltan después de Google (o si el DNI ya estaba usado). |
 | `src/app/nueva-contrasena.tsx` | *Elegí una contraseña nueva*, después del enlace de recuperación. *Cancelar* cierra la sesión del enlace y deja la contraseña de antes. |
 | `src/app/auth-callback.tsx` | Adonde vuelve la app desde Google o desde un enlace del mail (confirmación o recuperación). El de recuperación trae `tipo=recuperar`: si no sirve (venció, ya se usó o se abrió en otro dispositivo) muestra *No pudimos abrir el enlace* con *Pedir otro enlace*. |
-| `supabase/schemas/perfiles.sql` | La tabla `perfiles` con sus reglas de acceso. |
+| `src/lib/terminos.ts` | La versión vigente de la política y los términos (`VERSION_TERMINOS`), sus direcciones y la aceptación que se guarda. |
+| `src/components/aceptar-terminos.tsx` | La casilla obligatoria con los enlaces a las dos páginas. |
+| `supabase/schemas/perfiles.sql` | La tabla `perfiles` con sus reglas de acceso. Es la forma completa de la tabla, para un proyecto nuevo. |
+| `supabase/migrations/` | Los cambios a la tabla para un proyecto que ya la tiene. Se aplican a mano en el SQL Editor (ver [Cambios a la tabla](#cambios-a-la-tabla-perfiles)). |
 
 ## Qué pasa al entrar
 
@@ -73,7 +86,7 @@ where raw_user_meta_data ? 'registro'
 ### 1. Proyecto de Supabase
 
 1. Crear un proyecto gratis en [supabase.com](https://supabase.com). Antes, ver la región en [Región de Supabase y transferencia internacional](roadmap/region-de-supabase.md): no se puede cambiar después.
-2. En **SQL Editor**, pegar el contenido de `supabase/schemas/perfiles.sql` y tocar **Run**. El archivo saca los permisos que Supabase da por defecto a `anon` y `authenticated` y deja solo leer, crear y editar con sesión.
+2. En **SQL Editor**, pegar el contenido de `supabase/schemas/perfiles.sql` y tocar **Run**. El archivo saca los permisos que Supabase da por defecto a `anon` y `authenticated` y deja solo leer, crear y editar con sesión (editar, solo las columnas del perfil: no el id, la fecha de alta ni el consentimiento). En un proyecto que ya tiene la tabla, en cambio, se aplican las migraciones que le falten ([Cambios a la tabla](#cambios-a-la-tabla-perfiles)).
    - Si el proyecto se creó con **RLS automático**, Supabase agrega la función `public.rls_auto_enable()`, que prende RLS en cada tabla nueva, y el **Security Advisor** avisa que cualquiera la puede llamar desde la API. Se cierra con:
 
      ```sql
@@ -155,8 +168,18 @@ No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recup
 - **PKCE con `S256` comprobado** el 2026-12-06, después de sumar `cripto-web.ts`: el pedido de Google desde el iPhone llega a Supabase con `code_challenge_method=s256` (antes, `plain`).
 - La clave vieja `anon` sigue habilitada. La app no la usa (usa la publishable key); deshabilitarla está en [Claves de Supabase y verificación en dos pasos](roadmap/claves-y-mfa.md).
 
+### Cambios a la tabla `perfiles`
+
+`supabase/schemas/perfiles.sql` es siempre la tabla completa. Cuando cambia, el cambio va también en un archivo de `supabase/migrations/`, para los proyectos que ya tienen la tabla. No se aplica solo: se pega en **SQL Editor** y se toca **Run**, primero en el proyecto de prueba («MotoYa») y, comprobado, en «MotoYa Producción», antes de publicar la versión de la app que lo necesita.
+
+| Migración | Qué cambia | Prueba | Producción |
+| --- | --- | --- | --- |
+| `20261210000000_consentimiento_terminos.sql` | Columnas `terminos_version` y `terminos_aceptados_en`, la política de INSERT que las exige y el UPDATE solo de las columnas del perfil ([decisión 0027](decisiones/0027-consentimiento-con-version-y-fecha.md)). | Sin aplicar | Sin aplicar |
+
 ## Pendiente
 
+- **Aplicar la migración del consentimiento** en el proyecto de prueba y en «MotoYa Producción» (ver la tabla de arriba), antes de usar con Supabase la versión de la app que la necesita: sin ella, crear un perfil falla con «No pudimos guardar tu perfil».
+- **Pedir la aceptación** a los perfiles que no tienen la versión vigente (los creados antes y, cuando suba la versión, todos), con una función de la base porque desde la app no se pueden editar esas columnas.
 - Perfiles públicos en Supabase (nombre y moto, sin DNI, teléfono ni patente) para que otras personas los vean.
 - Cambiar el mail o el teléfono desde *Mi perfil*.
 - Publicar la app de Google (sacarla del modo de prueba) antes del lanzamiento.

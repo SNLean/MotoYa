@@ -11,6 +11,7 @@ function registrar(conMoto = true) {
     telefono: '1123456789',
     email: 'ana@gmail.com',
     moto: conMoto ? { marca: 'Honda', modelo: 'Wave 110', anio: 2020, patente: 'A123BCD' } : null,
+    terminos: { version: 1, aceptadosEn: '2026-12-10T15:30:00.000Z' },
   });
   const yo = estado().yo;
   if (!yo) throw new Error('El registro no creó el perfil');
@@ -25,6 +26,7 @@ describe('registro y sesión', () => {
   it('crea el perfil y carga la comunidad de prueba', () => {
     const yo = registrar();
     expect(yo.nombreCompleto).toBe('Ana López');
+    expect(yo.terminos).toEqual({ version: 1, aceptadosEn: '2026-12-10T15:30:00.000Z' });
     expect(estado().publicaciones.length).toBeGreaterThan(0);
     expect(estado().chats.every((c) => c.miembros.includes(yo.id))).toBe(true);
   });
@@ -34,6 +36,7 @@ describe('registro y sesión', () => {
     expect(publico).not.toHaveProperty('dni');
     expect(publico).not.toHaveProperty('telefono');
     expect(publico).not.toHaveProperty('email');
+    expect(publico).not.toHaveProperty('terminos');
     expect(publico.moto).toEqual({ marca: 'Honda', modelo: 'Wave 110', anio: 2020 });
   });
 
@@ -324,8 +327,25 @@ describe('migración del estado guardado', () => {
     });
   });
 
-  it('la v3 no cambia', () => {
-    const guardado = { articulos: [{ id: 'a-1', fotos: ['x'] }] };
-    expect(migrarEstado(guardado, 3)).toBe(guardado);
+  it('la v3 deja el perfil propio sin aceptación de términos (no se inventa)', () => {
+    const guardado = { yo: { id: 'u-1', nombreCompleto: 'Ana' }, articulos: [] };
+    expect(migrarEstado(guardado, 3)).toEqual({
+      yo: { id: 'u-1', nombreCompleto: 'Ana', terminos: null },
+      articulos: [],
+    });
+    expect(migrarEstado({ yo: null }, 3)).toEqual({ yo: null });
+  });
+
+  it('desde la v2 aplica todos los pasos', () => {
+    const guardado = { yo: { id: 'u-1' }, articulos: [{ id: 'a-1' }] };
+    expect(migrarEstado(guardado, 2)).toEqual({
+      yo: { id: 'u-1', terminos: null },
+      articulos: [{ id: 'a-1', fotos: [] }],
+    });
+  });
+
+  it('la v4 no cambia', () => {
+    const guardado = { yo: null, articulos: [{ id: 'a-1', fotos: ['x'] }] };
+    expect(migrarEstado(guardado, 4)).toBe(guardado);
   });
 });
