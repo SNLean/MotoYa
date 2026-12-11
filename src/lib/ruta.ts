@@ -31,7 +31,8 @@ export function nombreDelProveedor(ruta: Pick<Ruta, 'proveedor'>): string {
   return ruta.proveedor === 'propio' ? 'MotoYa' : 'Stadia Maps';
 }
 
-export type MotivoDeRuta = 'sin-servidor' | 'sin-sesion' | 'sin-ruta' | 'sin-configurar' | 'red';
+export type MotivoDeRuta =
+  'sin-servidor' | 'sin-sesion' | 'sin-ruta' | 'sin-configurar' | 'tope' | 'red';
 
 export class ErrorDeRuta extends Error {
   constructor(readonly motivo: MotivoDeRuta) {
@@ -46,6 +47,7 @@ const MENSAJES: Record<MotivoDeRuta, string> = {
   'sin-sesion': 'Tu sesión venció. Volvé a ingresar para trazar la ruta.',
   'sin-ruta': 'No encontramos un camino en moto hasta ese destino. Probá con otro punto.',
   'sin-configurar': 'Las rutas todavía no están configuradas en el servidor.',
+  tope: 'Pediste muchas rutas en la última hora. Probá de nuevo en un rato.',
   red: 'No pudimos trazar la ruta. Revisá la conexión y probá de nuevo.',
 };
 
@@ -70,6 +72,7 @@ export function motivoDeRespuesta(estado: number, cuerpo: unknown): MotivoDeRuta
     typeof cuerpo === 'object' && cuerpo !== null && 'error' in cuerpo ? cuerpo.error : null;
   if (codigo === 'sin-ruta') return 'sin-ruta';
   if (codigo === 'sin-clave') return 'sin-configurar';
+  if (codigo === 'tope') return 'tope';
   if (estado === 401) return 'sin-sesion';
   // Un 404 sin código de la función: la función no está publicada.
   if (estado === 404) return 'sin-configurar';

@@ -13,6 +13,6 @@ orden: 1
 - ✅ Market con las fotos en Storage, aplicado en el proyecto de prueba; falta «MotoYa Producción».
 - ✅ Pedidos con sus reglas en la base, aplicado en el proyecto de prueba; falta «MotoYa Producción». El origen y el destino son el texto que escribe quien pide; guardar puntos elegidos en el mapa está pendiente.
 - ✅ Chats directos y de grupo en la base, con los mensajes en vivo por Realtime, aplicado en el proyecto de prueba; falta «MotoYa Producción». Con Supabase, la semilla ya no se usa (queda para el modo de prueba).
-- Falta: aplicar las migraciones de la [decisión 0028](../decisiones/0028-datos-de-la-comunidad-en-supabase.md) en «MotoYa Producción», el mail propio con el código al ingresar y el límite de rutas por persona.
+- Falta: aplicar las migraciones de la [decisión 0028](../decisiones/0028-datos-de-la-comunidad-en-supabase.md) en «MotoYa Producción» y el mail propio con el código al ingresar. El límite de rutas por persona ya está (30 por hora, [proveedores del mapa](proveedores-del-mapa.md)).
 
 Parte de las [etapas del roadmap](../roadmap.md#etapas).

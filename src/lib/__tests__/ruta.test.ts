@@ -18,6 +18,7 @@ describe('ruta', () => {
   it('usa el código que manda la función', () => {
     expect(motivoDeRespuesta(404, { error: 'sin-ruta' })).toBe('sin-ruta');
     expect(motivoDeRespuesta(503, { error: 'sin-clave' })).toBe('sin-configurar');
+    expect(motivoDeRespuesta(429, { error: 'tope' })).toBe('tope');
     expect(motivoDeRespuesta(401, { error: 'sin-sesion' })).toBe('sin-sesion');
     expect(motivoDeRespuesta(502, { error: 'google' })).toBe('red');
   });
