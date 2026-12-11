@@ -70,6 +70,33 @@ describe('registro y sesión', () => {
 });
 
 describe('muro', () => {
+  it('elimina solo la publicación propia y sus compartidas', async () => {
+    registrar();
+    const ajena = estado().publicaciones[0];
+    await expect(estado().eliminarPublicacion(ajena.id)).rejects.toThrow();
+    await estado().publicar('Para eliminar');
+    const propia = estado().publicaciones[0];
+    estado().recibirPublicaciones([
+      propia, ajena, { ...ajena, id: 'repost', repostDe: propia.id },
+    ]);
+    await estado().eliminarPublicacion(propia.id);
+    expect(estado().publicaciones).toEqual([ajena]);
+  });
+
+  it('oculta publicaciones y chats al recibir un bloqueo y no los restaura desde caché', async () => {
+    registrar();
+    const posts = estado().publicaciones;
+    const autor = posts[0].autorId;
+    const chat = await estado().abrirChatDirecto(autor);
+    const chats = estado().chats;
+    estado().recibirBloqueos([autor]);
+    estado().recibirPublicaciones(posts);
+    estado().recibirChats(chats);
+    expect(estado().publicaciones.some((p) => p.autorId === autor)).toBe(false);
+    expect(estado().chats.some((c) => c.id === chat)).toBe(false);
+    await expect(estado().abrirChatDirecto(autor)).rejects.toThrow();
+    await expect(estado().enviarMensaje(chat, 'Hola')).rejects.toThrow();
+  });
   it('publica, da me gusta y lo quita', () => {
     const yo = registrar();
     estado().publicar('  Hola comunidad  ');

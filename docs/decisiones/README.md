@@ -43,3 +43,4 @@ En Obsidian, [decisiones.base](decisiones.base) arma esta misma tabla sola a par
 | [0027](0027-consentimiento-con-version-y-fecha.md) | Consentimiento a la política y los términos, con versión y fecha en `perfiles` | Aceptada |
 | [0028](0028-datos-de-la-comunidad-en-supabase.md) | Datos de la comunidad en Supabase, con el store como caché | Aceptada |
 | [0029](0029-codigo-por-mail-con-la-base-como-guardia.md) | Código por mail al ingresar, con la base como guardia | Aceptada |
+| [0030](0030-moderacion-del-muro.md) | Bloqueo bilateral y reportes privados en el muro | Aceptada |

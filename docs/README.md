@@ -14,6 +14,7 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 | Documento | De qué trata |
 | --- | --- |
 | [producto.md](producto.md) | Qué es MotoYa, para quién es y qué se puede hacer en cada sección. |
+| [muro.md](muro.md) | Publicaciones con fotos, hashtags, gestos, moderación y pruebas desde el teléfono. |
 | [arquitectura.md](arquitectura.md) | Tecnología, navegación, estado de la app y piezas de interfaz. |
 | [identidad-visual.md](identidad-visual.md) | Cómo se ve, se mueve y habla MotoYa: ícono, logotipo, colores, letra, piezas, movimiento y tono de los textos. |
 | [modelo-de-datos.md](modelo-de-datos.md) | Entidades, campos, diagramas de cómo se relacionan, reglas de negocio y qué datos son privados. |

@@ -16,6 +16,12 @@ const fila = {
 };
 
 describe('publicaciones de Supabase', () => {
+  it('conserva el orden de las fotos compartidas', () => {
+    expect(filaAPublicacion({ ...fila, fotos: ['ana/b.jpg', 'ana/a.jpg'] }).fotos).toEqual([
+      'motoya-servidor:ana/b.jpg',
+      'motoya-servidor:ana/a.jpg',
+    ]);
+  });
   it('traduce la fila, con los comentarios en orden', () => {
     expect(filaAPublicacion(fila)).toEqual({
       id: 'p1',

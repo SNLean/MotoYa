@@ -1,19 +1,25 @@
 import { Link, useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
+  useReducedMotion,
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
+import { GaleriaDeFotos } from '@/components/galeria-de-fotos';
+import { separarHashtags } from '@/lib/hashtags';
 import { Avatar } from '@/components/ui/avatar';
+import { OpcionesDePublicacion } from '@/components/opciones-de-publicacion';
 import { Card } from '@/components/ui/card';
 import { Icon, type NombreIcono } from '@/components/ui/icon';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useToqueDoble } from '@/hooks/use-toque-doble';
 import { tiempoRelativo } from '@/lib/formato';
 import { vibrarSuave } from '@/lib/vibracion';
 import { conAviso } from '@/lib/avisos';
@@ -30,6 +36,7 @@ export function PostCard({ publicacion, enDetalle = false }: Props) {
   const c = useTheme();
   const router = useRouter();
   const miId = useAppStore((s) => s.yo?.id);
+  const [menu, setMenu] = useState(false);
   const publicaciones = useAppStore((s) => s.publicaciones);
   const alternarMeGusta = conAviso(useAppStore((s) => s.alternarMeGusta));
   const compartir = conAviso(useAppStore((s) => s.compartir));
@@ -40,28 +47,68 @@ export function PostCard({ publicacion, enDetalle = false }: Props) {
   // Las interacciones de un repost se aplican a la publicación original.
   const objetivo = original ?? publicacion;
   const meGusta = miId ? objetivo.meGusta.includes(miId) : false;
+  const tocarTexto = useToqueDoble();
+  const darMeGusta = () => {
+    if (miId && !meGusta) {
+      vibrarSuave();
+      alternarMeGusta(objetivo.id);
+    }
+  };
   const vecesCompartida = publicaciones.filter((p) => p.repostDe === objetivo.id).length;
   const irAlDetalle = () =>
     router.push({ pathname: '/publicacion/[id]', params: { id: objetivo.id } });
 
   return (
     <Card>
-      <Encabezado
-        autorId={publicacion.autorId}
-        fecha={publicacion.creadaEn}
-        esRepost={!!original}
-      />
+      <View style={styles.filaSuperior}>
+        <View style={styles.encabezadoTexto}>
+          <Encabezado
+            autorId={publicacion.autorId}
+            fecha={publicacion.creadaEn}
+            esRepost={!!original}
+          />
+        </View>
+        {miId && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Opciones de la publicación"
+            accessibilityState={{ expanded: menu }}
+            onPress={() => setMenu(!menu)}
+            style={styles.mas}>
+            <ThemedText type="subtitle">⋯</ThemedText>
+          </Pressable>
+        )}
+      </View>
+      {menu && (
+        <OpcionesDePublicacion
+          publicacion={publicacion}
+          cerrar={() => setMenu(false)}
+          alRetirar={() => {
+            if (enDetalle) router.replace('/(app)/(tabs)');
+          }}
+        />
+      )}
 
-      {publicacion.texto ? <ThemedText>{publicacion.texto}</ThemedText> : null}
+      {publicacion.texto ? (
+        <TextoDelMuro texto={publicacion.texto} onPress={() => tocarTexto(darMeGusta)} />
+      ) : null}
+      {!!publicacion.fotos?.length && (
+        <GaleriaDeFotos
+          fotos={publicacion.fotos}
+          titulo="Fotos de la publicación"
+          alto={230}
+          onDobleToque={darMeGusta}
+        />
+      )}
 
       {original ? (
         <Pressable
           accessibilityRole="button"
           accessibilityHint="Abre la publicación original"
-          onPress={irAlDetalle}
+          onPress={() => tocarTexto(darMeGusta, irAlDetalle)}
           style={[styles.citada, { borderColor: c.border, backgroundColor: c.background }]}>
           <Encabezado autorId={original.autorId} fecha={original.creadaEn} compacto />
-          <ThemedText type="small">{original.texto}</ThemedText>
+          <TextoDelMuro texto={original.texto} />
         </Pressable>
       ) : publicacion.repostDe ? (
         <ThemedText type="small" themeColor="textSecondary">
@@ -69,13 +116,21 @@ export function PostCard({ publicacion, enDetalle = false }: Props) {
         </ThemedText>
       ) : null}
 
+      {!!original?.fotos?.length && (
+        <GaleriaDeFotos
+          fotos={original.fotos}
+          titulo="Fotos de la publicación original"
+          onDobleToque={darMeGusta}
+          alto={230}
+        />
+      )}
       <View style={[styles.acciones, { borderTopColor: c.border }]}>
         <Accion
           icono={meGusta ? 'meGustaActivo' : 'meGusta'}
           texto={String(objetivo.meGusta.length)}
           etiqueta={meGusta ? 'Quitar me gusta' : 'Me gusta'}
-          color={meGusta ? c.primary : c.textSecondary}
-          latir={!meGusta}
+          color={meGusta ? c.danger : c.textSecondary}
+          marcado={meGusta}
           onPress={() => {
             if (!meGusta) vibrarSuave();
             alternarMeGusta(objetivo.id);
@@ -146,18 +201,30 @@ function Accion({
   texto,
   etiqueta,
   color,
-  latir = false,
+  marcado = false,
   onPress,
 }: {
   icono: NombreIcono;
   texto: string;
   etiqueta: string;
   color: string;
-  /** El ícono late una vez al tocarlo (el «me gusta» cuando se marca, no cuando se desmarca). */
-  latir?: boolean;
+  marcado?: boolean;
   onPress?: () => void;
 }) {
   const escala = useSharedValue(1);
+  const anterior = useRef(marcado);
+  const reducirMovimiento = useReducedMotion();
+  useEffect(() => {
+    if (marcado && !anterior.current && !reducirMovimiento) {
+      escala.set(
+        withSequence(
+          withTiming(1.18, { duration: 100, easing: Easing.out(Easing.quad) }),
+          withTiming(1, { duration: 140, easing: Easing.out(Easing.quad) }),
+        ),
+      );
+    }
+    anterior.current = marcado;
+  }, [escala, marcado, reducirMovimiento]);
   const estilo = useAnimatedStyle(() => ({ transform: [{ scale: escala.get() }] }));
 
   return (
@@ -165,17 +232,7 @@ function Accion({
       accessibilityRole="button"
       accessibilityLabel={`${etiqueta} (${texto})`}
       disabled={!onPress}
-      onPress={() => {
-        if (latir) {
-          escala.set(
-            withSequence(
-              withTiming(1.25, { duration: 110, easing: Easing.out(Easing.quad) }),
-              withTiming(1, { duration: 130, easing: Easing.out(Easing.quad) }),
-            ),
-          );
-        }
-        onPress?.();
-      }}
+      onPress={onPress}
       hitSlop={8}
       style={({ pressed }) => [styles.accion, pressed && { opacity: 0.6 }]}>
       <Animated.View style={estilo}>
@@ -188,7 +245,33 @@ function Accion({
   );
 }
 
+function TextoDelMuro({ texto, onPress }: { texto: string; onPress?: () => void }) {
+  const router = useRouter();
+  return (
+    <ThemedText onPress={onPress} suppressHighlighting>
+      {separarHashtags(texto).map((parte, i) =>
+        i % 2 ? (
+          <ThemedText
+            key={i}
+            themeColor="primary"
+            accessibilityRole="link"
+            onPress={(e) => {
+              e.stopPropagation();
+              router.navigate({ pathname: '/(app)/(tabs)', params: { etiqueta: parte } });
+            }}>
+            {parte}
+          </ThemedText>
+        ) : (
+          parte
+        ),
+      )}
+    </ThemedText>
+  );
+}
+
 const styles = StyleSheet.create({
+  filaSuperior: { flexDirection: 'row', alignItems: 'center' },
+  mas: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   encabezado: {
     flexDirection: 'row',
     alignItems: 'center',

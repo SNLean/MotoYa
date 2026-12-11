@@ -29,7 +29,7 @@ export function FotoArticulo({
   foto,
   descripcion,
 }: {
-  categoria: CategoriaArticulo;
+  categoria?: CategoriaArticulo;
   alto: number;
   foto?: string;
   /** Texto para lectores de pantalla. */
@@ -50,7 +50,9 @@ export function FotoArticulo({
   }
   return (
     <View style={[styles.foto, { height: alto, backgroundColor: c.primarySoft }]}>
-      <Icon nombre={ICONO_CATEGORIA[categoria]} color={c.onPrimarySoft} size={alto * 0.35} />
+      {categoria && (
+        <Icon nombre={ICONO_CATEGORIA[categoria]} color={c.onPrimarySoft} size={alto * 0.35} />
+      )}
     </View>
   );
 }
