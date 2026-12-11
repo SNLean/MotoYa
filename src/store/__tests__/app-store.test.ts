@@ -28,6 +28,21 @@ beforeEach(() => {
   estado().cerrarSesion();
 });
 
+it('mantiene los guardados privados, sin duplicados y del más reciente al más antiguo', async () => {
+  registrar();
+  const [a, b] = estado().publicaciones;
+  await estado().marcarGuardado(a.id, true);
+  await estado().marcarGuardado(b.id, true);
+  await estado().marcarGuardado(a.id, true);
+  expect(estado().guardados).toEqual([b.id, a.id]);
+  expect(estadoParaGuardar(estado(), true).guardados).toBeNull();
+  expect(estadoParaGuardar(estado(), false).guardados).toEqual([b.id, a.id]);
+  await estado().marcarGuardado(b.id, false);
+  expect(estado().guardados).toEqual([a.id]);
+  registrar();
+  expect(estado().guardados).toEqual([]);
+});
+
 describe('registro y sesión', () => {
   it('crea el perfil y carga la comunidad de prueba', () => {
     const yo = registrar();

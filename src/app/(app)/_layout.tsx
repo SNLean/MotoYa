@@ -26,6 +26,23 @@ export default function AppLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="publicacion/[id]" options={{ title: 'Publicación' }} />
         <Stack.Screen name="citar" options={{ title: 'Crear publicación' }} />
+        <Stack.Screen name="guardados" options={{ title: 'Guardados' }} />
+        <Stack.Screen
+          name="configuracion"
+          options={{ title: 'Configuración y actividad', headerTitleAlign: 'center' }}
+        />
+        <Stack.Screen
+          name="enviar-publicacion"
+          options={{
+            title: 'Enviar por privado',
+            headerShown: false,
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.6, 1],
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 28,
+            contentStyle: { backgroundColor: c.card },
+          }}
+        />
         <Stack.Screen name="usuario/[id]" options={{ title: 'Perfil' }} />
         <Stack.Screen name="articulo/[id]" options={{ title: 'Artículo' }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />

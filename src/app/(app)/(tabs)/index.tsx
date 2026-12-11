@@ -10,6 +10,8 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { avisarError } from '@/lib/avisos';
 import { cargarMuro } from '@/lib/datos/comunidad';
+import { MAXIMO_INICIO } from '@/lib/datos/publicaciones';
+import { supabaseConfigurado } from '@/lib/supabase';
 import { useAppStore } from '@/store/app-store';
 
 export default function InicioScreen() {
@@ -33,13 +35,14 @@ export default function InicioScreen() {
     }
   }
   if (!yo) return null;
+  const recientes = supabaseConfigurado ? publicaciones.slice(0, MAXIMO_INICIO) : publicaciones;
 
   return (
     <FlatList
       refreshing={actualizando}
       onRefresh={actualizar}
       alwaysBounceVertical
-      data={etiqueta ? publicaciones.filter((p) => tieneHashtag(p.texto, etiqueta)) : publicaciones}
+      data={etiqueta ? recientes.filter((p) => tieneHashtag(p.texto, etiqueta)) : recientes}
       keyExtractor={(p) => p.id}
       renderItem={({ item }) => <PostCard publicacion={item} />}
       ListHeaderComponent={

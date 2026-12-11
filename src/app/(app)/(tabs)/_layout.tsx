@@ -69,8 +69,30 @@ export default function TabsLayout() {
         options={{ title: 'Inicio', headerTitle: LogotipoDelMuro, tabBarIcon: iconoTab('inicio') }}
       />
       <Tabs.Screen name="market" options={{ title: 'Market', tabBarIcon: iconoTab('market') }} />
-      {/* En el medio, un círculo más grande que sobresale de la barra. */}
-      <Tabs.Screen name="mapa" options={{ title: 'Mapa', tabBarButton: BotonMapa }} />
+      <Tabs.Screen
+        name="parejas"
+        options={{
+          title: 'Parejas',
+          tabBarIcon: iconoTab('amigos'),
+          tabBarButton: ({ children, style }) => (
+            <View
+              accessible
+              accessibilityLabel="Parejas, próximamente"
+              accessibilityRole="tab"
+              accessibilityState={{ disabled: true }}
+              style={[style, { paddingHorizontal: 0 }]}>
+              {children}
+            </View>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="mapa"
+        options={{
+          title: 'Mapa',
+          tabBarButton: BotonMapa,
+        }}
+      />
       <Tabs.Screen
         name="viajes"
         options={{ title: 'Viajes', headerTitle: 'Viajes y envíos', tabBarIcon: iconoTab('moto') }}

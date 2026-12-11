@@ -7,23 +7,38 @@ import { cargarChats } from '@/lib/datos/chats';
 import { cargarArticulos } from '@/lib/datos/market';
 import { cargarPedidos } from '@/lib/datos/pedidos';
 import { cargarPerfilesPublicos } from '@/lib/datos/perfiles-publicos';
-import { cargarBloqueados, cargarPublicaciones } from '@/lib/datos/publicaciones';
+import {
+  cargarBloqueados,
+  cargarFaltantes,
+  cargarGuardados,
+  cargarPublicaciones,
+} from '@/lib/datos/publicaciones';
 import { supabase } from '@/lib/supabase';
 import { useAppStore } from '@/store/app-store';
 
 export async function cargarMuro(): Promise<void> {
   const yo = useAppStore.getState().yo?.id;
   if (!supabase || !yo) return;
-  const [perfiles, publicaciones, bloqueados] = await Promise.all([
+  const guardadosAnteriores = useAppStore.getState().guardados;
+  const [perfiles, publicaciones, bloqueados, guardados] = await Promise.all([
     cargarPerfilesPublicos(),
     cargarPublicaciones(),
     cargarBloqueados(yo),
+    cargarGuardados(yo),
   ]);
+  const antiguas = await cargarFaltantes(guardados ?? [], publicaciones);
+  const conocidas = [...publicaciones, ...antiguas];
+  const idsGuardados = new Set(guardados);
+  const originales = await cargarFaltantes(
+    conocidas.flatMap((p) => (idsGuardados.has(p.id) && p.repostDe ? [p.repostDe] : [])),
+    conocidas,
+  );
   // Si mientras tanto se cerró la sesión o entró otra cuenta, no sirve.
   if (useAppStore.getState().yo?.id !== yo) return;
   useAppStore.getState().recibirBloqueos(bloqueados);
   useAppStore.getState().recibirUsuarios(perfiles);
-  useAppStore.getState().recibirPublicaciones(publicaciones);
+  if (useAppStore.getState().guardados === guardadosAnteriores) useAppStore.setState({ guardados });
+  useAppStore.getState().recibirPublicaciones([...conocidas, ...originales]);
 }
 
 export async function cargarComunidad(): Promise<void> {

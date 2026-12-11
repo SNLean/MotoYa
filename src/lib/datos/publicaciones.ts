@@ -64,7 +64,7 @@ export async function cargarBloqueados(yo: Id): Promise<Id[]> {
 
 // shortcut: trae las últimas 200 con todos sus «me gusta» y comentarios; cuando el muro
 // crezca, paginar y contar los «me gusta» en la base.
-const MAXIMO = 200;
+export const MAXIMO_INICIO = 200;
 
 function cliente() {
   if (!supabase) throw new ErrorDatos('Falta configurar Supabase.');
@@ -95,7 +95,7 @@ export async function cargarPublicaciones(): Promise<Publicacion[]> {
     .from('publicaciones')
     .select(COLUMNAS)
     .order('creada_en', { ascending: false })
-    .limit(MAXIMO)
+    .limit(MAXIMO_INICIO)
     .returns<FilaPublicacion[]>();
   if (error) throw new ErrorDatos(SIN_CONEXION);
   const publicaciones = data.map(filaAPublicacion);
@@ -134,6 +134,53 @@ export async function guardarPublicacion(
     throw new ErrorDatos('No pudimos publicar. Tu borrador sigue acá para reintentar.');
   }
   return filaAPublicacion(data);
+}
+
+export async function cambiarGuardado(publicacionId: Id, personaId: Id, guardar: boolean) {
+  const tabla = cliente().from('guardados');
+  const { error } = guardar
+    ? await tabla.upsert(
+        { persona_id: personaId, publicacion_id: publicacionId },
+        { ignoreDuplicates: true },
+      )
+    : await tabla.delete().eq('persona_id', personaId).eq('publicacion_id', publicacionId);
+  if (error) throw new ErrorDatos('No pudimos actualizar tus guardados. Probá de nuevo.');
+}
+
+// No limitar los guardados a las 200 publicaciones recientes del inicio.
+export async function cargarGuardados(yo: Id): Promise<Id[] | null> {
+  const ids: Id[] = [];
+  const pagina = 200;
+  for (let desde = 0; ; desde += pagina) {
+    const { data, error } = await cliente()
+      .from('guardados')
+      .select('publicacion_id')
+      .eq('persona_id', yo)
+      .order('guardado_en', { ascending: false })
+      .order('publicacion_id')
+      .range(desde, desde + pagina - 1);
+    if (error?.code === 'PGRST205') return null;
+    if (error) throw new ErrorDatos('No pudimos cargar tus guardados.');
+    ids.push(...data.map((fila) => fila.publicacion_id));
+    if (data.length < pagina) return [...new Set(ids)];
+  }
+}
+
+export async function cargarFaltantes(ids: Id[], conocidas: Publicacion[]) {
+  const existentes = new Set(conocidas.map((p) => p.id));
+  const faltan = [...new Set(ids)].filter((id) => !existentes.has(id));
+  const publicaciones: Publicacion[] = [];
+  for (let i = 0; i < faltan.length; i += 50) {
+    const { data, error } = await cliente()
+      .from('publicaciones')
+      .select(COLUMNAS)
+      .in('id', faltan.slice(i, i + 50))
+      .returns<FilaPublicacion[]>();
+    if (error) throw new ErrorDatos(SIN_CONEXION);
+    publicaciones.push(...data.map(filaAPublicacion));
+  }
+  if (publicaciones.length) await firmarFotos(publicaciones.flatMap((p) => p.fotos ?? []));
+  return publicaciones;
 }
 
 export async function guardarMeGusta(publicacionId: Id, personaId: Id, poner: boolean) {
