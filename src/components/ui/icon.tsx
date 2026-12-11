@@ -5,6 +5,7 @@ type ParIcono = { ios: SFSymbol; android: AndroidSymbol };
 
 /** Íconos de la app: SF Symbols en iOS y Material Symbols en Android y web. */
 const ICONOS = {
+  configuracion: { ios: 'gearshape', android: 'settings' },
   inicio: { ios: 'house.fill', android: 'home' },
   market: { ios: 'storefront.fill', android: 'storefront' },
   mapa: { ios: 'map.fill', android: 'map' },

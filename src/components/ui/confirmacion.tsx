@@ -13,6 +13,7 @@ type Props = {
   confirmar: string;
   onConfirmar: () => void;
   onCancelar: () => void;
+  cargando?: boolean;
 };
 
 /**
@@ -26,6 +27,7 @@ export function Confirmacion({
   confirmar,
   onConfirmar,
   onCancelar,
+  cargando = false,
 }: Props) {
   const c = useTheme();
   return (
@@ -48,6 +50,7 @@ export function Confirmacion({
             <Button
               titulo="Cancelar"
               variante="secundario"
+              deshabilitado={cargando}
               onPress={onCancelar}
               style={styles.flex}
             />
@@ -55,6 +58,7 @@ export function Confirmacion({
               titulo={confirmar}
               icono="borrar"
               variante="peligro"
+              cargando={cargando}
               onPress={onConfirmar}
               style={styles.flex}
             />

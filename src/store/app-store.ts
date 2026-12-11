@@ -65,7 +65,7 @@ type Acciones = {
   publicar: (texto: string, fotos?: string[]) => Promise<void>;
   alternarMeGusta: (publicacionId: Id) => Promise<void>;
   comentar: (publicacionId: Id, texto: string) => Promise<void>;
-  compartir: (publicacionId: Id) => Promise<void>;
+  compartir: (publicacionId: Id, cita?: string, fotos?: string[]) => Promise<void>;
   /** Pone las publicaciones que vinieron de Supabase. */
   recibirPublicaciones: (publicaciones: Publicacion[]) => void;
   eliminarPublicacion: (id: Id) => Promise<void>;
@@ -221,24 +221,27 @@ export const useAppStore = create<AppStore>()(
           }));
         },
 
-        compartir: async (publicacionId) => {
+        compartir: async (publicacionId, cita, fotos = []) => {
           const autorId = miId();
           const original = get().publicaciones.find((p) => p.id === publicacionId);
-          if (!autorId || !original) return;
+          if (!autorId || !original) throw new Error('Publicación no disponible.');
+          const texto = cita?.trim() ?? '';
+          if (cita !== undefined && (!texto || texto.length > 1000)) throw new Error('Cita inválida.');
           // Compartir un repost comparte la publicación original.
           const repostDe = original.repostDe ?? original.id;
           const repost: Publicacion = supabase
-            ? await servidorPublicaciones.guardarPublicacion(autorId, '', repostDe)
+            ? await servidorPublicaciones.guardarPublicacion(autorId, texto, repostDe, fotos)
             : {
                 id: nuevoId('p'),
                 autorId,
-                texto: '',
+                texto,
+                fotos,
                 creadaEn: ahoraIso(),
                 meGusta: [],
                 comentarios: [],
                 repostDe,
               };
-          set((s) => ({ publicaciones: [repost, ...s.publicaciones] }));
+          if (miId() === autorId) set((s) => ({ publicaciones: [repost, ...s.publicaciones] }));
         },
 
         enviarSolicitud: async (paraId) => {

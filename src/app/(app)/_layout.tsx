@@ -25,6 +25,7 @@ export default function AppLayout() {
         }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="publicacion/[id]" options={{ title: 'Publicación' }} />
+        <Stack.Screen name="citar" options={{ title: 'Crear publicación' }} />
         <Stack.Screen name="usuario/[id]" options={{ title: 'Perfil' }} />
         <Stack.Screen name="articulo/[id]" options={{ title: 'Artículo' }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
