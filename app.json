@@ -52,12 +52,13 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "MotoYa abre tus fotos solo cuando elegís cuáles sumar a lo que vendés en el Market.",
-          "cameraPermission": "MotoYa usa la cámara solo cuando sacás una foto de lo que vendés en el Market.",
-          "microphonePermission": false
+          "photosPermission": "Elegí fotos o videos para compartir en MotoYa.",
+          "cameraPermission": "Usá la cámara para tomar fotos o grabar historias.",
+          "microphonePermission": "Grabá el sonido de tus historias en video."
         }
       ],
-      "expo-widgets"
+      "expo-widgets",
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -26,7 +26,6 @@ export function Composer({
   const c = useTheme();
   const [texto, setTexto] = useState('');
   const [fotos, setFotos] = useState<string[]>([]);
-  const [adjuntar, setAdjuntar] = useState(false);
   const [eligiendo, setEligiendo] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const ocupado = useRef(false);
@@ -44,7 +43,6 @@ export function Composer({
       else await store.publicar(texto, guardadas);
       setTexto('');
       setFotos([]);
-      setAdjuntar(false);
       alPublicar?.();
     } catch (error) {
       avisarError(error);
@@ -71,25 +69,24 @@ export function Composer({
           style={[styles.input, { color: c.text, backgroundColor: c.backgroundElement }]}
         />
       </View>
-      {adjuntar ? (
-        <View pointerEvents={enviando ? 'none' : 'auto'}>
-          <SelectorDeFotos fotos={fotos} onCambiar={setFotos} onOcupado={setEligiendo} />
-        </View>
-      ) : (
-        <Button titulo="Agregar fotos" compacto onPress={() => setAdjuntar(true)} />
-      )}
-      {original && <OriginalCitada original={original} />}
-      {!!texto.trim() && (
-        <Button
-          titulo="Subilo"
-          icono="enviar"
-          compacto
-          cargando={enviando}
-          deshabilitado={eligiendo}
-          onPress={enviar}
-          style={styles.publicar}
+      <View pointerEvents={enviando ? 'none' : 'auto'}>
+        <SelectorDeFotos
+          fotos={fotos}
+          onCambiar={setFotos}
+          onOcupado={setEligiendo}
+          accionPublicar={
+            <Button
+              titulo="Subilo"
+              compacto
+              cargando={enviando}
+              deshabilitado={eligiendo || !texto.trim()}
+              onPress={enviar}
+              style={styles.publicar}
+            />
+          }
         />
-      )}
+      </View>
+      {original && <OriginalCitada original={original} />}
     </Card>
   );
 }
@@ -105,5 +102,5 @@ const styles = StyleSheet.create({
     fontFamily: Fuentes.regular,
     fontSize: 16,
   },
-  publicar: { alignSelf: 'flex-end' },
+  publicar: { marginStart: 'auto' },
 });
