@@ -1,5 +1,15 @@
 # Muro de MotoYa
 
+**Destino acordado para las imágenes (pendiente de implementación):** las fotos nuevas del muro, citas, historias y Market se almacenarán en la VPS en formato WebP, sin EXIF. Supabase conservará la referencia al archivo, su relación con la publicación y los permisos. La VPS deberá comprobar el acceso antes de entregar contenido privado; en historias se mantienen la audiencia de amigos y el vencimiento a las 24 horas. Los videos no se convierten a WebP. El flujo JPEG actual se describe en [Market y fotos](market-y-fotos.md); las referencias existentes deben seguir funcionando durante el cambio.
+
+## Historias
+
+Sobre el editor de Inicio, **Tu historia → +** permite elegir una foto o un video de la galería o la cámara, revisar el contenido y compartirlo. Cada archivo es una historia independiente. Los videos admitidos son MP4, MOV y WebM (reproducción según el dispositivo); el selector limita la grabación a 30 segundos y el bucket admite hasta 25 MiB por archivo.
+
+Las historias duran **24 horas** y solo las ven el autor y sus amistades confirmadas sin bloqueo bilateral. El anillo verde indica historias pendientes en ese dispositivo. El visor avanza a los cinco segundos para fotos y al terminar un video; tocar los lados retrocede o avanza. El autor puede eliminar una historia. Deslizar el muro para actualizar trae las nuevas.
+
+**Implementación y despliegue:** [visor y creación](../src/components/historias.tsx), [acceso a medios](../src/lib/historias.ts), [migración](../supabase/migrations/20261211001300_historias.sql). En demo se conservan durante la sesión; con Supabase se usa un bucket privado independiente. El vencimiento se comprueba en servidor para cada nueva lectura; una URL ya emitida por la app dura hasta un minuto y nunca más que el tiempo restante. La caducidad de acceso no elimina físicamente el archivo. Antes de producción: habilitar moderación y amistades, aplicar la migración en pruebas, configurar limpieza periódica de objetos vencidos vía Storage y verificar lectura, eliminación, vencimiento y bloqueo con cuentas separadas. Sin la migración la fila no se muestra al usar Supabase. Probar cámara, micrófono y reproducción tanto en iPhone como en Android.
+
 ## Guardados privados
 
 La cinta al extremo derecho de la tarjeta guarda o quita el post sin abrir el menú. La flecha junto a Repostear abre **Enviar por privado**: buscá una persona o grupo, seleccionalo y confirmá el envío. En el celular podés arrastrar la hoja desde la manija para ver más destinatarios. El mensaje contiene un enlace, no una copia del contenido.
@@ -13,6 +23,7 @@ La implementación del cliente incluye el envío a chats directos y grupos y la 
 ## Publicar y descubrir
 
 - Escribí hasta 1.000 caracteres. Podés publicar solo texto o acompañarlo con hasta diez fotos de la cámara o galería. Las fotos conservan el orden elegido y se guardan en el bucket privado que también usa el [Market](market-y-fotos.md).
+- En el editor del muro y de citas, **Fotos** abre directamente la galería y **Cámara** abre la cámara. Cancelar conserva el borrador. El contador aparece al sumar una foto; con dos o más se marca la portada y se puede cambiar el orden. **Subilo** se habilita cuando hay texto.
 - Escribí un hashtag en el texto, por ejemplo `#BuenDía`. Al tocarlo, el muro muestra las publicaciones cargadas con esa etiqueta completa, sin distinguir mayúsculas. «Ver todo el muro» quita el filtro.
 - Desde arriba de la lista, deslizá hacia abajo y soltá para actualizar publicaciones, autores y bloqueos. El borrador y el filtro se conservan. Si falla la consulta, la lista anterior sigue visible.
 

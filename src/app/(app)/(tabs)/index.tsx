@@ -4,6 +4,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 
 import { PostCard } from '@/components/post-card';
 import { Composer } from '@/components/composer';
+import { Historias } from '@/components/historias';
 import { tieneHashtag } from '@/lib/hashtags';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -20,8 +21,10 @@ export default function InicioScreen() {
   const { etiqueta } = useLocalSearchParams<{ etiqueta?: string }>();
   const router = useRouter();
   const [actualizando, setActualizando] = useState(false);
+  const [revision, actualizarHistorias] = useState(0);
   const cargaEnCurso = useRef(false);
   async function actualizar() {
+    actualizarHistorias((v) => v + 1);
     if (cargaEnCurso.current) return;
     cargaEnCurso.current = true;
     setActualizando(true);
@@ -47,6 +50,7 @@ export default function InicioScreen() {
       renderItem={({ item }) => <PostCard publicacion={item} />}
       ListHeaderComponent={
         <View style={{ gap: Spacing.two }}>
+          {!etiqueta && <Historias key={yo.id} yo={yo} revision={revision} />}
           <Composer yo={yo} />
           {etiqueta && (
             <Button

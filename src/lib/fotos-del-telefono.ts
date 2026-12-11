@@ -93,7 +93,7 @@ async function prepararFotos(assets: ImagePicker.ImagePickerAsset[]): Promise<st
 }
 
 /** Achica la foto y la vuelve a codificar en JPEG (sin EXIF). Queda en la caché. */
-async function prepararFoto(asset: ImagePicker.ImagePickerAsset): Promise<string> {
+export async function prepararFoto(asset: ImagePicker.ImagePickerAsset): Promise<string> {
   const contexto = ImageManipulator.manipulate(asset.uri);
   const { width, height } = asset;
   if (Math.max(width, height) > LADO_MAXIMO) {
