@@ -152,29 +152,30 @@
         </ul>
         <p>Si entrás con tu cuenta de Google, Google nos pasa tu nombre y tu mail. No nos da tu contraseña ni nada más.</p>
         <p><b>Lo que hacés en la app:</b> tus publicaciones, los artículos que ponés en el Market con sus fotos, tus amigos y grupos, tus mensajes y los pedidos de viaje o de envío que hacés o llevás. Las fotos se guardan sin los datos ocultos que agrega la cámara, como el lugar donde se sacaron.</p>
+        <p><b>Lo que usamos para cuidar tu cuenta y el servicio:</b> el código que te mandamos por mail cada vez que entrás (guardamos solo una huella cifrada que no permite leerlo, hasta que lo usás o vence), qué sesión ya lo puso, y cuántas rutas pediste en cada hora, sin dónde ni hacia dónde.</p>
         <p><b>Tu ubicación,</b> solo si nos das permiso y solo con la app abierta en la pestaña Mapa. No la guardamos en ningún lado.</p>
         <p>No pedimos datos sensibles (salud, religión, opiniones políticas, origen racial o vida sexual). Te pedimos que no los pongas en tus publicaciones ni en tu perfil.</p>
 
         <h2 id="para-que">3. Para qué los usamos</h2>
         <ul>
-          <li><b>Para tu cuenta:</b> crearla, que entres y recuperar la contraseña si te la olvidás.</li>
+          <li><b>Para tu cuenta:</b> crearla, que entres (con tu contraseña y el código que te mandamos por mail) y recuperar la contraseña si te la olvidás.</li>
           <li><b>Para la comunidad:</b> mostrar tu perfil público, tus publicaciones, tus artículos y tus pedidos a las demás personas de MotoYa.</li>
           <li><b>Para el mapa:</b> calcular la ruta en moto y el precio sugerido de un pedido.</li>
-          <li><b>Para cuidar la comunidad:</b> que haya una sola cuenta por persona (por eso el DNI), atender denuncias y frenar el uso indebido.</li>
+          <li><b>Para cuidar la comunidad:</b> que haya una sola cuenta por persona (por eso el DNI), atender denuncias y frenar el uso indebido, por ejemplo con un tope de rutas por hora.</li>
           <li><b>Para cumplir la ley</b> y contestar lo que nos pida una autoridad con competencia para hacerlo.</li>
         </ul>
         <p>No los usamos para otra cosa, no los vendemos y no los usamos para mostrarte publicidad.</p>
 
         <h2 id="quien-los-ve">4. Quién ve tus datos</h2>
-        <p><b>Las demás personas de MotoYa</b> ven tu perfil público: tu nombre, tu ciudad, lo que contás de vos y la marca, el modelo y el año de tu moto. También ven lo que publicás y, si llevás o pedís un viaje, lo necesario para encontrarse. <b>Nunca ven tu DNI, tu teléfono, tu mail ni tu patente.</b></p>
+        <p><b>Las demás personas de MotoYa</b> ven tu perfil público: tu nombre, tu ciudad, lo que contás de vos y la marca, el modelo y el año de tu moto. También ven lo que publicás y, si llevás o pedís un viaje, lo necesario para encontrarse. <b>Nunca ven tu DNI, tu teléfono, tu mail ni tu patente.</b> Tus mensajes los ven solo las personas de ese chat, y tus amistades, solo vos y la otra persona.</p>
         <p><b>Los servicios que usamos para que la app funcione.</b> Cada uno recibe solo lo que necesita para su parte:</p>
         <ul>
-          <li><b>Supabase</b> guarda las cuentas y los perfiles, en Frankfurt (Alemania).</li>
+          <li><b>Supabase</b> guarda, en Frankfurt (Alemania), las cuentas, los perfiles y lo que hacés en la app: publicaciones, artículos del Market con sus fotos, amistades, pedidos y chats con sus mensajes.</li>
           <li><b>Nuestro servidor de rutas o Stadia Maps</b>, los dos en la Unión Europea, reciben tu ubicación y el destino cuando tocás «Ir hacia», para calcular la ruta, y el origen y el destino de un pedido cuando pedís el precio sugerido. No los guardan para nosotros.</li>
           <li><b>OpenFreeMap</b> manda las calles del mapa y ve la zona que estás mirando, no tu ubicación.</li>
           <li><b>El buscador de direcciones de tu teléfono</b> (Apple en el iPhone, Google en Android) recibe lo que escribís para buscar una dirección.</li>
           <li><b>Google</b>, solo si elegís entrar con tu cuenta de Google.</li>
-          <li><b>Hostinger</b> nos da el dominio motosargentina.com y el correo.</li>
+          <li><b>Hostinger</b> nos da el dominio motosargentina.com y el correo. Por ahí salen los mails de la app a tu casilla: confirmar el mail, recuperar la contraseña y el código para entrar.</li>
         </ul>
         <p>Fuera de esos casos, solo damos tus datos si nos lo pide un juez u otra autoridad con competencia para pedirlos.</p>
 
@@ -183,7 +184,8 @@
 
         <h2 id="cuanto-tiempo">6. Cuánto tiempo los guardamos</h2>
         <ul>
-          <li>Tu cuenta y tu perfil, mientras tengas la cuenta. Si la borrás, se borran con ella.</li>
+          <li>Tu cuenta, tu perfil y lo que hacés en la app, mientras tengas la cuenta. Si la borrás, se borran con ella. Un pedido que llevaste queda para quien lo pidió, sin tu nombre, y un grupo que creaste sigue para sus integrantes, sin tus mensajes.</li>
+          <li>El código para entrar, hasta que lo usás o a los 10 minutos; la constancia de que tu sesión lo puso, hasta que cerrás esa sesión. Cuántas rutas pediste, un día.</li>
           <li>Tu ubicación, nada: se usa en el momento y no se guarda.</li>
           <li>Un artículo vendido se ve unos minutos con la marca «Vendido» y después se borra, con sus fotos.</li>
           <li>Lo que la ley nos obligue a conservar, el tiempo que la ley diga.</li>
@@ -204,7 +206,8 @@
         <ul>
           <li>Todo viaja cifrado entre la app y los servidores.</li>
           <li>Tus datos privados se guardan en el teléfono en el almacenamiento seguro del sistema, y tu sesión, cifrada.</li>
-          <li>En la base de datos, cada persona puede leer y cambiar solo su propio perfil privado.</li>
+          <li>Para entrar, además de la contraseña, te pedimos un código que llega a tu mail. Sin ese código, la base de datos no deja ver ni cambiar nada.</li>
+          <li>La base de datos controla quién ve cada cosa: cada persona lee y cambia solo su propio perfil privado, un chat lo ven solo quienes están en él, y las fotos del Market se ven solo con una cuenta, por enlaces que vencen.</li>
           <li>Solo pueden entrar a los servidores las personas que los mantienen.</li>
         </ul>
         <p>Si alguna vez hubiera un problema de seguridad que afecte tus datos, te vamos a avisar.</p>
