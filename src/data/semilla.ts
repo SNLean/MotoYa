@@ -299,7 +299,7 @@ export function crearSemilla(miId: Id, ahora: number = Date.now()): DatosComunid
   ];
 
   return {
-    usuarios: usuariosDePrueba(),
+    usuarios: Object.fromEntries(USUARIOS.map((usuario) => [usuario.id, usuario])),
     publicaciones,
     articulos,
     chats,
@@ -307,9 +307,4 @@ export function crearSemilla(miId: Id, ahora: number = Date.now()): DatosComunid
     solicitudes,
     pedidos,
   };
-}
-
-/** Las personas de la comunidad de prueba (siempre las mismas, sin fechas). */
-export function usuariosDePrueba(): Record<Id, PerfilPublico> {
-  return Object.fromEntries(USUARIOS.map((usuario) => [usuario.id, usuario]));
 }

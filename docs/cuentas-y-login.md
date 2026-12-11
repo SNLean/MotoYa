@@ -45,6 +45,7 @@ Si faltan las variables de Supabase, la app funciona como antes: el registro cre
 | `src/lib/terminos.ts` | La versión vigente de la política y los términos (`VERSION_TERMINOS`), sus direcciones y la aceptación que se guarda. |
 | `src/components/aceptar-terminos.tsx` | La casilla obligatoria con los enlaces a las dos páginas. |
 | `supabase/schemas/perfiles.sql` | La tabla `perfiles` con sus reglas de acceso. Es la forma completa de la tabla, para un proyecto nuevo. |
+| `supabase/schemas/chats.sql` | Chats directos y de grupo, sus mensajes (en vivo por Realtime) y las funciones que los crean. Se corre después de `perfiles.sql` y `amistades.sql`. |
 | `supabase/schemas/pedidos.sql` | Los pedidos de viaje o de envío y sus reglas (quién cancela, acepta y termina). Se corre después de `perfiles.sql`. |
 | `supabase/schemas/market.sql` | Los artículos del Market, sus reglas y el bucket de fotos con sus políticas. Se corre después de `perfiles.sql`. |
 | `supabase/schemas/publicaciones.sql` | Las publicaciones, sus «me gusta» y sus comentarios, y el disparador que obliga a que un repost apunte a la original. Se corre después de `perfiles.sql`. |
@@ -181,6 +182,7 @@ También se puede aplicar desde la PC con la CLI de Supabase, con la sesión ini
 
 | Migración | Qué cambia | Prueba | Producción |
 | --- | --- | --- | --- |
+| `20261211000500_chats.sql` | Tablas `chats`, `chat_miembros` y `mensajes`, su RLS, el esquema `privado` con `estoy_en_el_chat`, las funciones `abrir_chat_directo` y `crear_grupo`, y `mensajes` en la publicación `supabase_realtime` ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)). Después, correr `supabase/pruebas/chats.sql`. | Aplicada el 2026-12-10, con la CLI; la prueba de RLS dio «todo bien», sin dejar datos. Security Advisor: `abrir_chat_directo` y `crear_grupo` marcadas como `security definer` llamables con sesión (aceptado, ver [modelo-de-datos.md](modelo-de-datos.md)) | Sin aplicar |
 | `20261211000400_pedidos.sql` | Tabla `pedidos`, su RLS y el disparador `reglas_de_pedido` ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)). Después, correr `supabase/pruebas/pedidos.sql`. | Aplicada el 2026-12-10, con la CLI; la prueba de RLS dio «todo bien», sin dejar datos. Security Advisor: sin avisos nuevos | Sin aplicar |
 | `20261211000300_market.sql` | Tabla `articulos`, su RLS y el disparador `reglas_de_articulo`; el bucket privado `fotos-articulos` de Storage y sus políticas ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)). Después, correr `supabase/pruebas/market.sql`. | Aplicada el 2026-12-10, con la CLI; la prueba de RLS dio «todo bien», sin dejar datos. Security Advisor: sin avisos nuevos | Sin aplicar |
 | `20261211000200_publicaciones.sql` | Tablas `publicaciones`, `me_gusta` y `comentarios`, su RLS y el disparador `repost_a_la_original` ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)). Después, correr `supabase/pruebas/publicaciones.sql`. | Aplicada el 2026-12-10, con la CLI; la prueba de RLS dio «todo bien», sin dejar datos. Security Advisor: sin avisos nuevos | Sin aplicar |

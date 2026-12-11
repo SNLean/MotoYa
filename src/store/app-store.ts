@@ -2,9 +2,10 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { crearSemilla, usuariosDePrueba, type DatosComunidad } from '@/data/semilla';
+import { crearSemilla, type DatosComunidad } from '@/data/semilla';
 import { almacenamientoDelEstado } from '@/lib/almacenamiento';
 import * as servidorAmistades from '@/lib/datos/amistades';
+import * as servidorChats from '@/lib/datos/chats';
 import * as servidorMarket from '@/lib/datos/market';
 import * as servidorPedidos from '@/lib/datos/pedidos';
 import * as servidorPublicaciones from '@/lib/datos/publicaciones';
@@ -18,6 +19,7 @@ import type {
   Articulo,
   Chat,
   Id,
+  Mensaje,
   MiPerfil,
   Moto,
   Pedido,
@@ -77,9 +79,14 @@ type Acciones = {
   recibirAmistades: (datos: Pick<EstadoApp, 'amigos' | 'solicitudes'>) => void;
 
   /** Devuelve el chat directo con esa persona, creándolo si no existe. */
-  abrirChatDirecto: (personaId: Id) => Id;
-  enviarMensaje: (chatId: Id, texto: string) => void;
-  crearGrupo: (nombre: string, miembros: Id[]) => Id;
+  // Con Supabase escriben primero en la base.
+  abrirChatDirecto: (personaId: Id) => Promise<Id>;
+  enviarMensaje: (chatId: Id, texto: string) => Promise<void>;
+  crearGrupo: (nombre: string, miembros: Id[]) => Promise<Id>;
+  /** Pone los chats que vinieron de Supabase. */
+  recibirChats: (chats: Chat[]) => void;
+  /** Suma un mensaje que llegó en vivo; si es de un chat que no está, recarga los chats. */
+  recibirMensaje: (chatId: Id, mensaje: Mensaje) => void;
 
   // Con Supabase escriben primero en la base y rechazan con un `ErrorDatos` si falla.
   publicarArticulo: (datos: DatosArticulo) => Promise<Id>;
@@ -154,7 +161,7 @@ export const useAppStore = create<AppStore>()(
           const yo = miId();
           if (!yo) return;
           const reales = perfiles.filter((p) => p.id !== yo).map((p) => [p.id, p]);
-          set({ usuarios: { ...usuariosDePrueba(), ...Object.fromEntries(reales) } });
+          set({ usuarios: Object.fromEntries(reales) });
         },
 
         actualizarMoto: (moto) => {
@@ -278,7 +285,7 @@ export const useAppStore = create<AppStore>()(
           if (miId()) set({ amigos, solicitudes });
         },
 
-        abrirChatDirecto: (personaId) => {
+        abrirChatDirecto: async (personaId) => {
           const yo = miId();
           if (!yo) throw new Error('Se necesita una sesión para abrir un chat.');
           const existente = get().chats.find(
@@ -286,40 +293,57 @@ export const useAppStore = create<AppStore>()(
               c.tipo === 'directo' && c.miembros.includes(yo) && c.miembros.includes(personaId),
           );
           if (existente) return existente.id;
-          const chat: Chat = {
-            id: nuevoId('ch'),
-            tipo: 'directo',
-            miembros: [yo, personaId],
-            mensajes: [],
-          };
-          set((s) => ({ chats: [chat, ...s.chats] }));
-          return chat.id;
+          const id = supabase ? await servidorChats.abrirChatDirecto(personaId) : nuevoId('ch');
+          const chat: Chat = { id, tipo: 'directo', miembros: [yo, personaId], mensajes: [] };
+          set((s) => ({
+            chats: s.chats.some((c) => c.id === id) ? s.chats : [chat, ...s.chats],
+          }));
+          return id;
         },
 
-        enviarMensaje: (chatId, texto) => {
+        enviarMensaje: async (chatId, texto) => {
           const autorId = miId();
           const limpio = texto.trim();
           if (!autorId || !limpio) return;
-          const mensaje = { id: nuevoId('m'), autorId, texto: limpio, enviadoEn: ahoraIso() };
-          set((s) => ({
-            chats: s.chats.map((c) =>
-              c.id === chatId ? { ...c, mensajes: [...c.mensajes, mensaje] } : c,
-            ),
-          }));
+          const mensaje = supabase
+            ? await servidorChats.guardarMensaje(chatId, autorId, limpio)
+            : { id: nuevoId('m'), autorId, texto: limpio, enviadoEn: ahoraIso() };
+          set((s) => ({ chats: servidorChats.sumarMensaje(s.chats, chatId, mensaje) }));
         },
 
-        crearGrupo: (nombre, miembros) => {
+        crearGrupo: async (nombre, miembros) => {
           const yo = miId();
           if (!yo) throw new Error('Se necesita una sesión para crear un grupo.');
+          const otros = miembros.filter((id) => id !== yo);
+          const id = supabase
+            ? await servidorChats.crearGrupo(nombre.trim(), otros)
+            : nuevoId('ch');
           const chat: Chat = {
-            id: nuevoId('ch'),
+            id,
             tipo: 'grupo',
             nombre: nombre.trim(),
-            miembros: [yo, ...miembros.filter((id) => id !== yo)],
+            miembros: [yo, ...otros],
             mensajes: [],
           };
           set((s) => ({ chats: [chat, ...s.chats] }));
-          return chat.id;
+          return id;
+        },
+
+        recibirChats: (chats) => {
+          if (miId()) set({ chats });
+        },
+
+        recibirMensaje: (chatId, mensaje) => {
+          if (!miId()) return;
+          if (!get().chats.some((c) => c.id === chatId)) {
+            // Un chat nuevo que abrió otra persona: se trae entero.
+            void servidorChats
+              .cargarChats()
+              .then((chats) => get().recibirChats(chats))
+              .catch(() => {});
+            return;
+          }
+          set((s) => ({ chats: servidorChats.sumarMensaje(s.chats, chatId, mensaje) }));
         },
 
         publicarArticulo: async (datos) => {
@@ -514,27 +538,31 @@ export function migrarEstado(guardado: unknown, version: number): unknown {
   return estado;
 }
 
+/** La comunidad vacía: con Supabase todo se llena con `cargarComunidad` (decisión 0028). */
+const COMUNIDAD_VACIA: DatosComunidad = {
+  usuarios: {},
+  publicaciones: [],
+  articulos: [],
+  chats: [],
+  amigos: [],
+  solicitudes: [],
+  pedidos: [],
+};
+
 /**
- * La comunidad con la que arranca una cuenta. Con Supabase, los temas que ya pasaron a la
- * base empiezan vacíos y se llenan con `cargarComunidad` (decisión 0028); el resto sale de
- * la semilla mientras dure la transición.
+ * La comunidad con la que arranca una cuenta. La semilla queda solo para el modo de prueba;
+ * con Supabase, todo viene de la base.
  */
 export function semillaDeLaCuenta(id: Id, conSupabase: boolean): DatosComunidad {
-  const semilla = crearSemilla(id);
-  return conSupabase
-    ? { ...semilla, amigos: [], solicitudes: [], publicaciones: [], articulos: [], pedidos: [] }
-    : semilla;
+  return conSupabase ? COMUNIDAD_VACIA : crearSemilla(id);
 }
 
 /**
- * Lo que se guarda en el teléfono. Con Supabase, los perfiles, las publicaciones, los
- * artículos y los pedidos no se guardan: se vuelven a pedir al abrir la app (decisión 0028). Quedan las personas de
- * prueba, que usan los temas que todavía salen de la semilla.
+ * Lo que se guarda en el teléfono. Con Supabase, nada de la comunidad: se vuelve a pedir al
+ * abrir la app, y lo de otras personas no queda en el teléfono (decisión 0028).
  */
 export function estadoParaGuardar<T extends EstadoApp>(estado: T, conSupabase: boolean): T {
-  return conSupabase
-    ? { ...estado, usuarios: usuariosDePrueba(), publicaciones: [], articulos: [], pedidos: [] }
-    : estado;
+  return conSupabase ? { ...estado, ...COMUNIDAD_VACIA } : estado;
 }
 
 /** Versión pública del perfil propio (sin DNI ni patente). */
