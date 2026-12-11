@@ -42,6 +42,8 @@ export function PostCard({ publicacion, enDetalle = false }: Props) {
   const publicaciones = useAppStore((s) => s.publicaciones);
   const alternarMeGusta = conAviso(useAppStore((s) => s.alternarMeGusta));
   const [compartiendo, setCompartiendo] = useState(false);
+  const guardado = useAppStore((s) => s.guardados?.includes(publicacion.id));
+  const [guardando, setGuardando] = useState(false);
 
   const original = publicacion.repostDe
     ? publicaciones.find((p) => p.id === publicacion.repostDe)
@@ -160,6 +162,35 @@ export function PostCard({ publicacion, enDetalle = false }: Props) {
           color={c.textSecondary}
           onPress={() => setCompartiendo(true)}
         />
+        <Accion
+          icono="privado"
+          etiqueta="Enviar por privado"
+          color={c.textSecondary}
+          onPress={() =>
+            router.push({ pathname: '/enviar-publicacion', params: { id: publicacion.id } })
+          }
+        />
+        {guardado !== undefined && (
+          <View style={styles.guardar}>
+            <Accion
+              icono={guardado ? 'guardado' : 'guardar'}
+              etiqueta={guardado ? 'Quitar de guardados' : 'Guardar'}
+              color={guardado ? c.primary : c.textSecondary}
+              onPress={
+                guardando
+                  ? undefined
+                  : conAviso(async () => {
+                      setGuardando(true);
+                      try {
+                        await useAppStore.getState().marcarGuardado(publicacion.id, !guardado);
+                      } finally {
+                        setGuardando(false);
+                      }
+                    })
+              }
+            />
+          </View>
+        )}
       </View>
       {compartiendo && (
         <CompartirPublicacion
@@ -221,7 +252,7 @@ function Accion({
   onPress,
 }: {
   icono: NombreIcono;
-  texto: string;
+  texto?: string;
   etiqueta: string;
   color: string;
   marcado?: boolean;
@@ -246,14 +277,14 @@ function Accion({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${etiqueta} (${texto})`}
+      accessibilityLabel={texto ? `${etiqueta} (${texto})` : etiqueta}
       disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => [styles.accion, pressed && { opacity: 0.6 }]}>
       <Animated.View style={estilo}>
         <Icon nombre={icono} color={color} size={18} />
       </Animated.View>
-      {texto !== '0' && (
+      {texto && texto !== '0' && (
         <ThemedText type="small" numberOfLines={1} style={[styles.contador, { color }]}>
           {texto}
         </ThemedText>
@@ -312,7 +343,7 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   accion: {
-    flex: 1,
+    flexShrink: 1,
     minWidth: 48,
     minHeight: 48,
     flexDirection: 'row',
@@ -321,4 +352,5 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
   },
   contador: { flexShrink: 1 },
+  guardar: { marginStart: 'auto' },
 });

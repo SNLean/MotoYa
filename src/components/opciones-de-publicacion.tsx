@@ -30,6 +30,7 @@ export function OpcionesDePublicacion({
 }) {
   const c = useTheme();
   const yo = useAppStore((s) => s.yo?.id);
+  const guardados = useAppStore((s) => s.guardados);
   const [accion, elegir] = useState<Accion | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [reportada, setReportada] = useState(false);
@@ -87,17 +88,43 @@ export function OpcionesDePublicacion({
           <Button titulo={accion} cargando={enviando} onPress={confirmar} />
         </>
       ) : (
-        opciones.map((opcion) => (
-          <Pressable
-            key={opcion}
-            accessibilityRole="button"
-            onPress={() => elegir(opcion)}
-            style={[styles.opcion, { borderBottomColor: c.border }]}>
-            <ThemedText type="defaultBold" themeColor={opcion === 'Reportar' ? 'text' : 'danger'}>
-              {opcion}
-            </ThemedText>
-          </Pressable>
-        ))
+        <>
+          {guardados != null && (
+            <Pressable
+              accessibilityRole="button"
+              disabled={enviando}
+              style={[styles.opcion, { borderBottomColor: c.border }]}
+              onPress={async () => {
+                setEnviando(true);
+                try {
+                  await useAppStore
+                    .getState()
+                    .marcarGuardado(publicacion.id, !guardados.includes(publicacion.id));
+                  cerrar();
+                } catch (error) {
+                  avisarError(error);
+                } finally {
+                  setEnviando(false);
+                }
+              }}>
+              <ThemedText type="defaultBold">
+                {guardados.includes(publicacion.id) ? 'Quitar de guardados' : 'Guardar'}
+              </ThemedText>
+            </Pressable>
+          )}
+          {opciones.map((opcion) => (
+            <Pressable
+              key={opcion}
+              disabled={enviando}
+              accessibilityRole="button"
+              onPress={() => elegir(opcion)}
+              style={[styles.opcion, { borderBottomColor: c.border }]}>
+              <ThemedText type="defaultBold" themeColor={opcion === 'Reportar' ? 'text' : 'danger'}>
+                {opcion}
+              </ThemedText>
+            </Pressable>
+          ))}
+        </>
       )}
       {!reportada && (
         <Button titulo="Cancelar" variante="secundario" deshabilitado={enviando} onPress={salir} />

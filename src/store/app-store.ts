@@ -27,7 +27,11 @@ import type {
   Publicacion,
 } from '@/types/models';
 
-export type EstadoApp = DatosComunidad & { yo: MiPerfil | null; bloqueados?: Id[] };
+export type EstadoApp = DatosComunidad & {
+  yo: MiPerfil | null;
+  bloqueados?: Id[];
+  guardados?: Id[] | null;
+};
 
 export type DatosRegistro = Pick<
   MiPerfil,
@@ -54,6 +58,7 @@ type Acciones = {
    */
   iniciarSesion: (perfil: MiPerfil) => void;
   cerrarSesion: () => void;
+  marcarGuardado: (id: Id, guardar: boolean) => Promise<void>;
   /**
    * Pone los perfiles públicos que vinieron de Supabase (sin el propio), junto a las
    * personas de prueba que siguen haciendo falta para los temas que todavía no pasaron.
@@ -124,6 +129,7 @@ type Acciones = {
 export type AppStore = EstadoApp & Acciones;
 
 const ESTADO_INICIAL: EstadoApp = {
+  guardados: supabase ? null : [],
   bloqueados: [],
   yo: null,
   usuarios: {},
@@ -150,6 +156,7 @@ export const useAppStore = create<AppStore>()(
           const id = nuevoId('u');
           set({
             ...crearSemilla(id),
+            guardados: [],
             bloqueados: [],
             yo: { ...datos, id, creadoEn: ahoraIso() },
           });
@@ -157,10 +164,28 @@ export const useAppStore = create<AppStore>()(
 
         iniciarSesion: (perfil) => {
           if (get().yo?.id === perfil.id) set({ yo: perfil });
-          else set({ ...semillaDeLaCuenta(perfil.id, supabase !== null), bloqueados: [], yo: perfil });
+          else
+            set({
+              ...semillaDeLaCuenta(perfil.id, supabase !== null),
+              guardados: supabase ? null : [],
+              bloqueados: [],
+              yo: perfil,
+            });
         },
 
         cerrarSesion: () => set(ESTADO_INICIAL),
+        marcarGuardado: async (id, guardar) => {
+          const yo = miId();
+          if (!yo || !get().publicaciones.some((p) => p.id === id))
+            throw new Error('Publicación no disponible.');
+          if (supabase) await servidorPublicaciones.cambiarGuardado(id, yo, guardar);
+          if (miId() !== yo) return;
+          set((s) => {
+            const ids = s.guardados ?? [];
+            if (guardar && ids.includes(id)) return s;
+            return { guardados: guardar ? [id, ...ids] : ids.filter((otro) => otro !== id) };
+          });
+        },
 
         recibirUsuarios: (perfiles) => {
           const yo = miId();
@@ -226,7 +251,8 @@ export const useAppStore = create<AppStore>()(
           const original = get().publicaciones.find((p) => p.id === publicacionId);
           if (!autorId || !original) throw new Error('Publicación no disponible.');
           const texto = cita?.trim() ?? '';
-          if (cita !== undefined && (!texto || texto.length > 1000)) throw new Error('Cita inválida.');
+          if (cita !== undefined && (!texto || texto.length > 1000))
+            throw new Error('Cita inválida.');
           // Compartir un repost comparte la publicación original.
           const repostDe = original.repostDe ?? original.id;
           const repost: Publicacion = supabase
@@ -622,7 +648,7 @@ export function semillaDeLaCuenta(id: Id, conSupabase: boolean): DatosComunidad 
  * abrir la app, y lo de otras personas no queda en el teléfono (decisión 0028).
  */
 export function estadoParaGuardar<T extends EstadoApp>(estado: T, conSupabase: boolean): T {
-  return conSupabase ? { ...estado, ...COMUNIDAD_VACIA, bloqueados: [] } : estado;
+  return conSupabase ? { ...estado, ...COMUNIDAD_VACIA, bloqueados: [], guardados: null } : estado;
 }
 
 /** Versión pública del perfil propio (sin DNI ni patente). */

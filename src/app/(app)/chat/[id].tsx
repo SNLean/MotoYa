@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
@@ -8,6 +8,10 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { primerNombre, tiempoRelativo } from '@/lib/formato';
+import { publicacionEnMensaje } from '@/lib/enlace-publicacion';
+import { cargarFaltantes } from '@/lib/datos/publicaciones';
+import { conAviso } from '@/lib/avisos';
+import { supabaseConfigurado } from '@/lib/supabase';
 import { useAppStore, usePerfil } from '@/store/app-store';
 import type { Mensaje } from '@/types/models';
 
@@ -80,6 +84,21 @@ function Burbuja({
 }) {
   const c = useTheme();
   const autor = usePerfil(mensaje.autorId);
+  const publicacionId = publicacionEnMensaje(mensaje.texto);
+  const router = useRouter();
+  async function abrirPublicacion() {
+    if (!publicacionId) return;
+    const inicio = useAppStore.getState();
+    if (supabaseConfigurado && !inicio.publicaciones.some((p) => p.id === publicacionId)) {
+      const nuevas = await cargarFaltantes([publicacionId], inicio.publicaciones);
+      const originales = await cargarFaltantes(nuevas.flatMap((p) => p.repostDe ? [p.repostDe] : []), inicio.publicaciones);
+      const actual = useAppStore.getState();
+      if (actual.yo?.id !== inicio.yo?.id) return;
+      const presentes = new Set(actual.publicaciones.map((p) => p.id));
+      actual.recibirPublicaciones([...actual.publicaciones, ...[...nuevas, ...originales].filter((p) => !presentes.has(p.id))]);
+    }
+    router.push({ pathname: '/publicacion/[id]', params: { id: publicacionId } });
+  }
 
   return (
     <View style={[styles.fila, esMio ? styles.derecha : styles.izquierda]}>
@@ -100,7 +119,11 @@ function Burbuja({
             {primerNombre(autor)}
           </ThemedText>
         ) : null}
-        <ThemedText style={esMio ? { color: c.onPrimary } : undefined}>{mensaje.texto}</ThemedText>
+        {publicacionId ? (
+            <ThemedText accessibilityRole="link" onPress={conAviso(abrirPublicacion)} style={{ color: esMio ? c.onPrimary : c.primary, textDecorationLine: 'underline' }}>
+              Ver publicación compartida
+            </ThemedText>
+        ) : <ThemedText style={esMio ? { color: c.onPrimary } : undefined}>{mensaje.texto}</ThemedText>}
         <ThemedText
           type="caption"
           style={[styles.hora, { color: esMio ? c.onPrimary : c.textSecondary }]}>

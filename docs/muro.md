@@ -1,5 +1,15 @@
 # Muro de MotoYa
 
+## Guardados privados
+
+La cinta al extremo derecho de la tarjeta guarda o quita el post sin abrir el menú. La flecha junto a Repostear abre **Enviar por privado**: buscá una persona o grupo, seleccionalo y confirmá el envío. En el celular podés arrastrar la hoja desde la manija para ver más destinatarios. El mensaje contiene un enlace, no una copia del contenido.
+
+En **⋯ → Guardar** se guarda la publicación en **Mi perfil → ⚙ Configuración → Guardados**, con las más recientes en guardarse primero. **Quitar de guardados** solo modifica la lista personal. No se copia el contenido: una publicación eliminada o bloqueada deja de aparecer. En modo de prueba la lista queda en el dispositivo; con cuenta en Supabase se recupera del servidor.
+
+**Despliegue pendiente.** La [migración de Guardados](../supabase/migrations/20261211001200_guardados.sql) exige que ya esté activa la política de moderación bilateral. Sin la tabla, el cliente conectado no ofrece la opción. Antes de habilitar en producción, probar con dos cuentas verificadas: guardar dos publicaciones, reintentar, quitar una, abrir el detalle tras reiniciar, comprobar que el autor no puede leer la lista ajena y que bloquear desde cualquiera de las cuentas o borrar el original retira el post. Ver [plan de implementación](plan-funciones-comunidad.md).
+
+La implementación del cliente incluye el envío a chats directos y grupos y la apertura del enlace recibido; si la publicación aún no está cargada, se intenta recuperar antes de abrir el detalle. **Pendiente de probar:** ambos tipos de chat, apertura con publicación cargada/no cargada, publicación borrada o bloqueada y cambio de cuenta mientras carga. Ejecutar también lint, typecheck y pruebas del store antes del despliegue. La pestaña **Parejas** aparece deshabilitada como próximamente y el Mapa ya no ocupa la posición central de navegación. Estos cambios de navegación no completan las futuras etapas de comunidad o viajes: ver el [plan](plan-funciones-comunidad.md) y la [descripción del producto](producto.md).
+
 ## Publicar y descubrir
 
 - Escribí hasta 1.000 caracteres. Podés publicar solo texto o acompañarlo con hasta diez fotos de la cámara o galería. Las fotos conservan el orden elegido y se guardan en el bucket privado que también usa el [Market](market-y-fotos.md).

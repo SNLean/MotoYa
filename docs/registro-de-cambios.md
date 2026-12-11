@@ -2,6 +2,14 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-11 — Plan de funciones de comunidad, mapa y viajes
+
+Se implementaron los [Guardados privados](muro.md#guardados-privados): se pueden guardar o quitar publicaciones, consultar la lista ordenada por guardado reciente desde Configuración y compartir publicaciones por mensaje privado a una persona o grupo. En chats, el enlace abre la publicación correspondiente. La pestaña Parejas queda deshabilitada por ahora.
+
+La lista de Guardados usa persistencia local en modo de prueba y Supabase cuando está configurado; la migración necesaria todavía está pendiente de despliegue. Ver [muro](muro.md#guardados-privados) y [arquitectura](arquitectura.md#navegación).
+
+Se agregó al [índice](README.md) el [plan de cinco entregas](plan-funciones-comunidad.md). Las cuatro etapas posteriores a Guardados siguen como propuestas.
+
 ## 2026-12-11 — Tipografía y cambios del muro
 
 - **Tipografía:** títulos y precios en Archivo de ancho normal; el logotipo conserva su corte ancho. [Guía visual](identidad-visual.md) y [PR #64](https://github.com/SNLean/MotoYa/pull/64).
