@@ -80,6 +80,8 @@ declare
   par text;
   chat uuid;
 begin
+  -- Sin el código del mail, la sesión no hace nada (supabase/schemas/codigo_de_ingreso.sql).
+  perform privado.exigir_sesion_verificada();
   if yo is null then
     raise exception 'Se necesita una sesión.' using errcode = 'insufficient_privilege';
   end if;
@@ -119,6 +121,8 @@ declare
   otros uuid[];
   chat uuid;
 begin
+  -- Sin el código del mail, la sesión no hace nada (supabase/schemas/codigo_de_ingreso.sql).
+  perform privado.exigir_sesion_verificada();
   if yo is null then
     raise exception 'Se necesita una sesión.' using errcode = 'insufficient_privilege';
   end if;

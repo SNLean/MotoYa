@@ -1,12 +1,14 @@
 ---
 tipo: roadmap
 grupo: Seguridad técnica
-estado: Pendiente
+estado: En curso
 orden: 12
 ---
 # Código por mail para ingresar a la app
 
 **Decisión del dueño (2026-12-10):** las personas que usan MotoYa, además de la contraseña, confirman el ingreso con un código que llega por mail y vence a los **10 minutos**.
+
+**Estado (2026-12-11):** armado según la [decisión 0029](../decisiones/0029-codigo-por-mail-con-la-base-como-guardia.md) (base, función `mandar-codigo` y pantalla *Poné el código del mail*). Falta que el dueño cargue el SMTP y el secreto `SMTP_CONTRASENA`, aplicar la migración en «MotoYa» de prueba, publicar la función y probarlo con la app; después, producción.
 
 Cómo hay que armarlo, porque Supabase no lo trae como segundo paso (su MFA nativo es con app de códigos o SMS; el código por mail existe solo como forma de ingresar sin contraseña):
 

@@ -60,15 +60,19 @@ export default function RootLayout() {
   const completarPerfil = supabaseConfigurado && sesion.tipo === 'completar-perfil';
   // Después del enlace de "¿Olvidaste tu contraseña?" solo se puede elegir la nueva.
   const nuevaContrasena = supabaseConfigurado && sesion.tipo === 'nueva-contrasena';
+  // Cada sesión nueva confirma el ingreso con el código que llega por mail.
+  const verificarCodigo = supabaseConfigurado && sesion.tipo === 'verificar-codigo';
   // Adónde va quien queda en una pantalla que ya no le toca. Sin esto, Expo
   // Router elige la primera pantalla libre por largo del nombre: `auth-callback`,
   // que vuelve a mandar a "/" y se repite sin fin. Para entrar a la app o volver
   // a la bienvenida alcanza con lo que elige Expo Router (el grupo que queda libre).
   const destino = nuevaContrasena
     ? '/nueva-contrasena'
-    : completarPerfil
-      ? '/completar-perfil'
-      : undefined;
+    : verificarCodigo
+      ? '/verificar-codigo'
+      : completarPerfil
+        ? '/completar-perfil'
+        : undefined;
 
   const base = esquema === 'dark' ? DarkTheme : DefaultTheme;
   const c = Colors[esquema];
@@ -101,7 +105,7 @@ export default function RootLayout() {
         ) : (
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Protected
-              guard={!enApp && !completarPerfil && !nuevaContrasena}
+              guard={!enApp && !completarPerfil && !nuevaContrasena && !verificarCodigo}
               redirectTo={destino}>
               <Stack.Screen name="(auth)" />
             </Stack.Protected>
@@ -110,6 +114,9 @@ export default function RootLayout() {
             </Stack.Protected>
             <Stack.Protected guard={nuevaContrasena} redirectTo={destino}>
               <Stack.Screen name="nueva-contrasena" />
+            </Stack.Protected>
+            <Stack.Protected guard={verificarCodigo} redirectTo={destino}>
+              <Stack.Screen name="verificar-codigo" />
             </Stack.Protected>
             <Stack.Protected guard={enApp} redirectTo={destino}>
               <Stack.Screen name="(app)" />

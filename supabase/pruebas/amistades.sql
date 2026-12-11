@@ -12,6 +12,12 @@ insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-00000000000b', 'beto.prueba@example.com', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-00000000000c', 'caro.prueba@example.com', 'authenticated', 'authenticated');
 
+-- Una sesión por cuenta, ya con el código del mail puesto (supabase/schemas/codigo_de_ingreso.sql).
+insert into auth.sessions (id, user_id)
+  select id, id from auth.users where id::text like '00000000-0000-4000-8000-%';
+insert into privado.sesiones_verificadas (sesion_id, persona_id)
+  select id, id from auth.users where id::text like '00000000-0000-4000-8000-%';
+
 insert into public.perfiles (id, nombre_completo, dni, telefono, terminos_version, terminos_aceptados_en)
 values
   ('00000000-0000-4000-8000-00000000000a', 'Ana Prueba', '11111111', '1111111111', 1, now()),
@@ -37,7 +43,7 @@ reset role;
 -- Ana le manda una solicitud a Beto.
 set local role authenticated;
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000a"}', true);
 
 insert into public.solicitudes_amistad (id, de_id, para_id) values
   ('00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-00000000000a',
@@ -66,7 +72,7 @@ end $$;
 
 -- Caro no ve la solicitud de Ana a Beto ni la puede borrar.
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000c"}', true);
 do $$
 begin
   if exists (select 1 from public.solicitudes_amistad) then
@@ -81,7 +87,7 @@ end $$;
 
 -- Beto la ve y la acepta.
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000b"}', true);
 do $$
 begin
   if (select count(*) from public.solicitudes_amistad) <> 1 then
@@ -108,7 +114,7 @@ end $$;
 
 -- Caro no ve la amistad de Ana y Beto ni la puede terminar.
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000c"}', true);
 do $$
 begin
   if exists (select 1 from public.amistades) then
@@ -120,7 +126,7 @@ end $$;
 
 -- Ana la termina.
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000a"}', true);
 do $$
 begin
   delete from public.amistades;

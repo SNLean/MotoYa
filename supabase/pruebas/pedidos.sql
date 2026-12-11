@@ -12,6 +12,12 @@ insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-00000000000b', 'beto.prueba@example.com', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-00000000000c', 'caro.prueba@example.com', 'authenticated', 'authenticated');
 
+-- Una sesión por cuenta, ya con el código del mail puesto (supabase/schemas/codigo_de_ingreso.sql).
+insert into auth.sessions (id, user_id)
+  select id, id from auth.users where id::text like '00000000-0000-4000-8000-%';
+insert into privado.sesiones_verificadas (sesion_id, persona_id)
+  select id, id from auth.users where id::text like '00000000-0000-4000-8000-%';
+
 insert into public.perfiles
   (id, nombre_completo, dni, telefono, moto_marca, moto_modelo, moto_anio, moto_patente,
    terminos_version, terminos_aceptados_en)
@@ -35,7 +41,7 @@ reset role;
 -- Ana pide dos viajes.
 set local role authenticated;
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000a"}', true);
 insert into public.pedidos (id, tipo, solicitante_id, origen, destino, precio_ofrecido) values
   ('00000000-0000-4000-8000-0000000000d1', 'viaje', '00000000-0000-4000-8000-00000000000a',
    'Palermo', 'Belgrano', 3000),
@@ -69,7 +75,7 @@ end $$;
 
 -- Caro (sin moto) ve los pedidos que buscan, pero no acepta ni cancela.
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000c"}', true);
 do $$
 begin
   if (select count(*) from public.pedidos) <> 2 then
@@ -90,7 +96,7 @@ end $$;
 
 -- Beto (con moto) acepta el primero, no puede aceptarlo a nombre de otro, y lo termina.
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000b"}', true);
 do $$
 begin
   begin
@@ -111,7 +117,7 @@ end $$;
 
 -- Ya aceptado: Caro deja de verlo, Ana no lo cancela, nadie más lo termina.
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000c"}', true);
 do $$
 begin
   if exists (select 1 from public.pedidos where id = '00000000-0000-4000-8000-0000000000d1') then
@@ -119,7 +125,7 @@ begin
   end if;
 end $$;
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000a"}', true);
 do $$
 begin
   begin
@@ -138,7 +144,7 @@ begin
   if not found then raise exception 'Ana no pudo cancelar su pedido'; end if;
 end $$;
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000b"}', true);
 do $$
 begin
   update public.pedidos set estado = 'terminado' where id = '00000000-0000-4000-8000-0000000000d1';

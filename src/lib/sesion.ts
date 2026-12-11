@@ -2,7 +2,8 @@
  * Estado de la sesión de Supabase y su perfil. Decide qué parte de la app se
  * ve: la bienvenida, "completá tu perfil" (por ejemplo después de entrar con
  * Google por primera vez), "elegí una contraseña nueva" (después del enlace de
- * "¿Olvidaste tu contraseña?") o la app. No se guarda en el teléfono: Supabase
+ * "¿Olvidaste tu contraseña?"), "poné el código del mail" (cada sesión nueva,
+ * decisión docs/decisiones/0029) o la app. No se guarda en el teléfono: Supabase
  * ya recuerda la sesión por su cuenta.
  */
 import type { Session } from '@supabase/supabase-js';
@@ -17,6 +18,7 @@ import {
   ErrorCuenta,
   nombreDeLaCuenta,
 } from '@/lib/cuenta';
+import { sesionVerificada } from '@/lib/codigo-de-ingreso';
 import { supabase } from '@/lib/supabase';
 import { useAppStore } from '@/store/app-store';
 
@@ -32,6 +34,8 @@ export type EstadoSesion =
     }
   /** Se entró con el enlace para recuperar la contraseña: falta elegir la nueva. */
   | { tipo: 'nueva-contrasena' }
+  /** Falta el código que llega por mail: hasta ponerlo, la base no deja ver nada. */
+  | { tipo: 'verificar-codigo'; email: string }
   | { tipo: 'error'; mensaje: string }
   | { tipo: 'lista' };
 
@@ -94,6 +98,14 @@ async function procesar(sesion: Session | null): Promise<void> {
 
   const usuario = sesion.user;
   try {
+    // Antes del perfil: sin el código del mail la base no lo deja leer ni crear.
+    const verificada = await sesionVerificada();
+    if (!vigente()) return;
+    if (!verificada) {
+      fijar({ tipo: 'verificar-codigo', email: usuario.email ?? '' });
+      return;
+    }
+
     let perfil = await cargarPerfil(usuario);
     const registro = perfil ? null : datosDeRegistro(usuario);
     if (!perfil && registro) perfil = await crearPerfil(usuario, registro);
@@ -132,6 +144,13 @@ async function procesar(sesion: Session | null): Promise<void> {
         : { tipo: 'error', mensaje },
     );
   }
+}
+
+/** Con el código del mail puesto, sigue: carga el perfil y entra a la app (o a completarlo). */
+export async function seguirDespuesDelCodigo(): Promise<void> {
+  if (!supabase) return;
+  const { data } = await supabase.auth.getSession();
+  await procesar(data.session);
 }
 
 /** Guarda el perfil desde "completá tu perfil" y entra a la app. */
