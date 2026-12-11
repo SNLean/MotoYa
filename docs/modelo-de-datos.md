@@ -22,6 +22,8 @@ Todas las fechas se guardan como texto ISO 8601. Los ids hoy los genera el telé
 
 ## Cómo se relacionan
 
+**Guardados del muro:** la [tabla `guardados`](../supabase/schemas/guardados.sql) relaciona una cuenta con una publicación. El par cuenta–publicación es único; `guardado_en` ordena la lista. Solo una sesión verificada del titular puede consultar o modificar sus guardados, y la política exige que la publicación siga visible. Eliminar la cuenta o el post borra la relación en cascada. El [estado del despliegue](muro.md#guardados-privados) se registra por separado.
+
 Son tres diagramas, uno por área, con los campos de `src/types/models.ts`. En los tres, `Perfil` es `MiPerfil`: el primero lo muestra completo, y los otros dos, solo con el nombre.
 
 - **En las cajas:**

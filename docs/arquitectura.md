@@ -25,11 +25,14 @@ src/
     nueva-contrasena      Elegir la contraseña nueva después del enlace de recuperación
     verificar-codigo      Poner el código que llega por mail, en cada sesión nueva
     auth-callback         Regreso desde Google o desde un enlace del mail (confirmación o recuperación)
-    (app)/(tabs)/         Pestañas: Inicio, Market, Mapa (en el medio), Viajes, Chats, Perfil
+    (app)/(tabs)/         Pestañas: Inicio, Market, Parejas (deshabilitada), Mapa (centrado), Viajes, Chats, Perfil
     (app)/usuario/[id]    Perfil de otra persona
     (app)/publicacion/[id] Publicación con comentarios
     (app)/articulo/[id]   Artículo del market
-    (app)/chat/[id]       Conversación (directa o grupo)
+    (app)/chat/[id]       Conversación (directa o grupo; los enlaces compartidos abren la publicación)
+    (app)/configuracion   Configuración y actividad, incluida la Lista de bloqueados y el acceso a Guardados
+    (app)/guardados       Publicaciones guardadas, privadas por cuenta
+    (app)/enviar-publicacion  Hoja para compartir una publicación por mensaje privado
     (app)/vender, nuevo-grupo, editar-moto   Formularios en ventana modal
   components/             Componentes de pantalla (tarjetas, formularios)
     ui/                   Piezas base: botón, campo de texto, opción, chip, avatar, íconos
