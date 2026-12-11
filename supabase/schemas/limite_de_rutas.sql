@@ -32,6 +32,8 @@ declare
   yo uuid := (select auth.uid());
   usados integer;
 begin
+  -- Sin el código del mail, la sesión no hace nada (supabase/schemas/codigo_de_ingreso.sql).
+  perform privado.exigir_sesion_verificada();
   if yo is null then
     raise exception 'Sin sesión' using errcode = '42501';
   end if;

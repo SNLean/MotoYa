@@ -12,6 +12,12 @@ insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-00000000000b', 'beto.prueba@example.com', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-00000000000c', 'caro.prueba@example.com', 'authenticated', 'authenticated');
 
+-- Una sesión por cuenta, ya con el código del mail puesto (supabase/schemas/codigo_de_ingreso.sql).
+insert into auth.sessions (id, user_id)
+  select id, id from auth.users where id::text like '00000000-0000-4000-8000-%';
+insert into privado.sesiones_verificadas (sesion_id, persona_id)
+  select id, id from auth.users where id::text like '00000000-0000-4000-8000-%';
+
 insert into public.perfiles
   (id, nombre_completo, dni, telefono, terminos_version, terminos_aceptados_en)
 values
@@ -43,7 +49,7 @@ reset role;
 -- Ana abre un chat con Beto (dos veces: es el mismo), le escribe y crea un grupo con él.
 set local role authenticated;
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000a"}', true);
 do $$
 declare
   directo uuid := public.abrir_chat_directo('00000000-0000-4000-8000-00000000000b');
@@ -88,7 +94,7 @@ end $$;
 
 -- Beto ve el chat y el mensaje, y contesta.
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000b"}', true);
 do $$
 begin
   if (select count(*) from public.chats) <> 2 then
@@ -108,7 +114,7 @@ end $$;
 
 -- Caro no ve nada de eso ni puede escribir ahí.
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000c"}', true);
 do $$
 begin
   if exists (select 1 from public.chats) or exists (select 1 from public.chat_miembros)

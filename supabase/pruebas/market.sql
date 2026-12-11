@@ -11,6 +11,12 @@ insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-00000000000a', 'ana.prueba@example.com', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-00000000000b', 'beto.prueba@example.com', 'authenticated', 'authenticated');
 
+-- Una sesión por cuenta, ya con el código del mail puesto (supabase/schemas/codigo_de_ingreso.sql).
+insert into auth.sessions (id, user_id)
+  select id, id from auth.users where id::text like '00000000-0000-4000-8000-%';
+insert into privado.sesiones_verificadas (sesion_id, persona_id)
+  select id, id from auth.users where id::text like '00000000-0000-4000-8000-%';
+
 insert into public.perfiles (id, nombre_completo, dni, telefono, terminos_version, terminos_aceptados_en)
 values
   ('00000000-0000-4000-8000-00000000000a', 'Ana Prueba', '11111111', '1111111111', 1, now()),
@@ -46,7 +52,7 @@ reset role;
 -- Ana publica un artículo con una foto de su carpeta.
 set local role authenticated;
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000a"}', true);
 
 insert into public.articulos
   (id, vendedor_id, titulo, precio, categoria, estado, ubicacion, fotos)
@@ -92,7 +98,7 @@ end $$;
 
 -- Beto lo ve, pero no lo edita, no lo marca vendido ni lo borra.
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000b"}', true);
 do $$
 begin
   if (select count(*) from public.articulos) <> 1 then
@@ -108,7 +114,7 @@ end $$;
 
 -- Ana lo marca vendido: ya no se edita, pero se desmarca.
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000a"}', true);
 update public.articulos set vendido_en = '2000-01-01'
   where id = '00000000-0000-4000-8000-0000000000a1';
 do $$
@@ -133,7 +139,7 @@ update public.articulos set vendido_en = now() - interval '11 minutes'
 alter table public.articulos enable trigger reglas_de_articulo;
 set local role authenticated;
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000b"}', true);
 do $$
 begin
   if exists (select 1 from public.articulos) then
@@ -141,7 +147,7 @@ begin
   end if;
 end $$;
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000a"}', true);
 do $$
 begin
   delete from public.articulos where id = '00000000-0000-4000-8000-0000000000a1';

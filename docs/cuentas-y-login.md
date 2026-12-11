@@ -40,11 +40,15 @@ Si faltan las variables de Supabase, la app funciona como antes: el registro cre
 | `src/lib/almacenamiento.ts` | Guarda el perfil propio en el almacenamiento seguro del teléfono, aparte del resto de los datos de la app, y la sesión de Supabase cifrada con una clave guardada ahí. |
 | `src/app/(auth)/` | Bienvenida, `registro`, `ingresar`, `confirmar-mail` y `recuperar-contrasena` (pedir el mail para elegir una contraseña nueva). |
 | `src/app/completar-perfil.tsx` | Datos que faltan después de Google (o si el DNI ya estaba usado). |
+| `src/app/verificar-codigo.tsx` | *Poné el código del mail*: lo manda al abrirse, lo revisa y deja pedir otro o salir ([decisión 0029](decisiones/0029-codigo-por-mail-con-la-base-como-guardia.md)). |
+| `src/lib/codigo-de-ingreso.ts` | Pide el código (`mandarCodigo`, función `mandar-codigo`), lo revisa (`verificarCodigo`), pregunta si la sesión ya lo puso (`sesionVerificada`) y traduce las respuestas. |
+| `supabase/functions/mandar-codigo/` | La función de Supabase que manda el código por el SMTP de Hostinger; `mail.ts` arma el mail y lee la sesión del token (lo prueba Jest). Secreto: `SMTP_CONTRASENA`. |
 | `src/app/nueva-contrasena.tsx` | *Elegí una contraseña nueva*, después del enlace de recuperación. *Cancelar* cierra la sesión del enlace y deja la contraseña de antes. |
 | `src/app/auth-callback.tsx` | Adonde vuelve la app desde Google o desde un enlace del mail (confirmación o recuperación). El de recuperación trae `tipo=recuperar`: si no sirve (venció, ya se usó o se abrió en otro dispositivo) muestra *No pudimos abrir el enlace* con *Pedir otro enlace*. |
 | `src/lib/terminos.ts` | La versión vigente de la política y los términos (`VERSION_TERMINOS`), sus direcciones y la aceptación que se guarda. |
 | `src/components/aceptar-terminos.tsx` | La casilla obligatoria con los enlaces a las dos páginas. |
 | `supabase/schemas/perfiles.sql` | La tabla `perfiles` con sus reglas de acceso. Es la forma completa de la tabla, para un proyecto nuevo. |
+| `supabase/schemas/codigo_de_ingreso.sql` | El código por mail: códigos (solo el hash), sesiones verificadas, las funciones que lo generan y lo revisan, y la política «Solo con el código del mail» en cada tabla y en las fotos. Se corre al final, después de todos los demás. |
 | `supabase/schemas/limite_de_rutas.sql` | Cuántas rutas pidió cada persona en cada hora y la función `gastar_pedido_de_ruta`, que usa `calcular-ruta` para cortar en 30 por hora. Sin coordenadas. |
 | `supabase/schemas/chats.sql` | Chats directos y de grupo, sus mensajes (en vivo por Realtime) y las funciones que los crean. Se corre después de `perfiles.sql` y `amistades.sql`. |
 | `supabase/schemas/pedidos.sql` | Los pedidos de viaje o de envío y sus reglas (quién cancela, acepta y termina). Se corre después de `perfiles.sql`. |
@@ -65,6 +69,8 @@ Al abrir la app, la pantalla de inicio queda hasta que se cargan los datos guard
 3. **Con perfil:** entra a la app. Si es la misma cuenta que ya estaba en el teléfono, conserva sus datos; si es otra, carga una comunidad de prueba nueva.
 
 El diagrama de estos estados y de qué pantalla muestra cada uno está en [arquitectura.md](arquitectura.md#navegación).
+
+Antes del paso 2, toda sesión nueva tiene que poner el código que llega por mail (*Poné el código del mail*, [decisión 0029](decisiones/0029-codigo-por-mail-con-la-base-como-guardia.md)): hasta entonces la base no deja leer ni crear el perfil. Sin conexión, si el perfil ya estaba en el teléfono, se sigue usando.
 
 Si la sesión viene del enlace de *¿Olvidaste tu contraseña?*, el paso 2 se saltea: muestra *Elegí una contraseña nueva* y no entra a la app hasta guardarla. Supabase avisa ese caso con el evento `PASSWORD_RECOVERY` al cambiar el código del enlace por la sesión. En la web eso pasa apenas abre la página, antes de que `sesion.ts` empiece a seguir la sesión, así que el aviso se escucha desde que se carga el archivo. Con la contraseña guardada sigue el paso 2 de siempre (perfil, *Completá tu perfil* o la app).
 
@@ -183,6 +189,7 @@ También se puede aplicar desde la PC con la CLI de Supabase, con la sesión ini
 
 | Migración | Qué cambia | Prueba | Producción |
 | --- | --- | --- | --- |
+| `20261211000700_codigo_de_ingreso.sql` | Todo lo de `codigo_de_ingreso.sql` y el corte en `abrir_chat_directo`, `crear_grupo` y `gastar_pedido_de_ruta` ([decisión 0029](decisiones/0029-codigo-por-mail-con-la-base-como-guardia.md)). Desde que se aplica, toda sesión tiene que poner el código: aplicarla junto con la función `mandar-codigo` publicada, su secreto y la app nueva. Después, correr `supabase/pruebas/codigo_de_ingreso.sql` y las demás pruebas. | Aplicada el 2026-12-11, con la CLI, junto con la función `mandar-codigo` publicada (SMTP de Auth y secreto `SMTP_CONTRASENA` cargados por el dueño); las 8 pruebas de `supabase/pruebas/` dieron «todo bien», sin dejar datos. Security Advisor: suma `verificar_codigo_de_ingreso` como `security definer` llamable con sesión (aceptado) | Sin aplicar |
 | `20261211000600_limite_de_rutas.sql` | Tabla `pedidos_de_ruta` (sin acceso desde la API) y la función `gastar_pedido_de_ruta`, que suma un pedido a la hora de quien llama y dice si sigue dentro de 30 por hora. Después, correr `supabase/pruebas/limite_de_rutas.sql` y volver a publicar `calcular-ruta`. | Aplicada el 2026-12-11, con la CLI; la prueba dio «todo bien», sin dejar datos. Security Advisor: `gastar_pedido_de_ruta` marcada como `security definer` llamable con sesión (aceptado: solo gasta el cupo propio). Función `calcular-ruta` publicada de nuevo el 2026-12-11, con la CLI | Sin aplicar |
 | `20261211000500_chats.sql` | Tablas `chats`, `chat_miembros` y `mensajes`, su RLS, el esquema `privado` con `estoy_en_el_chat`, las funciones `abrir_chat_directo` y `crear_grupo`, y `mensajes` en la publicación `supabase_realtime` ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)). Después, correr `supabase/pruebas/chats.sql`. | Aplicada el 2026-12-10, con la CLI; la prueba de RLS dio «todo bien», sin dejar datos. Security Advisor: `abrir_chat_directo` y `crear_grupo` marcadas como `security definer` llamables con sesión (aceptado, ver [modelo-de-datos.md](modelo-de-datos.md)) | Sin aplicar |
 | `20261211000400_pedidos.sql` | Tabla `pedidos`, su RLS y el disparador `reglas_de_pedido` ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)). Después, correr `supabase/pruebas/pedidos.sql`. | Aplicada el 2026-12-10, con la CLI; la prueba de RLS dio «todo bien», sin dejar datos. Security Advisor: sin avisos nuevos | Sin aplicar |
@@ -199,4 +206,4 @@ También se puede aplicar desde la PC con la CLI de Supabase, con la sesión ini
 - Perfiles públicos en Supabase (nombre y moto, sin DNI, teléfono ni patente) para que otras personas los vean.
 - Cambiar el mail o el teléfono desde *Mi perfil*.
 - Publicar la app de Google (sacarla del modo de prueba) antes del lanzamiento.
-- Configurar el SMTP de Supabase con `no-reply@motosargentina.com` (paso 5). La contraseña de la casilla va solo en el panel de Supabase.
+- Configurar el SMTP de Supabase con `no-reply@motosargentina.com` (paso 5: `smtp.hostinger.com`, puerto 465) y el secreto `SMTP_CONTRASENA` de la función `mandar-codigo`. La contraseña de la casilla va solo en Supabase (panel y secreto), nunca en el chat, `.env` ni el repositorio.

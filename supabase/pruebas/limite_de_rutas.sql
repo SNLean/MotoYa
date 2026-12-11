@@ -11,6 +11,12 @@ insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-00000000000a', 'ana.prueba@example.com', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-00000000000b', 'beto.prueba@example.com', 'authenticated', 'authenticated');
 
+-- Una sesión por cuenta, ya con el código del mail puesto (supabase/schemas/codigo_de_ingreso.sql).
+insert into auth.sessions (id, user_id)
+  select id, id from auth.users where id::text like '00000000-0000-4000-8000-%';
+insert into privado.sesiones_verificadas (sesion_id, persona_id)
+  select id, id from auth.users where id::text like '00000000-0000-4000-8000-%';
+
 set local role anon;
 do $$
 begin
@@ -29,7 +35,7 @@ reset role;
 -- Ana hace 30 pedidos dentro del límite; el 31 queda afuera.
 set local role authenticated;
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000a"}', true);
 do $$
 begin
   for i in 1..30 loop
@@ -56,7 +62,7 @@ end $$;
 
 -- El límite de Ana no toca a Beto.
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000b"}', true);
 do $$
 begin
   if not public.gastar_pedido_de_ruta() then

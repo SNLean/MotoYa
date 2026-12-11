@@ -11,6 +11,12 @@ insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-00000000000a', 'ana.prueba@example.com', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-00000000000b', 'beto.prueba@example.com', 'authenticated', 'authenticated');
 
+-- Una sesión por cuenta, ya con el código del mail puesto (supabase/schemas/codigo_de_ingreso.sql).
+insert into auth.sessions (id, user_id)
+  select id, id from auth.users where id::text like '00000000-0000-4000-8000-%';
+insert into privado.sesiones_verificadas (sesion_id, persona_id)
+  select id, id from auth.users where id::text like '00000000-0000-4000-8000-%';
+
 insert into public.perfiles (id, nombre_completo, dni, telefono, terminos_version, terminos_aceptados_en)
 values
   ('00000000-0000-4000-8000-00000000000a', 'Ana Prueba', '11111111', '1111111111', 1, now()),
@@ -29,7 +35,7 @@ reset role;
 -- Ana publica y pone «me gusta» a lo suyo.
 set local role authenticated;
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000a"}', true);
 
 insert into public.publicaciones (id, autor_id, texto) values
   ('00000000-0000-4000-8000-0000000000e1', '00000000-0000-4000-8000-00000000000a', 'Hola, comunidad');
@@ -66,7 +72,7 @@ end $$;
 
 -- Beto ve lo de Ana, comenta, comparte y pone «me gusta».
 select set_config('request.jwt.claims',
-  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+  '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated","session_id":"00000000-0000-4000-8000-00000000000b"}', true);
 
 insert into public.comentarios (publicacion_id, autor_id, texto) values
   ('00000000-0000-4000-8000-0000000000e1', '00000000-0000-4000-8000-00000000000b', 'Buenísimo');

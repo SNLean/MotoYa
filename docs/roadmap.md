@@ -48,7 +48,7 @@ Los nombres y datos legales del responsable (nombre o razón social, CUIT, domic
 - [ ] [Dominio y correo protegidos](roadmap/dominio-y-correo-protegidos.md)
 - [ ] [Proveedores del mapa](roadmap/proveedores-del-mapa.md)
 - [ ] [Servidor de rutas de prueba compartido](roadmap/servidor-de-rutas-de-prueba.md)
-- [ ] [Código por mail para ingresar a la app](roadmap/codigo-por-mail-al-ingresar.md)
+- [ ] [Código por mail para ingresar a la app](roadmap/codigo-por-mail-al-ingresar.md) — 🚧 en curso
 
 **SGSI y certificación** (sistema de gestión)
 

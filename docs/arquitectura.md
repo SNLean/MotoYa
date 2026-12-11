@@ -23,6 +23,7 @@ src/
     (auth)/               Bienvenida, registro, ingresar, "revisá tu mail" y recuperar la contraseña (sin sesión)
     completar-perfil      Datos que faltan después de entrar con Google
     nueva-contrasena      Elegir la contraseña nueva después del enlace de recuperación
+    verificar-codigo      Poner el código que llega por mail, en cada sesión nueva
     auth-callback         Regreso desde Google o desde un enlace del mail (confirmación o recuperación)
     (app)/(tabs)/         Pestañas: Inicio, Market, Mapa (en el medio), Viajes, Chats, Perfil
     (app)/usuario/[id]    Perfil de otra persona
@@ -60,7 +61,7 @@ infra/valhalla/           Servidor de rutas propio: Valhalla detrás de Caddy, c
 
 ## Navegación
 
-La raíz (`src/app/_layout.tsx`) mantiene la pantalla de inicio hasta que se cargan los datos guardados en el teléfono. Con Supabase también espera a saber si hay sesión. Después muestra lo que corresponde al estado de la sesión (`useSesion` en `src/lib/sesion.ts`). Cada aviso de Supabase pasa por `procesar()`, que elige el estado nuevo. La única excepción es la renovación del token, que no cambia nada. Los dos rombos del diagrama son las preguntas que hace `procesar()`, en orden. Primero mira si hay sesión y si vino del enlace de recuperación. Después busca el perfil.
+La raíz (`src/app/_layout.tsx`) mantiene la pantalla de inicio hasta que se cargan los datos guardados en el teléfono. Con Supabase también espera a saber si hay sesión. Después muestra lo que corresponde al estado de la sesión (`useSesion` en `src/lib/sesion.ts`). Cada aviso de Supabase pasa por `procesar()`, que elige el estado nuevo. La única excepción es la renovación del token, que no cambia nada. Los tres rombos del diagrama son las preguntas que hace `procesar()`, en orden. Primero mira si hay sesión y si vino del enlace de recuperación. Después, si la sesión ya puso el código del mail ([decisión 0029](decisiones/0029-codigo-por-mail-con-la-base-como-guardia.md)). Por último busca el perfil.
 
 ```mermaid
 stateDiagram-v2
@@ -68,9 +69,11 @@ stateDiagram-v2
     state "sin-sesion" as sinSesion
     state "completar-perfil" as completarPerfil
     state "nueva-contrasena" as nuevaContrasena
+    state "verificar-codigo" as verificarCodigo
     state "error" as errorSesion
     state "lista" as lista
     state haySesion <<choice>>
+    state hayCodigo <<choice>>
     state hayPerfil <<choice>>
 
     [*] --> cargando: abre la app
@@ -80,8 +83,12 @@ stateDiagram-v2
 
     haySesion --> sinSesion: no hay sesión
     haySesion --> nuevaContrasena: vino del enlace de recuperación
-    haySesion --> hayPerfil: hay sesión
-    nuevaContrasena --> hayPerfil: guarda la contraseña
+    haySesion --> hayCodigo: hay sesión
+    nuevaContrasena --> hayCodigo: guarda la contraseña
+    hayCodigo --> verificarCodigo: la sesión no puso el código
+    hayCodigo --> hayPerfil: ya lo puso
+    verificarCodigo --> hayPerfil: pone el código
+    verificarCodigo --> sinSesion: Salir
 
     hayPerfil --> lista: hay perfil, se creó o ya estaba en el teléfono
     hayPerfil --> completarPerfil: sin perfil o DNI repetido
@@ -100,6 +107,7 @@ stateDiagram-v2
 | `sin-sesion` | `(auth)`: bienvenida, registro, ingresar, "revisá tu mail" y recuperar la contraseña. |
 | `completar-perfil` | *Completá tu perfil*. |
 | `nueva-contrasena` | *Elegí una contraseña nueva*. |
+| `verificar-codigo` | *Poné el código del mail*: al abrirse manda un código; *Mandar otro código* y *Salir*. |
 | `error` | *No pudimos entrar* (`ErrorDeSesion`, fuera de la navegación), con *Reintentar* y *Cerrar sesión*. |
 | `lista` | `(app)`: pestañas, pantallas de detalle y formularios modales. |
 
@@ -108,7 +116,7 @@ Los botones de salida (*Cerrar sesión*, *Usar otra cuenta*, *Cancelar*) cierran
 En modo de prueba no hay estados de sesión: con un perfil en el teléfono (`yo !== null`) se ve `(app)` y, si no, `(auth)`.
 
 - La raíz usa `Stack.Protected` y le da a cada grupo una condición sacada de esos estados. Ingresar o cerrar sesión cambia la condición y la app salta sola al grupo que corresponde.
-- Cada `Stack.Protected` lleva `redirectTo` hacia `completar-perfil` o `nueva-contrasena` cuando toca alguna de esas pantallas. Sin eso, Expo Router manda a la primera pantalla libre ordenada por largo del nombre, que es `auth-callback`; esa vuelve a mandar a `/` y la navegación se repite sin fin. Para entrar a la app o volver a la bienvenida no hace falta: el grupo que queda libre va primero.
+- Cada `Stack.Protected` lleva `redirectTo` hacia `completar-perfil`, `nueva-contrasena` o `verificar-codigo` cuando toca alguna de esas pantallas. Sin eso, Expo Router manda a la primera pantalla libre ordenada por largo del nombre, que es `auth-callback`; esa vuelve a mandar a `/` y la navegación se repite sin fin. Para entrar a la app o volver a la bienvenida no hace falta: el grupo que queda libre va primero.
 - `(app)` es una pila que contiene las pestañas y, encima, las pantallas de detalle (`usuario`, `publicacion`, `articulo`, `chat`) y los formularios modales (`vender`, `nuevo-grupo`, `editar-moto`).
 
 ## Estado de la app
