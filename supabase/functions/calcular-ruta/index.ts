@@ -4,8 +4,9 @@
  * las claves queden en el servidor y no en la app, y para que solo la use quien
  * tiene sesión (decisión docs/decisiones/0016). La calcula Stadia Maps o el
  * Valhalla propio, según el interruptor `PROVEEDOR_DE_RUTAS` (decisión
- * docs/decisiones/0019). No guarda nada ni escribe las coordenadas en los
- * registros.
+ * docs/decisiones/0019). Cada persona tiene un tope de pedidos por hora
+ * (`gastar_pedido_de_ruta`, supabase/schemas/limite_de_rutas.sql). No guarda las
+ * coordenadas ni las escribe en los registros.
  *
  * Secretos: `STADIA_MAPS_API_KEY` y, para el Valhalla propio,
  * `PROVEEDOR_DE_RUTAS`, `VALHALLA_URL` y `VALHALLA_TOKEN` (ver
@@ -39,6 +40,15 @@ Deno.serve(
 
     const tramos = leerPedido(await req.json().catch(() => null));
     if (!tramos) return responder(400, { error: 'pedido-invalido' });
+
+    // El tope se cuenta en la base, con la sesión de quien pide. Si no se puede contar, no se
+    // pide la ruta: mejor una ruta menos que créditos sin control.
+    const { data: hayCupo, error: errorDelTope } = await ctx.supabase.rpc('gastar_pedido_de_ruta');
+    if (errorDelTope) {
+      console.error(`calcular-ruta: no se pudo contar el pedido (${errorDelTope.code})`);
+      return responder(503, { error: 'tope-no-disponible' });
+    }
+    if (hayCupo !== true) return responder(429, { error: 'tope' });
 
     const resultado = await calcularRuta(proveedores, tramos);
     // Quién contestó, su estado y cuánto tardó: nunca las coordenadas.
