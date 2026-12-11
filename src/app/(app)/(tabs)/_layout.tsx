@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   titulo: {
-    fontFamily: Fuentes.titulo,
+    fontFamily: Fuentes.bold,
     fontSize: 22,
   },
 });

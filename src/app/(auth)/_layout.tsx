@@ -10,7 +10,7 @@ export default function AuthLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: c.card },
         headerTintColor: c.text,
-        headerTitleStyle: { fontFamily: Fuentes.titulo, fontSize: 22 },
+        headerTitleStyle: { fontFamily: Fuentes.bold, fontSize: 22 },
         headerBackTitleStyle: { fontFamily: Fuentes.regular },
         headerBackTitle: 'Volver',
         contentStyle: { backgroundColor: c.background },
