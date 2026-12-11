@@ -12,6 +12,8 @@ import Animated, {
 
 import { ThemedText } from '@/components/themed-text';
 import { GaleriaDeFotos } from '@/components/galeria-de-fotos';
+import { CompartirPublicacion } from '@/components/compartir-publicacion';
+import { OriginalCitada } from '@/components/original-citada';
 import { separarHashtags } from '@/lib/hashtags';
 import { Avatar } from '@/components/ui/avatar';
 import { OpcionesDePublicacion } from '@/components/opciones-de-publicacion';
@@ -39,13 +41,14 @@ export function PostCard({ publicacion, enDetalle = false }: Props) {
   const [menu, setMenu] = useState(false);
   const publicaciones = useAppStore((s) => s.publicaciones);
   const alternarMeGusta = conAviso(useAppStore((s) => s.alternarMeGusta));
-  const compartir = conAviso(useAppStore((s) => s.compartir));
+  const [compartiendo, setCompartiendo] = useState(false);
 
   const original = publicacion.repostDe
     ? publicaciones.find((p) => p.id === publicacion.repostDe)
     : undefined;
   // Las interacciones de un repost se aplican a la publicación original.
-  const objetivo = original ?? publicacion;
+  const esCita = !!publicacion.repostDe && !!publicacion.texto;
+  const objetivo = esCita ? publicacion : (original ?? publicacion);
   const meGusta = miId ? objetivo.meGusta.includes(miId) : false;
   const tocarTexto = useToqueDoble();
   const darMeGusta = () => {
@@ -59,13 +62,13 @@ export function PostCard({ publicacion, enDetalle = false }: Props) {
     router.push({ pathname: '/publicacion/[id]', params: { id: objetivo.id } });
 
   return (
-    <Card>
+    <Card style={styles.tarjeta}>
       <View style={styles.filaSuperior}>
         <View style={styles.encabezadoTexto}>
           <Encabezado
             autorId={publicacion.autorId}
             fecha={publicacion.creadaEn}
-            esRepost={!!original}
+            esRepost={!!original && !esCita}
           />
         </View>
         {miId && (
@@ -75,7 +78,9 @@ export function PostCard({ publicacion, enDetalle = false }: Props) {
             accessibilityState={{ expanded: menu }}
             onPress={() => setMenu(!menu)}
             style={styles.mas}>
-            <ThemedText type="subtitle">⋯</ThemedText>
+            <ThemedText type="subtitle" themeColor="textSecondary">
+              ⋯
+            </ThemedText>
           </Pressable>
         )}
       </View>
@@ -101,7 +106,12 @@ export function PostCard({ publicacion, enDetalle = false }: Props) {
         />
       )}
 
-      {original ? (
+      {original && esCita ? (
+        <OriginalCitada
+          original={original}
+          abrir={() => router.push({ pathname: '/publicacion/[id]', params: { id: original.id } })}
+        />
+      ) : original ? (
         <Pressable
           accessibilityRole="button"
           accessibilityHint="Abre la publicación original"
@@ -116,7 +126,7 @@ export function PostCard({ publicacion, enDetalle = false }: Props) {
         </ThemedText>
       ) : null}
 
-      {!!original?.fotos?.length && (
+      {!esCita && !!original?.fotos?.length && (
         <GaleriaDeFotos
           fotos={original.fotos}
           titulo="Fotos de la publicación original"
@@ -148,9 +158,15 @@ export function PostCard({ publicacion, enDetalle = false }: Props) {
           texto={String(vecesCompartida)}
           etiqueta="Compartir en mi muro"
           color={c.textSecondary}
-          onPress={() => compartir(objetivo.id)}
+          onPress={() => setCompartiendo(true)}
         />
       </View>
+      {compartiendo && (
+        <CompartirPublicacion
+          original={original ?? publicacion}
+          cerrar={() => setCompartiendo(false)}
+        />
+      )}
     </Card>
   );
 }
@@ -176,9 +192,9 @@ function Encabezado({
   return (
     <Link href={{ pathname: '/usuario/[id]', params: { id: autor.id } }} asChild>
       <Pressable accessibilityRole="link" style={styles.encabezado}>
-        <Avatar persona={autor} size={compacto ? 28 : 40} />
+        <Avatar persona={autor} size={compacto ? 28 : 36} />
         <View style={styles.encabezadoTexto}>
-          <ThemedText type={compacto ? 'smallBold' : 'defaultBold'} numberOfLines={1}>
+          <ThemedText type="smallBold" numberOfLines={1}>
             {autor.nombreCompleto}
             {esRepost ? (
               <ThemedText type="small" themeColor="textSecondary">
@@ -233,14 +249,15 @@ function Accion({
       accessibilityLabel={`${etiqueta} (${texto})`}
       disabled={!onPress}
       onPress={onPress}
-      hitSlop={8}
       style={({ pressed }) => [styles.accion, pressed && { opacity: 0.6 }]}>
       <Animated.View style={estilo}>
-        <Icon nombre={icono} color={color} size={20} />
+        <Icon nombre={icono} color={color} size={18} />
       </Animated.View>
-      <ThemedText type="smallBold" style={{ color }}>
-        {texto}
-      </ThemedText>
+      {texto !== '0' && (
+        <ThemedText type="small" numberOfLines={1} style={[styles.contador, { color }]}>
+          {texto}
+        </ThemedText>
+      )}
     </Pressable>
   );
 }
@@ -248,11 +265,12 @@ function Accion({
 function TextoDelMuro({ texto, onPress }: { texto: string; onPress?: () => void }) {
   const router = useRouter();
   return (
-    <ThemedText onPress={onPress} suppressHighlighting>
+    <ThemedText style={styles.cuerpo} onPress={onPress} suppressHighlighting>
       {separarHashtags(texto).map((parte, i) =>
         i % 2 ? (
           <ThemedText
             key={i}
+            style={styles.cuerpo}
             themeColor="primary"
             accessibilityRole="link"
             onPress={(e) => {
@@ -270,6 +288,8 @@ function TextoDelMuro({ texto, onPress }: { texto: string; onPress?: () => void 
 }
 
 const styles = StyleSheet.create({
+  tarjeta: { gap: Spacing.three, paddingBottom: Spacing.one },
+  cuerpo: { fontSize: 17, lineHeight: 25 },
   filaSuperior: { flexDirection: 'row', alignItems: 'center' },
   mas: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   encabezado: {
@@ -288,16 +308,17 @@ const styles = StyleSheet.create({
   },
   acciones: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    gap: Spacing.two,
     borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: Spacing.two,
-    marginTop: Spacing.one,
   },
   accion: {
+    flex: 1,
+    minWidth: 48,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: Spacing.one,
-    minHeight: 36,
-    paddingHorizontal: Spacing.two,
   },
+  contador: { flexShrink: 1 },
 });

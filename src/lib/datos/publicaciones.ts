@@ -48,6 +48,12 @@ export async function bloquearPersona(de: Id, hacia: Id) {
   if (error && error.code !== '23505') throw new ErrorDatos('No pudimos bloquear la cuenta.');
 }
 
+export async function cargarMisBloqueados(yo: Id): Promise<Id[]> {
+  const { data, error } = await cliente().from('bloqueos').select('hacia').eq('de', yo);
+  if (error) throw new ErrorDatos(SIN_CONEXION);
+  return data.map((b) => b.hacia);
+}
+
 export async function cargarBloqueados(yo: Id): Promise<Id[]> {
   const { data, error } = await cliente().from('bloqueos').select('de,hacia');
   // Durante el despliegue, el muro anterior sigue disponible hasta aplicar la migración.

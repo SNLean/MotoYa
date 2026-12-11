@@ -13,9 +13,7 @@ import { Icon } from '@/components/ui/icon';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { cerrarSesion } from '@/lib/cuenta';
 import { formatearDni, formatearPatente, formatearTelefono } from '@/lib/formato';
-import { supabaseConfigurado } from '@/lib/supabase';
 import { perfilPublicoDe, useAppStore } from '@/store/app-store';
 
 export default function PerfilScreen() {
@@ -100,19 +98,6 @@ export default function PerfilScreen() {
           />
         </View>
       )}
-
-      <Button
-        titulo="Cerrar sesión"
-        icono="salir"
-        variante="peligro"
-        onPress={() => void cerrarSesion()}
-        style={styles.salir}
-      />
-      <ThemedText type="caption" themeColor="textSecondary" style={styles.centrado}>
-        {supabaseConfigurado
-          ? 'Tu cuenta y tu perfil quedan guardados. Las publicaciones, el market, los viajes y los chats todavía son datos de prueba de este teléfono.'
-          : 'Modo de prueba: tus datos se guardan solo en este dispositivo. Al cerrar sesión se borran.'}
-      </ThemedText>
     </FormScreen>
   );
 }
@@ -157,11 +142,5 @@ const styles = StyleSheet.create({
   dato: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-  },
-  salir: {
-    marginTop: Spacing.four,
-  },
-  centrado: {
-    textAlign: 'center',
   },
 });

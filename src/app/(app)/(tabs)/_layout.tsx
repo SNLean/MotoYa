@@ -3,6 +3,7 @@ import { StyleSheet, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BotonMapa } from '@/components/boton-mapa';
+import { ConfiguracionDePerfil } from '@/components/configuracion-de-perfil';
 import { Logotipo } from '@/components/logotipo';
 import { Icon, type NombreIcono } from '@/components/ui/icon';
 import { Fuentes, Radius, Spacing } from '@/constants/theme';
@@ -85,7 +86,12 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="perfil"
-        options={{ title: 'Perfil', headerTitle: 'Mi perfil', tabBarIcon: iconoTab('perfil') }}
+        options={{
+          title: 'Perfil',
+          headerTitle: 'Mi perfil',
+          headerRight: () => <ConfiguracionDePerfil />,
+          tabBarIcon: iconoTab('perfil'),
+        }}
       />
     </Tabs>
   );

@@ -129,6 +129,12 @@ describe('muro', () => {
     estado().compartir('p-4');
     expect(estado().publicaciones[0].repostDe).toBe('p-3');
   });
+  it('guarda el texto de la cita junto a la referencia a la original', async () => {
+    registrar();
+    await estado().compartir('p-4', '  Mi opinión  ');
+    expect(estado().publicaciones[0]).toMatchObject({ texto: 'Mi opinión', repostDe: 'p-3' });
+    await expect(estado().compartir('p-3', '  ')).rejects.toThrow();
+  });
 });
 
 describe('amistades', () => {

@@ -14,17 +14,25 @@ Al activarse, el corazón se rellena de rojo y crece un 18 % antes de volver a s
 
 ## Opciones de una publicación
 
+El texto propio lleva la letra más grande de la tarjeta. La original citada se reconoce por la línea verde en el margen y su autor. Las acciones quedan al pie; el contador aparece a partir de la primera interacción.
+
+En el muro, **Me gusta**, **Comentar** y **Compartir** ocupan tres zonas táctiles de al menos 48 × 48, con 8 puntos sin acción entre ellas. En una cita, el texto propio queda arriba; la tarjeta inferior se identifica con **Publicación citada** y el nombre del autor original, tanto al escribir como al leer.
+
+**Compartir** abre un panel inferior. **Repostear** comparte la original sin agregar texto. **Citar** abre **Crear publicación**, con el [mismo editor del muro](../src/components/composer.tsx): escribís, podés sumar hashtags y fotos, y ves la original en una tarjeta debajo. **Subilo** publica la cita; volver sin enviarla no publica nada. En la cita, los «Me gusta» y comentarios corresponden a tu publicación. Las migraciones de [citas](../supabase/migrations/20261211001100_citas_del_muro.sql) y [fotos en citas](../supabase/migrations/20261211001130_fotos_en_citas.sql) se aplicaron en producción y se verificaron las restricciones de texto y fotos.
+
 El botón **⋯** abre un panel inferior. El fondo se oscurece en su lugar mientras entra el panel. Tocar fuera o elegir **Cancelar** lo cierra.
 
 | De quién es | Acción | Al confirmar |
 | --- | --- | --- |
-| Propia | Eliminar | Borra la publicación y sus reposts, comentarios y reacciones. |
+| Propia | Eliminar | Abre el mismo cartel centrado que en el Market. **Cancelar** conserva la publicación; **Borrar** elimina también sus reposts, comentarios y reacciones. |
 | Ajena | Bloquear | Ambas cuentas dejan de ver sus publicaciones y no pueden intercambiar mensajes directos. |
 | Ajena | Reportar | Registra el reporte sin mostrarle al autor quién lo hizo. Una misma cuenta no genera dos reportes de la misma publicación. |
 
 **Estado del servidor:** se verificó en producción la aplicación de las migraciones de [fotos](../supabase/migrations/20261211000800_fotos_del_muro.sql) y [eliminación propia](../supabase/migrations/20261211000830_eliminar_publicacion_propia.sql). Las migraciones de [bloqueos](../supabase/migrations/20261211000900_moderacion_del_muro.sql) y [reportes](../supabase/migrations/20261211001000_reportes_publicaciones.sql) están en el repositorio; su despliegue y la prueba con dos cuentas siguen pendientes. Registrar un reporte no implica que exista una pantalla de revisión para moderadores.
 
 ## Cómo probarlo en el teléfono
+
+En **Mi perfil → ⚙ → LISTA DE BLOQUEADOS** podés consultar a quién bloqueaste. La lista es privada y de solo lectura: no muestra quién te bloqueó. **Cerrar sesión** queda al pie del mismo menú. La consulta usa la migración de bloqueos indicada arriba.
 
 1. Abrí la app con [Expo Go](desarrollo.md#probar-en-el-teléfono). Publicá dos fotos con `#BuenDía`. Desde otra cuenta, actualizá el muro y tocá la etiqueta.
 2. Tocá una foto una vez para ampliarla. Volvé al muro, tocala dos veces y comprobá que el corazón se marque y el contador suba solo una vez.
