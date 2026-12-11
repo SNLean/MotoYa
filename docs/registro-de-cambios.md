@@ -3,6 +3,14 @@
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
 
+## 2026-12-11 — Política de privacidad al día con Supabase y el código por mail
+
+La política y los términos dicen lo que la app hace ahora, antes de usar «MotoYa Producción». Siguen en la versión 1: todavía no tiene fecha de vigencia, así que se corrige sin subirla ([landing.md](landing.md#páginas-legales)).
+
+- **Política** (`sitio-fuente/paginas/privacidad.html`, armada en `sitio/privacidad/`): qué se guarda para cuidar la cuenta y el servicio (la huella del código por mail, qué sesión lo puso y cuántas rutas por hora, sin lugares); para qué (entrar con contraseña y código; tope de rutas); quién ve los mensajes (solo quienes están en el chat) y las amistades; Supabase guarda también publicaciones, Market con fotos, amistades, pedidos y chats; Hostinger manda los mails de la app, incluido el código; cuánto se guarda el código (hasta usarlo o 10 minutos), la verificación de la sesión y las rutas (un día), y qué queda al borrar la cuenta (un pedido que llevaste, sin tu nombre; un grupo que creaste, sin tus mensajes); cómo se cuida (el código y los controles de la base, fotos con enlaces que vencen).
+- **Términos** (`sitio-fuente/paginas/terminos.html`, armados en `sitio/terminos/`): cuidar también el acceso al mail, porque ahí llega el código.
+- **Docs:** [landing.md](landing.md) y la nota [política de privacidad](roadmap/politica-de-privacidad-y-consentimiento.md).
+
 ## 2026-12-11 — Código por mail al ingresar
 
 Paso 8 de la [decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md), armado según la nueva [decisión 0029](decisiones/0029-codigo-por-mail-con-la-base-como-guardia.md): cada sesión nueva confirma el ingreso con un código de 6 cifras que llega por mail y vence a los 10 minutos, y la base no deja ver ni escribir nada hasta ponerlo.
