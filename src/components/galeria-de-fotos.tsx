@@ -13,20 +13,23 @@ import { ThemedText } from '@/components/themed-text';
 import { VisorDeFotos } from '@/components/visor-de-fotos';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useToqueDoble } from '@/hooks/use-toque-doble';
 import type { CategoriaArticulo } from '@/types/models';
 
 type Props = {
   fotos: string[];
-  categoria: CategoriaArticulo;
+  categoria?: CategoriaArticulo;
   titulo: string;
   alto: number;
+  onDobleToque?: () => void;
 };
 
 /**
  * Fotos del artículo de a una, deslizando de costado, en el orden del vendedor.
  * Al tocar una se abre a pantalla completa (`VisorDeFotos`).
  */
-export function GaleriaDeFotos({ fotos, categoria, titulo, alto }: Props) {
+export function GaleriaDeFotos({ fotos, categoria, titulo, alto, onDobleToque }: Props) {
+  const tocarFoto = useToqueDoble();
   const c = useTheme();
   const [ancho, setAncho] = useState(0);
   const [actual, setActual] = useState(0);
@@ -46,7 +49,9 @@ export function GaleriaDeFotos({ fotos, categoria, titulo, alto }: Props) {
       accessibilityRole="imagebutton"
       accessibilityLabel={descripcion}
       accessibilityHint="Abre la foto a pantalla completa"
-      onPress={() => setAmpliada(i)}>
+      onPress={() =>
+        onDobleToque ? tocarFoto(onDobleToque, () => setAmpliada(i)) : setAmpliada(i)
+      }>
       <FotoArticulo categoria={categoria} alto={alto} foto={fotos[i]} descripcion={descripcion} />
     </Pressable>
   );

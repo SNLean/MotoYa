@@ -15,6 +15,7 @@ const LADO = 96;
 type Props = {
   fotos: string[];
   onCambiar: (fotos: string[]) => void;
+  onOcupado?: (ocupado: boolean) => void;
   /** Error de validación del formulario (p. ej. «Sumá al menos una foto.»). */
   error?: string;
 };
@@ -23,7 +24,7 @@ type Props = {
  * Fotos de un artículo: se suman de la galería o con la cámara, se ordenan con las
  * flechas y la primera es la portada del Market.
  */
-export function SelectorDeFotos({ fotos, onCambiar, error }: Props) {
+export function SelectorDeFotos({ fotos, onCambiar, error, onOcupado }: Props) {
   const c = useTheme();
   const [cargando, setCargando] = useState<'galeria' | 'camara' | null>(null);
   const [problema, setProblema] = useState<ErrorFotos | null>(null);
@@ -33,6 +34,7 @@ export function SelectorDeFotos({ fotos, onCambiar, error }: Props) {
   const sumar = async (origen: 'galeria' | 'camara') => {
     setProblema(null);
     setCargando(origen);
+    onOcupado?.(true);
     try {
       const nuevas =
         origen === 'galeria'
@@ -43,6 +45,7 @@ export function SelectorDeFotos({ fotos, onCambiar, error }: Props) {
       setProblema(e instanceof ErrorFotos ? e : new ErrorFotos('No pudimos sumar la foto.'));
     } finally {
       setCargando(null);
+      onOcupado?.(false);
     }
   };
 
@@ -55,7 +58,7 @@ export function SelectorDeFotos({ fotos, onCambiar, error }: Props) {
         </ThemedText>
       </View>
       <ThemedText type="caption" themeColor="textSecondary">
-        La primera es la portada en el Market. Usá las flechas para cambiar el orden.
+        La primera es la portada. Usá las flechas para cambiar el orden.
       </ThemedText>
 
       {fotos.length > 0 && (

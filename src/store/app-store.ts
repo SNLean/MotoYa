@@ -27,7 +27,7 @@ import type {
   Publicacion,
 } from '@/types/models';
 
-export type EstadoApp = DatosComunidad & { yo: MiPerfil | null };
+export type EstadoApp = DatosComunidad & { yo: MiPerfil | null; bloqueados?: Id[] };
 
 export type DatosRegistro = Pick<
   MiPerfil,
@@ -62,12 +62,15 @@ type Acciones = {
   actualizarMoto: (moto: Moto | null) => void;
 
   // Con Supabase escriben primero en la base y rechazan con un `ErrorDatos` si falla.
-  publicar: (texto: string) => Promise<void>;
+  publicar: (texto: string, fotos?: string[]) => Promise<void>;
   alternarMeGusta: (publicacionId: Id) => Promise<void>;
   comentar: (publicacionId: Id, texto: string) => Promise<void>;
   compartir: (publicacionId: Id) => Promise<void>;
   /** Pone las publicaciones que vinieron de Supabase. */
   recibirPublicaciones: (publicaciones: Publicacion[]) => void;
+  eliminarPublicacion: (id: Id) => Promise<void>;
+  bloquearPersona: (id: Id) => Promise<void>;
+  recibirBloqueos: (ids: Id[]) => void;
 
   // Con Supabase escriben primero en la base y rechazan con un `ErrorDatos` si falla.
   enviarSolicitud: (paraId: Id) => Promise<void>;
@@ -121,6 +124,7 @@ type Acciones = {
 export type AppStore = EstadoApp & Acciones;
 
 const ESTADO_INICIAL: EstadoApp = {
+  bloqueados: [],
   yo: null,
   usuarios: {},
   publicaciones: [],
@@ -146,13 +150,14 @@ export const useAppStore = create<AppStore>()(
           const id = nuevoId('u');
           set({
             ...crearSemilla(id),
+            bloqueados: [],
             yo: { ...datos, id, creadoEn: ahoraIso() },
           });
         },
 
         iniciarSesion: (perfil) => {
           if (get().yo?.id === perfil.id) set({ yo: perfil });
-          else set({ ...semillaDeLaCuenta(perfil.id, supabase !== null), yo: perfil });
+          else set({ ...semillaDeLaCuenta(perfil.id, supabase !== null), bloqueados: [], yo: perfil });
         },
 
         cerrarSesion: () => set(ESTADO_INICIAL),
@@ -169,16 +174,17 @@ export const useAppStore = create<AppStore>()(
           if (yo) set({ yo: { ...yo, moto } });
         },
 
-        publicar: async (texto) => {
+        publicar: async (texto, fotos = []) => {
           const autorId = miId();
           const limpio = texto.trim();
           if (!autorId || !limpio) return;
           const publicacion: Publicacion = supabase
-            ? await servidorPublicaciones.guardarPublicacion(autorId, limpio)
+            ? await servidorPublicaciones.guardarPublicacion(autorId, limpio, undefined, fotos)
             : {
                 id: nuevoId('p'),
                 autorId,
                 texto: limpio,
+                fotos,
                 creadaEn: ahoraIso(),
                 meGusta: [],
                 comentarios: [],
@@ -277,8 +283,45 @@ export const useAppStore = create<AppStore>()(
           if (miId()) set({ articulos });
         },
 
+        eliminarPublicacion: async (id) => {
+          const yo = miId();
+          const post = get().publicaciones.find((p) => p.id === id);
+          if (!yo || post?.autorId !== yo)
+            throw new Error('Solo podés eliminar tus publicaciones.');
+          if (supabase) await servidorPublicaciones.eliminarPublicacion(id);
+          if (miId() === yo)
+            set((s) => ({
+              publicaciones: s.publicaciones.filter((p) => p.id !== id && p.repostDe !== id),
+            }));
+        },
+        bloquearPersona: async (id) => {
+          const yo = miId();
+          if (!yo || yo === id) throw new Error('No se puede bloquear esa cuenta.');
+          if (supabase) await servidorPublicaciones.bloquearPersona(yo, id);
+          if (miId() === yo) get().recibirBloqueos([id]);
+        },
+        recibirBloqueos: (ids) => {
+          if (!miId() || !ids.length) return;
+          const bloqueados = [...new Set([...(get().bloqueados ?? []), ...ids])];
+          set({ bloqueados });
+          get().recibirPublicaciones(get().publicaciones);
+          get().recibirChats(get().chats);
+        },
         recibirPublicaciones: (publicaciones) => {
-          if (miId()) set({ publicaciones });
+          if (!miId()) return;
+          const bloqueados = get().bloqueados ?? [];
+          const ocultas = new Set(
+            publicaciones.filter((p) => bloqueados.includes(p.autorId)).map((p) => p.id),
+          );
+          set({
+            publicaciones: publicaciones
+              .filter((p) => !ocultas.has(p.id) && !(p.repostDe && ocultas.has(p.repostDe)))
+              .map((p) => ({
+                ...p,
+                comentarios: p.comentarios.filter((c) => !bloqueados.includes(c.autorId)),
+                meGusta: p.meGusta.filter((id) => !bloqueados.includes(id)),
+              })),
+          });
         },
 
         recibirAmistades: ({ amigos, solicitudes }) => {
@@ -286,6 +329,7 @@ export const useAppStore = create<AppStore>()(
         },
 
         abrirChatDirecto: async (personaId) => {
+          if (get().bloqueados?.includes(personaId)) throw new Error('Chat no disponible.');
           const yo = miId();
           if (!yo) throw new Error('Se necesita una sesión para abrir un chat.');
           const existente = get().chats.find(
@@ -302,6 +346,7 @@ export const useAppStore = create<AppStore>()(
         },
 
         enviarMensaje: async (chatId, texto) => {
+          if (!get().chats.some((c) => c.id === chatId)) throw new Error('Chat no disponible.');
           const autorId = miId();
           const limpio = texto.trim();
           if (!autorId || !limpio) return;
@@ -330,10 +375,22 @@ export const useAppStore = create<AppStore>()(
         },
 
         recibirChats: (chats) => {
-          if (miId()) set({ chats });
+          const bloqueados = get().bloqueados ?? [];
+          if (miId())
+            set({
+              chats: chats
+                .filter(
+                  (c) => c.tipo !== 'directo' || !c.miembros.some((id) => bloqueados.includes(id)),
+                )
+                .map((c) => ({
+                  ...c,
+                  mensajes: c.mensajes.filter((m) => !bloqueados.includes(m.autorId)),
+                })),
+            });
         },
 
         recibirMensaje: (chatId, mensaje) => {
+          if (get().bloqueados?.includes(mensaje.autorId)) return;
           if (!miId()) return;
           if (!get().chats.some((c) => c.id === chatId)) {
             // Un chat nuevo que abrió otra persona: se trae entero.
@@ -562,7 +619,7 @@ export function semillaDeLaCuenta(id: Id, conSupabase: boolean): DatosComunidad 
  * abrir la app, y lo de otras personas no queda en el teléfono (decisión 0028).
  */
 export function estadoParaGuardar<T extends EstadoApp>(estado: T, conSupabase: boolean): T {
-  return conSupabase ? { ...estado, ...COMUNIDAD_VACIA } : estado;
+  return conSupabase ? { ...estado, ...COMUNIDAD_VACIA, bloqueados: [] } : estado;
 }
 
 /** Versión pública del perfil propio (sin DNI ni patente). */

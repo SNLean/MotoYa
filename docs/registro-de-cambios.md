@@ -2,6 +2,11 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-11 — Tipografía y cambios del muro
+
+- **Tipografía:** títulos y precios en Archivo de ancho normal; el logotipo conserva su corte ancho. [Guía visual](identidad-visual.md) y [PR #64](https://github.com/SNLean/MotoYa/pull/64).
+- **Muro:** fotos con texto, hashtags, actualización por gesto, doble toque para dar «Me gusta», corazón rojo con latido y panel inferior para eliminar, bloquear o reportar. La [guía del muro](muro.md) reúne el comportamiento, las pruebas, los enlaces al código y el estado de cada migración.
+
 
 ## 2026-12-11 — Política de privacidad al día con Supabase y el código por mail
 

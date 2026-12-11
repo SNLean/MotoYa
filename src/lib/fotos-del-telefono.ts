@@ -141,22 +141,29 @@ export async function guardarFotos(fotos: readonly string[], duenoId: string): P
 
 async function subirFotos(fotos: readonly string[], duenoId: string): Promise<string[]> {
   const subidas: string[] = [];
-  for (const foto of fotos) {
-    if (rutaDeFotoEnServidor(foto)) {
-      subidas.push(foto);
-      continue;
+  const rutasNuevas: string[] = [];
+  try {
+    for (const foto of fotos) {
+      if (rutaDeFotoEnServidor(foto)) {
+        subidas.push(foto);
+        continue;
+      }
+      // Ya está recodificada en JPEG y sin EXIF (`prepararFoto`): se sube tal cual.
+      const bytes =
+        Platform.OS === 'web'
+          ? await (await fetch(foto)).arrayBuffer()
+          : await new File(foto).arrayBuffer();
+      const ruta = await subirFoto(duenoId, bytes, `${nuevoId('foto')}.jpg`);
+      rutasNuevas.push(ruta);
+      subidas.push(referenciaDeFotoEnServidor(ruta));
     }
-    // Ya está recodificada en JPEG y sin EXIF (`prepararFoto`): se sube tal cual.
-    const bytes =
-      Platform.OS === 'web'
-        ? await (await fetch(foto)).arrayBuffer()
-        : await new File(foto).arrayBuffer();
-    const ruta = await subirFoto(duenoId, bytes, `${nuevoId('foto')}.jpg`);
-    subidas.push(referenciaDeFotoEnServidor(ruta));
+    // Para poder mostrarlas enseguida.
+    await firmarFotos(subidas);
+    return subidas;
+  } catch (error) {
+    await borrarFotosDelServidor(rutasNuevas).catch(() => {});
+    throw error;
   }
-  // Para poder mostrarlas enseguida.
-  await firmarFotos(subidas);
-  return subidas;
 }
 
 /** Dirección para mostrar una foto con `expo-image`. */

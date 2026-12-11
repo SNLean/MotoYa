@@ -12,9 +12,25 @@ import { useAppStore } from '@/store/app-store';
  * Mientras la app está abierta, los mensajes de los chats propios llegan en vivo.
  */
 export function useCargaDeLaComunidad() {
+  const yo = useAppStore((s) => s.yo?.id);
   useEffect(() => {
+    if (!yo) return;
     const cargar = () => void cargarComunidad().catch(() => {});
     cargar();
+    const bloqueos =
+      yo &&
+      supabase
+        ?.channel(`bloqueos-${yo}`)
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'bloqueos' },
+          ({ new: b }) => {
+            if (useAppStore.getState().yo?.id === yo && (b.de === yo || b.hacia === yo)) {
+              useAppStore.getState().recibirBloqueos([b.de === yo ? b.hacia : b.de]);
+            }
+          },
+        )
+        .subscribe();
     const suscripcion = AppState.addEventListener('change', (estado) => {
       if (estado === 'active') cargar();
     });
@@ -26,6 +42,7 @@ export function useCargaDeLaComunidad() {
     return () => {
       suscripcion.remove();
       dejarDeEscuchar?.();
+      if (bloqueos) void supabase?.removeChannel(bloqueos);
     };
-  }, []);
+  }, [yo]);
 }

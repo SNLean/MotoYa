@@ -4,6 +4,8 @@
  * escribe solo en nombre propio (lo asegura la RLS).
  */
 import { ErrorDatos } from '@/lib/datos/error';
+import { firmarFotos } from '@/lib/datos/market';
+import { referenciaDeFotoEnServidor, rutaDeFotoEnServidor } from '@/lib/fotos';
 import { supabase } from '@/lib/supabase';
 import type { Comentario, Id, Publicacion } from '@/types/models';
 
@@ -14,13 +16,45 @@ export type FilaPublicacion = {
   texto: string;
   creada_en: string;
   repost_de: string | null;
+  fotos?: string[];
   me_gusta: { persona_id: string }[];
   comentarios: FilaComentario[];
 };
 
-const COLUMNAS =
-  'id, autor_id, texto, creada_en, repost_de, me_gusta(persona_id), comentarios(id, autor_id, texto, creado_en)';
+const COLUMNAS = '*, me_gusta(persona_id), comentarios(id, autor_id, texto, creado_en)';
 const SIN_CONEXION = 'No pudimos actualizar el inicio. Revisá tu conexión.';
+
+export async function reportarPublicacion(id: Id, reportante: Id) {
+  const { error } = await cliente().from('reportes_publicaciones').insert({
+    publicacion_id: id,
+    reportante_id: reportante,
+  });
+  if (error && error.code !== '23505')
+    throw new ErrorDatos('No pudimos enviar el reporte. Probá de nuevo.');
+}
+
+export async function eliminarPublicacion(id: Id) {
+  const { error } = await cliente()
+    .from('publicaciones')
+    .delete()
+    .eq('id', id)
+    .select('id')
+    .single();
+  if (error) throw new ErrorDatos('No pudimos eliminar la publicación.');
+}
+
+export async function bloquearPersona(de: Id, hacia: Id) {
+  const { error } = await cliente().from('bloqueos').insert({ de, hacia });
+  if (error && error.code !== '23505') throw new ErrorDatos('No pudimos bloquear la cuenta.');
+}
+
+export async function cargarBloqueados(yo: Id): Promise<Id[]> {
+  const { data, error } = await cliente().from('bloqueos').select('de,hacia');
+  // Durante el despliegue, el muro anterior sigue disponible hasta aplicar la migración.
+  if (error?.code === 'PGRST205') return [];
+  if (error) throw new ErrorDatos(SIN_CONEXION);
+  return data.map((b) => (b.de === yo ? b.hacia : b.de));
+}
 
 // shortcut: trae las últimas 200 con todos sus «me gusta» y comentarios; cuando el muro
 // crezca, paginar y contar los «me gusta» en la base.
@@ -40,6 +74,7 @@ export function filaAPublicacion(fila: FilaPublicacion): Publicacion {
     id: fila.id,
     autorId: fila.autor_id,
     texto: fila.texto,
+    ...(fila.fotos?.length ? { fotos: fila.fotos.map(referenciaDeFotoEnServidor) } : {}),
     creadaEn: fila.creada_en,
     meGusta: fila.me_gusta.map((m) => m.persona_id),
     comentarios: fila.comentarios
@@ -57,7 +92,9 @@ export async function cargarPublicaciones(): Promise<Publicacion[]> {
     .limit(MAXIMO)
     .returns<FilaPublicacion[]>();
   if (error) throw new ErrorDatos(SIN_CONEXION);
-  return data.map(filaAPublicacion);
+  const publicaciones = data.map(filaAPublicacion);
+  await firmarFotos(publicaciones.flatMap((p) => p.fotos ?? []));
+  return publicaciones;
 }
 
 /** Guarda una publicación (o un repost, sin texto) y la devuelve como quedó. */
@@ -65,13 +102,31 @@ export async function guardarPublicacion(
   autorId: Id,
   texto: string,
   repostDe?: Id,
+  fotos: string[] = [],
 ): Promise<Publicacion> {
+  const rutas = fotos.map((foto) => {
+    const ruta = rutaDeFotoEnServidor(foto);
+    if (!ruta) throw new ErrorDatos('No pudimos guardar las fotos.');
+    return ruta;
+  });
   const { data, error } = await cliente()
     .from('publicaciones')
-    .insert({ autor_id: autorId, texto, repost_de: repostDe ?? null })
+    .insert({
+      autor_id: autorId,
+      texto,
+      repost_de: repostDe ?? null,
+      ...(rutas.length ? { fotos: rutas } : {}),
+    })
     .select(COLUMNAS)
     .single<FilaPublicacion>();
-  if (error) throw new ErrorDatos('No pudimos publicar. Revisá tu conexión.');
+  if (error) {
+    if (fotos.length && (error.code === 'PGRST204' || error.code === '42703')) {
+      throw new ErrorDatos(
+        'El servidor todavía no admite fotos en el muro. Tu borrador sigue acá.',
+      );
+    }
+    throw new ErrorDatos('No pudimos publicar. Tu borrador sigue acá para reintentar.');
+  }
   return filaAPublicacion(data);
 }
 

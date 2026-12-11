@@ -66,6 +66,7 @@ export type Comentario = {
 };
 
 export type Publicacion = {
+  fotos?: string[];
   id: Id;
   autorId: Id;
   texto: string;

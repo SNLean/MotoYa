@@ -4,14 +4,14 @@ MotoYa es una app comunitaria para Android, iOS y web, para quienes andan en mot
 
 ## Etapa actual
 
-**Etapa 1 en curso: Supabase.** Las cuentas ya son reales (mail y contraseña o Google) y el perfil se guarda en Supabase. El resto de la app (muro, market, viajes y chats) sigue con **datos de prueba guardados en el teléfono**: lo que se publica o se chatea solo lo ve quien usa ese teléfono. Sin Supabase configurado, la app funciona entera en modo de prueba. Ver [roadmap.md](roadmap.md).
+Con Supabase configurado, las cuentas y los datos de la comunidad se comparten entre dispositivos, según los permisos de cada cuenta. Sin Supabase, la app usa datos de prueba locales. Ver la [decisión sobre datos compartidos](decisiones/0028-datos-de-la-comunidad-en-supabase.md) y el [estado de las funciones del muro](muro.md).
 
 ## Secciones
 
 | Sección | Qué se puede hacer |
 | --- | --- |
 | **Registro e ingreso** | Crear cuenta en 4 pasos: nombre completo, DNI y teléfono; mail y contraseña; si tenés moto (marca, modelo, año y patente, con sugerencias de las marcas y los modelos más patentados mientras escribís); y revisar. Ingresar con mail y contraseña o con Google (la primera vez con Google se completan DNI, teléfono y moto). Recuperar la contraseña por mail si te la olvidaste. DNI, teléfono, mail y patente son privados. Ver [cuentas-y-login.md](cuentas-y-login.md). |
-| **Inicio** | Muro estilo red social: publicar, me gusta, comentarios y compartir (repost). |
+| **Inicio** | [Muro](muro.md): publicar texto y fotos, filtrar por hashtag, reaccionar, comentar y compartir. |
 | **Perfiles** | Ver el perfil de cualquier persona, sus publicaciones y su moto. Agregar amigos o mandarle un mensaje. En el perfil propio, *Mis publicaciones* se divide en *Muro* y *Market* (los artículos que vendés, vendidos incluidos mientras siguen a la vista). |
 | **Market** | Compra y venta entre personas: búsqueda, categorías, detalle del artículo, publicar un artículo con sus fotos (de la galería o de la cámara, hasta 10, la primera es la portada; al menos una es obligatoria) y contactar al vendedor por chat. Quien vende ve sus artículos en *Perfil › Mis publicaciones › Market* y, desde el detalle, los edita (datos y fotos; si baja el precio, se ve el nuevo en rojo y el anterior tachado), los borra (tacho rojo, con confirmación) o los marca como vendidos: quedan 10 minutos con la etiqueta «Vendido» (se puede deshacer con «No se vendió») y después desaparecen. Es gratis: no cobra comisión. |
 | **Mapa** | El círculo del medio de la barra. Tu ubicación en un mapa propio y siempre claro y, abajo, la hoja «¿Adónde vas?», que se desliza para esconderla. Elegís un destino (mantené apretado el mapa o buscá la dirección), tocás *Ir hacia* y ves la ruta en moto por las calles, con el tiempo y la distancia. Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md). |
