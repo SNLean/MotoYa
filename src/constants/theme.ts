@@ -84,8 +84,6 @@ export const Fuentes = {
   regular: 'Archivo-Regular',
   semibold: 'Archivo-SemiBold',
   bold: 'Archivo-Bold',
-  /** Angosta: solo títulos y precios. */
-  titulo: 'ArchivoCondensed-ExtraBold',
   /** Ancha: solo el logotipo. */
   marca: 'ArchivoSemiExpanded-Black',
 } as const;

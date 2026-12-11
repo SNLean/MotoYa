@@ -100,20 +100,17 @@ Medido con la fórmula de WCAG 2.1. El mínimo es 4,5:1 para el texto y 3:1 para
 
 ## Letra
 
-Toda la app usa **Archivo**, de Omnibus-Type, un estudio de Buenos Aires. Es una sola familia con varios anchos: ancha para la marca, angosta para títulos y precios, normal para leer. La licencia es la SIL Open Font License 1.1 y viaja junto a los archivos.
+Toda la app usa **Archivo**, de Omnibus-Type, un estudio de Buenos Aires. La interfaz mantiene el ancho normal y distingue la jerarquía por tamaño y peso. Solo el logotipo usa el corte ancho. La licencia es la SIL Open Font License 1.1 y viaja junto a los archivos.
 
 | Archivo de la fuente | Nombre en el código | Para qué |
 | --- | --- | --- |
 | Archivo Regular (400) | `Archivo-Regular` | Texto. |
 | Archivo SemiBold (600) | `Archivo-SemiBold` | Etiquetas, chips, pestañas, textos chicos que tienen que leerse rápido. |
-| Archivo Bold (700) | `Archivo-Bold` | Nombres, botones, texto destacado. |
-| Archivo Condensed ExtraBold (ancho 75, 800) | `ArchivoCondensed-ExtraBold` | Títulos y precios. |
+| Archivo Bold (700) | `Archivo-Bold` | Títulos, precios, nombres, botones y texto destacado. |
 | Archivo SemiExpanded Black (ancho 112,5, 900) | `ArchivoSemiExpanded-Black` | El logotipo. |
 
 - Los archivos están en `assets/fonts/`, junto con la licencia (`OFL.txt`). El diseño raíz (`src/app/_layout.tsx`) los carga con `useFonts` antes de sacar la pantalla de carga.
 - En React Native cada corte es una familia aparte: el peso se elige con `fontFamily`, no con `fontWeight`. Los nombres están en la constante `Fuentes` de `src/constants/theme.ts` y nadie escribe el nombre de una fuente a mano en una pantalla. Los textos se escriben con `ThemedText` (que ya trae la escala de abajo) y el logotipo con `Logotipo`.
-- El tema de navegación usa los mismos cortes: los títulos de los encabezados van en la angosta.
-- La letra angosta es solo para títulos y precios. Si se usa en el texto, la app grita.
 - Los precios usan números de ancho fijo (`tabular-nums`) y nunca se cortan en dos renglones.
 - Si las fuentes no cargan, la app sigue con la letra del sistema: nunca se queda trabada en la pantalla de carga.
 
@@ -121,16 +118,16 @@ Toda la app usa **Archivo**, de Omnibus-Type, un estudio de Buenos Aires. Es una
 
 | Tipo en `ThemedText` | Corte | Tamaño / interlineado | Uso |
 | --- | --- | --- | --- |
-| `title` | Condensed ExtraBold | 34 / 36 | Título de una pantalla. |
-| `subtitle` | Condensed ExtraBold | 24 / 28 | Título de una sección. |
-| `price` | Condensed ExtraBold | 20 / 24, números fijos | Precios del Market y de los pedidos. |
+| `title` | Bold | 34 / 40 | Título de una pantalla. |
+| `subtitle` | Bold | 24 / 28 | Título de una sección. |
+| `price` | Bold | 20 / 24, números fijos | Precios del Market y de los pedidos. |
 | `default` | Regular | 16 / 23 | Texto. |
 | `defaultBold` | Bold | 16 / 23 | Nombres, texto destacado. |
 | `small` | Regular | 14 / 20 | Texto secundario. |
 | `smallBold` | SemiBold | 14 / 20 | Etiquetas. |
 | `caption` | SemiBold | 13 / 18 | Fechas, metadatos. Nada baja de 13. |
 
-Los botones van en Bold 16 (14 los compactos), los títulos de los encabezados en Condensed ExtraBold 22, y las etiquetas de la barra de pestañas en SemiBold 12.
+Los botones van en Bold 16 (14 los compactos), los títulos de los encabezados en Bold 22, y las etiquetas de la barra de pestañas en SemiBold 12.
 
 ## Forma y espacio
 
@@ -169,7 +166,7 @@ Todas viven en `src/components/ui/` y leen colores y letra del tema.
 - **Hoja del mapa** (`src/components/mapa/hoja-del-mapa.tsx`): pegada a la barra de pestañas, de lado a lado, en `card` con borde de 1 px en `border` (sin el de abajo) y las esquinas de arriba redondeadas en 20 px. Arriba lleva una manija de 36 × 4 px en `borderStrong`, en una franja de 32 px que es lo único que queda a la vista con la hoja escondida. Adentro, a 16 px de los bordes: «¿Adónde vas?», una píldora de 48 px con la lupa a la izquierda y borde de 1,5 px en `borderStrong`, sin micrófono, que parece un campo pero es un botón (se achica al tocarla) y abre el buscador; con un punto elegido, el nombre en Bold, la cruz para cerrar y el botón *Ir hacia*; con la ruta, «Tu ubicación →», el ícono de la moto en un círculo `primarySoft` y el tiempo en el estilo de los precios, con la distancia debajo.
 - **Mapa:** propio ([decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md)) y **siempre claro**, aunque el teléfono esté en oscuro: así lo pidió el dueño después de probarlo. Tiene el aspecto de las apps de navegación ([decisión 0017](decisiones/0017-mapa-con-aspecto-de-navegacion.md)), con colores de mapa, no de la interfaz, en `ColoresDelMapa` (`src/constants/theme.ts`): la tierra casi blanca, toda igual; las manzanas y los edificios, gris muy claro; los parques, las plazas y el pasto, verde menta, y los campos y bosques, un menta más claro; el agua, celeste suave. Las calles son gris claro y las avenidas, un gris apenas más oscuro, las dos sin borde; las autopistas, gris oscuro con un borde gris más claro; las vías del tren, una línea gris fina. Desde el zoom 15, las calles de mano única llevan triángulos grises (▶) en el sentido en que se anda. Los nombres llevan halo blanco y van en Noto Sans, porque Archivo no está entre las letras que sirve el proveedor de las calles: calles, pueblos y ciudades en gris oscuro; barrios en gris azulado y más grandes; plazas y parques en verde; y, desde el zoom 15, algunos lugares que sirven para ubicarse (escuelas, facultades, hospitales, municipios, estadios, bibliotecas, museos y atracciones) en gris, solo el nombre y sin ícono. Los comercios no se muestran. Lo de encima va con la paleta clara de la app: la ruta es una línea `primary` de 5 px sobre un borde blanco de 9 px, para que se separe de las calles grises; mientras no hay ruta por las calles, tu ubicación y el destino se unen con una línea `primary` punteada de 4 px. Tu ubicación es un punto `primary` con borde `card`, en el teléfono y en la web. Los créditos de las calles (solo © OpenMapTiles y © OpenStreetMap) van abajo a la derecha, justo encima de la hoja: se ven en cuanto aparecen las calles y se pliegan en el botón ⓘ de MapLibre en cuanto lo movés o, si no, a los tres segundos ([un desvío de la guía de OpenStreetMap](roadmap/creditos-del-mapa.md), pendiente). Nada los tapa: la licencia de OpenStreetMap pide que se puedan leer. La hoja y el aviso de ubicación siguen el esquema del teléfono.
 - **Botón flotante** («Vender» en el Market): píldora verde con un borde de 3 px del color del fondo, que lo despega de las tarjetas de abajo sin usar sombra.
-- **Encabezados:** fondo `card`, título en Condensed ExtraBold, sin línea de sombra. El muro muestra el logotipo en lugar del título.
+- **Encabezados:** fondo `card`, título en Bold, sin línea de sombra. El muro muestra el logotipo en lugar del título.
 
 ### Isla dinámica
 

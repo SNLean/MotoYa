@@ -18,17 +18,17 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
 /** Escala de letra: ver docs/identidad-visual.md. El peso lo da `fontFamily`, nunca `fontWeight`. */
 const styles = StyleSheet.create({
   title: {
-    fontFamily: Fuentes.titulo,
+    fontFamily: Fuentes.bold,
     fontSize: 34,
-    lineHeight: 36,
+    lineHeight: 40,
   },
   subtitle: {
-    fontFamily: Fuentes.titulo,
+    fontFamily: Fuentes.bold,
     fontSize: 24,
     lineHeight: 28,
   },
   price: {
-    fontFamily: Fuentes.titulo,
+    fontFamily: Fuentes.bold,
     fontSize: 20,
     lineHeight: 24,
     fontVariant: ['tabular-nums'],

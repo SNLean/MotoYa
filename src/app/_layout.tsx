@@ -24,7 +24,6 @@ const ARCHIVOS_DE_FUENTES = {
   [Fuentes.regular]: require('@/assets/fonts/Archivo-Regular.ttf'),
   [Fuentes.semibold]: require('@/assets/fonts/Archivo-SemiBold.ttf'),
   [Fuentes.bold]: require('@/assets/fonts/Archivo-Bold.ttf'),
-  [Fuentes.titulo]: require('@/assets/fonts/ArchivoCondensed-ExtraBold.ttf'),
   [Fuentes.marca]: require('@/assets/fonts/ArchivoSemiExpanded-Black.ttf'),
 };
 
@@ -86,12 +85,12 @@ export default function RootLayout() {
       text: c.text,
       border: c.border,
     },
-    // Cada corte es una familia aparte; los títulos de los encabezados van en la angosta.
+    // Cada corte se carga con su propio nombre de familia.
     fonts: {
       regular: { fontFamily: Fuentes.regular, fontWeight: '400' as const },
       medium: { fontFamily: Fuentes.semibold, fontWeight: '400' as const },
-      bold: { fontFamily: Fuentes.titulo, fontWeight: '400' as const },
-      heavy: { fontFamily: Fuentes.titulo, fontWeight: '400' as const },
+      bold: { fontFamily: Fuentes.bold, fontWeight: '400' as const },
+      heavy: { fontFamily: Fuentes.bold, fontWeight: '400' as const },
     },
   };
 
