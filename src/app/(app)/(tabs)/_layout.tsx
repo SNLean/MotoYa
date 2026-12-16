@@ -68,7 +68,7 @@ export default function TabsLayout() {
         name="index"
         options={{ title: 'Inicio', headerTitle: LogotipoDelMuro, tabBarIcon: iconoTab('inicio') }}
       />
-      <Tabs.Screen name="market" options={{ title: 'Market', tabBarIcon: iconoTab('market') }} />
+      <Tabs.Screen name="market" options={{ title: 'Market', headerShown: false, tabBarIcon: iconoTab('market') }} />
       <Tabs.Screen
         name="parejas"
         options={{
