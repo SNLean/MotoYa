@@ -2,6 +2,10 @@
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
+## 2026-12-16 — Marketplace
+
+Rediseño de [Marketplace](market-y-fotos.md) con portadas cuadradas, filtros por texto, ubicación y estado, orden por precio o fecha, publicaciones propias y favoritos locales por cuenta. Aprobación visual del titular. Verificados lint, tipos, 14 pruebas de Market y paquetes de desarrollo iOS y Android.
+
 ## 2026-12-11 — Plan de funciones de comunidad, mapa y viajes
 
 Se implementaron los [Guardados privados](muro.md#guardados-privados): se pueden guardar o quitar publicaciones, consultar la lista ordenada por guardado reciente desde Configuración y compartir publicaciones por mensaje privado a una persona o grupo. En chats, el enlace abre la publicación correspondiente. La pestaña Parejas queda deshabilitada por ahora.

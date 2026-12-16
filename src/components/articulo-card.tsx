@@ -6,9 +6,9 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { PrecioArticulo } from '@/components/precio-articulo';
 import { ThemedText } from '@/components/themed-text';
 import { Icon, type NombreIcono } from '@/components/ui/icon';
-import { Fuentes, Radius, Spacing } from '@/constants/theme';
+import { Colors, Fuentes, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { formatearPrecio } from '@/lib/formato';
+import { formatearPrecio, tiempoRelativo } from '@/lib/formato';
 import { portadaDe } from '@/lib/fotos';
 import { estaRebajado } from '@/lib/rebaja';
 import { uriDeFoto } from '@/lib/fotos-del-telefono';
@@ -30,18 +30,23 @@ export function FotoArticulo({
   descripcion,
 }: {
   categoria?: CategoriaArticulo;
-  alto: number;
+  alto: number | 'cuadrada';
   foto?: string;
   /** Texto para lectores de pantalla. */
   descripcion?: string;
 }) {
   const c = useTheme();
   const sinMovimiento = useReducedMotion();
+  const estilo = [
+    styles.foto,
+    { backgroundColor: c.primarySoft },
+    alto === 'cuadrada' ? styles.cuadrada : { height: alto },
+  ];
   if (foto) {
     return (
       <Image
         source={{ uri: uriDeFoto(foto) }}
-        style={[styles.foto, { height: alto, backgroundColor: c.primarySoft }]}
+        style={estilo}
         contentFit="cover"
         transition={sinMovimiento ? 0 : 150}
         accessibilityLabel={descripcion}
@@ -49,9 +54,13 @@ export function FotoArticulo({
     );
   }
   return (
-    <View style={[styles.foto, { height: alto, backgroundColor: c.primarySoft }]}>
+    <View style={estilo}>
       {categoria && (
-        <Icon nombre={ICONO_CATEGORIA[categoria]} color={c.onPrimarySoft} size={alto * 0.35} />
+        <Icon
+          nombre={ICONO_CATEGORIA[categoria]}
+          color={c.onPrimarySoft}
+          size={alto === 'cuadrada' ? 48 : alto * 0.35}
+        />
       )}
     </View>
   );
@@ -70,11 +79,20 @@ export function EtiquetaVendido({ style }: { style?: StyleProp<ViewStyle> }) {
   );
 }
 
-export function ArticuloCard({ articulo }: { articulo: Articulo }) {
+export function ArticuloCard({
+  articulo,
+  favorito = false,
+  alFavorito,
+}: {
+  articulo: Articulo;
+  favorito?: boolean;
+  alFavorito?: () => void;
+}) {
   const c = useTheme();
   const router = useRouter();
+  const antiguedad = alFavorito ? tiempoRelativo(articulo.creadoEn) : null;
 
-  return (
+  const enlace = (
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={[
@@ -84,29 +102,75 @@ export function ArticuloCard({ articulo }: { articulo: Articulo }) {
           ? `rebajado de ${formatearPrecio(articulo.precioAnterior)}`
           : null,
         articulo.vendidoEn ? 'vendido' : null,
+        alFavorito && articulo.estado,
+        alFavorito && articulo.ubicacion,
+        antiguedad,
       ]
         .filter(Boolean)
         .join(', ')}
       onPress={() => router.push({ pathname: '/articulo/[id]', params: { id: articulo.id } })}
       style={({ pressed }) => [
-        styles.card,
-        { backgroundColor: c.card, borderColor: c.border },
+        alFavorito
+          ? styles.enlace
+          : [styles.card, { backgroundColor: c.card, borderColor: c.border }],
         pressed && { opacity: 0.85 },
       ]}>
       <View>
-        <FotoArticulo categoria={articulo.categoria} alto={110} foto={portadaDe(articulo.fotos)} />
-        {articulo.vendidoEn ? <EtiquetaVendido style={styles.vendido} /> : null}
+        <FotoArticulo
+          categoria={articulo.categoria}
+          alto={alFavorito ? 'cuadrada' : 110}
+          foto={portadaDe(articulo.fotos)}
+        />
+        {articulo.vendidoEn ? (
+          <EtiquetaVendido style={alFavorito ? styles.vendidoMarket : styles.vendido} />
+        ) : null}
       </View>
-      <View style={styles.textos}>
+      <View style={[styles.textos, alFavorito && styles.textosMarket]}>
         <PrecioArticulo articulo={articulo} tamano="price" />
         <ThemedText type="small" numberOfLines={2}>
           {articulo.titulo}
         </ThemedText>
         <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1}>
-          {articulo.estado} · {articulo.ubicacion}
+          {alFavorito ? articulo.estado : `${articulo.estado} · ${articulo.ubicacion}`}
         </ThemedText>
+        {alFavorito && (
+          <View style={styles.lugar}>
+            <ThemedText
+              type="caption"
+              themeColor="textSecondary"
+              numberOfLines={1}
+              style={styles.ciudad}>
+              {articulo.ubicacion}
+            </ThemedText>
+            <ThemedText type="caption" themeColor="textSecondary">
+              {' '}
+              · {antiguedad}
+            </ThemedText>
+          </View>
+        )}
       </View>
     </Pressable>
+  );
+
+  if (!alFavorito) return enlace;
+  return (
+    <View
+      style={[
+        styles.card,
+        styles.market,
+        c === Colors.dark && { backgroundColor: c.card, borderColor: c.border },
+      ]}>
+      {enlace}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${favorito ? 'Quitar de favoritos' : 'Guardar en favoritos'}: ${articulo.titulo}`}
+        accessibilityState={{ selected: favorito }}
+        hitSlop={6}
+        onPress={alFavorito}
+        style={({ pressed }) => [styles.favorito, pressed && { opacity: 0.8 }]}>
+        <Icon nombre="meGustaActivo" size={19} color={favorito ? '#D52B43' : '#59635E'} />
+      </Pressable>
+    </View>
   );
 }
 
@@ -116,6 +180,24 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: Radius.medium,
     overflow: 'hidden',
+  },
+  market: { borderRadius: 16, backgroundColor: '#fff', borderColor: '#E4E8E3' },
+  enlace: { flexGrow: 1 },
+  cuadrada: { width: '100%', aspectRatio: 1 },
+  textosMarket: { padding: 12, gap: 4 },
+  lugar: { flexDirection: 'row', alignItems: 'baseline' },
+  ciudad: { flexShrink: 1 },
+  vendidoMarket: { position: 'absolute', left: 8, bottom: 8 },
+  favorito: {
+    position: 'absolute',
+    right: 8,
+    top: 8,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   foto: {
     alignItems: 'center',

@@ -4,6 +4,10 @@ Quien vende sube fotos de lo que vende: de la galería del teléfono o sacándol
 
 ## Cómo se usa
 
+En [Marketplace](../src/app/%28app%29/%28tabs%29/market.tsx), la grilla muestra dos [tarjetas](../src/components/articulo-card.tsx) por fila, con portada cuadrada, precio, estado, ubicación y antigüedad. El corazón guarda [favoritos por cuenta en este dispositivo](../src/hooks/use-favoritos-market.ts); la tienda muestra las publicaciones propias.
+
+Los [filtros](../src/lib/filtrar-market.ts) combinan categoría, texto, ubicación declarada y estado, con orden por fecha o precio. Cascos busca «casco» o «cascos» en el título sin cambiar las categorías de venta. Ubicación compara texto, sin GPS ni cálculo de distancia. La [ilustración](../src/components/market-vacio.tsx) distingue el catálogo vacío, las búsquedas sin resultados y la falta de favoritos mediante mensajes específicos.
+
 En *Vender algo*, arriba de todo, está la sección **Fotos**:
 
 - **Galería** abre el selector de fotos del sistema. Se pueden elegir varias de una vez, en el orden en que se tocan, hasta completar las 10.
