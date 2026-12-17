@@ -8,9 +8,16 @@
 
 begin;
 
+with cuentas as (
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-00000000000a', 'ana.prueba@example.com', 'authenticated', 'authenticated'),
-  ('00000000-0000-4000-8000-00000000000b', 'beto.prueba@example.com', 'authenticated', 'authenticated');
+  ('00000000-0000-4000-8000-00000000000b', 'beto.prueba@example.com', 'authenticated', 'authenticated')
+returning id
+), mayores as (
+  insert into privado.nacimientos(persona_id,fecha) select id,date '1990-01-01' from cuentas returning persona_id
+)
+insert into privado.consentimientos(persona_id,version,ip,modelo,sistema)
+  select persona_id,privado.version_exigida(),'192.0.2.1','Prueba','Prueba' from mayores;
 
 -- Una sesión por cuenta, ya con el código del mail puesto (supabase/schemas/codigo_de_ingreso.sql).
 insert into auth.sessions (id, user_id)

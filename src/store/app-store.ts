@@ -5,12 +5,15 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { crearSemilla, type DatosComunidad } from '@/data/semilla';
 import { almacenamientoDelEstado } from '@/lib/almacenamiento';
 import * as servidorAmistades from '@/lib/datos/amistades';
+import { ErrorDatos } from '@/lib/datos/error';
 import * as servidorChats from '@/lib/datos/chats';
 import * as servidorMarket from '@/lib/datos/market';
 import * as servidorPedidos from '@/lib/datos/pedidos';
 import * as servidorPublicaciones from '@/lib/datos/publicaciones';
 import { validarFotos } from '@/lib/fotos';
 import { precioAnteriorTrasCambio } from '@/lib/rebaja';
+import type { RutaCompartida } from '@/lib/ruta-compartida';
+import type { Promocion } from '@/lib/promociones';
 import { supabase } from '@/lib/supabase';
 import { estaVencido } from '@/lib/vendidos';
 import { nuevoId } from '@/lib/ids';
@@ -30,6 +33,7 @@ import type {
 export type EstadoApp = DatosComunidad & {
   yo: MiPerfil | null;
   bloqueados?: Id[];
+  promociones?: Promocion[];
   guardados?: Id[] | null;
 };
 
@@ -67,7 +71,7 @@ type Acciones = {
   actualizarMoto: (moto: Moto | null) => void;
 
   // Con Supabase escriben primero en la base y rechazan con un `ErrorDatos` si falla.
-  publicar: (texto: string, fotos?: string[]) => Promise<void>;
+  publicar: (texto: string, fotos?: string[], ruta?: RutaCompartida) => Promise<void>;
   alternarMeGusta: (publicacionId: Id) => Promise<void>;
   comentar: (publicacionId: Id, texto: string) => Promise<void>;
   compartir: (publicacionId: Id, cita?: string, fotos?: string[]) => Promise<void>;
@@ -89,7 +93,7 @@ type Acciones = {
   /** Devuelve el chat directo con esa persona, creándolo si no existe. */
   // Con Supabase escriben primero en la base.
   abrirChatDirecto: (personaId: Id) => Promise<Id>;
-  enviarMensaje: (chatId: Id, texto: string) => Promise<void>;
+  enviarMensaje: (chatId: Id, texto: string, historiaId?: string) => Promise<void>;
   crearGrupo: (nombre: string, miembros: Id[]) => Promise<Id>;
   /** Pone los chats que vinieron de Supabase. */
   recibirChats: (chats: Chat[]) => void;
@@ -129,6 +133,7 @@ type Acciones = {
 export type AppStore = EstadoApp & Acciones;
 
 const ESTADO_INICIAL: EstadoApp = {
+  promociones: undefined,
   guardados: supabase ? null : [],
   bloqueados: [],
   yo: null,
@@ -167,6 +172,7 @@ export const useAppStore = create<AppStore>()(
           else
             set({
               ...semillaDeLaCuenta(perfil.id, supabase !== null),
+              promociones: undefined,
               guardados: supabase ? null : [],
               bloqueados: [],
               yo: perfil,
@@ -199,17 +205,19 @@ export const useAppStore = create<AppStore>()(
           if (yo) set({ yo: { ...yo, moto } });
         },
 
-        publicar: async (texto, fotos = []) => {
+        publicar: async (texto, fotos = [], ruta) => {
+          if (ruta && fotos.length) throw new ErrorDatos('Elegí una ruta o fotos para publicar.');
           const autorId = miId();
           const limpio = texto.trim();
           if (!autorId || !limpio) return;
           const publicacion: Publicacion = supabase
-            ? await servidorPublicaciones.guardarPublicacion(autorId, limpio, undefined, fotos)
+            ? await servidorPublicaciones.guardarPublicacion(autorId, limpio, undefined, fotos, ruta)
             : {
                 id: nuevoId('p'),
                 autorId,
                 texto: limpio,
                 fotos,
+                ...(ruta ? { ruta } : {}),
                 creadaEn: ahoraIso(),
                 meGusta: [],
                 comentarios: [],
@@ -255,6 +263,9 @@ export const useAppStore = create<AppStore>()(
             throw new Error('Cita inválida.');
           // Compartir un repost comparte la publicación original.
           const repostDe = original.repostDe ?? original.id;
+          if (fotos.length && get().publicaciones.find((p) => p.id === repostDe)?.ruta) {
+            throw new ErrorDatos('No podés agregar fotos al citar una ruta.');
+          }
           const repost: Publicacion = supabase
             ? await servidorPublicaciones.guardarPublicacion(autorId, texto, repostDe, fotos)
             : {
@@ -282,7 +293,12 @@ export const useAppStore = create<AppStore>()(
           const solicitud = supabase
             ? await servidorAmistades.mandarSolicitud(deId, paraId)
             : { id: nuevoId('s'), deId, paraId, creadaEn: ahoraIso() };
-          set((s) => ({ solicitudes: [...s.solicitudes, solicitud] }));
+          if (miId() !== deId) return;
+          set((s) =>
+            s.amigos.includes(paraId) || s.solicitudes.some((x) => x.id === solicitud.id)
+              ? s
+              : { solicitudes: [...s.solicitudes, solicitud] },
+          );
         },
 
         aceptarSolicitud: async (solicitudId) => {
@@ -332,7 +348,11 @@ export const useAppStore = create<AppStore>()(
         recibirBloqueos: (ids) => {
           if (!miId() || !ids.length) return;
           const bloqueados = [...new Set([...(get().bloqueados ?? []), ...ids])];
-          set({ bloqueados });
+          // Invalidar también los avisos del banco: el cliente no recibe el UUID del solicitante.
+          set((s) => ({
+            bloqueados,
+            promociones: s.promociones?.filter((p) => !bloqueados.includes(p.autor)),
+          }));
           get().recibirPublicaciones(get().publicaciones);
           get().recibirChats(get().chats);
         },
@@ -374,14 +394,25 @@ export const useAppStore = create<AppStore>()(
           return id;
         },
 
-        enviarMensaje: async (chatId, texto) => {
-          if (!get().chats.some((c) => c.id === chatId)) throw new Error('Chat no disponible.');
+        enviarMensaje: async (chatId, texto, historiaId) => {
+          const chat = get().chats.find((c) => c.id === chatId);
+          if (
+            !chat ||
+            (chat.tipo === 'directo' && (chat.desactivados?.length || chat.miembros.length < 2))
+          )
+            throw new Error('Chat no disponible.');
           const autorId = miId();
           const limpio = texto.trim();
           if (!autorId || !limpio) return;
           const mensaje = supabase
-            ? await servidorChats.guardarMensaje(chatId, autorId, limpio)
-            : { id: nuevoId('m'), autorId, texto: limpio, enviadoEn: ahoraIso() };
+            ? await servidorChats.guardarMensaje(chatId, autorId, limpio, historiaId)
+            : {
+                id: nuevoId('m'),
+                autorId,
+                texto: limpio,
+                enviadoEn: ahoraIso(),
+                ...(historiaId ? { historiaId } : {}),
+              };
           set((s) => ({ chats: servidorChats.sumarMensaje(s.chats, chatId, mensaje) }));
         },
 
@@ -648,7 +679,9 @@ export function semillaDeLaCuenta(id: Id, conSupabase: boolean): DatosComunidad 
  * abrir la app, y lo de otras personas no queda en el teléfono (decisión 0028).
  */
 export function estadoParaGuardar<T extends EstadoApp>(estado: T, conSupabase: boolean): T {
-  return conSupabase ? { ...estado, ...COMUNIDAD_VACIA, bloqueados: [], guardados: null } : estado;
+  return conSupabase
+    ? { ...estado, ...COMUNIDAD_VACIA, bloqueados: [], guardados: null, promociones: undefined }
+    : estado;
 }
 
 /** Versión pública del perfil propio (sin DNI ni patente). */

@@ -7,10 +7,17 @@
 
 begin;
 
+with cuentas as (
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-00000000000a', 'ana.prueba@example.com', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-00000000000b', 'beto.prueba@example.com', 'authenticated', 'authenticated'),
-  ('00000000-0000-4000-8000-00000000000c', 'caro.prueba@example.com', 'authenticated', 'authenticated');
+  ('00000000-0000-4000-8000-00000000000c', 'caro.prueba@example.com', 'authenticated', 'authenticated')
+returning id
+), mayores as (
+  insert into privado.nacimientos(persona_id,fecha) select id,date '1990-01-01' from cuentas returning persona_id
+)
+insert into privado.consentimientos(persona_id,version,ip,modelo,sistema)
+  select persona_id,privado.version_exigida(),'192.0.2.1','Prueba','Prueba' from mayores;
 
 -- Ana tiene dos sesiones (a1 y a2); Beto y Caro, una cada uno. Ninguna puso el código.
 insert into auth.sessions (id, user_id) values

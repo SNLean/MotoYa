@@ -24,12 +24,14 @@ export const ICONO_CATEGORIA: Record<CategoriaArticulo, NombreIcono> = {
 
 /** Una foto del artículo; sin foto (los de prueba), el ícono de su categoría. */
 export function FotoArticulo({
+  alMedir,
   categoria,
   alto,
   foto,
   descripcion,
 }: {
   categoria?: CategoriaArticulo;
+  alMedir?: (ancho: number, alto: number) => void;
   alto: number | 'cuadrada';
   foto?: string;
   /** Texto para lectores de pantalla. */
@@ -46,6 +48,7 @@ export function FotoArticulo({
     return (
       <Image
         source={{ uri: uriDeFoto(foto) }}
+        onLoad={alMedir && (({ source }) => alMedir(source.width, source.height))}
         style={estilo}
         contentFit="cover"
         transition={sinMovimiento ? 0 : 150}

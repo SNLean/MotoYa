@@ -12,7 +12,13 @@ export type Punto = { latitude: number; longitude: number };
 
 export type Tramos = { origen: Punto; intermedias: Punto[]; destino: Punto };
 
-export type Ruta = { puntos: Punto[]; distanciaMetros: number; duracionSegundos: number };
+type Maniobra = { indice: number; tipo: number; calle: string; instruccion: string };
+export type Ruta = {
+  puntos: Punto[];
+  distanciaMetros: number;
+  duracionSegundos: number;
+  maniobras?: Maniobra[];
+};
 
 /** 10 paradas como mucho en la app; saliendo de tu ubicación, quedan 9 en el medio. */
 export const MAX_INTERMEDIAS = 9;
@@ -120,7 +126,7 @@ export function leerPedido(cuerpo: unknown): Tramos | null {
   };
 }
 
-/** Cuerpo para Valhalla: ruta para moto, en kilómetros y sin indicaciones de giro. */
+/** Valhalla devuelve cada maniobra con su posición en la línea de la ruta. */
 export function pedidoParaValhalla(tramos: Tramos) {
   const puntos = [tramos.origen, ...tramos.intermedias, tramos.destino];
   return {
@@ -132,7 +138,8 @@ export function pedidoParaValhalla(tramos: Tramos) {
     })),
     costing: 'motorcycle',
     units: 'kilometers',
-    directions_type: 'none',
+    directions_type: 'instructions',
+    language: 'es-ES',
   };
 }
 
@@ -214,17 +221,31 @@ export function leerRespuestaDeValhalla(respuesta: unknown): Ruta | null {
     { legs?: unknown; summary?: { length?: unknown; time?: unknown } } | undefined;
   if (!viaje || !Array.isArray(viaje.legs)) return null;
   const puntos: Punto[] = [];
-  for (const tramo of viaje.legs as { shape?: unknown }[]) {
+  const maniobras: Maniobra[] = [];
+  for (const tramo of viaje.legs as { shape?: unknown; maneuvers?: unknown }[]) {
     if (typeof tramo?.shape !== 'string') return null;
+    const indices: number[] = [];
     for (const p of decodificarLinea(tramo.shape)) {
       // Cada tramo empieza donde terminó el anterior: el punto de unión va una sola vez.
       if (puntos.length === 0 || !mismoPunto(puntos[puntos.length - 1], p)) puntos.push(p);
+      indices.push(puntos.length - 1);
+    }
+    if (!Array.isArray(tramo.maneuvers)) continue;
+    for (const m of tramo.maneuvers) {
+      if (!Number.isInteger(m?.begin_shape_index) || !Number.isInteger(m.type) || m.type < 4)
+        continue;
+      const indice = indices[m.begin_shape_index];
+      if (indice === undefined || typeof m.instruction !== 'string') continue;
+      const calles = [m.begin_street_names, m.street_names].filter(Array.isArray).flat();
+      const calle = calles.find((s) => typeof s === 'string' && s.trim()) ?? '';
+      maniobras.push({ indice, tipo: m.type, calle, instruccion: m.instruction });
     }
   }
   if (puntos.length < 2) return null;
   const { length, time } = viaje.summary ?? {};
   return {
     puntos,
+    ...(maniobras.length && { maniobras }),
     // Valhalla da la distancia en kilómetros (`units`) y el tiempo en segundos.
     distanciaMetros: typeof length === 'number' ? Math.round(length * 1000) : 0,
     duracionSegundos: typeof time === 'number' ? Math.round(time) : 0,

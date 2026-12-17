@@ -206,6 +206,14 @@
 .legal__texto b { font-weight: 700; }
 .legal__resumen { padding: var(--s-5) var(--s-6); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
 .legal__resumen h2 { margin-top: 0; }
+#cuenta fieldset { border: 0; padding: 0; min-width: 0; }
+#cuenta legend { font-weight: 700; font-size: var(--t-lead); }
+#cuenta label { display: block; margin-top: var(--s-4); line-height: 1.5; cursor: pointer; }
+#cuenta input { accent-color: var(--p-action); }
+#cuenta input:is([type=email], [type=text]) { display: block; margin-top: var(--s-2); width: 100%; font: inherit; font-size: 16px; padding: 12px; border: 1px solid var(--muted); border-radius: var(--r-md); }
+#cuenta .btn { margin-top: var(--s-4); width: 100%; white-space: normal; height: auto; min-height: 48px; }
+#cuenta :disabled .btn { opacity: .65; }
+.legal__texto { overflow-wrap: anywhere; }
 @media (max-width: 639px) { .legal__resumen { padding: var(--s-4); } .legal__texto h2 { font-size: 20px; } }
 /* el mapa del recuadro llena lo que le deja la fila, sin estirarla con el alto de su dibujo */
 .mapa--marco svg { position: absolute; inset: 0; }

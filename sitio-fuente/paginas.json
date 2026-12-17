@@ -5,9 +5,9 @@
       "id": "inicio",
       "ruta": "/",
       "titulo": "MotoYa: app para motoqueros y motociclistas de Argentina",
-      "descripcion": "La app de la comunidad motoquera argentina: red social de motos, compra y venta de motos y repuestos, grupos para salir a rodar, ruta en moto y envíos.",
+      "descripcion": "La app de la comunidad motoquera argentina: red social de motos, compra y venta de motos y repuestos, grupos para salir a rodar y ruta en moto.",
       "ogTitulo": "MotoYa: app para motoqueros y motociclistas de Argentina",
-      "ogDescripcion": "Contá por dónde anduviste, comprá y vendé motos y repuestos entre pares, armá grupos para rodar y pedí un viaje o un envío en moto.",
+      "ogDescripcion": "Contá por dónde anduviste, comprá y vendé motos y repuestos entre pares, armá grupos para rodar y consultá el mapa.",
       "actualizada": "2026-12-10",
       "datos": [
         {
@@ -39,7 +39,7 @@
           "inLanguage": "es-AR",
           "url": "https://motosargentina.com/",
           "image": "https://motosargentina.com/apple-touch-icon.png",
-          "description": "La app de la comunidad motoquera argentina: red social de motos, compra y venta de motos y repuestos, grupos para salir a rodar, ruta en moto y envíos.",
+          "description": "La app de la comunidad motoquera argentina: red social de motos, compra y venta de motos y repuestos, grupos para salir a rodar y ruta en moto.",
           "countriesSupported": "AR",
           "publisher": { "@id": "https://motosargentina.com/#organizacion" }
         }
@@ -76,6 +76,15 @@
       "actualizada": "2026-12-09"
     },
     {
+      "id": "eliminar-cuenta",
+      "ruta": "/eliminar-cuenta/",
+      "miga": "Eliminar cuenta",
+      "titulo": "Eliminar, desactivar o recuperar tu cuenta | MotoYa",
+      "descripcion": "Gestioná tu cuenta de MotoYa con un código por mail. Desactivala por 360 días, recuperala durante ese plazo o eliminala definitivamente.",
+      "ogTitulo": "Gestioná tu cuenta de MotoYa",
+      "ogDescripcion": "Desactivá, recuperá o eliminá tu cuenta con un código por mail."
+    },
+    {
       "id": "privacidad",
       "ruta": "/privacidad/",
       "miga": "Política de privacidad",
@@ -83,7 +92,7 @@
       "descripcion": "Qué datos usa MotoYa, para qué, quién más los ve y cómo pedir verlos, corregirlos o borrarlos. Tu DNI, teléfono, mail y patente no se muestran.",
       "ogTitulo": "Política de privacidad de MotoYa",
       "ogDescripcion": "Qué datos usa MotoYa, quién los ve y cómo pedir verlos, corregirlos o borrarlos.",
-      "actualizada": "2026-12-10",
+      "actualizada": "2026-12-13",
       "noIndexar": true
     },
     {
@@ -91,9 +100,9 @@
       "ruta": "/terminos/",
       "miga": "Términos y condiciones",
       "titulo": "Términos y condiciones | MotoYa",
-      "descripcion": "Las reglas para usar MotoYa: la cuenta, cómo nos tratamos, el Market, los viajes y envíos en moto, el mapa y hasta dónde responde la app.",
+      "descripcion": "Las reglas para usar MotoYa: la cuenta, cómo nos tratamos, el Market, el mapa y hasta dónde responde la app.",
       "ogTitulo": "Términos y condiciones de MotoYa",
-      "ogDescripcion": "Las reglas para usar MotoYa: la cuenta, el Market, los viajes y envíos y el mapa.",
+      "ogDescripcion": "Las reglas para usar MotoYa: la cuenta, el Market y el mapa.",
       "actualizada": "2026-12-10",
       "noIndexar": true
     },

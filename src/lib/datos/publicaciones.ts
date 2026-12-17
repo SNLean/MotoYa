@@ -6,6 +6,7 @@
 import { ErrorDatos } from '@/lib/datos/error';
 import { firmarFotos } from '@/lib/datos/market';
 import { referenciaDeFotoEnServidor, rutaDeFotoEnServidor } from '@/lib/fotos';
+import type { RutaCompartida } from '@/lib/ruta-compartida';
 import { supabase } from '@/lib/supabase';
 import type { Comentario, Id, Publicacion } from '@/types/models';
 
@@ -17,6 +18,7 @@ export type FilaPublicacion = {
   creada_en: string;
   repost_de: string | null;
   fotos?: string[];
+  ruta?: RutaCompartida | null;
   me_gusta: { persona_id: string }[];
   comentarios: FilaComentario[];
 };
@@ -66,6 +68,27 @@ export async function cargarBloqueados(yo: Id): Promise<Id[]> {
 // crezca, paginar y contar los «me gusta» en la base.
 export const MAXIMO_INICIO = 200;
 
+// PostCard y sus pantallas necesitan la misma caché para reaccionar, guardar y comentar.
+// Las filas auxiliares no ocupan lugares del inicio, aunque tenga menos de 200 entradas.
+export function paraInicio(p: Publicacion) {
+  return !('soloPerfil' in p);
+}
+
+export async function cargarPaginaPerfil(autor: Id, desde: number, conocidas: Publicacion[]) {
+  const { data, count, error } = await cliente()
+    .from('publicaciones')
+    .select('id,repost_de', { count: 'exact' })
+    .eq('autor_id', autor)
+    .order('creada_en', { ascending: false })
+    .order('id', { ascending: false })
+    .range(desde, desde + 19);
+  if (error || count == null) throw new ErrorDatos('No pudimos cargar las publicaciones.');
+  const ids = data.map((p) => p.id as Id);
+  const originales = data.flatMap((p) => (p.repost_de ? [p.repost_de as Id] : []));
+  const faltantes = await cargarFaltantes([...ids, ...originales], conocidas);
+  return { ids, total: count, faltantes: faltantes.map((p) => ({ ...p, soloPerfil: true })) };
+}
+
 function cliente() {
   if (!supabase) throw new ErrorDatos('Falta configurar Supabase.');
   return supabase;
@@ -81,6 +104,7 @@ export function filaAPublicacion(fila: FilaPublicacion): Publicacion {
     autorId: fila.autor_id,
     texto: fila.texto,
     ...(fila.fotos?.length ? { fotos: fila.fotos.map(referenciaDeFotoEnServidor) } : {}),
+    ...(fila.ruta ? { ruta: fila.ruta } : {}),
     creadaEn: fila.creada_en,
     meGusta: fila.me_gusta.map((m) => m.persona_id),
     comentarios: fila.comentarios
@@ -109,6 +133,7 @@ export async function guardarPublicacion(
   texto: string,
   repostDe?: Id,
   fotos: string[] = [],
+  ruta?: RutaCompartida,
 ): Promise<Publicacion> {
   const rutas = fotos.map((foto) => {
     const ruta = rutaDeFotoEnServidor(foto);
@@ -122,6 +147,7 @@ export async function guardarPublicacion(
       texto,
       repost_de: repostDe ?? null,
       ...(rutas.length ? { fotos: rutas } : {}),
+      ...(ruta ? { ruta } : {}),
     })
     .select(COLUMNAS)
     .single<FilaPublicacion>();

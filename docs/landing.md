@@ -1,3 +1,7 @@
+---
+area: Sitio
+clase: Guía
+---
 # Landing promocional
 
 La página web que presenta MotoYa y lleva a bajarla de las tiendas. Es un sitio estático aparte de la app, en `sitio/` ([decisión 0022](decisiones/0022-landing-estatica-en-sitio.md)). Está publicada en **https://motosargentina.com** desde el 2026-12-09 ([cómo](#publicada-en-motosargentinacom)).
@@ -11,6 +15,7 @@ La página web que presenta MotoYa y lleva a bajarla de las tiendas. Es un sitio
 | `/grupos-para-salir-en-moto/` | Invitar desde el muro, sumar amigos y coordinar en un grupo, y cómo armar una rodada. |
 | `/ruta-en-moto/` | El mapa: elegir el destino, «Ir hacia», tiempo y distancia, por qué la ruta es de moto y qué pasa con la ubicación. Aclara que no hay indicaciones paso a paso. |
 | `/privacidad/` | La política de privacidad ([páginas legales](#páginas-legales)). No se indexa mientras tenga datos sin completar. |
+| `/eliminar-cuenta/` | [Formulario local de baja y recuperación](../sitio-fuente/paginas/eliminar-cuenta.html). Requiere la función de cuenta y el proxy actualizados. |
 | `/terminos/` | Los términos y condiciones ([páginas legales](#páginas-legales)). No se indexa mientras tenga datos sin completar. |
 | `/404.html` | La página de «no existe», con enlaces a las demás. No se indexa. |
 
@@ -18,11 +23,13 @@ Cada página por tema tiene su portada con una pantalla dibujada de la app, cóm
 
 ## Páginas legales
 
+**Borrador local del 13/12/2026:** [privacidad](../sitio-fuente/paginas/privacidad.html) incorpora Historias, almacenamiento en Brasil, buscador, lugares privados y avisos viales. Pendientes de [aprobación y publicación](roadmap/politica-de-privacidad-y-consentimiento.md). La fecha de edición del sitio no es la fecha de vigencia.
+
 La política de privacidad (`/privacidad/`) y los términos y condiciones (`/terminos/`) están desde el 2026-12-10 ([decisión 0026](decisiones/0026-paginas-legales-en-la-landing.md)). Son las direcciones que van a enlazar las tiendas y la app.
 
 - **Fuente:** `sitio-fuente/paginas/privacidad.html` y `terminos.html`, con el estilo `.legal` de `sitio/estilos.css` (texto a 68 caracteres de ancho y un recuadro con el resumen arriba).
 - **Qué dicen:** solo lo que la app hace hoy, sacado de [producto.md](producto.md), [modelo-de-datos.md](modelo-de-datos.md), [mapa-y-ubicacion.md](mapa-y-ubicacion.md) y [market-y-fotos.md](market-y-fotos.md). Si la app suma un dato, un uso o un proveedor, se actualiza el texto en el mismo cambio, con una versión y una fecha nuevas, y su `actualizada` en `paginas.json`.
-- **Contacto:** `privacidad@motosargentina.com`, para los derechos sobre los datos, las denuncias y los reclamos. Hay que crear la casilla en Hostinger.
+- **Contacto:** `privacidad@motosargentina.com` para derechos sobre los datos, denuncias y reclamos. Es un alias de `no-reply@motosargentina.com` en Hostinger. El 13/12/2026 el dueño confirmó la recepción de un correo de prueba.
 - **Datos por completar:** van entre corchetes, en mayúsculas. El kit de diseño los marca en la página con un recuadro rojo punteado.
 
   | Dato | Dónde |
@@ -42,9 +49,9 @@ Una sección por pantalla, en este orden:
 | Sección | Qué dice | Qué se ve |
 | --- | --- | --- |
 | Portada | «La app para motoqueros de Argentina», qué se puede hacer y que sale muy pronto para iPhone y Android. Botones *Descargar la app* (lleva a la sección de descarga) y *Ver las funciones*. | Un teléfono con el muro y la tarjeta de un pedido de viaje que pasa de «Buscando moto» a «Martín te lleva». |
-| Funciones (`#funciones`) | Muro, Market, Viajes y Chats, una tarjeta cada uno. | Un pedazo de cada pantalla de la app. |
+| Funciones (`#funciones`) | Comunidad, Market, Mapa y Chats. | Un pedazo de cada pantalla de la app. |
 | Mapa (`#mapa`) | El mapa propio con la ruta en moto, y tres datos: buscar la dirección, ruta para moto y mapa siempre claro. | Un teléfono con la ruta y la hoja con el tiempo y la distancia. |
-| Privacidad (`#privacidad`) | Que el DNI, el teléfono, el mail y la patente no se muestran, y que la ubicación no se guarda. | Tres tarjetas con lo que ve cada uno. |
+| Privacidad (`#privacidad`) | Datos privados y uso del mapa. Revisar las excepciones de lugares guardados y avisos en la [política pendiente de actualización](roadmap/politica-de-privacidad-y-consentimiento.md). | Tres tarjetas con lo que ve cada uno. |
 | Descarga (`#descargar`) | «Descargá MotoYa en tu teléfono», las insignias de las dos tiendas y los tres pasos para empezar. | Un teléfono con la pantalla de bienvenida. Sobre el verde de la marca, que se abre en círculo al llegar (el movimiento `iris-opens` de la skill; con reducir movimiento o en el teléfono no se anima). |
 | Preguntas (`#preguntas`) | Cinco preguntas frecuentes, con respuestas de un renglón, empezando por «¿Qué es MotoYa?». | — |
 | Cierre | «Sumate a la comunidad de MotoYa», el botón y el logotipo grande; los enlaces, el año y la línea de marcas registradas. | — |
@@ -89,6 +96,7 @@ La sirve nginx en la VPS de prueba, por elección del dueño ([decisión 0023](d
 
 - **Se actualiza sola desde `main`:** cada 10 minutos, `actualizar.sh` (lo corren `motoya-landing-actualizar.service` y `.timer`) mira el último commit de `main` en GitHub. Si cambió, baja solo `sitio/`, comprueba que trae su `index.html` y la publica cambiando el enlace `/var/www/motoya-landing/actual` a `versiones/<commit>`. Guarda las 3 últimas versiones. Si algo falla, sigue la versión de antes y no reintenta ese commit.
 - **nginx** (`nginx.conf`, en `/etc/nginx/sites-available/motoya-landing.conf`): HTTP y `www` redirigen a `https://motosargentina.com`; una dirección que no existe muestra `404.html`; sin registro de accesos; HSTS, política de contenido (solo archivos del propio sitio, sin código incrustado), `nosniff`, sin marcos y sin cámara, micrófono ni ubicación. Las letras, el kit y las insignias se guardan un día en el navegador; la página se pide siempre de nuevo.
+- **Servicios de la app:** el mismo [nginx](../infra/landing/nginx.conf) deriva `/historias` al [servicio privado](../infra/historias/README.md) y `/direcciones` a [Photon](../infra/photon/README.md). La publicación estática de `sitio/` no actualiza estos procesos ni la configuración del proxy.
 - **Certificado:** Let's Encrypt para `motosargentina.com` y `www.motosargentina.com`, pedido con `certbot certonly --webroot -w /var/www/letsencrypt` y la cuenta que usan los otros sitios de la máquina. Se renueva solo y el gancho `reload-nginx.sh` recarga nginx.
 - **DNS (Hostinger, hPanel → Dominios → motosargentina.com → DNS / Nameservers):** el registro A de `@` apunta a la IP de la VPS, con TTL 300. `www` es un CNAME a `motosargentina.com`. Los registros del correo (MX, SPF, DKIM y DMARC) son los de Hostinger y no se tocan.
 
@@ -175,7 +183,7 @@ La skill `design-taste-frontend` revisa la página en Chrome a 1440, 1024, 820, 
 
 ## Pendiente
 
-- Las páginas por tema que faltan (envíos en moto, después de una revisión legal): [plan-paginas-por-tema.md](plan-paginas-por-tema.md).
+- Publicar solo las funciones disponibles. El [plan de páginas](plan-paginas-por-tema.md) mantiene el historial interno.
 
 - Lo que falta de la publicación: completar los datos de las [páginas legales](#páginas-legales) y la licencia del kit ([roadmap](roadmap/landing-publicada.md)).
 - Confirmar la licencia del kit de la skill antes de publicar ([decisión 0022](decisiones/0022-landing-estatica-en-sitio.md)).

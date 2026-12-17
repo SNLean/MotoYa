@@ -1,6 +1,22 @@
+---
+area: Proyecto
+clase: Índice
+---
 # Documentación de MotoYa
 
-Esta carpeta es el registro de toda la documentación del proyecto: qué hace la app, cómo está armada, qué decisiones se tomaron y qué cambió en cada etapa.
+**Beta en preparación.** Las pruebas con Expo Go usan servicios reales. El acceso público por tiendas todavía está pendiente. [Qué está desplegado](operacion/estado.md) · [Qué falta para publicar](beta.md) · [Últimos cambios](registro-de-cambios.md)
+
+## Por dónde empezar
+
+| Necesito… | Abrí | Después consultá |
+| --- | --- | --- |
+| Entender el alcance | [Producto](producto.md) | [Plan de funciones](plan-funciones-comunidad.md) · [Roadmap](roadmap.md) |
+| Localizar una pantalla o un error | [Mapa del código](codigo/indice.md) | [Arquitectura](arquitectura.md) · [Guía de desarrollo](desarrollo.md) |
+| Saber quién accede a un dato | [Contratos y pruebas por función](codigo/persistencia.md) | [Modelo de datos](modelo-de-datos.md) · [Privacidad](roadmap/politica-de-privacidad-y-consentimiento.md) |
+| Revisar un cambio técnico | [Decisiones](decisiones/README.md) | [Historial diario](registro-de-cambios.md#historial-por-fecha) |
+| Probar una entrega | [Pruebas entre teléfonos](pruebas-beta.md) | [Estado por entorno](operacion/estado.md) · [Lista de salida](beta.md) |
+
+En Obsidian abrí [Catálogo](catalogo.base) para ver **Guías por área**, **Decisiones y pendientes**, **Archivo diario** o **Últimas ediciones**. Las dos bases especializadas siguen en [Decisiones](decisiones/decisiones.base) y [Roadmap](roadmap/roadmap.base).
 
 ## Regla principal: normas ISO
 
@@ -11,18 +27,21 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 
 ## Índice
 
+Para preparar la beta: [estado de los servicios y pruebas entre teléfonos](pruebas-beta.md) · [lista de salida de la beta pública y gratuita](beta.md).
+
 | Documento | De qué trata |
 | --- | --- |
 | [producto.md](producto.md) | Qué es MotoYa, para quién es y qué se puede hacer en cada sección. |
 | [Plan de funciones de comunidad, mapa y viajes](plan-funciones-comunidad.md) | Orden, dependencias, implementación y criterios de aceptación de cinco funciones propuestas. |
 | [muro.md](muro.md) | Publicaciones con fotos, hashtags, gestos, moderación y pruebas desde el teléfono. |
+| [Chats, amistades y notificaciones](codigo/comunicaciones.md) | Quién recibe cada evento y cómo investigar una actualización que falta. |
 | [arquitectura.md](arquitectura.md) | Tecnología, navegación (incluidos Guardados y Configuración), estado de la app y piezas de interfaz. |
 | [identidad-visual.md](identidad-visual.md) | Cómo se ve, se mueve y habla MotoYa: ícono, logotipo, colores, letra, piezas, movimiento y tono de los textos. |
 | [modelo-de-datos.md](modelo-de-datos.md) | Entidades, campos, diagramas de cómo se relacionan, reglas de negocio y qué datos son privados. |
 | [validaciones.md](validaciones.md) | Reglas de los formularios (nombre, DNI, mail, teléfono, contraseña, patente, año, precio) y formatos de presentación. |
 | [cuentas-y-login.md](cuentas-y-login.md) | Crear cuenta, ingresar con mail o Google, y cómo configurar Supabase y Google. |
-| [mapa-y-ubicacion.md](mapa-y-ubicacion.md) | La pestaña Mapa: la hoja «¿Adónde vas?», el destino, la ruta en moto, qué se hace con la ubicación, cómo configurar Stadia Maps y la función de Supabase, y los errores conocidos. |
-| [motoya-maps.md](motoya-maps.md) | MotoYa Maps, los mapas propios por etapas: el interruptor entre Stadia y el Valhalla propio, cómo instalar y operar el servidor de rutas, el precio sugerido, las pruebas y mediciones en CABA y el GBA, las licencias y el diseño de las próximas etapas (Photon, PMTiles, seguimiento en vivo, asignación por tiempo de llegada y VROOM). |
+| [mapa-y-ubicacion.md](mapa-y-ubicacion.md) | Brújula, GPS, velocímetro, búsqueda, Hogar y Trabajo, rutas y avisos viales. |
+| [motoya-maps.md](motoya-maps.md) | Buscador Photon, rutas con Stadia o Valhalla, operación, mediciones, licencias y próximas etapas. |
 | [market-y-fotos.md](market-y-fotos.md) | Las fotos de los artículos del Market: galería o cámara, el orden y la portada, qué se hace con cada foto y qué falta. |
 | [plan-paginas-por-tema.md](plan-paginas-por-tema.md) | Plan para sumar a la landing una página por tema (comprar y vender, grupos, ruta en moto, envíos), para que aparezca en más búsquedas. |
 | [landing.md](landing.md) | La landing promocional de `sitio/`: qué muestra, sus archivos, las insignias oficiales de las tiendas y cómo verla. |
@@ -33,6 +52,10 @@ Esta carpeta es el registro de toda la documentación del proyecto: qué hace la
 | [registro-de-cambios.md](registro-de-cambios.md) | Qué se agregó o cambió en cada entrega. |
 
 ## Cómo mantener esta carpeta
+
+Cada nota lleva `area` (tema) y `clase` (función de la nota). Reservá `tipo` para `decision` y `roadmap`. Al crear una guía, enlazala desde esta portada o desde su índice de área. [Decisión 0033](decisiones/0033-estructura-del-vault.md).
+
+Cuando cierres un día del registro, mové sus entradas a `historial/AAAA-MM-DD.md`, con `area: Historial`, `clase: Bitácora`, `fecha` y `entradas`. Actualizá la tabla del registro, las rutas relativas y las referencias a títulos movidos. Los antecedentes se conservan; el estado actual se corrige en la guía y en [Operación](operacion/estado.md).
 
 > [!IMPORTANT]
 > **Todo lo que se hace en el proyecto se documenta acá, sin excepciones.** No solo el código de la app: también la configuración, las dependencias, la revisión automática (CI), las herramientas, los archivos para agentes de IA (`CLAUDE.md`, `AGENTS.md`, `.claude/`) y la propia documentación. La documentación va en el mismo cambio, no después.

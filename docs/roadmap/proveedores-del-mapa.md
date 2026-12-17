@@ -1,4 +1,6 @@
 ---
+area: Mapa
+clase: Roadmap
 tipo: roadmap
 grupo: Seguridad técnica
 estado: Pendiente
@@ -12,7 +14,7 @@ La pestaña Mapa usa dos proveedores de afuera ([decisión 0016](../decisiones/0
 - La clave de Stadia solo en los secretos de Supabase (`STADIA_MAPS_API_KEY`), nunca en la app ni en el repositorio. Claves separadas para desarrollo y producción, junto con los [entornos separados](plan-pro-entornos-y-backups.md).
 - ✅ Un límite de pedidos de ruta por persona en `calcular-ruta` (2026-12-11): 30 por hora, contados en la base por `gastar_pedido_de_ruta` ([modelo-de-datos.md](../modelo-de-datos.md)). La base guarda solo cuántos pedidos hizo cada persona en cada hora, y borra lo de más de un día.
 - Confirmar dónde están los servidores de OpenFreeMap y qué guarda cada proveedor, y por cuánto tiempo.
-- Los dos proveedores en el inventario de proveedores del SGSI (controles 5.19 a 5.23): OpenFreeMap ve la dirección IP y la zona del mapa que se mira; Stadia, la ubicación y el destino.
+- Actualizar el inventario del SGSI (controles 5.19 a 5.23): OpenFreeMap ve la IP y la zona consultada; el motor de rutas recibe los extremos. [Photon en Brasil](../../infra/photon/README.md) recibe la consulta y, si está disponible, la zona aproximada. Revisar también la [búsqueda alternativa del sistema](condiciones-del-buscador.md).
 - Un respaldo por si OpenFreeMap deja de andar, porque no da garantías. La dirección de las calles está en un solo lugar, `src/lib/estilo-del-mapa.ts`. La etapa 3 de MotoYa Maps (calles propias en PMTiles) es ese respaldo.
 - **El servidor de rutas propio** ([cómo se instala y se opera](../motoya-maps.md#servidor-de-rutas-propio)):
   - en la Unión Europea, con acceso solo por llave SSH y el cortafuegos abierto en los puertos 22, 80 y 443 (controles 8.2, 8.5 y 8.20);

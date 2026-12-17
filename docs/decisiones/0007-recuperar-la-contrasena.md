@@ -1,6 +1,8 @@
 ---
+area: Cuentas
+clase: Decisión
 tipo: decision
-estado: Aceptada
+estado: Reemplazada por 0038
 fecha: 2026-12-05
 ---
 # 0007 — Recuperar la contraseña con un enlace del mail, sin revelar cuentas

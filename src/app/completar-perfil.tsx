@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AceptarTerminos } from '@/components/aceptar-terminos';
+import { usePrivacidad } from '@/components/control-de-privacidad';
 import { FormScreen } from '@/components/form-screen';
 import { formularioAMoto, MOTO_VACIA } from '@/components/moto-form';
 import { PreguntaMoto } from '@/components/pregunta-moto';
@@ -13,7 +13,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { cerrarSesion, ErrorCuenta } from '@/lib/cuenta';
 import { completarPerfil, useSesion } from '@/lib/sesion';
-import { aceptarTerminos, validarAceptacion } from '@/lib/terminos';
+import { aceptarTerminos } from '@/lib/terminos';
 import {
   hayErrores,
   normalizarDni,
@@ -47,8 +47,7 @@ export default function CompletarPerfilScreen() {
   const [errorTieneMoto, setErrorTieneMoto] = useState<string | undefined>();
   const [moto, setMoto] = useState<MotoForm>(MOTO_VACIA);
   const [erroresMoto, setErroresMoto] = useState<Errores<keyof MotoForm>>({});
-  const [aceptaTerminos, setAceptaTerminos] = useState(false);
-  const [errorTerminos, setErrorTerminos] = useState<string | undefined>();
+  const privacidad = usePrivacidad();
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(sugerencia?.error ?? null);
 
@@ -67,11 +66,6 @@ export default function CompletarPerfilScreen() {
     setTieneMoto(valor);
   };
 
-  const cambiarAceptacion = (valor: boolean) => {
-    setErrorTerminos(undefined);
-    setAceptaTerminos(valor);
-  };
-
   const guardar = async () => {
     const nuevosDatos = validarDatosPersonales(datos);
     const sinRespuesta = validarTieneMoto(tieneMoto) ?? undefined;
@@ -79,12 +73,13 @@ export default function CompletarPerfilScreen() {
     setErroresDatos(nuevosDatos);
     setErrorTieneMoto(sinRespuesta);
     setErroresMoto(nuevosMoto);
-    const sinAceptar = validarAceptacion(aceptaTerminos) ?? undefined;
-    setErrorTerminos(sinAceptar);
+    const valido = privacidad.validar();
     setErrorEnvio(null);
-    if (hayErrores(nuevosDatos) || sinRespuesta || hayErrores(nuevosMoto) || sinAceptar) return;
+    if (hayErrores(nuevosDatos) || sinRespuesta || hayErrores(nuevosMoto) || !valido) return;
     setEnviando(true);
     try {
+      await privacidad.guardar();
+      privacidad.recargar();
       await completarPerfil({
         nombreCompleto: normalizarNombreCompleto(datos.nombreCompleto),
         dni: normalizarDni(datos.dni),
@@ -112,7 +107,7 @@ export default function CompletarPerfilScreen() {
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: c.background }]} edges={['top']}>
-      <FormScreen pie={pie}>
+      <FormScreen pie={pie} registroLargo>
         <ThemedText type="title" accessibilityRole="header">
           Completá tu perfil
         </ThemedText>
@@ -160,11 +155,7 @@ export default function CompletarPerfilScreen() {
           errores={erroresMoto}
           onCambiarMoto={cambiarMoto}
         />
-        <AceptarTerminos
-          aceptada={aceptaTerminos}
-          onCambiar={cambiarAceptacion}
-          error={errorTerminos}
-        />
+        {privacidad.campos}
       </FormScreen>
     </SafeAreaView>
   );

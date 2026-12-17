@@ -1,13 +1,17 @@
+---
+area: Mapa
+clase: Guía
+---
 # MotoYa Maps
 
-Los mapas propios de MotoYa: rutas en moto con Valhalla, calles en un archivo PMTiles, direcciones con Photon, seguimiento en vivo con Supabase y, más adelante, varias entregas con VROOM. Se arman **por etapas**, cada una detrás de su interruptor y con lo de antes como respaldo, para no romper nada de lo que ya anda. Por qué está armado así: [decisión 0019](decisiones/0019-motoya-maps-por-etapas.md). Cómo se usa el mapa hoy: [mapa-y-ubicacion.md](mapa-y-ubicacion.md).
+Los mapas propios de MotoYa: rutas en moto con Valhalla, calles en un archivo PMTiles, direcciones con Photon, seguimiento en vivo con Supabase y, más adelante, varias entregas con VROOM. Se arman **por etapas**. Las rutas propias tienen un interruptor y Stadia como respaldo; la pestaña Mapa ya consulta Photon directamente. Por qué está armado así: [decisión 0019](decisiones/0019-motoya-maps-por-etapas.md). Cómo se usa el mapa hoy: [mapa-y-ubicacion.md](mapa-y-ubicacion.md).
 
 ## Etapas
 
 | Etapa | Qué | Estado |
 | --- | --- | --- |
 | 1 | Rutas en el Valhalla propio con Stadia de respaldo, y precio sugerido en los pedidos | Código listo y función publicada con el interruptor apagado (2026-12-08). Servidor de prueba instalado y medido solo (2026-12-08). Falta compararlo con Stadia, el servidor en la Unión Europea, las pruebas en la calle y prender el interruptor |
-| 2 | Buscador de direcciones con Photon, también en la web | Pendiente |
+| 2 | Buscador de direcciones con Photon, también en la web | Implementado en Mapa; Photon instalado en la VPS y probado por HTTPS detrás de nginx. Queda validar el flujo en dispositivos y revisar los usos del geocodificador del teléfono |
 | 3 | Calles propias en PMTiles | Pendiente |
 | 4 | Pedidos en Supabase, con el origen y el destino en coordenadas | Pendiente |
 | 5 | Seguimiento en vivo de quien lleva el pedido | Pendiente (necesita su propia decisión) |
@@ -23,7 +27,9 @@ flowchart LR
   Caddy --> Valhalla["Valhalla propio<br/>(datos de la Argentina)"]
   Funcion -->|"respaldo, o el interruptor apagado"| Stadia["Stadia Maps<br/>(Valhalla, UE)"]
   App -->|"calles"| OpenFreeMap["OpenFreeMap<br/>(etapa 3: PMTiles propio)"]
-  App -->|"direcciones"| Buscador["Buscador del teléfono<br/>(etapa 2: Photon propio)"]
+  App -->|"sugerencias de Mapa por HTTPS"| Nginx["nginx<br/>motosargentina.com/direcciones"]
+  Nginx --> Photon["Photon propio<br/>(datos de la Argentina)"]
+  App -->|"búsqueda manual, nombre del punto y cotización"| Buscador["Geocodificador del teléfono"]
 ```
 
 - **La app nunca habla con el Valhalla propio:** todo pasa por la función `calcular-ruta`, que tiene las claves y revisa la sesión. Así el servidor propio solo ve la dirección IP de Supabase.
@@ -254,7 +260,7 @@ Se redondea hacia arriba a la centena y nunca baja del mínimo. Cuenta los minut
 - si se edita el origen o el destino, el aviso del precio se va y una respuesta que estaba en camino ya no cambia el precio;
 - antes de tocarlo, el aviso dice adónde van el origen y el destino.
 
-No aparece en la web (no hay buscador hasta la etapa 2) ni en modo de prueba (no hay ruta por las calles). Lo hacen `src/lib/precio-sugerido.ts` y `src/components/sugerir-precio.tsx`.
+No aparece en la web porque la cotización sigue usando el geocodificador del teléfono, ni en modo de prueba porque ahí no hay ruta por las calles. Lo hacen `src/lib/precio-sugerido.ts` y `src/components/sugerir-precio.tsx`.
 
 ## Pruebas
 
@@ -346,7 +352,7 @@ Cada medición suma una fila, con la fecha y un enlace al informe completo si ha
 
 | Pieza | Licencia | Qué pide | Cómo se cumple |
 | --- | --- | --- | --- |
-| Datos de OpenStreetMap (calles, rutas y, en la etapa 2, direcciones) | ODbL 1.0 | Nombrar a OpenStreetMap donde se muestran. Si se publica una base modificada, compartirla con la misma licencia. | «© OpenStreetMap» en los créditos del mapa ([decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md), con su [desvío pendiente](roadmap/creditos-del-mapa.md)). Las rutas y las calles dibujadas son obras hechas con los datos: alcanza con el crédito. No se modifican los datos. |
+| Datos de OpenStreetMap (calles, rutas y direcciones) | ODbL 1.0 | Nombrar a OpenStreetMap donde se muestran. Si se publica una base modificada, compartirla con la misma licencia. | «© OpenStreetMap» en los créditos del mapa ([decisión 0018](decisiones/0018-hoja-de-abajo-y-un-solo-destino.md), con su [desvío pendiente](roadmap/creditos-del-mapa.md)) y en las sugerencias de Photon. Las rutas y las calles dibujadas son obras hechas con los datos: alcanza con el crédito. No se modifican los datos. |
 | Extractos de Geofabrik | ODbL 1.0 (los mismos datos) | Lo mismo que OpenStreetMap | Lo mismo |
 | Esquema OpenMapTiles (calles de OpenFreeMap y, en la etapa 3, de Planetiler) | CC BY 4.0 | Nombrar a OpenMapTiles | «© OpenMapTiles» en los créditos del mapa |
 | Valhalla | MIT | Mantener su aviso en las copias del programa | Se usa la imagen oficial, sin modificarla ni distribuirla |
@@ -356,24 +362,17 @@ Cada medición suma una fila, con la fecha y un enlace al informe completo si ha
 | Stadia Maps | Condiciones comerciales de Stadia | Las de su plan | [Proveedores del mapa](roadmap/proveedores-del-mapa.md) |
 | Etapas 2, 3 y 7: Photon, Planetiler, `pmtiles` y VROOM | Apache 2.0, Apache 2.0, BSD 3 y BSD 2 | Avisos de licencia; `pmtiles` va dentro de la app | Se revisa en el PR de cada etapa y se suma a los [avisos de licencias](roadmap/avisos-de-licencias.md) |
 
-**Nunca se mezcla Google en el mapa:** sus condiciones no dejan mostrar sus rutas ni sus lugares sobre un mapa que no sea de Google ([decisión 0016](decisiones/0016-mapa-propio-con-maplibre.md)).
+Las rutas y las sugerencias de Mapa no usan las API de Google Maps. Queda revisar las [condiciones del buscador](roadmap/condiciones-del-buscador.md) para los usos que todavía dependen del geocodificador del sistema.
+
+## Etapa 2: buscador con Photon
+
+- **Servidor:** Photon 1.3.0 (Apache 2.0) con el índice de OpenStreetMap de la Argentina, instalado como servicio `motoya-photon` en la VPS. Escucha en `127.0.0.1:2322`; nginx publica `GET /direcciones` por HTTPS, con cinco pedidos por segundo por IP, sin registro de acceso ni caché. Ver [instalación, renovación del índice y reversión](../infra/photon/README.md).
+- **Prueba del servidor:** la consulta pública [Obelisco](https://motosargentina.com/direcciones?q=Obelisco) devolvió GeoJSON de Argentina. [Con la zona aproximada de Buenos Aires](https://motosargentina.com/direcciones?q=Obelisco&lat=-34.6&lon=-58.4), nginx respondió HTTP 200 con seis resultados, el de Buenos Aires primero, CORS habilitado y `Cache-Control: no-store`.
+- **En la app:** [las sugerencias](../src/lib/sugerencias-mapa.ts) usan esa URL en iOS, Android y la web. Con GPS se envía una zona redondeada a un decimal y se ordena por distancia en el dispositivo; escribir la localidad después de una coma desactiva el sesgo local. La lista acredita a OpenStreetMap y avisa qué recibe el servidor.
+- **Respaldo:** si faltan sugerencias o falla la consulta, **Buscar** en el teléfono puede usar el geocodificador del sistema; en la web se puede elegir un punto del mapa. El geocodificador del teléfono sigue poniendo nombre a los puntos elegidos y buscando direcciones para la cotización de viajes y envíos. Photon no habilita la cotización en la web.
+- **Pendiente:** comprobar el flujo completo en el teléfono y la web ([qué probar](mapa-y-ubicacion.md#pendiente)) y revisar las [condiciones del geocodificador del teléfono](roadmap/condiciones-del-buscador.md).
 
 ## Próximas etapas
-
-El diseño de cada una, para su propio PR.
-
-### Etapa 2: buscador con Photon
-
-- **Qué:** un servidor Photon propio (Apache 2.0), con los datos de la Argentina, detrás del mismo Caddy.
-- **En la app:** `src/lib/direcciones.ts` usa Photon si hay una variable con su dirección, y si no, el buscador del teléfono, como hoy. Con Photon, la web también busca.
-- **Lo que pide:**
-  - un límite de pedidos por dirección IP en Caddy, porque la app le habla directo;
-  - nombrar a OpenStreetMap en la lista de resultados;
-  - cerrar la nota de las [condiciones del buscador](roadmap/condiciones-del-buscador.md);
-  - avisar que el texto buscado va a nuestro servidor.
-
-  Con Photon, el precio sugerido también anda en la web.
-- **Plan B:** el buscador de Stadia.
 
 ### Etapa 3: calles propias en PMTiles
 

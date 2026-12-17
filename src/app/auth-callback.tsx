@@ -57,11 +57,10 @@ export default function AuthCallbackScreen() {
             No pudimos abrir el enlace
           </ThemedText>
           <ThemedText themeColor="textSecondary" style={styles.texto}>
-            Puede que haya vencido, que ya lo hayas usado o que lo hayas abierto en otro
-            dispositivo. Pedí uno nuevo y abrilo en el mismo dispositivo donde lo pediste.
+            Este enlace ya no sirve. Pedí un código nuevo y usalo en cualquier celular o PC.
           </ThemedText>
           <Button
-            titulo="Pedir otro enlace"
+            titulo="Recuperar contraseña"
             onPress={() => router.replace('/recuperar-contrasena')}
           />
         </>

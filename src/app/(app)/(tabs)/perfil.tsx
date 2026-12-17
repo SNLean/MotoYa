@@ -8,16 +8,11 @@ import { PostCard } from '@/components/post-card';
 import { ProfileHeader } from '@/components/profile-header';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Icon } from '@/components/ui/icon';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
-import { formatearDni, formatearPatente, formatearTelefono } from '@/lib/formato';
 import { perfilPublicoDe, useAppStore } from '@/store/app-store';
 
 export default function PerfilScreen() {
-  const c = useTheme();
   const router = useRouter();
   const yo = useAppStore((s) => s.yo);
   const amigos = useAppStore((s) => s.amigos);
@@ -34,29 +29,8 @@ export default function PerfilScreen() {
       <ProfileHeader
         perfil={perfilPublicoDe(yo)}
         amigos={amigos.length}
-        publicaciones={mias.length}>
-        <Button
-          titulo={yo.moto ? 'Editar mi moto' : 'Sumar mi moto'}
-          icono={yo.moto ? 'editar' : 'agregar'}
-          variante="secundario"
-          compacto
-          onPress={() => router.push('/editar-moto')}
-        />
-      </ProfileHeader>
-
-      <Card>
-        <View style={styles.privado}>
-          <Icon nombre="candado" color={c.textSecondary} size={16} />
-          <ThemedText type="smallBold" themeColor="textSecondary">
-            Datos privados: solo los ves vos
-          </ThemedText>
-        </View>
-        <Dato etiqueta="DNI" valor={formatearDni(yo.dni)} />
-        <Dato etiqueta="Teléfono" valor={formatearTelefono(yo.telefono)} />
-        <Dato etiqueta="Mail" valor={yo.email} />
-        {yo.moto ? <Dato etiqueta="Patente" valor={formatearPatente(yo.moto.patente)} /> : null}
-      </Card>
-
+        publicaciones={mias.length}
+      />
       <ThemedText type="subtitle">Mis publicaciones</ThemedText>
       <SegmentedControl
         opciones={[
@@ -108,17 +82,6 @@ function filasDeDos<T>(items: T[]): T[][] {
   return filas;
 }
 
-function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
-  return (
-    <View style={styles.dato}>
-      <ThemedText type="small" themeColor="textSecondary">
-        {etiqueta}
-      </ThemedText>
-      <ThemedText type="smallBold">{valor}</ThemedText>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
@@ -133,14 +96,5 @@ const styles = StyleSheet.create({
   vacio: {
     gap: Spacing.two,
     alignItems: 'flex-start',
-  },
-  privado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  dato: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
   },
 });

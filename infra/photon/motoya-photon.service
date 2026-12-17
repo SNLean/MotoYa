@@ -1,0 +1,24 @@
+[Unit]
+Description=MotoYa: buscador de direcciones de Argentina
+After=network.target
+
+[Service]
+User=motoya-photon
+Group=motoya-photon
+StateDirectory=motoya-photon
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/motoya-photon
+ExecStart=/usr/bin/java -Xms512m -Xmx1536m -XX:ActiveProcessorCount=2 -jar /opt/motoya-photon/photon.jar serve -listen-ip 127.0.0.1 -listen-port 2322 -max-results 6
+MemoryMax=3G
+Nice=5
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+PrivateTmp=true
+PrivateDevices=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

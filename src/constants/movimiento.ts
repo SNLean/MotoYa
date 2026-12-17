@@ -27,6 +27,9 @@ export const ENTRA_PASO_ANTERIOR = FadeInLeft.duration(220).easing(frenando);
 
 /** Lo que aparece por una respuesta (por ejemplo, los datos de la moto). */
 export const APARECE = FadeInDown.duration(220).easing(frenando);
+export const SUBE_PANEL_VIAL = FadeInDown.duration(300)
+  .easing(frenando)
+  .withInitialValues({ transform: [{ translateY: 80 }] });
 export const DESAPARECE = FadeOut.duration(150);
 
 /** Un mensaje de error que aparece debajo de un campo o de una pregunta. */

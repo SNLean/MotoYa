@@ -1,4 +1,6 @@
 ---
+area: Cuentas
+clase: Roadmap
 tipo: roadmap
 grupo: Seguridad técnica
 estado: Hecho

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
+import { armarRutaCompartida } from '@/lib/ruta-compartida';
 
 import {
   estadoParaGuardar,
@@ -41,6 +42,20 @@ it('mantiene los guardados privados, sin duplicados y del más reciente al más 
   expect(estado().guardados).toEqual([a.id]);
   registrar();
   expect(estado().guardados).toEqual([]);
+});
+
+it('permite compartir una ruta con texto pero no mezclarla con fotos ni al citarla', async () => {
+  registrar();
+  const puntos = [{ latitude: -34, longitude: -58 }, { latitude: -35, longitude: -59 }];
+  const ruta = armarRutaCompartida('recorrida', puntos, [], 120000, 7200);
+  const antes = estado().publicaciones.length;
+  await expect(estado().publicar('Con foto', ['foto.jpg'], ruta)).rejects.toThrow('ruta o fotos');
+  await estado().publicar('Salida', [], ruta);
+  const original = estado().publicaciones[0];
+  expect(original.ruta).toEqual(ruta);
+  await expect(estado().compartir(original.id, 'Cita', ['foto.jpg'])).rejects.toThrow('citar');
+  await estado().compartir(original.id, 'Nos sumamos');
+  expect(estado().publicaciones).toHaveLength(antes + 2);
 });
 
 describe('registro y sesión', () => {
@@ -91,9 +106,7 @@ describe('muro', () => {
     await expect(estado().eliminarPublicacion(ajena.id)).rejects.toThrow();
     await estado().publicar('Para eliminar');
     const propia = estado().publicaciones[0];
-    estado().recibirPublicaciones([
-      propia, ajena, { ...ajena, id: 'repost', repostDe: propia.id },
-    ]);
+    estado().recibirPublicaciones([propia, ajena, { ...ajena, id: 'repost', repostDe: propia.id }]);
     await estado().eliminarPublicacion(propia.id);
     expect(estado().publicaciones).toEqual([ajena]);
   });
@@ -193,6 +206,19 @@ describe('chats y grupos', () => {
     await estado().enviarMensaje('ch-lucia', '¡Sí, voy!');
     const chat = estado().chats.find((c) => c.id === 'ch-lucia');
     expect(chat?.mensajes.at(-1)?.texto).toBe('¡Sí, voy!');
+  });
+
+  it('guarda la referencia estructurada de una respuesta a historia en demo', async () => {
+    registrar();
+    await estado().enviarMensaje('ch-lucia', ' ¡Buena foto! ', 'historia-1');
+    expect(
+      estado()
+        .chats.find((c) => c.id === 'ch-lucia')
+        ?.mensajes.at(-1),
+    ).toMatchObject({
+      texto: '¡Buena foto!',
+      historiaId: 'historia-1',
+    });
   });
 });
 

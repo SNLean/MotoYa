@@ -4,6 +4,8 @@
  * pensados para mapear 1 a 1 con las tablas de Supabase en la próxima etapa.
  */
 
+import type { RutaCompartida } from '@/lib/ruta-compartida';
+
 export type Id = string;
 
 /** Fecha en formato ISO 8601. */
@@ -66,6 +68,7 @@ export type Comentario = {
 };
 
 export type Publicacion = {
+  ruta?: RutaCompartida;
   fotos?: string[];
   id: Id;
   autorId: Id;
@@ -119,11 +122,18 @@ export type Articulo = {
   vendidoEn?: FechaIso;
 };
 
+export type AdjuntoChat = {
+  tipo: 'foto' | 'video' | 'audio';
+  ruta: string;
+};
+
 export type Mensaje = {
   id: Id;
   autorId: Id;
   texto: string;
   enviadoEn: FechaIso;
+  historiaId?: Id;
+  adjunto?: AdjuntoChat;
 };
 
 export type Chat = {
@@ -132,6 +142,7 @@ export type Chat = {
   /** Solo para grupos. */
   nombre?: string;
   miembros: Id[];
+  desactivados?: Id[];
   mensajes: Mensaje[];
 };
 

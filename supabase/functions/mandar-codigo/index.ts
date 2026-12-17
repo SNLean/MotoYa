@@ -22,7 +22,7 @@ Deno.serve(
     if (!persona || !email || !sesion) return responder(401, { error: 'sin-sesion' });
     if (req.method !== 'POST') return responder(405, { error: 'metodo' });
 
-    const contrasena = Deno.env.get('SMTP_CONTRASENA');
+    const contrasena = Deno.env.get('SMTP_CONTRASENA')?.trim();
     if (!contrasena) {
       console.error('mandar-codigo: falta el secreto SMTP_CONTRASENA');
       return responder(503, { error: 'sin-configurar' });

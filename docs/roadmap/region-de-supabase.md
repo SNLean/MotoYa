@@ -1,4 +1,6 @@
 ---
+area: Privacidad
+clase: Roadmap
 tipo: roadmap
 grupo: Ley y tiendas
 estado: Pendiente
@@ -8,7 +10,7 @@ orden: 1
 
 Elegir la región de Supabase y el mecanismo de transferencia internacional (art. 12), con asesoramiento legal. La región no se puede cambiar después.
 
-El proyecto actual (`MotoYa`, creado el 2026-12-06) está en `us-east-1`, en EE.UU., que no es un destino adecuado para la ley. Sirve para desarrollar y probar con datos inventados. Antes de cargar datos reales hay dos caminos: quedarse en esa región con uno de los mecanismos del [informe](../informe-normas-iso.md#una-base-en-são-paulo-o-en-virginia-es-una-transferencia-internacional), o crear el proyecto de producción en otra región (por ejemplo, en la UE) y dejar este para desarrollo, como pide [Plan Pro, entornos separados y backups](plan-pro-entornos-y-backups.md).
+El 13/12/2026 se verificó que `MotoYa` (`us-east-1`, EE. UU.) ya recibe datos reales y que «MotoYa Producción» en Frankfurt no tiene cuentas. Ver [0036](../decisiones/0036-entornos-y-recuperacion.md). Revisar con prioridad el mecanismo de [transferencia internacional](https://www.argentina.gob.ar/transferencias-internacionales) a EE. UU. y Brasil y corregir la versión publicada de la política. No asumir que basta con informar el destino.
 
 Para el análisis del mecanismo de transferencia se puede usar el Transfer Impact Assessment (TIA) de Supabase, disponible en su Trust Center (ver [DPA de Supabase](dpa-de-supabase.md)).
 

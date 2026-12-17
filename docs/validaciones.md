@@ -1,3 +1,7 @@
+---
+area: Producto
+clase: Guía
+---
 # Validaciones y formatos
 
 ## Validaciones de formularios

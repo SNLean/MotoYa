@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <title>Mis solicitudes · MotoYa</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/admin.css" />
+    <link rel="stylesheet" href="/solicitar.css" />
+    <script defer src="/config.js"></script>
+    <script defer src="/supabase.js"></script>
+    <script defer src="/banco.js"></script>
+    <script defer src="/solicitar.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="barra">
+        <h1 class="logo">MotoYa</h1>
+        <small id="entorno"></small>
+        <button hidden id="salir">Cerrar sesión</button>
+      </div>
+    </header>
+    <main>
+      <p id="restaurando" role="status">Verificando sesión…</p>
+      <section id="acceso" hidden>
+        <div class="guia">
+          <h2>Promocioná tu emprendimiento</h2>
+          <p>Difundí gratis tu emprendimiento de motociclismo en el Muro de MotoYa.</p>
+          <ol>
+            <li><strong>Ingresá con tu cuenta de MotoYa.</strong> Si todavía no tenés una, creala en la app de MotoYa y volvé acá.</li>
+            <li><strong>Abrí «Nueva solicitud».</strong> Completá la ficha y prepará tu publicación. La ficha se registra al enviar la primera solicitud.</li>
+            <li><strong>Consultá «Mis solicitudes».</strong> MotoYa revisa cada publicación antes de mostrarla en el Muro.</li>
+          </ol>
+        </div>
+        <form id="ingreso" method="post">
+          <h3>Ingresá a Mis solicitudes</h3>
+          <label
+            >Correo electrónico<input id="correo" type="email" autocomplete="username" required
+          /></label>
+          <label
+            >Contraseña<input id="clave" type="password" autocomplete="current-password" required
+          /></label>
+          <button class="principal">Continuar</button>
+          <small>¿Olvidaste la contraseña? Recuperala desde la app de MotoYa.</small>
+        </form>
+        <form id="verificacion" method="post" hidden>
+          <h3>Verificá tu ingreso</h3>
+          <p>Revisá tu correo. El código de seis dígitos vence en diez minutos.</p>
+          <label
+            >Código de ingreso<input
+              id="codigo"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              required
+          /></label>
+          <button class="principal">Verificar y entrar</button>
+          <button id="reenviar" type="button">Enviar otro código</button>
+          <p id="envio" role="status"></p>
+        </form>
+      </section>
+      <section id="seguimiento" hidden tabindex="-1" aria-labelledby="titulo-seguimiento">
+        <h2 id="titulo-seguimiento">Mis emprendimientos</h2>
+        <div id="resumen" aria-live="polite" aria-atomic="true" hidden>
+          <ul id="fichas"></ul>
+          <dl>
+            <div><dt>En revisión</dt><dd id="pendientes"></dd></div>
+            <div><dt>Aprobadas</dt><dd id="aprobadas"></dd></div>
+            <div><dt>Rechazadas</dt><dd id="rechazadas"></dd></div>
+          </dl>
+          <p id="orientacion"></p>
+        </div>
+        <details hidden>
+          <summary>Avisos <span id="sin-leer" role="status"></span></summary>
+          <div id="avisos"></div>
+        </details>
+        <details hidden>
+          <summary>Resultados por publicación · últimos 30 días</summary>
+          <div id="resultados"></div>
+        </details>
+      </section>
+      <div id="banco" hidden></div>
+      <p id="estado" role="alert"></p>
+    </main>
+  </body>
+</html>

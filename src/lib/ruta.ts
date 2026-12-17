@@ -16,6 +16,7 @@ export const hayRutaPorLasCalles = supabase !== null;
 
 export type Ruta = {
   puntos: Coordenada[];
+  maniobras?: { indice: number; tipo: number; calle: string; instruccion: string }[];
   distanciaMetros: number;
   duracionSegundos: number;
   /**

@@ -1,0 +1,131 @@
+#acceso {
+  max-width: 960px;
+  margin-top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  align-items: start;
+  gap: clamp(24px, 6vw, 80px);
+}
+
+#acceso form,
+#resumen {
+  background: white;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  padding: clamp(16px, 3vw, 30px);
+  min-width: 0;
+}
+
+.guia ol {
+  padding-left: 1.4em;
+  margin: 20px 0 0;
+}
+
+.guia li + li {
+  margin-top: 14px;
+}
+
+.guia li::marker,
+#resumen dd {
+  color: var(--verde);
+  font-weight: 700;
+}
+
+#resumen {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+
+#fichas {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#fichas li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding-bottom: 10px;
+}
+
+#resumen dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+#resumen dt {
+  font-size: 14px;
+}
+
+#resumen dd {
+  margin: 0;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+#seguimiento details {
+  margin-top: 12px;
+  padding: 0 clamp(16px, 3vw, 30px);
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+
+#seguimiento summary {
+  cursor: pointer;
+  padding-block: 16px;
+  font-weight: 600;
+  color: var(--verde);
+}
+
+#seguimiento details > div {
+  padding-bottom: 16px;
+}
+
+#seguimiento details section {
+  border-top: 1px solid var(--linea);
+  margin-top: 12px;
+  padding-top: 12px;
+  display: grid;
+  justify-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+#resultados dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+}
+
+#resultados dd {
+  margin: 0;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  color: var(--verde);
+}
+
+@media (max-width: 740px) {
+  #acceso {
+    max-width: 480px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 380px) {
+  #resumen dl {
+    grid-template-columns: 1fr;
+  }
+
+  #resumen dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}

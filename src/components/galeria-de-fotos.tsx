@@ -3,6 +3,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -20,7 +21,7 @@ type Props = {
   fotos: string[];
   categoria?: CategoriaArticulo;
   titulo: string;
-  alto: number;
+  alto: number | 'muro' | 'publicidad';
   onDobleToque?: () => void;
 };
 
@@ -28,10 +29,25 @@ type Props = {
  * Fotos del artículo de a una, deslizando de costado, en el orden del vendedor.
  * Al tocar una se abre a pantalla completa (`VisorDeFotos`).
  */
-export function GaleriaDeFotos({ fotos, categoria, titulo, alto, onDobleToque }: Props) {
+export function GaleriaDeFotos({ fotos, categoria, titulo, alto: formato, onDobleToque }: Props) {
   const tocarFoto = useToqueDoble();
   const c = useTheme();
   const [ancho, setAncho] = useState(0);
+  const { height: altoVentana } = useWindowDimensions();
+  const [proporcion, setProporcion] = useState(4 / 5);
+  const muro = formato === 'muro' || formato === 'publicidad';
+  // Reservar espacio para la cabecera, las acciones y las barras de navegación.
+  const alto =
+    formato === 'publicidad'
+      ? Math.max(1, Math.round((ancho * 5) / 4))
+      : muro
+        ? Math.max(1, Math.round(Math.min(ancho / proporcion, altoVentana * 0.56)))
+        : formato;
+  const marco = muro ? styles.muro : styles.marco;
+  // Todo el carrusel conserva la proporción de la portada al deslizar.
+  function medirPortada(w: number, h: number) {
+    if (w > 0 && h > 0) setProporcion(Math.max(4 / 5, Math.min(1.91, w / h)));
+  }
   const [actual, setActual] = useState(0);
   const [ampliada, setAmpliada] = useState<number | null>(null);
 
@@ -52,7 +68,13 @@ export function GaleriaDeFotos({ fotos, categoria, titulo, alto, onDobleToque }:
       onPress={() =>
         onDobleToque ? tocarFoto(onDobleToque, () => setAmpliada(i)) : setAmpliada(i)
       }>
-      <FotoArticulo categoria={categoria} alto={alto} foto={fotos[i]} descripcion={descripcion} />
+      <FotoArticulo
+        categoria={categoria}
+        alto={alto}
+        foto={fotos[i]}
+        descripcion={descripcion}
+        alMedir={formato === 'muro' && i === 0 ? medirPortada : undefined}
+      />
     </Pressable>
   );
 
@@ -66,7 +88,7 @@ export function GaleriaDeFotos({ fotos, categoria, titulo, alto, onDobleToque }:
 
   if (fotos.length === 1) {
     return (
-      <View style={styles.marco}>
+      <View style={marco} onLayout={muro ? (e) => setAncho(e.nativeEvent.layout.width) : undefined}>
         {foto(0, titulo)}
         {visor}
       </View>
@@ -78,7 +100,7 @@ export function GaleriaDeFotos({ fotos, categoria, titulo, alto, onDobleToque }:
   };
 
   return (
-    <View style={styles.marco} onLayout={(e) => setAncho(e.nativeEvent.layout.width)}>
+    <View style={marco} onLayout={(e) => setAncho(e.nativeEvent.layout.width)}>
       <ScrollView
         horizontal
         pagingEnabled
@@ -106,6 +128,7 @@ export function GaleriaDeFotos({ fotos, categoria, titulo, alto, onDobleToque }:
 }
 
 const styles = StyleSheet.create({
+  muro: { overflow: 'hidden', backgroundColor: '#141614' },
   marco: {
     borderRadius: Radius.medium,
     overflow: 'hidden',

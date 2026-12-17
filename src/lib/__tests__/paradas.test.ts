@@ -17,6 +17,16 @@ describe('paradas', () => {
   describe('tramosDeLaRuta', () => {
     const yo = { latitude: -31.42, longitude: -64.19 };
 
+    it('al invertir, el lugar elegido es el origen y el GPS es el destino', () => {
+      const lugar = parada('Trabajo');
+      expect(tramosDeLaRuta(yo, [lugar], true)).toEqual({
+        origen: lugar.coordenada,
+        intermedias: [],
+        destino: yo,
+      });
+      expect(tramosDeLaRuta(null, [lugar], true)).toBeNull();
+    });
+
     it('con ubicación, arranca desde donde estás y la última parada es el destino', () => {
       expect(tramosDeLaRuta(yo, [parada('a'), parada('b'), parada('c')])).toEqual({
         origen: yo,

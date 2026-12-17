@@ -1,3 +1,7 @@
+---
+area: Comunidad
+clase: Guía
+---
 # Market: fotos de los artículos
 
 Quien vende sube fotos de lo que vende: de la galería del teléfono o sacándolas con la cámara. Las ordena, y la primera es la portada que se ve en la grilla del Market. Para publicar hace falta al menos una foto, y se pueden subir hasta 10. Ver la [decisión 0025](decisiones/0025-fotos-de-articulos-en-el-telefono.md).
@@ -67,4 +71,5 @@ En modo de prueba las fotos, como el resto del Market, **solo están en este tel
 - **Fotos de un artículo que no se llegó a publicar:** si la copia falla a mitad de camino, alguna puede quedar en `fotos-articulos/` hasta cerrar sesión.
 - **Web:** `localStorage` tiene un límite de unos 5 MB para todo el estado. Con muchas fotos reales se puede llenar; la web es solo de prueba y se resuelve al subirlas al servidor.
 - **Acercar con dos dedos en Android y en la web:** por ahora solo en iOS (lo da el `ScrollView` del sistema). En Android haría falta un gesto propio con `react-native-gesture-handler`.
-- **La patente en la foto:** la patente es un dato privado del perfil ([modelo de datos](modelo-de-datos.md)), pero en la foto de una moto puede verse. Lo publica quien vende, por decisión propia; cuando las fotos se suban al servidor conviene sugerir taparla.
+- **La patente en la foto:** la patente es un dato privado del perfil ([modelo de datos](modelo-de-datos.md)), pero en la foto de una moto puede verse. Falta sugerir que se tape antes de publicar.
+- **Formato y destino:** validar la transición a WebP privado en la VPS, conservando lectura de artículos anteriores. Ver [etapa de fotos](roadmap/etapa-2-fotos.md).

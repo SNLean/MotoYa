@@ -4,7 +4,7 @@
  */
 import { ErrorDatos } from '@/lib/datos/error';
 import { supabase } from '@/lib/supabase';
-import type { Chat, Id, Mensaje } from '@/types/models';
+import type { AdjuntoChat, Chat, Id, Mensaje } from '@/types/models';
 
 export type FilaMensaje = {
   id: string;
@@ -12,6 +12,9 @@ export type FilaMensaje = {
   autor_id: string;
   texto: string;
   enviado_en: string;
+  historia_id?: string | null;
+  adjunto_tipo?: AdjuntoChat['tipo'] | null;
+  adjunto_ruta?: string | null;
 };
 export type FilaChat = {
   id: string;
@@ -31,10 +34,19 @@ function cliente() {
 }
 
 export function filaAMensaje(fila: FilaMensaje): Mensaje {
-  return { id: fila.id, autorId: fila.autor_id, texto: fila.texto, enviadoEn: fila.enviado_en };
+  return {
+    id: fila.id,
+    autorId: fila.autor_id,
+    texto: fila.texto,
+    enviadoEn: fila.enviado_en,
+    ...(fila.historia_id ? { historiaId: fila.historia_id } : {}),
+    ...(fila.adjunto_tipo && fila.adjunto_ruta
+      ? { adjunto: { tipo: fila.adjunto_tipo, ruta: fila.adjunto_ruta } }
+      : {}),
+  };
 }
 
-export function filaAChat(fila: FilaChat): Chat {
+export function filaAChat(fila: FilaChat, inactivos?: ReadonlySet<Id>): Chat {
   const chat: Chat = {
     id: fila.id,
     tipo: fila.tipo,
@@ -43,6 +55,7 @@ export function filaAChat(fila: FilaChat): Chat {
       .map(filaAMensaje)
       .sort((a, b) => a.enviadoEn.localeCompare(b.enviadoEn)),
   };
+  if (inactivos?.size) chat.desactivados = chat.miembros.filter((id) => inactivos.has(id));
   return fila.nombre ? { ...chat, nombre: fila.nombre } : chat;
 }
 
@@ -58,15 +71,17 @@ export function sumarMensaje(chats: Chat[], chatId: Id, mensaje: Mensaje): Chat[
 export async function cargarChats(): Promise<Chat[]> {
   const { data, error } = await cliente()
     .from('chats')
-    .select(
-      'id, tipo, nombre, chat_miembros(persona_id), mensajes(id, autor_id, texto, enviado_en)',
-    )
+    .select('id, tipo, nombre, chat_miembros(persona_id), mensajes(*)')
     .order('enviado_en', { referencedTable: 'mensajes', ascending: false })
     .limit(MENSAJES_POR_CHAT, { referencedTable: 'mensajes' })
     .order('creado_en', { ascending: false })
     .returns<FilaChat[]>();
   if (error) throw new ErrorDatos(SIN_CONEXION);
-  return data.map(filaAChat);
+  if (!data.length) return [];
+  const estado = await cliente().rpc('miembros_desactivados');
+  if (estado.error) throw new ErrorDatos(SIN_CONEXION);
+  const inactivos = new Set<Id>(estado.data ?? []);
+  return data.map((fila) => filaAChat(fila, inactivos));
 }
 
 /** Devuelve el chat directo con esa persona, o lo crea. */
@@ -83,11 +98,23 @@ export async function crearGrupo(nombre: string, miembros: Id[]): Promise<Id> {
   return data as string;
 }
 
-export async function guardarMensaje(chatId: Id, autorId: Id, texto: string): Promise<Mensaje> {
+export async function guardarMensaje(
+  chatId: Id,
+  autorId: Id,
+  texto: string,
+  historiaId?: Id,
+  adjunto?: AdjuntoChat,
+): Promise<Mensaje> {
   const { data, error } = await cliente()
     .from('mensajes')
-    .insert({ chat_id: chatId, autor_id: autorId, texto })
-    .select('id, autor_id, texto, enviado_en')
+    .insert({
+      chat_id: chatId,
+      autor_id: autorId,
+      texto,
+      ...(historiaId ? { historia_id: historiaId } : {}),
+      ...(adjunto ? { adjunto_tipo: adjunto.tipo, adjunto_ruta: adjunto.ruta } : {}),
+    })
+    .select('*')
     .single<FilaMensaje>();
   if (error) throw new ErrorDatos('No pudimos enviar el mensaje. Revisá tu conexión.');
   return filaAMensaje(data);

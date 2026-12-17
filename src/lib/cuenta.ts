@@ -147,7 +147,7 @@ export function canjearCodigo(codigo: string): Promise<void> {
 }
 
 /**
- * Manda el mail con el enlace para elegir una contraseña nueva. Responde
+ * Manda el mail para elegir una contraseña nueva. Responde
  * igual exista o no una cuenta con ese mail (ver `errorDeRecuperacion`).
  */
 export async function pedirRecuperacion(email: string): Promise<void> {
@@ -170,7 +170,13 @@ export function errorDeRecuperacion(error: AuthError | null): ErrorCuenta | null
   return traducir(error);
 }
 
-/** Guarda la contraseña nueva de la sesión que abrió el enlace de recuperación. */
+/** Auth emite PASSWORD_RECOVERY en el dispositivo que verifica el código. */
+export async function verificarRecuperacion(email: string, token: string): Promise<void> {
+  const { error } = await requerirSupabase().auth.verifyOtp({ email, token, type: 'recovery' });
+  if (error) throw traducir(error);
+}
+
+/** Guarda la contraseña nueva de la sesión de recuperación. */
 export async function cambiarContrasena(contrasena: string): Promise<void> {
   const { error } = await requerirSupabase().auth.updateUser({ password: contrasena });
   if (error) throw traducir(error);
@@ -337,10 +343,12 @@ export function traducir(error: AuthError): ErrorCuenta {
     case 'same_password':
       return new ErrorCuenta('La contraseña nueva tiene que ser distinta de la anterior.');
     case 'reauthentication_needed':
-      return new ErrorCuenta('Por seguridad, pedí un enlace nuevo para cambiar la contraseña.');
+      return new ErrorCuenta('Por seguridad, pedí un código nuevo para cambiar la contraseña.');
+    case 'otp_expired':
+      return new ErrorCuenta('El código no es válido o venció. Revisalo o pedí otro.');
     case 'session_not_found':
     case 'session_expired':
-      return new ErrorCuenta('Se cerró la sesión. Pedí un enlace nuevo.');
+      return new ErrorCuenta('Se cerró la sesión. Volvé a ingresar.');
     case 'email_address_invalid':
       return new ErrorCuenta('Revisá el mail: no parece válido.');
     case 'over_email_send_rate_limit':

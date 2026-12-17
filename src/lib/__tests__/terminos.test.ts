@@ -14,7 +14,7 @@ import {
 /** La versión que dice la página publicada (`sitio-fuente/paginas/<id>.html`). */
 function versionDeLaPagina(id: 'privacidad' | 'terminos'): number {
   const html = readFileSync(join(__dirname, '../../../sitio-fuente/paginas', `${id}.html`), 'utf8');
-  const version = /Versión (\d+),/.exec(html)?.[1];
+  const version = /Versión (\d+)(?:,| ·)/.exec(html)?.[1];
   if (!version) throw new Error(`La página ${id} no dice su versión`);
   return Number(version);
 }

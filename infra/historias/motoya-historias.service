@@ -1,0 +1,33 @@
+[Unit]
+Description=MotoYa: medios privados de historias
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=motoya-historias
+Group=motoya-historias
+WorkingDirectory=/opt/motoya-historias
+EnvironmentFile=/etc/motoya-historias.env
+Environment=HISTORIAS_DIR=/var/lib/motoya-historias
+ExecStart=/opt/motoya-historias/node /opt/motoya-historias/servidor.mjs
+Restart=on-failure
+RestartSec=3s
+StateDirectory=motoya-historias
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=1G
+TasksMax=96
+
+[Install]
+WantedBy=multi-user.target
