@@ -293,7 +293,7 @@ export default function MapaScreen() {
       {/* Con el buscador abierto, el campo va arriba de todo, sin el título. */}
       <Tabs.Screen
         options={{
-          headerShown: !buscando && !destino,
+          headerShown: false,
           tabBarStyle: ruta ? { display: 'none' } : barra,
         }}
       />
@@ -319,7 +319,7 @@ export default function MapaScreen() {
             : vistaAerea
               ? insets.top
               : destino || mostrarAviso
-                ? (destino ? insets.top : 0) + Spacing.three + altoSuperior
+                ? insets.top + Spacing.three + altoSuperior
                 : 0
         }
       />
@@ -329,9 +329,7 @@ export default function MapaScreen() {
         <View
           style={[
             styles.arriba,
-            conBanda
-              ? { top: 0, left: 0, right: 0 }
-              : destino && { top: insets.top + Spacing.three },
+            conBanda ? { top: 0, left: 0, right: 0 } : { top: insets.top + Spacing.three },
           ]}
           onLayout={(e) => setAltoSuperior(e.nativeEvent.layout.height)}
           pointerEvents="box-none">
@@ -468,7 +466,6 @@ export default function MapaScreen() {
       {crear && (
         <CrearRecorrido
           inicial={crear}
-          ubicacion={ubicacion}
           cerrar={() => setCrear(null)}
           grabar={() => {
             setCrear(null);
@@ -542,7 +539,10 @@ function AvisoDeUbicacion({
     <Animated.View
       entering={APARECE}
       exiting={DESAPARECE}
-      style={[styles.aviso, { backgroundColor: c.card, borderColor: c.border }]}>
+      style={[
+        styles.aviso,
+        { backgroundColor: c.card, boxShadow: '0 6px 20px rgba(17, 24, 39, 0.12)' },
+      ]}>
       <View style={styles.filaAviso}>
         <View style={[styles.iconoAviso, { backgroundColor: c.primarySoft }]}>
           <Icon nombre="miUbicacion" color={c.onPrimarySoft} size={20} />
@@ -580,8 +580,7 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   aviso: {
-    borderWidth: 1,
-    borderRadius: Radius.medium,
+    borderRadius: Radius.large,
     padding: Spacing.three,
     gap: Spacing.two,
   },

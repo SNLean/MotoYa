@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   },
   opcion: {
     flex: 1,
-    minHeight: 36,
+    minHeight: 40,
     borderRadius: Radius.medium - 2,
     alignItems: 'center',
     justifyContent: 'center',

@@ -37,6 +37,10 @@ function Navegacion() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="publicacion/[id]" options={{ title: 'Publicación' }} />
           <Stack.Screen name="citar" options={{ title: 'Crear publicación' }} />
+          <Stack.Screen
+            name="crear"
+            options={{ headerShown: false, presentation: 'fullScreenModal' }}
+          />
           <Stack.Screen name="guardados" options={{ title: 'Guardados' }} />
           <Stack.Screen name="tus-rutas" options={{ title: 'Tus rutas' }} />
           <Stack.Screen

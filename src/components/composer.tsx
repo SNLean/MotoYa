@@ -4,10 +4,8 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { OriginalCitada } from '@/components/original-citada';
 import { RutaAdjunta } from '@/components/ruta-adjunta';
 import { SelectorDeFotos } from '@/components/selector-de-fotos';
-import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Fuentes, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { avisarError } from '@/lib/avisos';
@@ -78,7 +76,7 @@ export function Composer({
   );
 
   return (
-    <Card>
+    <View style={styles.caja}>
       <View style={styles.fila}>
         <Avatar persona={yo} />
         <TextInput
@@ -94,14 +92,7 @@ export function Composer({
           style={[styles.input, { color: c.text, backgroundColor: c.backgroundElement }]}
         />
       </View>
-      {ruta && (
-        <>
-          <RutaAdjunta ruta={ruta} />
-          <ThemedText type="smallBold">
-            Quienes vean tu publicación podrán ver todo el trayecto, desde el origen hasta el destino.
-          </ThemedText>
-        </>
-      )}
+      {ruta && <RutaAdjunta ruta={ruta} sinParadas />}
       <View pointerEvents={enviando ? 'none' : 'auto'}>
         {soloRuta ? (
           <View style={[styles.fila, { flexWrap: 'wrap', alignItems: 'center' }]}>
@@ -138,18 +129,19 @@ export function Composer({
         )}
       </View>
       {original && <OriginalCitada original={original} />}
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  caja: { gap: Spacing.two },
   fila: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
   input: {
     flex: 1,
-    minHeight: 40,
-    borderRadius: Radius.large,
+    minHeight: 44,
+    borderRadius: Radius.medium,
     paddingHorizontal: Spacing.three,
-    paddingVertical: 10,
+    paddingVertical: 12,
     fontFamily: Fuentes.regular,
     fontSize: 16,
   },

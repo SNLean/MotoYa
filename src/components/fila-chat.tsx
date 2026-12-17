@@ -9,23 +9,14 @@ import Swipeable, {
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
 import { Icon } from '@/components/ui/icon';
-import { Colors, Fuentes } from '@/constants/theme';
+import { Fuentes } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatearHora } from '@/lib/formato';
 import type { Chat, PerfilPublico } from '@/types/models';
 
-const claro = {
-  ...Colors.light,
-  card: '#FFFFFF',
-  primary: '#086745',
-  primarySoft: '#E8F4ED',
-  backgroundElement: '#F2F5F2',
-  border: '#E9EDEA',
-};
-
+/** Los colores de las listas de Chats: los mismos de toda la app. */
 export function useColoresLista() {
-  const tema = useTheme();
-  return tema === Colors.light ? claro : tema;
+  return useTheme();
 }
 
 function horario(fecha: number) {

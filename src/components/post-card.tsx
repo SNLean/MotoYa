@@ -91,8 +91,7 @@ export function PostCard({ publicacion, marca, alOcultarAnuncio, enDetalle = fal
             accessibilityState={{ expanded: menu }}
             onPress={() => setMenu(!menu)}
             style={styles.mas}>
-            <View style={[styles.lineaMenu, { backgroundColor: c.text }]} />
-            <View style={[styles.lineaMenu, { backgroundColor: c.text, width: 13 }]} />
+            <Icon nombre="opcionesChat" color={c.textSecondary} size={22} />
           </Pressable>
         )}
       </View>
@@ -132,7 +131,7 @@ export function PostCard({ publicacion, marca, alOcultarAnuncio, enDetalle = fal
           accessibilityRole="button"
           accessibilityHint="Abre la publicación original"
           onPress={() => tocarTexto(darMeGusta, irAlDetalle)}
-          style={[styles.citada, { borderColor: c.border, backgroundColor: c.background }]}>
+          style={[styles.citada, { backgroundColor: c.backgroundElement }]}>
           <Encabezado autorId={original.autorId} fecha={original.creadaEn} compacto />
           <TextoDelMuro texto={original.texto} />
         </Pressable>
@@ -409,12 +408,9 @@ const styles = StyleSheet.create({
   mas: {
     minWidth: 44,
     minHeight: 44,
-    paddingLeft: Spacing.three,
-    gap: 5,
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'center',
   },
-  lineaMenu: { width: 20, height: 2, borderRadius: 1 },
   encabezado: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -424,8 +420,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   citada: {
-    borderWidth: 1,
-    borderRadius: Radius.small,
+    borderRadius: Radius.medium,
     padding: Spacing.three,
     gap: Spacing.two,
   },

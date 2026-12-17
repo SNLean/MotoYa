@@ -20,7 +20,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
-import { Colors, Fuentes, MaxContentWidth } from '@/constants/theme';
+import { Fuentes, MaxContentWidth } from '@/constants/theme';
 import { useFavoritosMarket } from '@/hooks/use-favoritos-market';
 import { useTheme } from '@/hooks/use-theme';
 import { filtrarMarket } from '@/lib/filtrar-market';
@@ -77,11 +77,9 @@ function Simbolo({
 
 export default function MarketScreen() {
   const c = useTheme();
-  const claro = c === Colors.light;
-  const papel = claro ? '#FFFFFF' : c.card;
-  const fondo = claro ? '#F6F7F5' : c.background;
-  const borde = claro ? '#E5E9E5' : c.border;
-  const suave = claro ? '#EAF4EE' : c.primarySoft;
+  const papel = c.background;
+  const fondo = c.backgroundElement;
+  const suave = c.backgroundElement;
   const router = useRouter();
   const articulos = useAppStore((s) => s.articulos);
   const cuenta = useAppStore((s) => s.yo?.id);
@@ -107,76 +105,60 @@ export default function MarketScreen() {
     setOpciones(inicial);
     setVista('todos');
   };
-  const accionVender = (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Vender algo"
-      onPress={vender}
-      style={({ pressed }) => [
-        s.vender,
-        { backgroundColor: c.primary, opacity: pressed ? 0.8 : 1 },
-      ]}>
-      <Icon nombre="agregar" color={c.onPrimary} size={18} />
-      <ThemedText type="defaultBold" style={{ color: c.onPrimary }}>
-        Vender
-      </ThemedText>
-    </Pressable>
-  );
+  const conFiltros = !!(opciones.estado || opciones.ubicacion || opciones.orden !== 'recientes');
   const encabezado = (
     <View>
-      <View style={[s.cabecera, { backgroundColor: papel, borderColor: borde }]}>
+      <View style={s.cabecera}>
+        <View style={[s.buscador, { backgroundColor: fondo }]}>
+          <Icon nombre="buscar" color={c.textSecondary} size={18} />
+          <TextInput
+            accessibilityLabel="Buscar en el marketplace"
+            placeholder="Buscar en Market"
+            placeholderTextColor={c.textSecondary}
+            value={busqueda}
+            onChangeText={setBusqueda}
+            returnKeyType="search"
+            style={[s.input, { color: c.text }]}
+          />
+          {!!busqueda && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Limpiar búsqueda"
+              hitSlop={10}
+              onPress={() => setBusqueda('')}>
+              <Icon nombre="cerrar" color={c.textSecondary} size={16} />
+            </Pressable>
+          )}
+        </View>
         <View style={s.fila}>
-          <View style={[s.buscador, { backgroundColor: fondo, borderColor: borde }]}>
-            <Icon nombre="buscar" color={c.textSecondary} size={18} />
-            <TextInput
-              accessibilityLabel="Buscar en el marketplace"
-              placeholder="Buscar motos, cascos y más"
-              placeholderTextColor={c.textSecondary}
-              value={busqueda}
-              onChangeText={setBusqueda}
-              returnKeyType="search"
-              style={[s.input, { color: c.text }]}
-            />
-            {!!busqueda && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Limpiar búsqueda"
-                hitSlop={10}
-                onPress={() => setBusqueda('')}>
-                <Icon nombre="cerrar" color={c.textSecondary} size={16} />
-              </Pressable>
-            )}
-          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Vender algo"
+            onPress={vender}
+            style={({ pressed }) => [s.accion, { backgroundColor: fondo }, pressed && s.apretado]}>
+            <Icon nombre="editar" color={c.text} size={18} />
+            <ThemedText style={s.etiqueta}>Vender</ThemedText>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Filtros"
             onPress={abrir}
-            style={[
-              s.filtro,
-              { backgroundColor: opciones.estado || opciones.ubicacion ? c.primary : suave },
+            style={({ pressed }) => [
+              s.accion,
+              { backgroundColor: conFiltros ? c.primarySoft : fondo },
+              pressed && s.apretado,
             ]}>
-            <Simbolo
-              nombre="filtros"
-              color={opciones.estado || opciones.ubicacion ? c.onPrimary : c.primary}
-            />
+            <Simbolo nombre="filtros" size={18} color={conFiltros ? c.onPrimarySoft : c.text} />
+            <ThemedText style={[s.etiqueta, conFiltros && { color: c.onPrimarySoft }]}>
+              Filtros
+            </ThemedText>
           </Pressable>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Filtrar por ubicación"
-          style={s.zona}
-          onPress={abrir}>
-          <Icon nombre="origen" size={16} color={c.primary} />
-          <ThemedText numberOfLines={1} style={[s.chico, { color: c.primary, flexShrink: 1 }]}>
-            {opciones.ubicacion || 'Toda Argentina'}
-            {opciones.estado ? ` · ${opciones.estado}` : ''}
-          </ThemedText>
-          <Simbolo nombre="abajo" size={12} color={c.primary} />
-        </Pressable>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          style={s.tira}
           contentContainerStyle={s.categorias}>
           {categorias.map((nombre) => {
             const valor = nombre === 'Todo' ? null : nombre;
@@ -186,12 +168,9 @@ export default function MarketScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: activa }}
                 key={nombre}
-                style={s.categoria}
+                style={[s.categoria, { backgroundColor: activa ? c.text : suave }]}
                 onPress={() => setCategoria(valor)}>
-                <View style={[s.circulo, { backgroundColor: activa ? c.primary : suave }]}>
-                  <Simbolo nombre={nombre} color={activa ? c.onPrimary : c.primary} />
-                </View>
-                <ThemedText style={[s.etiqueta, { color: activa ? c.primary : c.text }]}>
+                <ThemedText style={[s.etiqueta, { color: activa ? c.background : c.text }]}>
                   {nombre}
                 </ThemedText>
               </Pressable>
@@ -208,13 +187,17 @@ export default function MarketScreen() {
                 ? 'Mis publicaciones'
                 : filtrando
                   ? 'Resultados'
-                  : 'Publicaciones'}
+                  : 'Selección de hoy'}
           </ThemedText>
-          <Pressable accessibilityRole="button" onPress={abrir} style={s.zona}>
-            <ThemedText style={s.chico} themeColor="textSecondary">
-              {ordenes[opciones.orden]}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Filtrar por ubicación"
+            onPress={abrir}
+            style={s.zona}>
+            <Icon nombre="origen" size={16} color={c.primary} />
+            <ThemedText numberOfLines={1} style={[s.chico, { color: c.primary, flexShrink: 1 }]}>
+              {opciones.ubicacion || 'Toda Argentina'}
             </ThemedText>
-            <Simbolo nombre="abajo" size={12} color={c.textSecondary} />
           </Pressable>
         </View>
       )}
@@ -225,7 +208,7 @@ export default function MarketScreen() {
     <SafeAreaView edges={['top', 'left', 'right']} style={[s.flex, { backgroundColor: papel }]}>
       <View style={[s.fila, s.titulo]}>
         <ThemedText accessibilityRole="header" style={s.nombre}>
-          Marketplace
+          Market
         </ThemedText>
         {(['favoritos', 'propios'] as const).map((tipo) => (
           <Pressable
@@ -237,17 +220,19 @@ export default function MarketScreen() {
               limpiar();
               setVista(vista === tipo ? 'todos' : tipo);
             }}
-            style={[s.atajo, { backgroundColor: vista === tipo ? c.primary : fondo }]}>
+            style={({ pressed }) => [s.atajo, pressed && s.apretado]}>
             <Icon
-              nombre={tipo === 'favoritos' ? 'meGustaActivo' : 'market'}
-              size={19}
-              color={vista === tipo ? c.onPrimary : c.text}
+              nombre={
+                tipo === 'favoritos' ? (vista === tipo ? 'meGustaActivo' : 'meGusta') : 'perfil'
+              }
+              size={24}
+              color={vista === tipo ? c.primary : c.text}
             />
           </Pressable>
         ))}
       </View>
       <FlatList
-        style={{ backgroundColor: fondo }}
+        style={{ backgroundColor: papel }}
         data={resultados}
         keyExtractor={(a) => a.id}
         numColumns={2}
@@ -285,14 +270,13 @@ export default function MarketScreen() {
                   : 'Publicá gratis tu moto, repuestos o accesorios.'}
             </ThemedText>
             {sinProductos ? (
-              accionVender
+              <Button titulo="Vender algo" icono="editar" onPress={vender} />
             ) : (
               <Button titulo="Ver todas las publicaciones" onPress={limpiar} />
             )}
           </View>
         }
       />
-      {!!resultados.length && <View style={s.fab}>{accionVender}</View>}
       {edicion && (
         <Modal transparent animationType="fade" onRequestClose={cerrar}>
           <KeyboardAvoidingView
@@ -324,7 +308,10 @@ export default function MarketScreen() {
                 value={edicion.ubicacion}
                 placeholder="Barrio, ciudad o provincia"
                 placeholderTextColor={c.textSecondary}
-                style={[s.campo, { color: c.text, borderColor: c.borderStrong }]}
+                style={[
+                  s.campo,
+                  { color: c.text, borderColor: c.border, backgroundColor: c.backgroundElement },
+                ]}
                 onChangeText={(ubicacion) => setEdicion({ ...edicion, ubicacion })}
               />
               <ThemedText type="defaultBold">Estado</ThemedText>
@@ -375,7 +362,8 @@ export default function MarketScreen() {
 }
 const s = StyleSheet.create({
   flex: { flex: 1 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  apretado: { opacity: 0.6 },
   titulo: {
     width: '100%',
     maxWidth: MaxContentWidth,
@@ -384,68 +372,47 @@ const s = StyleSheet.create({
     paddingVertical: 10,
   },
   nombre: { flex: 1, fontFamily: Fuentes.bold, fontSize: 28, lineHeight: 34, letterSpacing: -1 },
-  atajo: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  atajo: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  accion: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 10,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
   },
-  lista: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingBottom: 94 },
-  columnas: { paddingHorizontal: 14, gap: 12, marginBottom: 14 },
-  cabecera: { paddingHorizontal: 16, paddingBottom: 14, borderBottomWidth: 1 },
+  tira: { marginHorizontal: -16 },
+  lista: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingBottom: 32 },
+  columnas: { paddingHorizontal: 6, gap: 6, marginBottom: 18 },
+  cabecera: { paddingHorizontal: 16, paddingBottom: 8, gap: 10 },
   buscador: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
     gap: 8,
-    borderWidth: 1,
-    borderRadius: 13,
-    minHeight: 46,
+    borderRadius: 14,
+    minHeight: 48,
   },
   input: { flex: 1, fontFamily: Fuentes.regular, fontSize: 15, paddingVertical: 10 },
-  filtro: {
-    width: 46,
-    height: 46,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 13,
-  },
   zona: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
-  categorias: { gap: 16, paddingTop: 2 },
-  categoria: { alignItems: 'center', gap: 6, minWidth: 48 },
-  circulo: {
-    height: 46,
-    width: 46,
-    borderRadius: 23,
+  categorias: { gap: 8, paddingHorizontal: 16 },
+  categoria: {
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  etiqueta: { fontFamily: Fuentes.semibold, fontSize: 12, lineHeight: 16 },
+  etiqueta: { fontFamily: Fuentes.semibold, fontSize: 14, lineHeight: 18 },
   chico: { fontFamily: Fuentes.semibold, fontSize: 13, lineHeight: 18 },
-  orden: { paddingHorizontal: 16, paddingVertical: 6 },
+  orden: { paddingHorizontal: 16, paddingBottom: 6 },
   subtitulo: {
     flex: 1,
     fontFamily: Fuentes.bold,
     fontSize: 20,
     lineHeight: 25,
     letterSpacing: -0.5,
-  },
-  vender: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    minHeight: 48,
-    paddingHorizontal: 21,
-    borderRadius: 30,
-  },
-  fab: {
-    position: 'absolute',
-    right: 16,
-    bottom: 16,
-    boxShadow: '0 4px 14px #003a2733',
-    borderRadius: 30,
   },
   vacio: { paddingTop: 32, paddingHorizontal: 24, alignItems: 'center', gap: 12 },
   mensaje: {
@@ -457,7 +424,7 @@ const s = StyleSheet.create({
     textAlign: 'center',
   },
   ayuda: { textAlign: 'center', maxWidth: 290, fontSize: 15, lineHeight: 21, marginBottom: 6 },
-  modal: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#10261e70' },
+  modal: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(17, 24, 39, 0.45)' },
   panel: {
     flexGrow: 0,
     maxHeight: '90%',

@@ -34,7 +34,7 @@ export function TextField({
   const [conFoco, setConFoco] = useState(false);
   // El borde se distingue del fondo (3:1 o más); con foco pasa a verde y con error a rojo.
   // El foco además engrosa el borde, así se ve también cuando el campo tiene un error.
-  const borde = error ? c.danger : conFoco ? c.primary : c.borderStrong;
+  const borde = error ? c.danger : conFoco ? c.primary : c.border;
 
   return (
     <View style={styles.contenedor}>
@@ -56,7 +56,11 @@ export function TextField({
           multiline && styles.multilinea,
           conFoco && styles.conFoco,
           SIN_CONTORNO,
-          { color: c.text, backgroundColor: c.card, borderColor: borde },
+          {
+            color: c.text,
+            backgroundColor: conFoco ? c.card : c.backgroundElement,
+            borderColor: borde,
+          },
           style,
         ]}
         {...props}
@@ -79,7 +83,7 @@ export function TextField({
 }
 
 // Con foco el borde pasa de 1,5 a 2 px; el margen interno baja medio punto para que el texto no se mueva.
-const BORDE = 1.5;
+const BORDE = 1;
 const BORDE_CON_FOCO = 2;
 const DIFERENCIA = BORDE_CON_FOCO - BORDE;
 
@@ -94,7 +98,7 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
   },
   input: {
-    minHeight: 48,
+    minHeight: 52,
     borderWidth: BORDE,
     borderRadius: Radius.medium,
     paddingHorizontal: Spacing.three,

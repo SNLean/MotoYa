@@ -1,13 +1,9 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { PostCard } from '@/components/post-card';
 import { AnuncioDelBanco } from '@/components/anuncio-del-banco';
-import { Composer } from '@/components/composer';
-import { CrearRecorrido } from '@/components/mapa/crear-recorrido';
-import type { BorradorRuta } from '@/lib/ruta-compartida';
-import type { MiPerfil } from '@/types/models';
 import { Historias } from '@/components/historias';
 import { tieneHashtag } from '@/lib/hashtags';
 import { Button } from '@/components/ui/button';
@@ -17,6 +13,7 @@ import { avisarError } from '@/lib/avisos';
 import { cargarMuro } from '@/lib/datos/comunidad';
 import { MAXIMO_INICIO, paraInicio } from '@/lib/datos/publicaciones';
 import { supabaseConfigurado } from '@/lib/supabase';
+import { useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/store/app-store';
 import { usePromociones, visibilidadMuro } from '@/hooks/use-promociones';
 import { armarMuro, type FilaMuro } from '@/lib/promociones';
@@ -40,6 +37,8 @@ export default function InicioScreen() {
   const [actualizando, setActualizando] = useState(false);
   const [revision, actualizarHistorias] = useState(0);
   const cargaEnCurso = useRef(false);
+  // Al volver de «Crear», la historia recién compartida ya tiene que estar en la fila.
+  useFocusEffect(useCallback(() => actualizarHistorias((v) => v + 1), []));
   async function actualizar() {
     actualizarHistorias((v) => v + 1);
     if (cargaEnCurso.current) return;
@@ -81,23 +80,28 @@ export default function InicioScreen() {
         )
       }
       ListHeaderComponent={
-        <View style={{ gap: Spacing.two }}>
+        <View style={{ gap: Spacing.three }}>
           {!etiqueta && <Historias key={yo.id} yo={yo} revision={revision} />}
-          <PublicarEnMuro key={`publicar-${yo.id}`} yo={yo} />
           {etiqueta && (
             <Button
               titulo={`${etiqueta} · Ver todo el muro`}
               onPress={() => router.setParams({ etiqueta: undefined })}
             />
           )}
+          <Linea />
         </View>
       }
+      ItemSeparatorComponent={Linea}
       ListEmptyComponent={
         <EmptyState
           icono="inicio"
           titulo={etiqueta ? `Sin publicaciones con ${etiqueta}` : 'Está tranqui el muro'}
-          descripcion="Contá por dónde anduviste y arrancá la ronda."
-        />
+          descripcion="Contá por dónde anduviste y arrancá la ronda.">
+          <Button
+            titulo="Crear publicación"
+            onPress={() => router.push({ pathname: '/crear', params: { modo: 'publicacion' } })}
+          />
+        </EmptyState>
       }
       contentContainerStyle={styles.lista}
       keyboardShouldPersistTaps="handled"
@@ -105,35 +109,14 @@ export default function InicioScreen() {
   );
 }
 
-function PublicarEnMuro({ yo }: { yo: MiPerfil }) {
-  const [ruta, setRuta] = useState<BorradorRuta>();
-  const [planificando, planificar] = useState(false);
-  return (
-    <>
-      <Composer
-        yo={yo}
-        ruta={ruta?.ruta}
-        elegirRuta={() => planificar(true)}
-        quitarRuta={() => setRuta(undefined)}
-        alPublicar={() => setRuta(undefined)}
-      />
-      {planificando && (
-        <CrearRecorrido
-          inicial="planificar"
-          ubicacion={null}
-          rutaInicial={ruta}
-          cerrar={() => planificar(false)}
-          adjuntar={(recorrido) => {
-            setRuta(recorrido);
-            planificar(false);
-          }}
-        />
-      )}
-    </>
-  );
+/** Una línea fina de borde a borde entre publicaciones. */
+function Linea() {
+  const c = useTheme();
+  return <View style={[styles.linea, { backgroundColor: c.border }]} />;
 }
 
 const styles = StyleSheet.create({
+  linea: { height: StyleSheet.hairlineWidth, marginHorizontal: -Spacing.three },
   lista: {
     padding: Spacing.three,
     gap: Spacing.three,

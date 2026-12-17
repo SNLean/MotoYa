@@ -31,8 +31,7 @@ export function Chip({ texto, seleccionado = false, onPress, icono }: Props) {
         style={[
           styles.chip,
           {
-            backgroundColor: seleccionado ? c.text : c.card,
-            borderColor: seleccionado ? c.text : c.border,
+            backgroundColor: seleccionado ? c.text : c.backgroundElement,
           },
         ]}>
         <View style={styles.contenido}>
@@ -46,10 +45,9 @@ export function Chip({ texto, seleccionado = false, onPress, icono }: Props) {
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: 36,
+    minHeight: 44,
     paddingHorizontal: Spacing.three,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
+    borderRadius: Radius.small,
     justifyContent: 'center',
   },
   contenido: {
