@@ -5,13 +5,25 @@
   },
   "build": {
     "development": {
+      "channel": "development",
+      "environment": "development",
       "developmentClient": true,
       "distribution": "internal"
     },
     "preview": {
+      "environment": "preview",
+      "channel": "preview",
       "distribution": "internal"
     },
+    "beta": {
+      "extends": "production",
+      "channel": "preview",
+      "environment": "preview",
+      "env": { "EXPO_PUBLIC_BETA": "true" }
+    },
     "production": {
+      "channel": "production",
+      "environment": "production",
       "autoIncrement": true
     }
   },

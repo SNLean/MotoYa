@@ -1,6 +1,10 @@
+import { Image } from 'expo-image';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { FotoAmpliable } from '@/components/foto-ampliable';
 import { Fuentes } from '@/constants/theme';
+import { useImagenPerfil } from '@/hooks/use-foto-perfil';
 import { iniciales } from '@/lib/formato';
 
 /**
@@ -28,10 +32,14 @@ function colorPara(id: string): string {
 type Props = {
   persona: { id: string; nombreCompleto: string };
   size?: number;
+  ampliable?: boolean;
 };
 
-export function Avatar({ persona, size = 40 }: Props) {
-  return (
+export function Avatar({ persona, size = 40, ampliable = false }: Props) {
+  const foto = useImagenPerfil(persona.id);
+  const [fallida, marcarFallida] = useState<string>();
+  const mini = foto?.mini;
+  const avatar = (
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
@@ -45,12 +53,29 @@ export function Avatar({ persona, size = 40 }: Props) {
         },
       ]}>
       <Text style={[styles.texto, { fontSize: size * 0.4 }]}>{iniciales(persona)}</Text>
+      {mini && mini !== fallida && (
+        <Image
+          source={mini}
+          recyclingKey={mini}
+          cachePolicy="memory"
+          style={StyleSheet.absoluteFill}
+          onError={() => marcarFallida(mini)}
+        />
+      )}
     </View>
+  );
+  return ampliable && foto?.uri ? (
+    <FotoAmpliable uri={foto.uri} etiqueta={`Ampliar foto de ${persona.nombreCompleto}`}>
+      {avatar}
+    </FotoAmpliable>
+  ) : (
+    avatar
   );
 }
 
 const styles = StyleSheet.create({
   circulo: {
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },

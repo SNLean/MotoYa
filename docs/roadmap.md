@@ -1,3 +1,7 @@
+---
+area: Proyecto
+clase: Índice
+---
 # Roadmap
 
 Cada punto del roadmap es una nota en la carpeta `roadmap/`. Al principio de la nota van sus propiedades: `grupo`, `estado` (`Hecho`, `En curso` o `Pendiente`) y `orden`. Acá está la lista para leer en GitHub. En Obsidian, [roadmap/roadmap.base](roadmap/roadmap.base) muestra los mismos puntos como tabla, agrupados por grupo o por estado, o solo los pendientes.
@@ -13,7 +17,7 @@ Cuando un punto cambia de estado, hay que actualizar el `estado` de su nota y su
 | [2. Fotos](roadmap/etapa-2-fotos.md) | 🚧 En curso |
 | [3. Mapa y ubicación](roadmap/etapa-3-mapa-y-ubicacion.md) | 🚧 En curso |
 | [4. Notificaciones push](roadmap/etapa-4-notificaciones-push.md) | 🚧 En curso |
-| [5. Tiendas](roadmap/etapa-5-tiendas.md) | Pendiente |
+| [5. Tiendas](roadmap/etapa-5-tiendas.md) | 🚧 En curso |
 
 ## Camino hacia la certificación ISO
 

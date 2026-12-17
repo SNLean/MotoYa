@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { GestionDeCuenta } from '@/components/gestion-de-cuenta';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -99,7 +100,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.raiz}>
       <ThemeProvider value={temaNavegacion}>
         <StatusBar style={esquema === 'dark' ? 'light' : 'dark'} />
-        {sesion.tipo === 'error' ? (
+        {sesion.tipo === 'desactivada' ? (
+          <GestionDeCuenta key={sesion.email} email={sesion.email} limite={sesion.limite} />
+        ) : sesion.tipo === 'error' ? (
           <ErrorDeSesion mensaje={sesion.mensaje} fondo={c.background} />
         ) : (
           <Stack screenOptions={{ headerShown: false }}>

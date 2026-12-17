@@ -23,10 +23,12 @@ export function OpcionesDePublicacion({
   publicacion,
   cerrar,
   alRetirar,
+  alOcultarAnuncio,
 }: {
   publicacion: Publicacion;
   cerrar: () => void;
   alRetirar: () => void;
+  alOcultarAnuncio?: () => void;
 }) {
   const c = useTheme();
   const yo = useAppStore((s) => s.yo?.id);
@@ -89,6 +91,17 @@ export function OpcionesDePublicacion({
         </>
       ) : (
         <>
+          {alOcultarAnuncio && (
+            <Button
+              titulo="Ocultar esta publicidad"
+              variante="texto"
+              deshabilitado={enviando}
+              onPress={() => {
+                cerrar();
+                alOcultarAnuncio();
+              }}
+            />
+          )}
           {guardados != null && (
             <Pressable
               accessibilityRole="button"

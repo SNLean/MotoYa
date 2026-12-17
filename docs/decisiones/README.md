@@ -1,10 +1,14 @@
+---
+area: Proyecto
+clase: Índice
+---
 # Registro de decisiones
 
 Cada decisión técnica importante queda escrita acá: qué se decidió, por qué y qué consecuencias tiene. Así, más adelante, se entiende por qué el proyecto es como es.
 
 ## Cómo agregar una decisión
 
-1. Copiar [0000-plantilla.md](0000-plantilla.md) con el número siguiente y un nombre corto: `0004-nombre-corto.md`.
+1. Copiar [0000-plantilla.md](0000-plantilla.md) con el número siguiente y un nombre corto. Asignar el `area` correspondiente y cambiar `clase` a `Decisión`.
 2. Completarla, con la fecha y el estado en las propiedades del principio (`estado` y `fecha`; `tipo: decision` se deja como está), y sumarla a la tabla de abajo.
 3. Una decisión no se borra: si se cambia, se escribe una nueva y la vieja pasa a `estado: Reemplazada por 00XX`.
 
@@ -20,7 +24,7 @@ En Obsidian, [decisiones.base](decisiones.base) arma esta misma tabla sola a par
 | [0004](0004-datos-privados-fuera-del-perfil-publico.md) | DNI y patente fuera del perfil público | Aceptada |
 | [0005](0005-overrides-de-dependencias-por-seguridad.md) | Forzar versiones parcheadas de `glob` y `minimatch` | Aceptada |
 | [0006](0006-cuentas-con-supabase-auth.md) | Cuentas con Supabase Auth, Google por el navegador y modo de prueba | Aceptada |
-| [0007](0007-recuperar-la-contrasena.md) | Recuperar la contraseña con un enlace del mail, sin revelar cuentas | Aceptada |
+| [0007](0007-recuperar-la-contrasena.md) | Recuperar la contraseña con un enlace del mail, sin revelar cuentas | Reemplazada por 0038 |
 | [0008](0008-perfil-en-almacenamiento-seguro.md) | Perfil y sesión en el almacenamiento seguro, y DNI fuera de la cuenta | Aceptada |
 | [0009](0009-test-exclude-7-sin-glob-7.md) | Forzar `test-exclude` 7 para dejar de usar `glob` 7 | Aceptada |
 | [0010](0010-cumplir-iso-27001-y-27701.md) | Toda la app cumple ISO/IEC 27001 y 27701 para poder certificar | Aceptada |
@@ -44,3 +48,25 @@ En Obsidian, [decisiones.base](decisiones.base) arma esta misma tabla sola a par
 | [0028](0028-datos-de-la-comunidad-en-supabase.md) | Datos de la comunidad en Supabase, con el store como caché | Aceptada |
 | [0029](0029-codigo-por-mail-con-la-base-como-guardia.md) | Código por mail al ingresar, con la base como guardia | Aceptada |
 | [0030](0030-moderacion-del-muro.md) | Bloqueo bilateral y reportes privados en el muro | Aceptada |
+| [0031](0031-hogar-y-trabajo.md) | Hogar y Trabajo privados por cuenta | Aceptada |
+| [0032](0032-avisos-viales.md) | Avisos viales temporales en el mapa | Aceptada |
+| [0033](0033-estructura-del-vault.md) | Un vault con rutas estables y vistas por área | Aceptada |
+| [0034](0034-baja-y-recuperacion.md) | Desactivación recuperable y baja irreversible | Aceptada |
+| [0035](0035-edad-y-aceptacion.md) | Edad mínima, consentimiento y avisos por versión | Aceptada |
+| [0036](0036-entornos-y-recuperacion.md) | Separación de entornos y respaldos en Windows | Aceptada |
+| [0037](0037-distribucion-argentina.md) | Lanzamiento por tienda y actualizaciones compatibles | Aceptada |
+| [0038](0038-recuperacion-multidispositivo.md) | Cambiar la contraseña desde otro dispositivo | Aceptada |
+| [0039](0039-clave-local.md) | Custodia de la clave de respaldos solo en la PC | Aceptada |
+| [0040](0040-storage-incremental.md) | Respaldo incremental de Supabase Storage | Aceptada |
+| [0041](0041-registro-de-bajas.md) | Registro independiente de bajas para restauraciones | Aceptada |
+| [0042](0042-rutas-compartidas.md) | Compartir el recorrido como parte de la publicación | Aceptada |
+| [0043](0043-promociones.md) | Promociones gratuitas en Inicio | Aceptada |
+| [0044](0044-admin-ads.md) | Administración web de Ads | Aceptada |
+| [0045](0045-sesion-admin.md) | Persistencia de sesión de ADMIN | Aceptada |
+| [0046](0046-banco-ads.md) | Banco híbrido de MotoYa Ads | Aceptada |
+| [0047](0047-emprendimientos-ads.md) | Difusión gratuita de emprendimientos motociclistas | Aceptada |
+| [0048](0048-estadisticas-ads.md) | Alcance único y recomendaciones de MotoYa Ads | Aceptada |
+| [0049](0049-experimentos-ads.md) | Comparar anuncios sin aumentar el cupo del emprendimiento | Aceptada |
+| [0050](0050-moderacion-ads.md) | Moderación, avisos y resultados propios de MotoYa Ads | Aceptada |
+| [0051](0051-chats-y-perfiles.md) | Archivos privados de chat y perfiles de la comunidad | Aceptada |
+| [0052](0052-acceso-al-trazado.md) | Ajustar el camino y sumarse sin recalcular la ruta publicada | Aceptada |

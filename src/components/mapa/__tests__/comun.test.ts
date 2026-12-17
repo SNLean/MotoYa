@@ -7,6 +7,7 @@ import {
   mismoContenido,
   plegarCreditos,
   puntosDeLaLinea,
+  posicionEstable,
 } from '@/components/mapa/comun';
 import { encuadreDeLaRuta } from '@/lib/paradas';
 
@@ -16,6 +17,24 @@ const parada = (id: string, latitude: number, longitude: number, nombre = 'Av. C
   id,
   nombre,
   coordenada: punto(latitude, longitude),
+});
+
+it('ignora deriva y giros falsos al parar pero acepta el avance acumulado', () => {
+  const inicial = { ...punto(-34, -58), rumbo: 0 };
+  const ruido = { ...punto(-34.00002, -58), rumbo: 90 };
+  const avance = { ...punto(-34.00005, -58), rumbo: 90 };
+  const fija = posicionEstable(inicial, ruido, true);
+  expect(fija).toBe(inicial);
+  expect(posicionEstable(fija, avance, true)).toBe(avance);
+});
+
+it('una pérdida temporal de GPS no cambia a vista aérea ni conserva otra ruta', () => {
+  const moto = { ...punto(-34, -58), rumbo: 90 };
+  const sinSenal = posicionEstable(moto, null, true);
+  expect(sinSenal).toBe(moto);
+  expect(posicionEstable(sinSenal, moto, true)).toBe(moto);
+  expect(posicionEstable(sinSenal, null, false)).toBeNull();
+  expect(posicionEstable(null, null, true)).toBeNull();
 });
 
 describe('enElTelefono', () => {
@@ -77,10 +96,24 @@ describe('encuadrar', () => {
   it('pone el margen de la tarjeta y enseguida encuadra la ruta, en un solo paso', () => {
     const { mapa, llamadas } = mapaFalso();
     const ruta = [punto(-31.4, -64.2), punto(-31.5, -64.3)];
-    encuadrar(mapa, ruta, 180, true);
+    encuadrar(mapa, ruta, 180, true, 124);
     expect(llamadas).toEqual([
-      ['setPadding', { top: 0, right: 0, bottom: 180, left: 0 }],
+      ['setPadding', { top: 124, right: 0, bottom: 180, left: 0 }],
       ['fitBounds', encuadreDeLaRuta(ruta), { padding: 24, maxZoom: 16, animate: true }],
+    ]);
+  });
+
+  it('la vista aérea incluye toda la ruta, plana y al norte, incluso sin animación', () => {
+    const { mapa, llamadas } = mapaFalso();
+    const ruta = [punto(-31.4, -64.2), punto(-31.5, -64.4), punto(-31.45, -64.3)];
+    encuadrar(mapa, ruta, 130, false, 50, true);
+    expect(llamadas).toEqual([
+      ['setPadding', { top: 50, right: 0, bottom: 130, left: 0 }],
+      [
+        'fitBounds',
+        encuadreDeLaRuta(ruta),
+        expect.objectContaining({ pitch: 0, bearing: 0, animate: false }),
+      ],
     ]);
   });
 

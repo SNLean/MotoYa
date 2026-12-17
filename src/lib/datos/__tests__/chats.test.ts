@@ -1,6 +1,15 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { filaAChat, sumarMensaje } from '@/lib/datos/chats';
+import { filaAChat, filaAMensaje, sumarMensaje } from '@/lib/datos/chats';
+
+describe('referencia a historia', () => {
+  it('conserva la referencia y admite filas anteriores a la columna', () => {
+    const fila = mensaje('m', '2026-12-10T10:00:00Z');
+    expect(filaAMensaje({ ...fila, historia_id: 'historia' }).historiaId).toBe('historia');
+    expect(filaAMensaje(fila).historiaId).toBeUndefined();
+    expect(filaAMensaje({ ...fila, historia_id: null }).historiaId).toBeUndefined();
+  });
+});
 
 const mensaje = (id: string, enviado_en: string) => ({
   id,
@@ -10,6 +19,20 @@ const mensaje = (id: string, enviado_en: string) => ({
 });
 
 describe('chats de Supabase', () => {
+  it('conserva mensajes y distingue al miembro desactivado de perfiles sin cargar', () => {
+    const fila = {
+      id: 'chat',
+      tipo: 'directo' as const,
+      nombre: null,
+      chat_miembros: [{ persona_id: 'ana' }, { persona_id: 'beto' }],
+      mensajes: [mensaje('a', '2026-12-12')],
+    };
+    const chat = filaAChat(fila, new Set(['ana', 'otra']));
+    expect(chat.desactivados).toEqual(['ana']);
+    expect(chat.mensajes).toEqual(filaAChat(fila).mensajes);
+    expect(filaAChat(fila, new Set()).desactivados).toBeUndefined();
+  });
+
   it('traduce la fila con los mensajes del más viejo al más nuevo', () => {
     const chat = filaAChat({
       id: 'c1',

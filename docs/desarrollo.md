@@ -1,3 +1,7 @@
+---
+area: Ingeniería
+clase: Guía
+---
 # Desarrollo
 
 Cómo está armado el entorno de trabajo: versiones, dependencias, variables, revisión automática, pruebas, archivos de configuración y herramientas. Para probar la app rápido alcanza con el [README de la raíz](../README.md).
@@ -50,6 +54,8 @@ Cómo se usan está en [identidad-visual.md](identidad-visual.md); acá, de dón
   No se usa `@expo-google-fonts/archivo` porque solo trae el ancho normal, y la marca y los títulos usan otros anchos.
 
 ## Variables de entorno
+
+Para la [prueba entre teléfonos](pruebas-beta.md), `EXPO_PUBLIC_BETA=true` controla el alcance y `EXPO_PUBLIC_HISTORIAS_URL=https://motosargentina.com` es el origen, sin `/historias`. El perfil [`beta`](../eas.json) usa el entorno `preview` de [EAS](https://docs.expo.dev/eas/environment-variables/), hereda de `production` y activa la bandera. El [control de compilación](../scripts/verificar-beta.mjs) exige ambos orígenes HTTPS y la clave publicable. Las claves secretas del servidor nunca van en `EXPO_PUBLIC_*`.
 
 - Van en `.env.local`, en la raíz (no se sube a GitHub): `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Cómo conseguirlas: [cuentas-y-login.md](cuentas-y-login.md).
 - La pestaña Mapa no lleva ninguna clave en la app. La de la ruta (Stadia Maps) no es una variable de la app: es el secreto `STADIA_MAPS_API_KEY` de las funciones de Supabase ([mapa-y-ubicacion.md](mapa-y-ubicacion.md#2-funci%C3%B3n-de-supabase)). Lo mismo el interruptor del servidor de rutas propio: los secretos `PROVEEDOR_DE_RUTAS`, `VALHALLA_URL` y `VALHALLA_TOKEN` ([MotoYa Maps](motoya-maps.md#el-interruptor)). El código por mail usa el secreto `SMTP_CONTRASENA` de la función `mandar-codigo` (la contraseña de `no-reply@motosargentina.com`), que carga el dueño con `npx supabase secrets set`: nunca en `.env` ([decisión 0029](decisiones/0029-codigo-por-mail-con-la-base-como-guardia.md)).
@@ -185,6 +191,8 @@ printf 'motoya:%s\n' "$(openssl passwd -6)" > /etc/nginx/motoya-prueba.htpasswd
 
 ## Revisión automática (CI)
 
+El [flujo de CI](../.github/workflows/ci.yml) incluye un trabajo independiente para [Historias](../infra/historias/pruebas.mjs): instala FFmpeg y ejecuta las pruebas HTTP con `node --test`. No forma parte de Jest.
+
 `.github/workflows/ci.yml` corre en GitHub Actions en cada pull request y en cada cambio en `main`, con Node 24:
 
 1. `npm ci --no-audit --no-fund`
@@ -243,6 +251,8 @@ Todos los pasos son del mismo job, **Lint, tipos y pruebas**, que la protección
 - `.vscode/settings.json`: al guardar (con Ctrl+S, no con el guardado automático) corrige lo que se pueda, ordena los imports y ordena los miembros.
 
 ## Agentes de IA
+
+Para OpenCode, [AGENTS.md](../AGENTS.md) pide consultar `architecture-decision-records` ante una decisión significativa y `changelog-automation` al registrar cambios. Se aplican durante las tareas del agente. La estructura compartida está en la [decisión 0033](decisiones/0033-estructura-del-vault.md).
 
 | Archivo | Para qué |
 | --- | --- |

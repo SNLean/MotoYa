@@ -1,3 +1,7 @@
+---
+area: Privacidad
+clase: Guía
+---
 # Normas ISO de seguridad de la información y Ley 25.326
 
 > [!IMPORTANT]

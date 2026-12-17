@@ -1,4 +1,6 @@
 ---
+area: Sitio
+clase: Roadmap
 tipo: roadmap
 grupo: Seguridad técnica
 estado: Pendiente

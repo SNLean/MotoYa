@@ -1,3 +1,7 @@
+---
+area: Ingeniería
+clase: Guía
+---
 # Arquitectura
 
 ## Tecnología
@@ -5,7 +9,8 @@
 - **Expo SDK 58** con React Native 0.88, React 19 y TypeScript estricto: un solo código para Android, iOS y web.
 - **Expo Router** para la navegación: cada archivo de `src/app/` es una pantalla.
 - **Zustand** para el estado, guardado en el teléfono con **AsyncStorage**, salvo el perfil propio, que va a **expo-secure-store**. La sesión de Supabase se guarda cifrada con **expo-crypto**, que también da el SHA-256 y los números aleatorios del PKCE en el teléfono ([decisión 0012](decisiones/0012-webcrypto-con-expo-crypto-para-pkce.md)).
-- **Supabase** (`@supabase/supabase-js`) para las cuentas: registro, ingreso con mail o Google y el perfil. Ver [cuentas-y-login.md](cuentas-y-login.md).
+- **Supabase** (`@supabase/supabase-js`) para Auth, PostgreSQL con permisos por fila, Realtime y el bucket privado de fotos JPEG del muro, citas y Market. Ver [cuentas y login](cuentas-y-login.md) y [modelo de datos](modelo-de-datos.md).
+- **VPS** para los [medios privados de Historias](../infra/historias/README.md): el servicio valida la sesión y los permisos con Supabase, convierte con FFmpeg y sirve los archivos detrás de [nginx](../infra/landing/nginx.conf). Supabase conserva los metadatos, la actividad y las exclusiones.
 - **expo-symbols** para los íconos (SF Symbols en iOS, Material Symbols en Android y web).
 - **Mapa propio** para la pestaña Mapa: **MapLibre** (`maplibre-gl`) dentro de un componente DOM de Expo, el mismo en el teléfono y en la web, con un estilo nuestro sobre las calles abiertas de **OpenFreeMap** (datos de OpenStreetMap). **expo-location** da la ubicación y el buscador de direcciones del sistema, y la ruta en moto la pide una **función de Supabase** (`calcular-ruta`) a **Stadia Maps** o al **Valhalla propio** de MotoYa Maps, según un interruptor (Valhalla, perfil de moto). La misma función calcula el precio sugerido de los pedidos. Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md), [motoya-maps.md](motoya-maps.md) y las decisiones [0016](decisiones/0016-mapa-propio-con-maplibre.md) y [0019](decisiones/0019-motoya-maps-por-etapas.md).
 - **expo-font** para la letra (Archivo, con los archivos en `assets/fonts/`), **Reanimated** para el movimiento y **expo-haptics** para la vibración.
@@ -25,12 +30,13 @@ src/
     nueva-contrasena      Elegir la contraseña nueva después del enlace de recuperación
     verificar-codigo      Poner el código que llega por mail, en cada sesión nueva
     auth-callback         Regreso desde Google o desde un enlace del mail (confirmación o recuperación)
-    (app)/(tabs)/         Pestañas: Inicio, Market, Parejas (deshabilitada), Mapa (centrado), Viajes, Chats, Perfil
+    (app)/(tabs)/         Beta: Inicio, Market, Mapa (centro), Chats, Perfil
     (app)/usuario/[id]    Perfil de otra persona
     (app)/publicacion/[id] Publicación con comentarios
     (app)/articulo/[id]   Artículo del market
     (app)/chat/[id]       Conversación (directa o grupo; los enlaces compartidos abren la publicación)
     (app)/configuracion   Configuración y actividad, incluida la Lista de bloqueados y el acceso a Guardados
+    (app)/informacion-personal   Datos privados de la cuenta activa y edición del perfil público
     (app)/guardados       Publicaciones guardadas, privadas por cuenta
     (app)/enviar-publicacion  Hoja para compartir una publicación por mensaje privado
     (app)/vender, nuevo-grupo, editar-moto   Formularios en ventana modal
@@ -121,13 +127,14 @@ En modo de prueba no hay estados de sesión: con un perfil en el teléfono (`yo 
 - La raíz usa `Stack.Protected` y le da a cada grupo una condición sacada de esos estados. Ingresar o cerrar sesión cambia la condición y la app salta sola al grupo que corresponde.
 - Cada `Stack.Protected` lleva `redirectTo` hacia `completar-perfil`, `nueva-contrasena` o `verificar-codigo` cuando toca alguna de esas pantallas. Sin eso, Expo Router manda a la primera pantalla libre ordenada por largo del nombre, que es `auth-callback`; esa vuelve a mandar a `/` y la navegación se repite sin fin. Para entrar a la app o volver a la bienvenida no hace falta: el grupo que queda libre va primero.
 - `(app)` es una pila que contiene las pestañas y, encima, las pantallas de detalle (`usuario`, `publicacion`, `articulo`, `chat`) y los formularios modales (`vender`, `nuevo-grupo`, `editar-moto`).
+- Con `EXPO_PUBLIC_BETA=true`, la [barra](../src/app/%28app%29/%28tabs%29/_layout.tsx) muestra Inicio, Market, Mapa, Chats y Perfil; Mapa queda en el centro y Viajes y Parejas están protegidas por el mismo indicador. Fuera de la beta, Viajes se muestra y Parejas aparece como pestaña deshabilitada.
 
 ## Estado de la app
 
-Un único store de Zustand en `src/store/app-store.ts`:
+El [store de Zustand](../src/store/app-store.ts) reúne el perfil y el estado compartido de la comunidad:
 
-- Guarda el perfil propio (`yo`) y todos los datos de la comunidad: usuarios, publicaciones, artículos, chats, amigos, solicitudes y pedidos.
-- Contiene **todas** las acciones que modifican datos (publicar, comentar, aceptar un pedido, etc.). Las pantallas no modifican datos por su cuenta.
+- Mantiene el perfil propio (`yo`) y la caché compartida de usuarios, publicaciones, artículos, chats, amigos, solicitudes, pedidos, bloqueos y Guardados.
+- Contiene las acciones sobre esos datos (publicar, comentar, aceptar un pedido, etc.). Historias, la bandeja de avisos del muro, Hogar/Trabajo y los avisos viales tienen sus propios estados de pantalla o hooks y consultan el servidor por separado.
 - Se guarda en el teléfono con AsyncStorage bajo la clave `motoya`, versión `4`. `migrarEstado` (en el mismo archivo, con pruebas) lleva lo guardado a la forma actual, paso por paso: la v2 trajo nombre completo, teléfono y mail (los perfiles de la v1 se descartan); la v3, las `fotos` de los artículos (los guardados antes quedan sin fotos), y la v4, la aceptación de la política y los términos en el perfil propio (`terminos`; los perfiles guardados antes quedan en `null`, sin inventar una aceptación). Si cambia la forma de los datos guardados, hay que subir la versión y sumar el paso a `migrarEstado`.
 - El perfil propio (`yo`, con DNI, teléfono, mail y patente) **no** va a AsyncStorage. `src/lib/almacenamiento.ts` lo separa al guardar y lo vuelve a juntar al cargar:
   - En el teléfono va a `expo-secure-store` (clave `motoya.perfil`).
@@ -138,11 +145,21 @@ Un único store de Zustand en `src/store/app-store.ts`:
   - Se cifra con AES-256-GCM y va a AsyncStorage con el prefijo `cifrado-v1:`.
   - La clave está en `expo-secure-store` (`motoya.clave-sesion`).
   - En la web va sin cifrar a `localStorage`.
-- Al registrarse o ingresar (`registrar` en modo de prueba, `iniciarSesion` con Supabase) se carga una comunidad de prueba (`src/data/semilla.ts`) con fechas relativas al momento del registro.
+- Sin Supabase, el registro local carga la [semilla de prueba](../src/data/semilla.ts) con fechas relativas al momento del registro. Una cuenta conectada arranca sin semilla.
 - Sin sesión, las acciones no hacen nada (o dan error las que tienen que devolver un id).
-- Con Supabase, los perfiles públicos de la comunidad, las amistades, las publicaciones, el Market, los pedidos y los chats vienen de la base: `useCargaDeLaComunidad` (montado en `(app)/_layout.tsx`) llama a `cargarComunidad()` (`src/lib/datos/comunidad.ts`) al entrar y cada vez que la app vuelve al frente, y las acciones `recibirUsuarios`, `recibirAmistades`, `recibirPublicaciones`, `recibirArticulos`, `recibirPedidos` y `recibirChats` los ponen en el store. Mientras la app está abierta, el mismo hook escucha por Realtime los mensajes nuevos de los chats propios (`escucharMensajes`) y `recibirMensaje` los suma sin repetir; si llega uno de un chat que no estaba, se recargan los chats. Si la carga falla, queda lo que había. Una cuenta nueva arranca, con Supabase, sin nada de la semilla (`semillaDeLaCuenta`), y nada de la comunidad se guarda en el teléfono. Las acciones de esos temas (`enviarSolicitud`, `aceptarSolicitud`, `eliminarSolicitud`, `eliminarAmigo`, `publicar`, `alternarMeGusta`, `comentar`, `compartir`, `publicarArticulo`, `editarArticulo`, `marcarVendido`, `desmarcarVendido`, `borrarArticulo`, `crearPedido`, `cancelarPedido`, `aceptarPedido`, `terminarPedido`, `abrirChatDirecto`, `enviarMensaje` y `crearGrupo`) son `async`: con Supabase escriben primero en la base y, si falla, el store no cambia y rechazan con un `ErrorDatos` (`src/lib/datos/error.ts`). Las pantallas las llaman con `conAviso` (`src/lib/avisos.ts`) o con `avisarError` cuando esperan el resultado (el campo de publicar no se vacía hasta que se guardó; `MessageBar` devuelve el texto a la barra si el envío falla), que muestra el error en `AvisoDeError` (`src/components/aviso-de-error.tsx`, arriba de la pantalla, montado en `(app)/_layout.tsx`; se va solo a los 5 s o al tocarlo). Sin Supabase hacen lo mismo que antes. Con Supabase, `estadoParaGuardar` (en `partialize`) deja en el teléfono solo la cuenta propia. Las llamadas a Supabase de cada tema van en `src/lib/datos/` ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)).
+- Con Supabase, [useCargaDeLaComunidad](../src/hooks/use-carga-de-la-comunidad.ts) carga los datos al entrar y al volver al primer plano. Escucha mensajes nuevos y bloqueos por Realtime. [La sincronización de amistades](../src/lib/datos/comunidad.ts) vuelve a consultar amistades y solicitudes ante una señal privada, al reconectar y al volver al frente. Si la carga falla, se conserva lo que ya había.
+- Las acciones de edición de la comunidad conectada escriben en Supabase mediante [los módulos de acceso a datos](../src/lib/datos/) y actualizan el store tras el éxito. Las pantallas muestran los errores con [avisos](../src/lib/avisos.ts). `estadoParaGuardar` persiste la cuenta propia y descarta la caché de comunidad conectada; en modo local se guardan los datos de prueba, incluidos Guardados.
 - Exporta hooks derivados: `usePerfil(id)`, `useRelacion(personaId)` y `useHidratado()`.
 - La sesión de Supabase **no** vive en este store: la guarda Supabase y la sigue `src/lib/sesion.ts`, que al entrar copia el perfil en `yo`.
+
+## Servicios de comunidad y mapa
+
+- La [campana](../src/components/notificaciones.tsx) y la [bandeja](../src/app/%28app%29/notificaciones.tsx) consultan los avisos persistidos por [disparadores en PostgreSQL](../supabase/schemas/notificaciones_muro.sql). Realtime actualiza la experiencia dentro de la app; no se envían notificaciones push.
+- [Historias](../src/lib/historias.ts) usa las RPC de [su esquema](../supabase/schemas/historias.sql) para visibilidad, actividad, archivo y exclusiones. El cliente conectado envía el medio a la VPS y lo solicita con la sesión de Supabase. `EXPO_PUBLIC_HISTORIAS_URL` indica el origen público del servicio; la clave de servicio queda en la VPS. El [servicio](../infra/historias/servidor.mjs) genera WebP para fotos y miniaturas y MP4 para videos.
+- [Hogar y Trabajo](../src/lib/datos/lugares-privados.ts) se guardan por cuenta en [Supabase](../supabase/schemas/lugares_privados.sql); el buscador los carga de forma asíncrona. La ubicación actual, el recorrido y los destinos ocasionales quedan en memoria.
+- [Avisos viales](../src/hooks/use-alertas-viales.ts) se consultan mientras Mapa tiene el foco: Realtime, el regreso al primer plano y una recarga periódica mantienen los datos actualizados. [La base](../supabase/schemas/alertas_viales.sql) controla la visibilidad, el vencimiento y el límite de publicación.
+
+Las migraciones `00900` a `02000` y el servicio de Historias están en producción. La evidencia disponible y los recorridos pendientes en candidatas instaladas están en [Muro](muro.md) y [Plan de comunidad](plan-funciones-comunidad.md).
 
 Con Supabase, este store pasa a ser una caché de lo que está en la base: se carga al entrar y sus acciones escriben primero en Supabase, tema por tema ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)). Antes era la única fuente de los datos ([decisión 0002](decisiones/0002-estado-local-con-zustand.md)); en modo de prueba lo sigue siendo.
 
@@ -156,7 +173,7 @@ Con Supabase, este store pasa a ser una caché de lo que está en la base: se ca
 - «¿Tenés moto?» es una sola pieza (`src/components/pregunta-moto.tsx`) que usan el registro, `completar-perfil` y `editar-moto`; los campos de la moto, con las sugerencias de marca y modelo, están en `src/components/moto-form.tsx`.
 - Los íconos se usan por nombre a través de `src/components/ui/icon.tsx`. Para un ícono nuevo se agrega el par iOS/Android a ese mapa.
 - Las fotos de los artículos se eligen en `SelectorDeFotos` (`src/components/selector-de-fotos.tsx`) y se ven en `GaleriaDeFotos` (`src/components/galeria-de-fotos.tsx`), que al tocar una abre `VisorDeFotos` a pantalla completa (`src/components/visor-de-fotos.tsx`), y en `FotoArticulo`; las reglas puras están en `src/lib/fotos.ts` y la galería, la cámara y los archivos en `src/lib/fotos-del-telefono.ts`. Ver [market-y-fotos.md](market-y-fotos.md). Los vendidos se borran a los 10 minutos con `useLimpiezaDeVendidos` (`src/hooks/use-limpieza-de-vendidos.ts`), que monta `(app)/_layout.tsx`.
-- La barra de pestañas usa su botón de serie, salvo la pestaña Mapa: su `tabBarButton` es `BotonMapa` (`src/components/boton-mapa.tsx`), el círculo que sobresale en el medio.
+- La pestaña Mapa usa [BotonMapa](../src/components/boton-mapa.tsx), el botón verde que queda en el medio de la barra en la beta.
 - Los gestos que sigue el dedo (por ahora, arrastrar la hoja del mapa) usan react-native-gesture-handler con Reanimated, en el hilo de la interfaz. Para eso la raíz (`src/app/_layout.tsx`) envuelve toda la app en `GestureHandlerRootView`.
 - Un componente DOM de Expo (`'use dom'` arriba del archivo) corre código web: en la web se muestra tal cual y en el teléfono, dentro de una vista web, también en Expo Go. Así está hecho el mapa (`src/components/mapa/mapa-de-paradas.tsx`). Sus propiedades viajan serializadas y las funciones que recibe tienen que ser asíncronas.
 - La isla dinámica sigue al pedido que estás llevando. El diseño raíz llama a `useViajeEnLaIsla` (`src/hooks/`), que busca ese pedido con `viajeEnCurso` y arma lo que se muestra con `datosDeLaIsla` (las dos, funciones puras en `src/lib/viaje-en-curso.ts`). Después `mostrarEnLaIsla` prende, actualiza o apaga la Live Activity de `src/widgets/viaje-en-curso.tsx`. Ese archivo se carga con `import()` y solo en iOS cuando está el módulo nativo (`islaDisponible`): en Expo Go, Android o la web, `expo-widgets` no se carga nunca, porque haría caer la app. Nunca se importa `expo-widgets` directo en otra parte.

@@ -7,9 +7,16 @@
 
 begin;
 
+with cuentas as (
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-00000000000a', 'ana.prueba@example.com', 'authenticated', 'authenticated'),
-  ('00000000-0000-4000-8000-00000000000b', 'beto.prueba@example.com', 'authenticated', 'authenticated');
+  ('00000000-0000-4000-8000-00000000000b', 'beto.prueba@example.com', 'authenticated', 'authenticated')
+returning id
+), mayores as (
+  insert into privado.nacimientos(persona_id,fecha) select id,date '1990-01-01' from cuentas returning persona_id
+)
+insert into privado.consentimientos(persona_id,version,ip,modelo,sistema)
+  select persona_id,privado.version_exigida(),'192.0.2.1','Prueba','Prueba' from mayores;
 
 -- Una sesión por cuenta, ya con el código del mail puesto (supabase/schemas/codigo_de_ingreso.sql).
 insert into auth.sessions (id, user_id)
@@ -41,6 +48,35 @@ insert into public.publicaciones (id, autor_id, texto) values
   ('00000000-0000-4000-8000-0000000000e1', '00000000-0000-4000-8000-00000000000a', 'Hola, comunidad');
 insert into public.me_gusta (publicacion_id, persona_id) values
   ('00000000-0000-4000-8000-0000000000e1', '00000000-0000-4000-8000-00000000000a');
+
+do $$
+declare
+  recorrido jsonb := '{"tipo":"planificada","distanciaMetros":1000,"duracionSegundos":120,
+    "puntos":[{"latitude":-34,"longitude":-58},{"latitude":-34.01,"longitude":-58}],
+    "paradas":[{"nombre":"A","coordenada":{"latitude":-34,"longitude":-58}},
+               {"nombre":"B","coordenada":{"latitude":-34.01,"longitude":-58}}]}';
+  foto text[] := array[auth.uid()::text || '/' || gen_random_uuid()::text || '.jpg'];
+  original uuid;
+  con_foto uuid;
+  regla text;
+begin
+  insert into public.publicaciones(autor_id,texto,fotos) values(auth.uid(),'Solo foto',foto) returning id into con_foto;
+  insert into public.publicaciones(autor_id,texto,ruta) values(auth.uid(),'Solo ruta',recorrido) returning id into original;
+  insert into public.publicaciones(autor_id,texto,repost_de) values(auth.uid(),'Solo texto',original);
+  begin
+    insert into public.publicaciones(autor_id,texto,fotos,ruta) values(auth.uid(),'Mixta',foto,recorrido);
+    raise exception 'Aceptó ruta y fotos';
+  exception when check_violation then
+    get stacked diagnostics regla = constraint_name;
+    if regla <> 'ruta_o_fotos' then raise; end if;
+  end;
+  begin
+    insert into public.publicaciones(autor_id,texto,fotos,repost_de) values(auth.uid(),'Cita',foto,original);
+    raise exception 'Aceptó fotos en una cita de ruta';
+  exception when check_violation then null;
+  end;
+  delete from public.publicaciones where id in (original,con_foto);
+end $$;
 
 do $$
 begin
@@ -84,10 +120,11 @@ insert into public.me_gusta (publicacion_id, persona_id) values
 
 do $$
 begin
-  if (select count(*) from public.publicaciones) <> 2 then
+  if (select count(*) from public.publicaciones where id in
+      ('00000000-0000-4000-8000-0000000000e1','00000000-0000-4000-8000-0000000000e2')) <> 2 then
     raise exception 'Beto no ve todas las publicaciones';
   end if;
-  if (select count(*) from public.me_gusta) <> 2 then
+  if (select count(*) from public.me_gusta where publicacion_id = '00000000-0000-4000-8000-0000000000e1') <> 2 then
     raise exception 'Beto no ve todos los me gusta';
   end if;
   -- Compartir un repost no vale: va a la original.
@@ -100,7 +137,7 @@ begin
   -- No saca el «me gusta» de Ana.
   delete from public.me_gusta where persona_id = '00000000-0000-4000-8000-00000000000a';
   if found then raise exception 'Beto sacó el me gusta de Ana'; end if;
-  -- Nadie edita ni borra publicaciones o comentarios.
+  -- Beto no puede borrar la publicación de Ana: RLS filtra las filas ajenas.
   begin
     update public.publicaciones set texto = 'Editado' where id = '00000000-0000-4000-8000-0000000000e1';
     raise exception 'Beto editó una publicación';
@@ -108,11 +145,11 @@ begin
   end;
   begin
     delete from public.publicaciones where id = '00000000-0000-4000-8000-0000000000e1';
-    raise exception 'Beto borró una publicación';
+    if found then raise exception 'Beto borró una publicación'; end if;
   exception when insufficient_privilege then null;
   end;
   begin
-    delete from public.comentarios;
+    delete from public.comentarios where publicacion_id = '00000000-0000-4000-8000-0000000000e1';
     raise exception 'Beto borró un comentario';
   exception when insufficient_privilege then null;
   end;

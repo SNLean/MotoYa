@@ -152,12 +152,21 @@ describe('el sitio armado', () => {
   });
 
   it('las páginas legales existen y el pie de todas lleva a ellas', () => {
-    for (const ruta of ['/privacidad/', '/terminos/']) {
+    for (const ruta of ['/privacidad/', '/terminos/', '/eliminar-cuenta/']) {
       expect(fuente.paginas.some((p) => p.ruta === ruta)).toBe(true);
       for (const [archivo, html] of armado) {
         if (archivo.endsWith('.html')) expect(html).toContain(`<a href="${ruta}">`);
       }
     }
+  });
+
+  it('mantiene el alcance del lanzamiento en el contenido y los metadatos', () => {
+    for (const html of armado.values()) {
+      expect(html).not.toMatch(/\b(viajes?|envíos?|parejas?)\b|apps\.apple\.com|play\.google\.com/i);
+    }
+    const politica = armado.get('privacidad/index.html');
+    expect(politica).toContain('Estados Unidos (us-east-1)');
+    expect(politica).not.toMatch(/Frankfurt|Alemania/i);
   });
 
   it('no lleva código incrustado (la política de contenido del servidor lo bloquea)', () => {

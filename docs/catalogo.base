@@ -1,0 +1,62 @@
+filters:
+  and:
+    - 'file.ext == "md"'
+    - 'clase != "Plantilla"'
+properties:
+  file.name:
+    displayName: Nota
+  area:
+    displayName: Área
+  clase:
+    displayName: Documento
+  estado:
+    displayName: Estado
+  fecha:
+    displayName: Fecha
+  entradas:
+    displayName: Cambios
+  file.mtime:
+    displayName: Última edición
+views:
+  - type: table
+    name: Guías por área
+    filters:
+      and:
+        - 'clase != "Roadmap"'
+        - 'clase != "Decisión"'
+        - 'clase != "Bitácora"'
+    groupBy:
+      property: area
+      direction: ASC
+    order: [file.name, clase]
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Decisiones y pendientes
+    filters:
+      or:
+        - 'tipo == "decision"'
+        - 'tipo == "roadmap" && estado != "Hecho"'
+    groupBy:
+      property: area
+      direction: ASC
+    order: [file.name, clase, estado, fecha]
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Archivo diario
+    filters:
+      and:
+        - 'clase == "Bitácora"'
+    order: [file.name, fecha, entradas]
+    sort:
+      - property: fecha
+        direction: DESC
+  - type: table
+    name: Últimas ediciones
+    order: [file.name, area, clase, file.mtime]
+    sort:
+      - property: file.mtime
+        direction: DESC

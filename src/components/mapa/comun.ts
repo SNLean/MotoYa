@@ -1,9 +1,14 @@
 import type { Map as MapaBase } from 'maplibre-gl';
+import type { MarcaVial } from '@/lib/alertas-viales';
+import type { Navegacion } from '@/lib/indicaciones';
 
 import { encuadreDeLaRuta, tramosDeLaRuta, type Coordenada, type Parada } from '@/lib/paradas';
 
 /** Lo que la pantalla Mapa le pasa al mapa (`mapa-de-paradas.tsx`, un componente DOM). */
 export type PropsDelMapa = {
+  marcas: MarcaVial[];
+  onVerAlertas: (ids: string[]) => Promise<void>;
+  onCalle: (nombre: string) => Promise<void>;
   /** Dónde estás, si diste permiso. Vive solo en memoria (decisión 0016). */
   ubicacion: Coordenada | null;
   /** El punto elegido: se marca en el mapa. */
@@ -15,10 +20,14 @@ export type PropsDelMapa = {
   yendo: boolean;
   /** Camino por las calles. */
   ruta: Coordenada[] | null;
+  vistaAerea: boolean;
+  conductor: Navegacion['conductor'] | null;
+  inicio: Navegacion['conductor'] | null;
   /** El teléfono pide reducir movimiento: la cámara salta en lugar de deslizarse. */
   sinMovimiento: boolean;
   /** Lo que se ve de la hoja de abajo, que tapa la parte de abajo del mapa. */
   margenAbajo: number;
+  margenArriba: number;
   /**
    * Mantener apretado (teléfono) o hacer clic (web) en un punto del mapa. Es
    * asíncrona porque cruza de la vista web a la app.
@@ -43,6 +52,22 @@ export const CENTRO_INICIAL: Coordenada = { latitude: -34.6037, longitude: -58.3
 
 /** Zoom al ir a tu ubicación: se ven las calles del barrio. */
 export const ZOOM_EN_TU_UBICACION = 14;
+
+// Comparar con el último punto aceptado, no con la lectura anterior: así
+// también se avanza cuando cada actualización individual es muy corta.
+export function posicionEstable(
+  anterior: PropsDelMapa['conductor'],
+  actual: PropsDelMapa['conductor'],
+  siguiendo: boolean,
+) {
+  if (!siguiendo) return null;
+  if (!actual) return anterior;
+  if (!anterior) return actual;
+  const norte = (actual.latitude - anterior.latitude) * 111320;
+  const este =
+    (actual.longitude - anterior.longitude) * 111320 * Math.cos((actual.latitude * Math.PI) / 180);
+  return Math.hypot(norte, este) < 4 ? anterior : actual;
+}
 
 /**
  * Lo que los créditos de las calles quedan desplegados al abrir el mapa, antes
@@ -111,12 +136,15 @@ export function encuadrar(
   ruta: Coordenada[] | null,
   margenAbajo: number,
   animar: boolean,
+  margenArriba = 0,
+  vistaAerea = false,
 ): void {
-  mapa.setPadding({ top: 0, right: 0, bottom: margenAbajo, left: 0 });
+  mapa.setPadding({ top: margenArriba, right: 0, bottom: margenAbajo, left: 0 });
   const caja = ruta ? encuadreDeLaRuta(ruta) : null;
   if (!caja) return;
   mapa.fitBounds(caja, {
-    padding: MARGEN_DE_LA_RUTA,
+    padding: vistaAerea ? 44 : MARGEN_DE_LA_RUTA,
+    ...(vistaAerea && { pitch: 0, bearing: 0, linear: true, duration: 300 }),
     maxZoom: ZOOM_MAXIMO_DE_LA_RUTA,
     animate: animar,
   });

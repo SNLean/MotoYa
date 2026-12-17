@@ -79,7 +79,7 @@ describe('calcular-ruta', () => {
     });
   });
 
-  it('pide a Valhalla una ruta para moto, en kilómetros y sin indicaciones', () => {
+  it('pide a Valhalla una ruta para moto, en kilómetros y con indicaciones en español', () => {
     const cuerpo = pedidoParaValhalla({
       origen: punto(1, 1),
       intermedias: [punto(2, 2)],
@@ -93,7 +93,8 @@ describe('calcular-ruta', () => {
       ],
       costing: 'motorcycle',
       units: 'kilometers',
-      directions_type: 'none',
+      directions_type: 'instructions',
+      language: 'es-ES',
     });
   });
 
@@ -123,6 +124,22 @@ describe('calcular-ruta', () => {
         ]),
       );
       expect(ruta?.puntos).toEqual([A, B, C]);
+    });
+
+    it('conserva el índice de giro al quitar puntos repetidos e ignora la partida', () => {
+      const tramo = {
+        shape: codificarLinea([A, A, B, C]),
+        maneuvers: [
+          { type: 1, begin_shape_index: 0, instruction: 'Salí' },
+          { type: 15, begin_shape_index: 2, instruction: 'Doblá', street_names: ['Moreno'] },
+          { type: 4, begin_shape_index: 3, instruction: 'Llegada' },
+          { type: 10, begin_shape_index: 9, instruction: 'Inválida' },
+        ],
+      };
+      expect(leerRespuestaDeValhalla({ trip: { legs: [tramo] } })?.maniobras).toEqual([
+        { indice: 1, tipo: 15, calle: 'Moreno', instruccion: 'Doblá' },
+        { indice: 2, tipo: 4, calle: '', instruccion: 'Llegada' },
+      ]);
     });
 
     it('lee la distancia en metros y la duración en segundos', () => {

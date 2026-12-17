@@ -1,6 +1,8 @@
 import type { BottomTabBarButtonProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Spacing } from '@/constants/theme';
 
 import { Icon } from '@/components/ui/icon';
 import { usePresion } from '@/hooks/use-presion';
@@ -9,6 +11,17 @@ import { useTheme } from '@/hooks/use-theme';
 const DIAMETRO = 56;
 /** Aro del color de la barra: despega el círculo sin usar sombra (docs/identidad-visual.md). */
 const ARO = 4;
+
+export function useEstiloBarra() {
+  const c = useTheme();
+  const { bottom } = useSafeAreaInsets();
+  return {
+    backgroundColor: c.card,
+    borderTopColor: c.border,
+    height: 64 + bottom,
+    paddingTop: Spacing.one,
+  };
+}
 
 /**
  * Botón de la pestaña Mapa, en el medio de la barra: un círculo más grande que

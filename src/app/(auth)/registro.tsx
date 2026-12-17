@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { css, useReducedMotion } from 'react-native-reanimated';
 
 import { AceptarTerminos } from '@/components/aceptar-terminos';
+import { CampoNacimiento } from '@/components/control-de-privacidad';
 import { FormScreen } from '@/components/form-screen';
 import { formularioAMoto, MOTO_VACIA } from '@/components/moto-form';
 import { PreguntaMoto } from '@/components/pregunta-moto';
@@ -18,7 +19,9 @@ import { useTheme } from '@/hooks/use-theme';
 import { crearCuenta, ErrorCuenta } from '@/lib/cuenta';
 import { formatearDni, formatearPatente, formatearTelefono } from '@/lib/formato';
 import { supabaseConfigurado } from '@/lib/supabase';
-import { aceptarTerminos, validarAceptacion } from '@/lib/terminos';
+import { prepararRegistro } from '@/lib/privacidad';
+import { validarNacimiento } from '@/lib/nacimiento';
+import { validarAceptacion } from '@/lib/terminos';
 import {
   hayErrores,
   LARGO_MINIMO_CONTRASENA,
@@ -43,6 +46,8 @@ const PASOS = ['Tus datos', 'Tu cuenta', 'Tu moto', 'Revisá'] as const;
 export default function RegistroScreen() {
   const router = useRouter();
   const [paso, setPaso] = useState(0);
+  const [fecha, setFecha] = useState('');
+  const [errorFecha, setErrorFecha] = useState<string>();
   // Hacia dónde se movió el registro: el paso nuevo entra desde ese lado. El primero no se anima.
   const [direccion, setDireccion] = useState<'adelante' | 'atras' | null>(null);
   const [datos, setDatos] = useState<DatosPersonalesForm>({
@@ -90,7 +95,9 @@ export default function RegistroScreen() {
   const siguienteDatos = () => {
     const errores = validarDatosPersonales(datos);
     setErroresDatos(errores);
-    if (!hayErrores(errores)) irA(1);
+    const error = validarNacimiento(fecha);
+    setErrorFecha(error);
+    if (!error && !hayErrores(errores)) irA(1);
   };
 
   const siguienteCuenta = () => {
@@ -134,8 +141,7 @@ export default function RegistroScreen() {
         email,
         moto: tieneMoto ? formularioAMoto(moto) : null,
         contrasena: cuenta.contrasena,
-        // Se guarda el momento en que se crea la cuenta con la casilla marcada.
-        terminos: aceptarTerminos(),
+        terminos: await prepararRegistro(fecha, email),
       });
       if (resultado === 'confirmar-mail') {
         router.replace({ pathname: '/confirmar-mail', params: { email } });
@@ -166,7 +172,7 @@ export default function RegistroScreen() {
     );
 
   return (
-    <FormScreen pie={pie}>
+    <FormScreen pie={pie} registroLargo>
       <Progreso paso={paso} />
 
       {/* Cada paso entra desde el lado hacia el que se movió el registro. */}
@@ -192,6 +198,14 @@ export default function RegistroScreen() {
               autoCapitalize="words"
               autoComplete="name"
               textContentType="name"
+            />
+            <CampoNacimiento
+              fecha={fecha}
+              error={errorFecha}
+              cambiar={(valor) => {
+                setFecha(valor);
+                setErrorFecha(undefined);
+              }}
             />
             <TextField
               etiqueta="DNI"

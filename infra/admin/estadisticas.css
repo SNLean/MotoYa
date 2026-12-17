@@ -1,0 +1,116 @@
+.est-informe {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.est-informe h3 {
+  margin: 28px 0 14px;
+}
+.est-informe h4 {
+  margin: 0;
+  font-size: 18px;
+}
+.est-informe p,
+.est-informe dt,
+.est-grafico span {
+  color: #49564e;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.est-informe p {
+  margin: 6px 0 0;
+}
+.est-informe dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 126px), 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+.est-informe dd {
+  margin: 4px 0 0;
+  color: var(--verde);
+  font-size: 21px;
+  font-weight: 600;
+}
+.est-informe > dl dd {
+  font-size: clamp(22px, 2.4vw, 32px);
+}
+.est-informe > dl,
+.est-pieza,
+.est-grafico,
+.est-tabla {
+  background: white;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  padding: clamp(12px, 2vw, 22px);
+  margin-bottom: 14px;
+}
+.est-informe > dl {
+  background: #f1f8f4;
+}
+.est-grafico > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+.est-grafico svg {
+  display: block;
+  width: 100%;
+  height: 64px;
+  margin: 8px 0 18px;
+  fill: var(--verde);
+  border-bottom: 1px solid #81958a;
+  background: #f4f7f5;
+}
+.est-grafico svg:nth-of-type(2) {
+  fill: #167773;
+}
+.est-grafico svg:last-of-type {
+  fill: #355b85;
+  margin-bottom: 6px;
+}
+.est-tabla {
+  padding: 0;
+  overflow: auto;
+  max-height: 22rem;
+}
+.est-informe :is(.est-tabla, summary):focus-visible {
+  outline: 3px solid var(--verde);
+  outline-offset: 2px;
+}
+.est-tabla table {
+  width: 100%;
+  border-spacing: 0;
+  white-space: nowrap;
+  font-size: 14px;
+  text-align: right;
+}
+.est-tabla :is(th, td) {
+  padding: 12px;
+  background: white;
+}
+.est-tabla th:first-child {
+  position: sticky;
+  left: 0;
+  text-align: left;
+}
+.est-tabla thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #e8f2ec;
+}
+.est-tabla thead th:first-child {
+  z-index: 2;
+}
+.est-tabla tbody tr:nth-child(even) > * {
+  background: #f6f8f7;
+}
+.est-tabla tbody tr:hover > * {
+  background: #e2f4eb;
+}
+.est-texto {
+  white-space: pre-wrap;
+}

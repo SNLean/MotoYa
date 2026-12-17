@@ -2,18 +2,18 @@
 
 App comunitaria para Android e iOS, para quienes andan en moto y para quienes todavía no.
 
-> **Etapa actual: conectando Supabase.** Las cuentas ya son reales (mail y contraseña o Google) y el perfil se guarda en Supabase. El muro, el market, los viajes y los chats siguen con **datos de prueba guardados en el teléfono**. Sin Supabase configurado, todo funciona en modo de prueba. Cómo configurarlo: [docs/cuentas-y-login.md](docs/cuentas-y-login.md).
+> **Beta en preparación.** Con Supabase configurado, las cuentas, el muro, Market y los chats comparten datos reales según los permisos de cada cuenta. Los datos del modo de prueba local no se transfieren. [Documentación](docs/README.md) · [Mapa del código](docs/codigo/indice.md) · [Estado por entorno](docs/operacion/estado.md).
 
 ## Qué incluye
 
 | Sección | Qué se puede hacer |
 | --- | --- |
 | **Registro e ingreso** | Crear cuenta con nombre completo, DNI, teléfono, mail, contraseña y si tenés moto (marca, modelo, año y patente), o entrar con Google. Recuperar la contraseña por mail. DNI, teléfono, mail y patente son privados. |
-| **Inicio** | Muro estilo red social: publicar, me gusta, comentarios y compartir (repost). |
+| **Inicio** | Muro, Historias de amigos, comentarios, citas, reposts, Guardados y notificaciones. |
 | **Perfiles** | Ver el perfil de cualquier persona, sus publicaciones y su moto. Agregar amigos o mandarle un mensaje. |
 | **Market** | Compra y venta entre personas: búsqueda, categorías, detalle del artículo, publicar un artículo y contactar al vendedor por chat. |
-| **Mapa** | El círculo del medio de la barra: tu ubicación en un mapa propio, una o varias paradas en orden y la ruta en moto por las calles. Configuración: [docs/mapa-y-ubicacion.md](docs/mapa-y-ubicacion.md). |
-| **Viajes y envíos** | Pedir un viaje o mandar un paquete ofreciendo un precio. Quien tiene moto puede aceptar pedidos de otros. |
+| **Mapa** | Ruta en moto a un destino, navegación en perspectiva, Hogar y Trabajo privados y avisos viales. Ver [Mapa y ubicación](docs/mapa-y-ubicacion.md). |
+| **Viajes y envíos** | Pedidos y cotización. Esta sección y Parejas están ocultas en la beta. |
 | **Chats** | Chats directos, grupos (crear grupo con amigos) y solicitudes de amistad. |
 | **Mi perfil** | Datos privados, editar o sumar la moto, mis publicaciones y cerrar sesión. |
 
@@ -94,8 +94,6 @@ src/
 
 ## Próximas etapas
 
-1. **Supabase:** ✅ cuentas reales (mail y contraseña o Google, con recuperación de contraseña). Falta: base de datos para el resto de la app y chats en tiempo real.
-2. **Fotos:** perfil, publicaciones y artículos del market.
-3. **Mapa y ubicación:** ✅ pestaña Mapa con paradas y ruta en moto. Falta: usarlo en los viajes y envíos.
-4. **Notificaciones push** (mensajes, solicitudes y pedidos aceptados).
-5. **Publicación en las tiendas** con EAS Build (Google Play y App Store).
+1. [Validar la beta en dos teléfonos](docs/pruebas-beta.md).
+2. [Resolver los pendientes de medios, privacidad y distribución](docs/beta.md).
+3. [Seguir el roadmap](docs/roadmap.md), incluido el envío de notificaciones push.

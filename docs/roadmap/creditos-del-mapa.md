@@ -1,4 +1,6 @@
 ---
+area: Mapa
+clase: Roadmap
 tipo: roadmap
 grupo: Ley y tiendas
 estado: Pendiente

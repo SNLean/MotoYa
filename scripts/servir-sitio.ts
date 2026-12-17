@@ -25,7 +25,7 @@ const TIPOS: Record<string, string> = {
 /** La ruta del archivo pedido, o `null` si sale de `sitio/`. */
 export function archivoPedido(raiz: string, url: string): string | null {
   const camino = decodeURIComponent(new URL(url, 'http://local').pathname);
-  const relativo = normalize(camino.endsWith('/') ? `${camino}index.html` : camino);
+  const relativo = normalize(extname(camino) && !camino.endsWith('/') ? camino : join(camino, 'index.html'));
   const archivo = join(raiz, relativo);
   return archivo === raiz || archivo.startsWith(raiz + sep) ? archivo : null;
 }

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <title>ADMIN</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/admin.css" />
+    <link rel="stylesheet" href="/anunciantes.css" />
+    <link rel="stylesheet" href="/estadisticas.css" />
+    <script defer src="/config.js"></script>
+    <script defer src="/supabase.js"></script>
+    <script defer src="/banco.js"></script>
+    <script defer src="/anunciantes.js"></script>
+    <script defer src="/estadisticas.js"></script>
+    <script defer src="/analisis.js"></script>
+    <script defer src="/experimentos.js"></script>
+    <script defer src="/admin.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="barra">
+        <button id="menu" hidden aria-haspopup="dialog" aria-controls="lateral" aria-label="Abrir menú">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <h1 class="logo">ADMIN</h1>
+        <small id="entorno"></small>
+        <button hidden id="cancelar">Cancelar</button>
+      </div>
+    </header>
+    <main>
+      <p id="restaurando" role="status">Verificando sesión…</p>
+      <section id="acceso" hidden>
+        <h2>Acceso privado</h2>
+        <form id="ingreso" method="post">
+          <p>Ingresá con tu cuenta administradora de MotoYa.</p>
+          <label
+            >Correo electrónico<input id="correo" type="email" autocomplete="username" required
+          /></label>
+          <label
+            >Contraseña<input id="clave" type="password" autocomplete="current-password" required
+          /></label>
+          <button class="principal" disabled id="entrar">Continuar</button>
+          <small>¿Olvidaste la contraseña? Recuperala desde MotoYa.</small>
+        </form>
+        <form id="verificacion" method="post" hidden>
+          <p>Revisá tu correo. El código de seis dígitos vence en diez minutos.</p>
+          <label
+            >Código de ingreso<input
+              id="codigo"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              required
+          /></label>
+          <button class="principal">Verificar y entrar</button>
+          <button id="reenviar" type="button">Enviar otro código</button>
+        </form>
+      </section>
+      <section id="panel" hidden aria-labelledby="promociones">
+        <aside id="escritorio">
+          <nav id="navegacion" aria-label="Administración">
+            <div class="logo">ADMIN</div>
+            <div class="cuenta">
+              <span id="inicial" aria-hidden="true"></span>
+              <strong id="nombre"></strong>
+              <button id="cerrarMenu" aria-label="Cerrar menú">×</button>
+            </div>
+            <div id="ads">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h5l12-5v16L8 15H3zM8 9v6M5 15l2 6h4l-2-6"/></svg>
+              MOTOYA ADS
+            </div>
+            <button data-vista="resumen" aria-current="page">Resumen</button>
+            <button data-vista="banco">Banco de publicaciones</button>
+            <button data-vista="anunciantes">Anunciantes</button>
+            <button data-vista="campanas">Campañas</button>
+            <button data-vista="pruebas">Pruebas A/B</button>
+            <button data-vista="estadisticas">Estadísticas</button>
+            <button data-vista="optimizacion">Optimización</button>
+            <button id="salir">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></svg>
+              Cerrar sesión
+            </button>
+          </nav>
+        </aside>
+        <dialog id="lateral" aria-label="Menú de administración"></dialog>
+        <div class="barra">
+          <h2 id="promociones" tabindex="-1">Resumen</h2>
+          <div class="barra acciones-panel">
+            <button id="crear-anunciante" class="principal" type="button" hidden>Crear anunciante</button>
+            <button id="crear-publicacion" class="principal" type="button" aria-controls="alta-ads" aria-expanded="false" hidden>Crear publicación</button>
+            <button id="actualizar">Actualizar</button>
+          </div>
+        </div>
+        <section id="pruebas-ads" hidden aria-label="Comparación de anuncios">
+          <p>Compará dos anuncios del mismo emprendimiento. Cada lector recibe una sola variante durante la prueba. La comparación no aumenta el cupo de la marca.</p>
+          <p>La prueba dura hasta 30 días. Mientras esté activa, solo participan esas dos piezas de la ficha. El informe se conserva hasta 90 días desde el inicio, incluso si retirás un anuncio.</p>
+          <p id="estado-pruebas" role="status"></p>
+          <div id="lista-pruebas"></div>
+        </section>
+        <section id="analisis" hidden aria-label="Análisis de publicidad">
+          <form id="periodo-ads" hidden>
+            <label>Período
+              <select id="rango-ads">
+                <option value="1">Hoy</option>
+                <option value="ayer">Ayer</option>
+                <option value="7">Últimos 7 días</option>
+                <option value="14">Últimos 14 días</option>
+                <option value="30" selected>Últimos 30 días</option>
+                <option value="mes">Este mes</option>
+                <option value="anterior">Mes anterior</option>
+                <option value="90">Todo el historial disponible</option>
+                <option value="personalizado">Personalizado</option>
+              </select>
+            </label>
+            <label hidden>Desde<input type="date" id="desde-ads" required disabled /></label>
+            <label hidden>Hasta<input type="date" id="hasta-ads" required disabled /></label>
+            <button class="principal" hidden>Aplicar</button>
+          </form>
+          <p id="estado-analisis" role="status"></p>
+          <div id="informe-ads"></div>
+        </section>
+        <div id="banco"></div>
+        <section id="muro" hidden>
+          <div class="barra">
+            <h3>Promociones del Muro</h3>
+            <button class="principal" id="nueva">Nueva promoción</button>
+          </div>
+          <p id="totales"></p>
+          <div id="campanas"></div>
+        </section>
+      </section>
+      <p role="status" id="estado"></p>
+      <dialog id="selector" aria-labelledby="titulo">
+        <div class="barra">
+          <h2 id="titulo">Nueva promoción</h2>
+          <button id="cerrar">Cerrar</button>
+        </div>
+        <div id="buscador">
+          <label
+            >Buscar en los últimos 200 originales<input
+              type="search"
+              id="buscar"
+              placeholder="Nombre o texto de la publicación"
+          /></label>
+          <div id="resultados"></div>
+        </div>
+        <form id="aprobar" method="post" hidden>
+          <div id="elegida"></div>
+          <label
+            >Nombre comercial<input id="marca" required maxlength="60" pattern=".*\S.*"
+          /></label>
+          <p>La promoción usa el contenido original del Muro y la etiqueta «Publicidad».</p>
+          <button class="principal">Aprobar promoción</button>
+          <button id="volver" type="button">Elegir otra publicación</button>
+        </form>
+        <p role="status" id="aviso"></p>
+      </dialog>
+    </main>
+  </body>
+</html>

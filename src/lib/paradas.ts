@@ -26,9 +26,14 @@ export type Tramos = { origen: Coordenada; intermedias: Coordenada[]; destino: C
  * Arma la ruta: sale de donde estás (o, sin ubicación, de la primera parada),
  * pasa por las demás en orden y termina en la última. `null` si no alcanza.
  */
-export function tramosDeLaRuta(ubicacion: Coordenada | null, paradas: Parada[]): Tramos | null {
+export function tramosDeLaRuta(
+  ubicacion: Coordenada | null,
+  paradas: Parada[],
+  invertida = false,
+): Tramos | null {
   const puntos = paradas.map((p) => p.coordenada);
   if (ubicacion) puntos.unshift(ubicacion);
+  if (invertida) puntos.reverse();
   if (puntos.length < 2) return null;
   return {
     origen: puntos[0],

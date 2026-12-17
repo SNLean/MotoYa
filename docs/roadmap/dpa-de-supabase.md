@@ -1,4 +1,6 @@
 ---
+area: Privacidad
+clase: Roadmap
 tipo: roadmap
 grupo: Ley y tiendas
 estado: Hecho

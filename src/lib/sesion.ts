@@ -19,12 +19,14 @@ import {
   nombreDeLaCuenta,
 } from '@/lib/cuenta';
 import { sesionVerificada } from '@/lib/codigo-de-ingreso';
+import { consultarPrivacidad } from '@/lib/privacidad';
 import { supabase } from '@/lib/supabase';
 import { useAppStore } from '@/store/app-store';
 
 export type EstadoSesion =
   | { tipo: 'cargando' }
   | { tipo: 'sin-sesion' }
+  | { tipo: 'desactivada'; email: string; limite: number }
   /** Hay cuenta pero falta el perfil (DNI, teléfono, moto). */
   | {
       tipo: 'completar-perfil';
@@ -78,6 +80,23 @@ export async function reintentarSesion(): Promise<void> {
 
 let ultimaVersion = 0;
 
+/** Al cancelar la recuperación o confirmar la baja, el acceso termina en este dispositivo. */
+export async function salirDeCuentaInactiva(): Promise<void> {
+  const version = ++ultimaVersion;
+  recuperando = false;
+  fijar({ tipo: 'cargando' });
+  useAppStore.getState().cerrarSesion();
+  try {
+    const resultado = await supabase?.auth.signOut({ scope: 'local' });
+    if (resultado?.error) throw resultado.error;
+    if (version === ultimaVersion) fijar({ tipo: 'sin-sesion' });
+  } catch {
+    if (version === ultimaVersion) {
+      fijar({ tipo: 'error', mensaje: 'No pudimos cerrar la sesión. Volvé a intentarlo.' });
+    }
+  }
+}
+
 async function procesar(sesion: Session | null): Promise<void> {
   const version = ++ultimaVersion;
   const vigente = () => version === ultimaVersion;
@@ -97,7 +116,23 @@ async function procesar(sesion: Session | null): Promise<void> {
   }
 
   const usuario = sesion.user;
+  let accesoVerificado = false;
   try {
+    if (!supabase) return;
+    const { data: limite, error } = await supabase.rpc('estado_de_cuenta');
+    if (!vigente()) return;
+    if (
+      error ||
+      (limite !== null && (typeof limite !== 'string' || !Number.isFinite(Date.parse(limite))))
+    ) {
+      throw new ErrorCuenta('No pudimos comprobar el estado de tu cuenta. Probá de nuevo.');
+    }
+    if (limite !== null) {
+      tienda.cerrarSesion();
+      fijar({ tipo: 'desactivada', email: usuario.email ?? '', limite: Date.parse(limite) });
+      return;
+    }
+
     // Antes del perfil: sin el código del mail la base no lo deja leer ni crear.
     const verificada = await sesionVerificada();
     if (!vigente()) return;
@@ -106,9 +141,15 @@ async function procesar(sesion: Session | null): Promise<void> {
       return;
     }
 
+    accesoVerificado = true;
     let perfil = await cargarPerfil(usuario);
     const registro = perfil ? null : datosDeRegistro(usuario);
-    if (!perfil && registro) perfil = await crearPerfil(usuario, registro);
+    if (!perfil && registro) {
+      // Un alta iniciada antes de exigir edad todavía no puede crear el perfil.
+      const pendientes = await consultarPrivacidad();
+      if (!vigente()) return;
+      if (!pendientes.fecha && !pendientes.aceptar) perfil = await crearPerfil(usuario, registro);
+    }
     if (!vigente()) return;
     if (perfil) {
       tienda.iniciarSesion(perfil);
@@ -119,14 +160,14 @@ async function procesar(sesion: Session | null): Promise<void> {
       fijar({
         tipo: 'completar-perfil',
         email: usuario.email ?? '',
-        nombreSugerido: nombreDeLaCuenta(usuario),
+        nombreSugerido: registro?.nombreCompleto ?? nombreDeLaCuenta(usuario),
       });
     }
   } catch (error) {
     if (!vigente()) return;
     const mensaje = error instanceof ErrorCuenta ? error.message : 'Algo salió mal.';
     // Sin conexión, si el perfil ya estaba en el teléfono se sigue usando.
-    if (useAppStore.getState().yo?.id === usuario.id) {
+    if (accesoVerificado && useAppStore.getState().yo?.id === usuario.id) {
       fijar({ tipo: 'lista' });
       return;
     }

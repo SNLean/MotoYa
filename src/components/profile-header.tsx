@@ -8,6 +8,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { describirMoto } from '@/lib/formato';
 import type { PerfilPublico } from '@/types/models';
+import { useAppStore } from '@/store/app-store';
 
 type Props = {
   perfil: PerfilPublico;
@@ -18,13 +19,19 @@ type Props = {
 
 export function ProfileHeader({ perfil, amigos, publicaciones, children }: Props) {
   const c = useTheme();
+  const marca = useAppStore((s) => s.promociones?.find((p) => p.autor === perfil.id)?.marca);
 
   return (
     <Card style={styles.card}>
       <View style={styles.identidad}>
-        <Avatar persona={perfil} size={72} />
+        <Avatar persona={perfil} size={72} ampliable />
         <View style={styles.textos}>
           <ThemedText type="subtitle">{perfil.nombreCompleto}</ThemedText>
+          {marca && (
+            <ThemedText type="smallBold" themeColor="primary">
+              {marca} · Marca destacada
+            </ThemedText>
+          )}
           {perfil.ciudad ? (
             <ThemedText type="small" themeColor="textSecondary">
               {perfil.ciudad}

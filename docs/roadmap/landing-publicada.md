@@ -1,4 +1,6 @@
 ---
+area: Sitio
+clase: Roadmap
 tipo: roadmap
 grupo: Ley y tiendas
 estado: En curso

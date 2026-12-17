@@ -17,6 +17,7 @@ type Props = {
   onCambiar: (fotos: string[]) => void;
   onOcupado?: (ocupado: boolean) => void;
   accionPublicar?: ReactNode;
+  elegirRuta?: () => void;
   /** Error de validación del formulario (p. ej. «Sumá al menos una foto.»). */
   error?: string;
 };
@@ -25,7 +26,14 @@ type Props = {
  * Fotos de un artículo: se suman de la galería o con la cámara, se ordenan con las
  * flechas y la primera es la portada del Market.
  */
-export function SelectorDeFotos({ fotos, onCambiar, error, onOcupado, accionPublicar }: Props) {
+export function SelectorDeFotos({
+  fotos,
+  onCambiar,
+  error,
+  onOcupado,
+  accionPublicar,
+  elegirRuta,
+}: Props) {
   const c = useTheme();
   const [cargando, setCargando] = useState<'galeria' | 'camara' | null>(null);
   const [problema, setProblema] = useState<ErrorFotos | null>(null);
@@ -125,6 +133,7 @@ export function SelectorDeFotos({ fotos, onCambiar, error, onOcupado, accionPubl
       <View style={[styles.botones, enMuro && styles.barra]}>
         <Button
           titulo={enMuro ? 'Fotos' : 'Galería'}
+          enBarra={!!elegirRuta}
           icono="galeria"
           variante={enMuro ? 'texto' : 'secundario'}
           compacto
@@ -135,6 +144,7 @@ export function SelectorDeFotos({ fotos, onCambiar, error, onOcupado, accionPubl
         />
         <Button
           titulo="Cámara"
+          enBarra={!!elegirRuta}
           icono="camara"
           variante={enMuro ? 'texto' : 'secundario'}
           compacto
@@ -143,6 +153,17 @@ export function SelectorDeFotos({ fotos, onCambiar, error, onOcupado, accionPubl
           onPress={() => sumar('camara')}
           style={!enMuro && styles.flex}
         />
+        {elegirRuta && fotos.length === 0 && (
+          <Button
+            titulo="Ruta"
+            icono="ruta"
+            variante="texto"
+            compacto
+            enBarra
+            deshabilitado={cargando !== null}
+            onPress={elegirRuta}
+          />
+        )}
         {accionPublicar}
       </View>
 

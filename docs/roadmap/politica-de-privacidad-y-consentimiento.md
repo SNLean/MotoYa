@@ -1,4 +1,6 @@
 ---
+area: Privacidad
+clase: Roadmap
 tipo: roadmap
 grupo: Ley y tiendas
 estado: En curso
@@ -8,7 +10,11 @@ orden: 2
 
 Política de privacidad con todo lo que pide el art. 6, y consentimiento expreso al registrarse (guardando versión y fecha).
 
-Tiene que contar que la pestaña Mapa usa la ubicación solo con la app abierta y no la guarda, y quién más la ve, todos fuera del país ([decisión 0016](../decisiones/0016-mapa-propio-con-maplibre.md)): Stadia Maps recibe la ubicación y el destino para calcular la ruta (en la Unión Europea), OpenFreeMap ve la zona del mapa que se mira, y el buscador de direcciones es el del teléfono (Apple en iOS, Google en Android).
+**Revisión del 12 de diciembre de 2026:** la [política publicada](https://motosargentina.com/privacidad/) todavía menciona el buscador del teléfono y no incluye los cambios del [texto fuente](../../sitio-fuente/paginas/privacidad.html) sobre Photon en Brasil, Hogar y Trabajo privados y avisos viales con nombre y punto sobre la calle.
+
+- [x] 13/12: borrador local de [Historias](../muro.md#historias): medios en Brasil, audiencia, espectadores, exclusiones, archivo privado después de 24 h y eliminación.
+- [ ] Antes de publicar, completar datos del responsable, definir la versión y fecha de vigencia y revisar cómo renovar el consentimiento de las cuentas existentes.
+- [ ] Publicar y cotejar el HTML servido con el aprobado. Verificar los enlaces desde la app y la portada.
 
 Hecho (2026-12-10):
 
@@ -19,7 +25,7 @@ Hecho (2026-12-10):
 Lo que falta:
 
 - **Completar los datos marcados** en el texto (es **lo último** del camino a producción; el dueño decidió el 2026-12-10 dejar los nombres y datos legales del responsable para el final, después de todo lo demás): `[NOMBRE O RAZÓN SOCIAL]`, `[CUIT]`, `[DOMICILIO]`, `[NÚMERO DE INSCRIPCIÓN]` (sale de [inscribir la base de datos](inscribir-la-base-de-datos.md)) y `[FECHA DE VIGENCIA]`. Después, sacar `"noIndexar": true` de la página en `sitio-fuente/paginas.json`. Una prueba impide indexar una página que todavía tenga datos sin completar.
-- **Crear la casilla `privacidad@motosargentina.com`** en Hostinger: es la dirección para los pedidos de acceso, rectificación y supresión ([circuito](pedidos-de-acceso-rectificacion-y-supresion.md)).
+- [x] 13/12/2026: el dueño confirmó la recepción del correo de prueba en el [alias de privacidad](../landing.md#páginas-legales). La compra de una casilla independiente queda para más adelante. Ver [circuito de pedidos](pedidos-de-acceso-rectificacion-y-supresion.md).
 - **Revisión de un abogado** especializado en datos personales, incluido el texto exacto que pide la Res. AAIP 14/2018 ([informe](../informe-normas-iso.md)).
 - **Aplicar la migración del consentimiento en «MotoYa Producción»** (`supabase/migrations/20261210000000_consentimiento_terminos.sql`), antes de usar esa versión de la app con ese proyecto. En el de prueba se aplicó el 2026-12-10 ([cambios a la tabla](../cuentas-y-login.md#cambios-a-la-tabla-perfiles)).
 - **Pedir la aceptación de nuevo:** a los perfiles creados antes (tienen `terminos_version` en `null`) y a todos cuando suba la versión, antes de seguir usando la app, como promete la política. Como desde la app no se pueden editar esas columnas, va con una función de la base.

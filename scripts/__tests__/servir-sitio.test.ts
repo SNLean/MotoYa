@@ -8,6 +8,7 @@ const raiz = resolve('sitio');
 describe('archivoPedido', () => {
   it('sirve index.html para la raíz y para una carpeta', () => {
     expect(archivoPedido(raiz, '/')).toBe(join(raiz, 'index.html'));
+    expect(archivoPedido(raiz, '/eliminar-cuenta')).toBe(join(raiz, 'eliminar-cuenta', 'index.html'));
     expect(archivoPedido(raiz, '/insignias/')).toBe(join(raiz, 'insignias', 'index.html'));
   });
 

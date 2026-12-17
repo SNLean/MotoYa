@@ -158,11 +158,25 @@ describe('estiloDelMapa', () => {
     expect(color('nombres-de-lugares')).toBe(ColoresDelMapa.nombreDeLugar);
   });
 
-  it('de los lugares muestra solo el nombre, sin ícono, de algunas clases y desde cerca', () => {
+  it('reserva el ícono de surtidor para estaciones, incluso sin nombre', () => {
     const capas = estiloDelMapa(BASE).layers;
-    const deLugares = capas.filter((c) => 'source-layer' in c && c['source-layer'] === 'poi');
-    expect(deLugares.map((c) => c.id)).toEqual(['nombres-de-lugares', 'nombres-de-parques']);
-    const lugares = deLugares[0];
+    const estaciones = capa(capas, 'estaciones-de-servicio');
+    expect(estaciones).toMatchObject({
+      'source-layer': 'poi', minzoom: 14, layout: { 'icon-image': 'surtidor' },
+    });
+    expect(filtro(estaciones)).toEqual(['match', ['get', 'class'], ['fuel'], true, false]);
+    expect(capas.indexOf(estaciones)).toBeLessThan(capas.indexOf(capa(capas, 'linea-ruta')));
+  });
+
+  it('muestra surtidores desde zoom 13 sin superponer las dos fuentes', () => {
+    const { layers, sources } = estiloDelMapa(BASE);
+    const surtidores = layers.filter((c) => c.type === 'symbol' && c.layout?.['icon-image'] === 'surtidor');
+    expect(surtidores.map((c) => [c.minzoom, c.maxzoom])).toEqual([[13, 14], [14, undefined]]);
+    expect(sources.estaciones).toMatchObject({ type: 'geojson', data: { type: 'MultiPoint' } });
+  });
+
+  it('muestra el nombre de lugares de referencia sin ícono y desde cerca', () => {
+    const lugares = capa(estiloDelMapa(BASE).layers, 'nombres-de-lugares');
     expect(lugares.minzoom).toBe(15);
     expect(lugares.layout).not.toHaveProperty('icon-image');
     expect(filtro(lugares)).toEqual(['match', ['get', 'class'], LUGARES_CON_NOMBRE, true, false]);

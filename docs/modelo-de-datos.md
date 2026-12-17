@@ -1,8 +1,12 @@
+---
+area: Ingeniería
+clase: Guía
+---
 # Modelo de datos
 
-Definido en `src/types/models.ts`. Hoy se llena con datos de prueba locales; los nombres de los campos están pensados para pasar 1 a 1 a las tablas de Supabase.
+Los tipos principales del cliente están en [models.ts](../src/types/models.ts). En modo conectado, Supabase es la fuente de los datos de comunidad y los módulos de [acceso a datos](../src/lib/datos/) traducen las filas al modelo de la app. La semilla local solo se usa sin Supabase.
 
-Todas las fechas se guardan como texto ISO 8601. Los ids hoy los genera el teléfono (`src/lib/ids.ts`, con un prefijo por tipo: `u-`, `p-`, `a-`, `ch-`, `pd-`…); con Supabase los asignará el servidor.
+En el cliente las fechas se representan como texto ISO 8601; en PostgreSQL, las columnas de fecha y hora correspondientes son `timestamptz`. El modo local genera ids con [ids.ts](../src/lib/ids.ts); en producción, el perfil usa el UUID de Auth y muchas tablas generan su propio UUID en la base. Para Historias, la VPS genera el id del medio y su registro.
 
 ## Entidades
 
@@ -12,19 +16,31 @@ Todas las fechas se guardan como texto ISO 8601. Los ids hoy los genera el telé
 | **AceptacionTerminos** | version, aceptadosEn | Qué versión de la política de privacidad y los términos aceptó la persona al crear la cuenta y cuándo ([decisión 0027](decisiones/0027-consentimiento-con-version-y-fecha.md)). Es `MiPerfil.terminos`; `null` solo en perfiles creados antes de pedirla. |
 | **PerfilPublico** | nombreCompleto, ciudad, bio, moto (marca, modelo, año) | Lo que ve el resto de la comunidad. En Supabase vive en la tabla `perfiles_publicos` (`nombre_completo`, `ciudad`, `bio`, `moto_marca`, `moto_modelo`, `moto_anio`), copiada de `perfiles` por un disparador. |
 | **Moto** | marca, modelo, anio, patente | Patente normalizada, sin espacios. |
-| **Publicacion** | autorId, texto, fotos, creadaEn, meGusta (ids), comentarios, repostDe | Hasta diez fotos ordenadas; los hashtags se extraen del texto. Un repost apunta a la original. En Supabase, `publicaciones` y `me_gusta` (una reacción por persona y publicación). Ver [muro](muro.md). |
+| **Publicacion** | autorId, texto, fotos, creadaEn, meGusta (ids), comentarios, repostDe | Hasta diez fotos ordenadas; los hashtags se extraen del texto. Un repost o una cita apunta a la original mediante `repostDe`; la cita tiene texto propio y admite fotos. En Supabase, `publicaciones` y `me_gusta` (una reacción por persona y publicación). Ver [muro](muro.md). |
 | **Comentario** | autorId, texto, creadoEn | Vive dentro de la publicación. En Supabase, tabla `comentarios`. |
 | **Articulo** | vendedorId, titulo, precio, categoria, estado, descripcion, ubicacion, fotos | Categorías: Motos, Repuestos, Indumentaria, Accesorios, Otros. Estado: Nuevo o Usado. Precio en pesos. `fotos` va en el orden del vendedor y la primera es la portada; para publicar hace falta entre 1 y 10 (`publicarArticulo`). En modo de prueba son fotos del teléfono (`motoya-foto:<archivo>`, o `data:` en la web); con Supabase, fotos del bucket `fotos-articulos` (`motoya-servidor:<cuenta>/<archivo>.jpg`), ver [market-y-fotos.md](market-y-fotos.md). En Supabase, tabla `articulos`. `vendidoEn` (opcional) es cuándo el vendedor lo marcó como vendido. `precioAnterior` (opcional) es el precio antes de una rebaja. |
 | **Chat** | tipo (`directo` o `grupo`), nombre (solo grupos), miembros, mensajes | En Supabase, tablas `chats` y `chat_miembros`. |
-| **Mensaje** | autorId, texto, enviadoEn | Vive dentro del chat. En Supabase, tabla `mensajes` (llegan en vivo por Realtime). |
+| **Mensaje** | autorId, texto, enviadoEn, historiaId (opcional) | Vive dentro del chat. En Supabase, tabla `mensajes` (llegan en vivo por Realtime). Un enlace a una publicación viaja en el texto; una respuesta a una historia puede llevar `historiaId`. Las referencias se resuelven con los permisos del destinatario, sin copiar la publicación ni el medio. |
 | **SolicitudAmistad** | deId, paraId, creadaEn | Al aceptarla se borra y la persona pasa a `amigos`. En Supabase, tabla `solicitudes_amistad` (una sola entre dos personas); aceptar es la función `aceptar_solicitud`, que crea la amistad y borra la solicitud juntas. |
 | **Pedido** | tipo (`viaje` o `paquete`), solicitanteId, origen, destino, detalle, precioOfrecido, estado, conductorId | Estados: `buscando`, `aceptado`, `terminado`, `cancelado`. En Supabase, tabla `pedidos`. |
 
+### Datos de comunidad y mapa con esquema propio
+
+Las [migraciones](../supabase/migrations/) `20261211000900` a `20261211002000`, incluidas `01130` y las intermedias, están aplicadas en producción. El estado de las pruebas y de la app instalada se detalla en [Muro](muro.md) y en el [plan de comunidad y mapa](plan-funciones-comunidad.md).
+
+| Datos | Persistencia y acceso |
+| --- | --- |
+| **Bloqueos y reportes** | [`bloqueos`](../supabase/migrations/20261211000900_moderacion_del_muro.sql) registra un par dirigido, con efecto bilateral sobre el muro y los chats directos. [`reportes_publicaciones`](../supabase/migrations/20261211001000_reportes_publicaciones.sql) admite un reporte por persona y publicación ajena; el denunciado no puede leerlo. |
+| **Guardados** | [`guardados`](../supabase/migrations/20261211001200_guardados.sql) guarda `persona_id`, `publicacion_id` y `guardado_en`; una fila por par. Solo su titular con sesión verificada puede acceder. Si se borra el original o hay un bloqueo que impide verlo, se retira el guardado. El chat comparte una referencia aparte. |
+| **Historias** | La [migración de beta](../supabase/migrations/20261211001400_historias_beta.sql) reemplaza el acceso al [bucket anterior](../supabase/migrations/20261211001300_historias.sql) por medios privados en la [VPS](../infra/historias/README.md). `historias` guarda id, autor, fecha y tipo; el esquema `privado` conserva vistas, reacciones y exclusiones. `mensajes.historia_id` vincula respuestas por chat directo. Pasadas 24 horas, solo el autor conserva el acceso al contenido y a la actividad; el mensaje conserva su texto. |
+| **Notificaciones del muro** | [`notificaciones_muro`](../supabase/migrations/20261211001500_notificaciones_muro.sql) guarda destinatario, actor, tipo, referencias y estado de lectura. Las generan disparadores para reacciones y comentarios y, desde [01700](../supabase/migrations/20261211001700_notificar_compartidos.sql), para reposts y citas. Solo el destinatario verificado puede leerlas y marcarlas; [01800](../supabase/migrations/20261211001800_conservar_avisos_compartidos.sql) conserva el aviso de repost o cita al borrar su destino y deja `publicacion_id` en `null`. |
+| **Amistades en vivo** | [`cambios_amistad`](../supabase/migrations/20261211001600_amistades_en_vivo.sql) emite señales separadas para las cuentas afectadas, sin exponer el par. El cliente consulta de nuevo las solicitudes y amistades bajo las políticas existentes. |
+| **Lugares privados** | [`lugares_privados`](../supabase/migrations/20261211001900_lugares_privados.sql) conserva una dirección y sus coordenadas por `persona_id` y `tipo` (`hogar` o `trabajo`). Solo el titular con sesión verificada puede leer, guardar, reemplazar o borrar sus filas. |
+| **Avisos viales** | [`alertas_viales`](../supabase/migrations/20261211002000_alertas_viales.sql) guarda autor, tipo, coordenadas del aviso, creación y vencimiento. Las sesiones verificadas consultan avisos vigentes, sujetos a bloqueo bilateral. Cada autor publica o retira sus avisos; un registro privado por autor y tipo mantiene el límite de un minuto incluso si se borra el aviso. Robo vence a las 24 h; los demás, a las 6 h. |
+
 ## Cómo se relacionan
 
-**Guardados del muro:** la [tabla `guardados`](../supabase/schemas/guardados.sql) relaciona una cuenta con una publicación. El par cuenta–publicación es único; `guardado_en` ordena la lista. Solo una sesión verificada del titular puede consultar o modificar sus guardados, y la política exige que la publicación siga visible. Eliminar la cuenta o el post borra la relación en cascada. El [estado del despliegue](muro.md#guardados-privados) se registra por separado.
-
-Son tres diagramas, uno por área, con los campos de `src/types/models.ts`. En los tres, `Perfil` es `MiPerfil`: el primero lo muestra completo, y los otros dos, solo con el nombre.
+Los diagramas resumen los modelos principales del cliente; los datos con esquema propio se describen arriba. En los tres, `Perfil` es `MiPerfil`: el primero lo muestra completo, y los otros dos, solo con el nombre.
 
 - **En las cajas:**
   - `PK` es el id de la entidad;
@@ -42,7 +58,7 @@ Son tres diagramas, uno por área, con los campos de `src/types/models.ts`. En l
 
   Por ejemplo, entre `Perfil` y `Publicacion`: cada publicación tiene un solo autor, y cada persona escribe cero o más publicaciones.
 - **No todo es una tabla aparte:** `Moto`, `Comentario` y `Mensaje` van dentro del perfil, de la publicación y del chat. Los amigos son la lista `amigos` del store, y solo existe la de quien usa la app; en Supabase salen de la tabla `amistades` (cada par una vez, con el id menor en `persona_a`).
-- Hoy están en Supabase el perfil (tabla `perfiles`), los perfiles públicos (`perfiles_publicos`) las amistades (`amistades` y `solicitudes_amistad`) las publicaciones (`publicaciones`, `me_gusta` y `comentarios`) el Market (`articulos`, con las fotos en Storage), los pedidos (`pedidos`) y los chats (`chats`, `chat_miembros` y `mensajes`). Con Supabase, la semilla ya no se usa; queda solo para el modo de prueba ([decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md)).
+- Los [esquemas SQL](../supabase/schemas/) definen las tablas, políticas y funciones; las [migraciones](../supabase/migrations/) registran cómo se aplicaron los cambios. Ver [decisión 0028](decisiones/0028-datos-de-la-comunidad-en-supabase.md).
 
 ### Perfil y publicaciones
 
@@ -51,7 +67,7 @@ erDiagram
     Perfil ||--o| Moto : tiene
     Perfil ||--o{ Publicacion : escribe
     Perfil }o--o{ Publicacion : "le gusta"
-    Publicacion |o--o{ Publicacion : "es repost de"
+    Publicacion |o--o{ Publicacion : "repostea o cita"
     Publicacion ||--o{ Comentario : tiene
     Perfil ||--o{ Comentario : escribe
 
@@ -77,7 +93,7 @@ erDiagram
         Id autorId FK
         string texto
         Id[] meGusta FK
-        Id repostDe FK "solo en los reposts"
+        Id repostDe FK "repost o cita"
         FechaIso creadaEn
     }
     Comentario {
@@ -164,7 +180,7 @@ erDiagram
 - El código por mail (`supabase/schemas/codigo_de_ingreso.sql`, [decisión 0029](decisiones/0029-codigo-por-mail-con-la-base-como-guardia.md)): cada tabla de arriba y las fotos del Market llevan además la política restrictiva «Solo con el código del mail», que no deja leer ni escribir nada desde una sesión (`session_id` del token) que todavía no puso el código. Los códigos (solo su hash, 10 minutos, 5 intentos, 5 por hora) y las sesiones verificadas van en el esquema `privado`, sin acceso desde la API. `nuevo_codigo_de_ingreso` solo la llama la clave secreta (la función `mandar-codigo`); `verificar_codigo_de_ingreso` es `security definer` llamable con sesión, y el Security Advisor la marca (aceptado: revisa solo el código de la sesión de quien llama). Las funciones `security definer` cortan con `privado.exigir_sesion_verificada()`. Una tabla nueva tiene que sumar la política. La prueba es `supabase/pruebas/codigo_de_ingreso.sql`; las demás pruebas crean sesiones ya verificadas.
 - Los pedidos (`supabase/schemas/pedidos.sql`): uno que busca quien lo lleve lo ve cualquier persona con sesión; uno aceptado, terminado o cancelado, solo quien lo pidió y quien lo lleva. Las reglas del store valen también en la base (disparador `reglas_de_pedido`): solo quien lo pidió lo cancela, y mientras busca; lo acepta quien tiene moto y no es el propio; solo quien lo lleva lo termina. Un pedido no se edita después de crearlo. Si dos personas lo aceptan a la vez, gana una y la otra recibe «Ese pedido ya cambió». La prueba de RLS es `supabase/pruebas/pedidos.sql`.
 - Los artículos (`supabase/schemas/market.sql`) los ve cualquier persona con sesión; cada persona publica, edita, marca vendido y borra solo los suyos. Un vendido no se edita y la hora de la venta la pone la base; pasados 10 minutos solo lo ve quien lo vende, cuya app lo borra con sus fotos. Las fotos tienen que estar en la carpeta de quien vende. El bucket `fotos-articulos` es privado (solo JPEG de hasta 2 MB): con sesión se ven por direcciones firmadas; cada persona sube y borra solo en su carpeta. La prueba de RLS es `supabase/pruebas/market.sql`.
-- Las publicaciones, los «me gusta» y los comentarios (`supabase/schemas/publicaciones.sql`) los ve cualquier persona con sesión; cada una escribe solo en nombre propio y saca solo sus «me gusta». Nadie edita ni borra publicaciones ni comentarios (la app no lo ofrece). Un disparador (`repost_a_la_original`) rechaza un repost de un repost, y la publicación necesita texto (hasta 1000 caracteres) salvo que sea un repost. La prueba de RLS es `supabase/pruebas/publicaciones.sql`.
+- Las [publicaciones, reacciones y comentarios](../supabase/schemas/publicaciones.sql) requieren sesión verificada y respetan la [moderación bilateral](../supabase/migrations/20261211000900_moderacion_del_muro.sql). Cada persona escribe en nombre propio, puede quitar sus reacciones y eliminar sus publicaciones; la eliminación arrastra las referencias dependientes, como comentarios, reacciones y compartidos del muro. La app no ofrece editar publicaciones ni editar o borrar comentarios por separado. Una publicación o cita lleva texto de hasta 1.000 caracteres; un repost simple apunta al original y no agrega texto. Ver [citas](../supabase/migrations/20261211001100_citas_del_muro.sql), [fotos en citas](../supabase/migrations/20261211001130_fotos_en_citas.sql) y [prueba SQL del muro](../supabase/pruebas/publicaciones.sql).
 - Las solicitudes y las amistades (`supabase/schemas/amistades.sql`) las ve solo cada persona involucrada: nadie ve con quién es amiga otra persona. Una amistad solo nace de una solicitud que la otra persona le mandó a quien la crea, y no se manda una solicitud a quien ya es amiga o amigo. La prueba de RLS es `supabase/pruebas/amistades.sql`.
 - Lo que ven otras personas está en `perfiles_publicos` (`supabase/schemas/perfiles_publicos.sql`): solo nombre, ciudad, bio y la moto sin patente. Con sesión se lee; nadie la escribe desde la app: la llena un disparador de `perfiles` (`copiar_perfil_publico`, que nadie puede llamar directo). La app pide las columnas por nombre (`src/lib/datos/perfiles-publicos.ts`), y una prueba revisa que ni la tabla ni la consulta tengan DNI, teléfono, mail, patente ni consentimiento. La prueba de RLS `supabase/pruebas/perfiles_publicos.sql` comprueba que una persona no lee el perfil privado de otra ni escribe la tabla pública.
 - Todo lo que se muestra a otra persona pasa por `PerfilPublico`. El perfil propio se convierte con `perfilPublicoDe()` en `src/store/app-store.ts`.
@@ -172,14 +188,14 @@ erDiagram
 - En el teléfono, el perfil propio se guarda en el almacenamiento seguro del sistema, no en AsyncStorage; en la web, en `sessionStorage`. Otra prueba verifica que el DNI, el teléfono, el mail y la patente no queden en AsyncStorage. Ver [arquitectura.md](arquitectura.md#estado-de-la-app).
 - Los datos del registro que viajan con la cuenta (`user_metadata.registro`, con la aceptación de la política y los términos) se borran cuando el perfil ya existe en `perfiles`.
 - La aceptación de la política y los términos (`terminos`) es privada como el resto de `MiPerfil`: `perfilPublicoDe` la saca y la prueba del perfil público lo controla. En Supabase, nadie la puede cambiar desde la app: el permiso de editar `perfiles` es solo de las columnas del perfil, y no se puede crear un perfil sin ella.
-- La ubicación y el destino de la pestaña Mapa (`Coordenada` y `Parada`, en `src/lib/paradas.ts`) no son parte del modelo: viven en la memoria de la pantalla y no se guardan en el teléfono ni en Supabase. Ver [mapa-y-ubicacion.md](mapa-y-ubicacion.md#privacidad).
+- La ubicación GPS, la ruta y los destinos ocasionales del Mapa viven en memoria. Solo se guardan como lugares privados las direcciones que la persona elige guardar como Hogar o Trabajo. Publicar un aviso vial guarda el punto indicado para compartirlo con la comunidad verificada; no guarda un recorrido. Ver [privacidad del mapa](mapa-y-ubicacion.md#privacidad).
 
 ## Reglas de negocio
 
-Se aplican dentro de las acciones del store, no en las pantallas.
+El cliente aplica las reglas de interacción; en modo conectado, las restricciones de acceso e integridad se aplican también en Supabase o en el servicio de medios, según el dato.
 
 **Publicaciones**
-- No se puede publicar ni comentar texto vacío.
+- Las publicaciones propias, las citas y los comentarios requieren texto. Un repost simple no agrega texto.
 - "Me gusta" se activa y desactiva con el mismo botón.
 - Compartir un repost comparte la publicación **original**, no el repost.
 

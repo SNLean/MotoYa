@@ -1,3 +1,7 @@
+---
+area: Sitio
+clase: Plan
+---
 # Plan: una página por tema en la landing
 
 Es el punto 1 de la investigación sobre tráfico orgánico del 2026-12-09: hoy la landing (`https://motosargentina.com`, [landing.md](landing.md)) es una sola página y compite por todas las búsquedas a la vez. Google posiciona páginas, no sitios, así que cada búsqueda importante necesita una página propia, con su título, su descripción y un contenido que la responda.

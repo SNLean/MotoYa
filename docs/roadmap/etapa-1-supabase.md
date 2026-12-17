@@ -1,10 +1,20 @@
 ---
+area: Ingeniería
+clase: Roadmap
 tipo: roadmap
 grupo: Etapas
 estado: En curso
 orden: 1
 ---
 # Etapa 1 — Supabase
+
+**13/12/2026:** [desarrollo en Frankfurt](../operacion/estado.md#orden-de-integración-del-1312) migrado y funciones activas. Pendientes integraciones externas y pruebas en teléfonos. Los cambios de cuentas siguen fuera de producción.
+
+**Beta, 12 de diciembre:** el proyecto `scjyqfnercafrgpzcsom` recibe cuentas y datos reales. Se aplicaron las migraciones de comunidad hasta [avisos viales](../../supabase/migrations/20261211002000_alertas_viales.sql). Ver [estado y pruebas pendientes](../pruebas-beta.md). No identificar el destino solo por el nombre visible en el panel.
+
+## Antecedente: separación prevista de proyectos
+
+La lista siguiente registra el estado anterior a la beta y las tareas que se habían previsto para un segundo proyecto, no instrucciones para volver a aplicar migraciones.
 
 - ✅ Cuentas reales: registro, ingreso con mail y contraseña o con Google, recuperar la contraseña por mail, perfil en la base ([cuentas-y-login.md](../cuentas-y-login.md)).
 - ✅ Perfiles públicos en la base (`perfiles_publicos`, sin datos privados), aplicado en el proyecto de prueba; falta «MotoYa Producción».

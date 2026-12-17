@@ -10,6 +10,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  operacion:
+    name: Respaldos y avisos legales sin conexión
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test infra/respaldos/pruebas.mjs
+      - run: python -B -m unittest discover -s infra/avisos-legales
+  historias:
+    name: Medios privados de Historias
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: node --test infra/historias/pruebas.mjs
   revisar:
     name: Lint, tipos y pruebas
     runs-on: ubuntu-latest

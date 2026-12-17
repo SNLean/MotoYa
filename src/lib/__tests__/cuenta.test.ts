@@ -73,10 +73,10 @@ describe('recuperar la contraseña', () => {
       'La contraseña es muy fácil de adivinar. Probá con otra.',
     );
     expect(traducir(errorDeSupabase('session_not_found')).message).toBe(
-      'Se cerró la sesión. Pedí un enlace nuevo.',
+      'Se cerró la sesión. Volvé a ingresar.',
     );
     expect(traducir(errorDeSupabase('reauthentication_needed')).message).toBe(
-      'Por seguridad, pedí un enlace nuevo para cambiar la contraseña.',
+      'Por seguridad, pedí un código nuevo para cambiar la contraseña.',
     );
   });
 

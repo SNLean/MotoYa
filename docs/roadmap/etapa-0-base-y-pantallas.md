@@ -1,4 +1,6 @@
 ---
+area: Ingeniería
+clase: Roadmap
 tipo: roadmap
 grupo: Etapas
 estado: Hecho

@@ -1,4 +1,11 @@
+---
+area: Cuentas
+clase: Guía
+---
 # Cuentas e inicio de sesión
+
+> [!IMPORTANT]
+> **Integración local, 13/12/2026.** El [control de privacidad](../src/components/control-de-privacidad.tsx) requiere [edad y consentimiento](decisiones/0035-edad-y-aceptacion.md). En el registro por correo se genera un comprobante antes de crear la cuenta; las cuentas existentes y Google completan los campos pendientes tras verificar la sesión. La fecha no se incorpora al perfil público. Los avisos por correo se gestionan con el [procedimiento de publicación](../infra/avisos-legales/README.md). Para desactivación, recuperación y eliminación ver [0034](decisiones/0034-baja-y-recuperacion.md). Antes de abrir esta revisión consultar [Operación](operacion/estado.md).
 
 Cómo funcionan las cuentas de MotoYa y qué hay que configurar para que anden de verdad.
 
@@ -6,7 +13,7 @@ Cómo funcionan las cuentas de MotoYa y qué hay que configurar para que anden d
 
 - **Crear cuenta con mail y contraseña.** El registro tiene 4 pasos: *Tus datos* (nombre completo, DNI, teléfono), *Tu cuenta* (mail y contraseña), *Tu moto* (¿tenés moto? y, si tenés, marca, modelo, año y patente) y *Revisá*. En *Revisá*, la casilla obligatoria «Acepto la política de privacidad y los términos y condiciones.» (ver [Consentimiento](#consentimiento-a-la-política-y-los-términos)).
 - **Ingresar con mail y contraseña.** El mail es el usuario.
-- **¿Olvidaste tu contraseña?** Desde *Ingresar* se pide un mail con un enlace. Al tocarlo, la app abre *Elegí una contraseña nueva* (mismas reglas que al crear la cuenta: 8 a 72 caracteres, con letras y números) y, al guardarla, entra. Por seguridad, pedir el mail responde siempre lo mismo, exista o no una cuenta con ese mail. El enlace hay que abrirlo en el mismo dispositivo (o navegador) donde se pidió.
+- **¿Olvidaste tu contraseña?** Pedí un código por mail. En cualquier celular o PC con MotoYa, elegí *Ya tengo un código*, ingresá el mail y el código y elegí una contraseña nueva. El pedido responde igual exista o no la cuenta. No reactiva una cuenta desactivada.
 - **Continuar con Google.** Sirve para entrar y para crear la cuenta. La primera vez, después de Google se pide *Completá tu perfil*: nombre completo (viene de Google, se puede corregir), DNI, teléfono, moto y la misma casilla de la política y los términos.
 - **Confirmación de mail.** Si Supabase tiene activada la confirmación (viene así por defecto), después de crear la cuenta se muestra *Revisá tu mail*. El enlace del mail abre la app y entra directo.
 - **Cerrar sesión** desde *Mi perfil*.
@@ -43,8 +50,8 @@ Si faltan las variables de Supabase, la app funciona como antes: el registro cre
 | `src/app/verificar-codigo.tsx` | *Poné el código del mail*: lo manda al abrirse, lo revisa y deja pedir otro o salir ([decisión 0029](decisiones/0029-codigo-por-mail-con-la-base-como-guardia.md)). |
 | `src/lib/codigo-de-ingreso.ts` | Pide el código (`mandarCodigo`, función `mandar-codigo`), lo revisa (`verificarCodigo`), pregunta si la sesión ya lo puso (`sesionVerificada`) y traduce las respuestas. |
 | `supabase/functions/mandar-codigo/` | La función de Supabase que manda el código por el SMTP de Hostinger; `mail.ts` arma el mail y lee la sesión del token (lo prueba Jest). Secreto: `SMTP_CONTRASENA`. |
-| `src/app/nueva-contrasena.tsx` | *Elegí una contraseña nueva*, después del enlace de recuperación. *Cancelar* cierra la sesión del enlace y deja la contraseña de antes. |
-| `src/app/auth-callback.tsx` | Adonde vuelve la app desde Google o desde un enlace del mail (confirmación o recuperación). El de recuperación trae `tipo=recuperar`: si no sirve (venció, ya se usó o se abrió en otro dispositivo) muestra *No pudimos abrir el enlace* con *Pedir otro enlace*. |
+| `src/app/nueva-contrasena.tsx` | *Elegí una contraseña nueva* después de verificar el código. *Cancelar* cierra la sesión de recuperación. |
+| `src/app/auth-callback.tsx` | Regreso de Google, confirmaciones y enlaces anteriores. Si falla un enlace de recuperación permite solicitar un código. |
 | `src/lib/terminos.ts` | La versión vigente de la política y los términos (`VERSION_TERMINOS`), sus direcciones y la aceptación que se guarda. |
 | `src/components/aceptar-terminos.tsx` | La casilla obligatoria con los enlaces a las dos páginas. |
 | `supabase/schemas/perfiles.sql` | La tabla `perfiles` con sus reglas de acceso. Es la forma completa de la tabla, para un proyecto nuevo. |
@@ -158,11 +165,11 @@ Por defecto Supabase pide confirmar el mail antes de entrar. Para probar más r�
 
 ### 5. Recuperar la contraseña
 
-No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recuperar`, que ya entra en las direcciones de regreso del paso 2 (`/**` incluye lo que va después del `?`), y la plantilla de mail *Reset Password* que trae Supabase sirve tal cual. Para tener en cuenta:
+En Authentication → Emails → Reset password configurar la [plantilla con `{{ .Token }}`](../supabase/templates/recovery.html). En Frankfurt está aplicada con ocho dígitos. Ver [0038](decisiones/0038-recuperacion-multidispositivo.md).
 
-- El servidor de mails que trae Supabase manda muy pocos mails por hora: alcanza para probar, pero para publicar la app hay que configurar un servidor de mails propio (SMTP) en Supabase. La casilla ya existe: `no-reply@motosargentina.com`, en Hostinger ([decisión 0013](decisiones/0013-dominio-motosargentina-com.md)). Falta cargarla en Supabase.
+- SMTP de Hostinger configurado en desarrollo ([estado](operacion/estado.md)).
 - Si se pide el mail dos veces seguidas para la misma cuenta, Supabase frena el segundo pedido. La app lo responde igual que un envío, para no revelar que la cuenta existe.
-- Se probó en la versión web contra un servidor que imita a Supabase. Todavía no se probó con un proyecto real (mail de verdad) ni en el teléfono.
+- Pendiente: pedir el código en un dispositivo, verificarlo en otro, guardar la contraseña y comprobar que no se puede reutilizar el código.
 
 ### Proyecto actual
 
@@ -174,7 +181,8 @@ No hace falta configurar nada más: el enlace vuelve a `auth-callback?tipo=recup
 - **Paso 2 hecho** el 2026-12-06: Claude cargó las cuatro direcciones de regreso en el navegador integrado (un primer intento a mano no había quedado guardado). La cuarta, `exps://*.on.expo.app/**`, se sumó después: el túnel de Expo con SDK 58 usa esas direcciones, que `exp://**` no cubre, y Supabase mandaba de vuelta a `localhost`. Comprobado en los registros de Supabase: acepta `motoya://auth-callback` y las direcciones de túnel (`exp://….exp.direct/--/auth-callback` y `exps://….on.expo.app/--/auth-callback`), y rechaza las de IP (`exp://192.168.0.80:8081/--/auth-callback`), por la regla del paso 2.
 - **Web de prueba en la VPS, el 2026-12-09** ([decisión 0021](decisiones/0021-app-web-de-prueba-en-la-vps.md)): Claude, en el navegador integrado y con la sesión que abrió el dueño, hizo dos cambios.
   - Sumó la quinta dirección de regreso, la de la web de prueba (`https://<nombre de la VPS>/**`, que no se anota acá porque el repositorio es público).
-  - **Cerró el registro de cuentas nuevas** (*Authentication → Sign In / Providers → Allow new users to sign up*, apagado), para que en este proyecto solo cargue datos el dueño. Antes comprobó que el proyecto tenía una sola cuenta, confirmada y con su perfil. Para crear otra cuenta de prueba hay que prenderlo un momento y volver a apagarlo.
+  - En esa etapa se cerró el registro de cuentas nuevas para limitar las pruebas al dueño.
+- **Beta pública:** se habilitó el registro en producción (*Authentication → Sign In / Providers → Allow new users to sign up*). La opción es global para Android, iOS y web. Sigue siendo obligatorio confirmar el correo.
 - **Confirmación de mail prendida**, como viene por defecto (paso 4).
 - **Paso 3 hecho** el 2026-12-06: proyecto `MotoYa` de Google Cloud (ID `motoya-516915`), en modo de prueba, con un usuario de prueba, y cliente web «MotoYa Supabase». Claude lo armó en el navegador integrado y activó Google en Supabase con el Client ID; el Client secret lo pegó a mano el dueño de la cuenta. Comprobado: Supabase tiene Google activo y manda a Google con ese cliente. El primer ingreso desde el iPhone creó la cuenta en Supabase, pero el teléfono terminó en `localhost` en vez de volver a Expo Go (la regla de las IP del paso 2).
 - **Ingreso con Google comprobado** el 2026-12-06, en un iPhone con Expo Go y `npx expo start --tunnel`: volvió a la app, pidió completar el perfil y lo guardó. En Supabase quedaron una cuenta de Google con su fila en `perfiles` y ninguna cuenta con datos de registro pendientes (se miró solo con conteos, sin leer datos personales).

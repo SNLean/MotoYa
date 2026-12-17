@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { escucharMensajes } from '@/lib/datos/chats';
-import { cargarComunidad } from '@/lib/datos/comunidad';
+import { cargarComunidad, sincronizarAmistades } from '@/lib/datos/comunidad';
 import { supabase } from '@/lib/supabase';
 import { useAppStore } from '@/store/app-store';
 
@@ -15,7 +15,11 @@ export function useCargaDeLaComunidad() {
   const yo = useAppStore((s) => s.yo?.id);
   useEffect(() => {
     if (!yo) return;
-    const cargar = () => void cargarComunidad().catch(() => {});
+    const amistades = sincronizarAmistades(yo);
+    const cargar = () => {
+      amistades?.cargar();
+      void cargarComunidad().catch(() => {});
+    };
     cargar();
     const bloqueos =
       yo &&
@@ -41,6 +45,7 @@ export function useCargaDeLaComunidad() {
       : null;
     return () => {
       suscripcion.remove();
+      amistades?.cerrar();
       dejarDeEscuchar?.();
       if (bloqueos) void supabase?.removeChannel(bloqueos);
     };

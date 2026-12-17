@@ -1,12 +1,12 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { StyleSheet, View, type ColorValue } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BotonMapa } from '@/components/boton-mapa';
+import { BotonMapa, useEstiloBarra } from '@/components/boton-mapa';
+import { Campana } from '@/components/notificaciones';
 import { ConfiguracionDePerfil } from '@/components/configuracion-de-perfil';
 import { Logotipo } from '@/components/logotipo';
 import { Icon, type NombreIcono } from '@/components/ui/icon';
-import { Fuentes, Radius, Spacing } from '@/constants/theme';
+import { Fuentes, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/store/app-store';
 
@@ -40,7 +40,7 @@ function LogotipoDelMuro() {
 
 export default function TabsLayout() {
   const c = useTheme();
-  const insets = useSafeAreaInsets();
+  const tabBarStyle = useEstiloBarra();
   const miId = useAppStore((s) => s.yo?.id);
   const solicitudesRecibidas = useAppStore(
     (s) => s.solicitudes.filter((x) => x.paraId === miId).length,
@@ -52,12 +52,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: c.text,
         tabBarInactiveTintColor: c.textSecondary,
         // Más alta que la de serie: la píldora de la pestaña activa ocupa más que el ícono solo.
-        tabBarStyle: {
-          backgroundColor: c.card,
-          borderTopColor: c.border,
-          height: 64 + insets.bottom,
-          paddingTop: Spacing.one,
-        },
+        tabBarStyle,
         tabBarLabelStyle: styles.etiqueta,
         headerStyle: { backgroundColor: c.card },
         headerTintColor: c.text,
@@ -66,41 +61,49 @@ export default function TabsLayout() {
       }}>
       <Tabs.Screen
         name="index"
-        options={{ title: 'Inicio', headerTitle: LogotipoDelMuro, tabBarIcon: iconoTab('inicio') }}
+        options={{
+          title: 'Inicio',
+          headerTitle: LogotipoDelMuro,
+          headerRight: () => <Campana />,
+          tabBarIcon: iconoTab('inicio'),
+        }}
       />
       <Tabs.Screen name="market" options={{ title: 'Market', headerShown: false, tabBarIcon: iconoTab('market') }} />
-      <Tabs.Screen
-        name="parejas"
-        options={{
-          title: 'Parejas',
-          tabBarIcon: iconoTab('amigos'),
-          tabBarButton: ({ children, style }) => (
-            <View
-              accessible
-              accessibilityLabel="Parejas, próximamente"
-              accessibilityRole="tab"
-              accessibilityState={{ disabled: true }}
-              style={[style, { paddingHorizontal: 0 }]}>
-              {children}
-            </View>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="mapa"
-        options={{
-          title: 'Mapa',
-          tabBarButton: BotonMapa,
-        }}
-      />
-      <Tabs.Screen
-        name="viajes"
-        options={{ title: 'Viajes', headerTitle: 'Viajes y envíos', tabBarIcon: iconoTab('moto') }}
-      />
+      <Tabs.Protected guard={process.env.EXPO_PUBLIC_BETA !== 'true'}>
+        <Tabs.Screen
+          name="parejas"
+          options={{
+            title: 'Parejas',
+            tabBarIcon: iconoTab('amigos'),
+            tabBarButton: ({ children, style }) => (
+              <View
+                accessible
+                accessibilityLabel="Parejas, próximamente"
+                accessibilityRole="tab"
+                accessibilityState={{ disabled: true }}
+                style={[style, { paddingHorizontal: 0 }]}>
+                {children}
+              </View>
+            ),
+          }}
+        />
+      </Tabs.Protected>
+      <Tabs.Screen name="mapa" options={{ title: 'Mapa', tabBarButton: BotonMapa }} />
+      <Tabs.Protected guard={process.env.EXPO_PUBLIC_BETA !== 'true'}>
+        <Tabs.Screen
+          name="viajes"
+          options={{
+            title: 'Viajes',
+            headerTitle: 'Viajes y envíos',
+            tabBarIcon: iconoTab('moto'),
+          }}
+        />
+      </Tabs.Protected>
       <Tabs.Screen
         name="chats"
         options={{
           title: 'Chats',
+          headerShown: false,
           tabBarIcon: iconoTab('chats'),
           tabBarBadge: solicitudesRecibidas || undefined,
           tabBarBadgeStyle: { backgroundColor: c.primary, color: c.onPrimary },

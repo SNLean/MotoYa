@@ -7,10 +7,17 @@
 
 begin;
 
+with cuentas as (
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-00000000000a', 'ana.prueba@example.com', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-00000000000b', 'beto.prueba@example.com', 'authenticated', 'authenticated'),
-  ('00000000-0000-4000-8000-00000000000c', 'caro.prueba@example.com', 'authenticated', 'authenticated');
+  ('00000000-0000-4000-8000-00000000000c', 'caro.prueba@example.com', 'authenticated', 'authenticated')
+returning id
+), mayores as (
+  insert into privado.nacimientos(persona_id,fecha) select id,date '1990-01-01' from cuentas returning persona_id
+)
+insert into privado.consentimientos(persona_id,version,ip,modelo,sistema)
+  select persona_id,privado.version_exigida(),'192.0.2.1','Prueba','Prueba' from mayores;
 
 -- Una sesión por cuenta, ya con el código del mail puesto (supabase/schemas/codigo_de_ingreso.sql).
 insert into auth.sessions (id, user_id)
@@ -59,6 +66,19 @@ begin
     raise exception 'Se abrió un segundo chat directo con la misma persona';
   end if;
   insert into ids values ('directo', directo);
+  insert into public.reportes_chat (chat_id, reportante_id, motivo)
+    values (directo, auth.uid(), 'Spam');
+  begin
+    insert into public.reportes_chat (chat_id, reportante_id, motivo)
+      values (directo, '00000000-0000-4000-8000-00000000000b', 'Spam');
+    raise exception 'Ana reportó por Beto';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.reportes_chat;
+    raise exception 'Una cuenta pudo consultar reportes privados';
+  exception when insufficient_privilege then null;
+  end;
   insert into public.mensajes (chat_id, autor_id, texto)
     values (directo, '00000000-0000-4000-8000-00000000000a', 'Hola Beto');
   begin
@@ -121,6 +141,12 @@ begin
      or exists (select 1 from public.mensajes) then
     raise exception 'Caro ve chats ajenos';
   end if;
+  begin
+    insert into public.reportes_chat (chat_id, reportante_id, motivo)
+      values ((select id from ids where nombre = 'grupo'), auth.uid(), 'Spam');
+    raise exception 'Caro reportó un chat ajeno';
+  exception when insufficient_privilege then null;
+  end;
   begin
     insert into public.mensajes (chat_id, autor_id, texto)
       values ((select id from ids where nombre = 'grupo'), '00000000-0000-4000-8000-00000000000c', 'Me meto');

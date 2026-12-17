@@ -26,6 +26,7 @@ type Props = {
   /** Muestra una ruedita y no deja tocar el botón mientras espera. */
   cargando?: boolean;
   compacto?: boolean;
+  enBarra?: boolean;
   /** Ubicación del botón (márgenes, flex, alineación). */
   style?: StyleProp<ViewStyle>;
 };
@@ -38,6 +39,7 @@ export function Button({
   deshabilitado = false,
   cargando = false,
   compacto = false,
+  enBarra = false,
   style,
 }: Props) {
   const c = useTheme();
@@ -63,10 +65,11 @@ export function Button({
         style={[
           styles.base,
           compacto && styles.compacto,
+          enBarra && styles.accion,
           { backgroundColor: fondo, borderColor: borde },
           deshabilitado && styles.deshabilitado,
         ]}>
-        <View style={styles.contenido}>
+        <View style={[styles.contenido, enBarra && { gap: Spacing.one }]}>
           {cargando ? (
             <ActivityIndicator color={texto} size="small" />
           ) : icono ? (
@@ -93,6 +96,7 @@ const styles = StyleSheet.create({
   compacto: {
     minHeight: 36,
   },
+  accion: { paddingHorizontal: Spacing.one, minHeight: 44 },
   contenido: {
     flexDirection: 'row',
     alignItems: 'center',

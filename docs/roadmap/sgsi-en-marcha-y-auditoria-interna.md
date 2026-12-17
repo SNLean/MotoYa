@@ -1,4 +1,6 @@
 ---
+area: Privacidad
+clase: Roadmap
 tipo: roadmap
 grupo: SGSI y certificación
 estado: Pendiente

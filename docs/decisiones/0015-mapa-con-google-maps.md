@@ -1,4 +1,6 @@
 ---
+area: Mapa
+clase: Decisión
 tipo: decision
 estado: Reemplazada por 0016
 fecha: 2026-12-06

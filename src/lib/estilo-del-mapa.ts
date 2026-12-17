@@ -16,9 +16,16 @@ import type {
 
 import { Colors, ColoresDelMapa } from '@/constants/theme';
 import type { Coordenada } from '@/lib/paradas';
+import estaciones from './estaciones.json';
 
 /** Calles de OpenStreetMap en el formato OpenMapTiles, servidas por OpenFreeMap: gratis y sin clave. */
 export const CALLES = 'https://tiles.openfreemap.org/planet';
+export const SURTIDOR = 'surtidor';
+const estacionesArgentinas: GeoJSONSourceSpecification = {
+  type: 'geojson',
+  data: { type: 'MultiPoint', coordinates: estaciones },
+  maxzoom: 13,
+};
 
 /**
  * Créditos de los datos de las calles, solo los que piden las licencias:
@@ -30,6 +37,7 @@ export const CALLES = 'https://tiles.openfreemap.org/planet';
 export const CREDITOS = [
   '<a href="https://www.openmaptiles.org/" target="_blank">© OpenMapTiles</a>',
   '<a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>',
+  '<a href="https://datos.energia.gob.ar/dataset/precios-en-surtidor" target="_blank">Secretaría de Energía · CC BY</a>',
 ].join(' ');
 
 /** Letras de los nombres. OpenFreeMap sirve Noto Sans; Archivo queda para más adelante. */
@@ -177,7 +185,7 @@ const CALLES_POR_NIVEL: {
 ];
 
 /** Clases de calles por donde andan vehículos: las que llevan flechas si son de mano única. */
-const CALLES_CON_SENTIDO = CALLES_POR_NIVEL.flatMap(({ clases }) => clases);
+export const CALLES_CON_SENTIDO = CALLES_POR_NIVEL.flatMap(({ clases }) => clases);
 
 /**
  * Lugares que muestran su nombre, sin ícono: los que sirven para ubicarse. Los
@@ -421,6 +429,35 @@ function capasDeBase(): LayerSpecification[] {
       layout: { 'text-field': NOMBRE, 'text-font': LETRA_FUERTE, 'text-size': 15 },
       paint: { 'text-color': M.nombre, 'text-halo-color': M.halo, 'text-halo-width': 2 },
     },
+    {
+      // OpenFreeMap omite las estaciones en las teselas de zoom 13.
+      id: 'estaciones-regionales',
+      type: 'symbol',
+      source: 'estaciones',
+      minzoom: 13,
+      maxzoom: 14,
+      layout: {
+        'icon-image': SURTIDOR,
+        'icon-size': 0.9,
+        'icon-padding': 4,
+        'icon-rotation-alignment': 'viewport',
+        'icon-pitch-alignment': 'viewport',
+      },
+    },
+    {
+      id: 'estaciones-de-servicio',
+      type: 'symbol',
+      source: 'openmaptiles',
+      'source-layer': 'poi',
+      minzoom: 14,
+      filter: deClase('fuel'),
+      layout: {
+        'icon-image': SURTIDOR,
+        'icon-allow-overlap': true,
+        'icon-rotation-alignment': 'viewport',
+        'icon-pitch-alignment': 'viewport',
+      },
+    },
   ];
 }
 
@@ -435,6 +472,7 @@ export function estiloDelMapa({ linea, ubicacion }: DatosDelMapa): StyleSpecific
     glyphs: LETRAS,
     sources: {
       openmaptiles: { type: 'vector', url: CALLES, attribution: CREDITOS },
+      estaciones: estacionesArgentinas,
       linea: fuenteDeLinea(linea.puntos),
       ubicacion: fuenteDeUbicacion(ubicacion),
     },

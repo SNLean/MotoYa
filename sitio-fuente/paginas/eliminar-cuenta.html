@@ -1,0 +1,33 @@
+  <section class="section legal" aria-labelledby="cuenta-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h1 id="cuenta-h">Eliminar o desactivar tu cuenta de MotoYa</h1>
+        <p class="t-lead">Usá el mail de tu cuenta. No necesitás tener la app instalada.</p>
+      </div>
+      <div class="legal__texto">
+        <form id="cuenta" class="legal__resumen" method="post" hidden>
+          <fieldset id="solicitud">
+            <legend>1. Elegí qué querés hacer</legend>
+            <label><input type="radio" name="accion" value="desactivar" required> <b>Desactivar por 360 días.</b> Conservamos tus datos y chats. Si no recuperás la cuenta en ese plazo, se elimina definitivamente.</label>
+            <label><input type="radio" name="accion" value="eliminar"> <b>Eliminar definitivamente.</b> La cuenta y sus datos asociados se borran de inmediato del servicio activo. No se puede deshacer.</label>
+            <label><input type="radio" name="accion" value="recuperar"> <b>Recuperar la cuenta</b> antes de que terminen los 360 días.</label>
+            <label>Mail de tu cuenta<input type="email" name="email" autocomplete="email" required></label>
+            <button class="btn btn--primary" type="submit">Pedir código por mail</button>
+          </fieldset>
+          <fieldset id="confirmacion" hidden disabled>
+            <legend>2. Confirmá tu elección</legend>
+            <p id="aviso"></p>
+            <label>Código de 6 dígitos<input name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+            <label><input type="checkbox" name="confirmo" required> <span id="eleccion"></span></label>
+            <button class="btn btn--primary" type="submit" id="confirmar"></button>
+            <button class="btn btn--secondary" type="button" id="volver">Volver y pedir otro código</button>
+          </fieldset>
+        </form>
+        <p id="estado" role="status" tabindex="-1"></p>
+        <noscript>Activá JavaScript para usar el formulario o escribinos desde el mail de tu cuenta.</noscript>
+        <p>Las copias de seguridad cifradas se conservan en una PC durante 30 días. Pueden quedar datos que debamos conservar por ley. Consultá la <a class="enlace-texto" href="/privacidad/">política de privacidad</a>.</p>
+        <p>¿No recibís el código? Revisá el correo no deseado o escribí a <a class="enlace-texto" href="mailto:soporte@motosargentina.com">soporte@motosargentina.com</a>. Para consultas sobre tus datos: <a class="enlace-texto" href="mailto:privacidad@motosargentina.com">privacidad@motosargentina.com</a>.</p>
+      </div>
+    </div>
+  </section>
+  <script src="/gestion-cuenta.js" defer></script>

@@ -1,4 +1,6 @@
 ---
+area: Cuentas
+clase: Decisión
 tipo: decision
 estado: Aceptada
 fecha: 2026-12-06

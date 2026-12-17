@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ListaDeBloqueados } from '@/components/configuracion-de-perfil';
+import { GestionDeCuenta } from '@/components/gestion-de-cuenta';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -11,6 +12,8 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { avisarError } from '@/lib/avisos';
 import { cerrarSesion } from '@/lib/cuenta';
+import { historiasHabilitadas } from '@/lib/historias';
+import { normalizarBusqueda } from '@/lib/sugerencias';
 import { supabaseConfigurado } from '@/lib/supabase';
 import { useAppStore } from '@/store/app-store';
 
@@ -19,20 +22,57 @@ export default function ConfiguracionScreen() {
   const router = useRouter();
   const inset = useSafeAreaInsets();
   const yo = useAppStore((s) => s.yo?.id);
+  const email = useAppStore((s) => s.yo?.email);
+  const [baja, mostrarBaja] = useState(false);
   const conGuardados = useAppStore((s) => s.guardados != null);
   const [buscar, setBuscar] = useState('');
   const [bloqueados, mostrarBloqueados] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
+  const termino = normalizarBusqueda(buscar);
   const opciones = [
+    {
+      titulo: 'Información personal',
+      icono: 'candado' as const,
+      abrir: () => router.push('/informacion-personal'),
+      palabras: 'DNI teléfono mail correo patente moto ciudad foto nombre',
+    },
+    ...(historiasHabilitadas
+      ? [
+          {
+            titulo: 'Ocultar mis historias a…',
+            icono: 'candado' as const,
+            abrir: () => router.push('/ocultar-historias'),
+          },
+          {
+            titulo: 'Archivo de historias',
+            icono: 'galeria' as const,
+            abrir: () => router.push('/archivo-historias'),
+          },
+        ]
+      : []),
     ...(conGuardados
-      ? [{ titulo: 'Guardados', icono: 'guardar' as const, abrir: () => router.push('/guardados') }]
+      ? [
+          { titulo: 'Guardados', icono: 'guardar' as const, abrir: () => router.push('/guardados') },
+          {
+            titulo: 'Tus rutas',
+            icono: 'ruta' as const,
+            abrir: () => router.push('/tus-rutas'),
+            palabras: 'rutas favoritas guardadas recorridos',
+          },
+        ]
       : []),
     {
       titulo: 'Lista de bloqueados',
       icono: 'perfil' as const,
       abrir: () => mostrarBloqueados(true),
     },
-  ].filter((o) => o.titulo.toLowerCase().includes(buscar.trim().toLowerCase()));
+    ...(supabaseConfigurado
+      ? [{ titulo: 'Eliminar cuenta', icono: 'borrar' as const, abrir: () => mostrarBaja(true) }]
+      : []),
+  ].filter((o) =>
+    normalizarBusqueda(o.titulo).includes(termino) ||
+    ('palabras' in o && normalizarBusqueda(o.palabras ?? '').includes(termino)),
+  );
 
   async function salir() {
     setSaliendo(true);
@@ -86,6 +126,7 @@ export default function ConfiguracionScreen() {
           onPress={salir}
         />
       </View>
+      {baja && <GestionDeCuenta email={email ?? ''} cancelar={() => mostrarBaja(false)} />}
       {bloqueados && yo && (
         <PanelInferior cerrar={() => mostrarBloqueados(false)}>
           <ThemedText type="subtitle" accessibilityRole="header">
