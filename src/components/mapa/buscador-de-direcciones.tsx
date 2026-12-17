@@ -56,7 +56,7 @@ export function CampoAdondeVas({ onAbrir }: { onAbrir: () => void }) {
         onPress={onAbrir}
         onPressIn={presion.alApretar}
         onPressOut={presion.alSoltar}
-        style={[styles.campo, { backgroundColor: c.card, borderColor: c.borderStrong }]}>
+        style={[styles.campo, { backgroundColor: c.backgroundElement }]}>
         <Icon nombre="buscar" color={c.textSecondary} size={20} />
         <ThemedText themeColor="textSecondary" style={styles.lleno}>
           ¿Adónde vas?
@@ -272,7 +272,7 @@ function Buscador({
         styles.pantalla,
         { backgroundColor: c.background, paddingTop: insets.top + Spacing.two },
       ]}>
-      <View style={[styles.campo, { backgroundColor: c.card, borderColor: c.borderStrong }]}>
+      <View style={[styles.campo, { backgroundColor: c.backgroundElement }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={
@@ -485,15 +485,17 @@ function Buscador({
               </View>
               <View style={styles.lleno}>
                 <ThemedText type="defaultBold">Seleccionar en el mapa</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {Platform.OS === 'web'
-                    ? 'Hacé clic en el punto que quieras usar.'
-                    : 'Mantené apretado el punto que quieras usar.'}
-                </ThemedText>
+                {!onElegirEnMapa && (
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {Platform.OS === 'web'
+                      ? 'Hacé clic en el punto que quieras usar.'
+                      : 'Mantené apretado el punto que quieras usar.'}
+                  </ThemedText>
+                )}
               </View>
             </Pressable>
           )}
-          {cambio === undefined && (
+          {cambio === undefined && !(onElegirEnMapa && consulta.length < 3) && (
             <ThemedText
               type="caption"
               themeColor="textSecondary"
@@ -505,8 +507,7 @@ function Buscador({
           )}
           {onElegirEnMapa && !editando && (
             <ThemedText type="small" themeColor="textSecondary">
-              Al completar la ruta, enviamos los puntos al proveedor de rutas en la Unión Europea.
-              Elegí lugares públicos para compartir.
+              Elegí lugares públicos, no tu casa.
             </ThemedText>
           )}
         </ScrollView>
@@ -534,12 +535,12 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
   },
   campo: {
-    minHeight: 48,
+    minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
     paddingHorizontal: Spacing.three,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.medium,
     borderWidth: 1.5,
     borderColor: 'transparent',
   },

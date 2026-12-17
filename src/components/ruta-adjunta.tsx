@@ -129,9 +129,11 @@ type Props = {
   publicacionId?: string;
   enMuro?: boolean;
   editor?: React.ReactNode;
+  /** Al armar la ruta, desde y hasta ya están a la vista: alcanza con los kilómetros. */
+  sinParadas?: boolean;
 };
 
-export function RutaAdjunta({ ruta, publicacionId, enMuro, editor }: Props) {
+export function RutaAdjunta({ ruta, publicacionId, enMuro, editor, sinParadas }: Props) {
   const [elegir, mostrar] = useState(false);
   function iniciar(desde: 'gps' | 'inicio') {
     if (!publicacionId) return;
@@ -151,14 +153,16 @@ export function RutaAdjunta({ ruta, publicacionId, enMuro, editor }: Props) {
         {editor ?? <VistaAerea key={clave} puntos={ruta.puntos} />}
         {editor && <Creditos />}
       </View>
-      <ThemedText type="defaultBold">
-        {ruta.tipo === 'planificada' ? 'Ruta planificada' : 'Ruta recorrida'}
-      </ThemedText>
-      <ThemedText type="smallBold" themeColor="textSecondary">
+      {!sinParadas && (
+        <ThemedText
+          type="defaultBold"
+          numberOfLines={2}
+          accessibilityLabel={`Paradas en orden: ${nombres.join(', ')}`}>
+          {nombres.join(' → ')}
+        </ThemedText>
+      )}
+      <ThemedText type="small" themeColor="textSecondary">
         {formatearDistancia(ruta.distanciaMetros)} · {formatearDuracion(ruta.duracionSegundos)}
-      </ThemedText>
-      <ThemedText type="small" accessibilityLabel={`Paradas en orden: ${nombres.join(', ')}`}>
-        {nombres.join(' → ')}
       </ThemedText>
       {publicacionId && <Button titulo="Iniciar ruta" icono="ruta" onPress={() => mostrar(true)} />}
       {elegir && (
@@ -172,12 +176,11 @@ export function RutaAdjunta({ ruta, publicacionId, enMuro, editor }: Props) {
             }}>
             <Card>
               <ThemedText type="subtitle">¿Desde dónde arrancás?</ThemedText>
-              <ThemedText>
-                Sumate en el punto más cercano y seguí el camino publicado. Para calcular el acceso,
-                enviamos tu ubicación y ese punto al proveedor de rutas en la Unión Europea.
-              </ThemedText>
-              <Button titulo="Desde mi ubicación" icono="ruta" onPress={() => iniciar('gps')} />
-              <ThemedText>Para hacer el recorrido completo, salí desde {nombres[0]}.</ThemedText>
+              <Button
+                titulo="Desde mi ubicación"
+                icono="miUbicacion"
+                onPress={() => iniciar('gps')}
+              />
               <Button
                 titulo="Desde el inicio de la ruta"
                 variante="secundario"

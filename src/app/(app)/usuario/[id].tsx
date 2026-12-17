@@ -4,13 +4,13 @@ import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 
 import { PostCard } from '@/components/post-card';
 import { Confirmacion } from '@/components/ui/confirmacion';
-import { Avatar } from '@/components/ui/avatar';
+import { ProfileHeader } from '@/components/profile-header';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { describirMoto, primerNombre } from '@/lib/formato';
+import { primerNombre } from '@/lib/formato';
 import { cargarPaginaPerfil } from '@/lib/datos/publicaciones';
 import { supabase } from '@/lib/supabase';
 import type { PerfilPublico } from '@/types/models';
@@ -35,7 +35,6 @@ function Perfil({ perfil, yo }: { perfil: PerfilPublico; yo: string }) {
   const router = useRouter();
   const relacion = useRelacion(id);
   const publicaciones = useAppStore((s) => s.publicaciones);
-  const marca = useAppStore((s) => s.promociones?.find((p) => p.autor === id)?.marca);
   const [amigos, contar] = useState<number>();
   const [pagina, cambiarPagina] = useState({ desde: 0 });
   const [lista, guardarLista] = useState<{ ids: string[]; total: number; siguiente: number }>();
@@ -118,31 +117,7 @@ function Perfil({ perfil, yo }: { perfil: PerfilPublico; yo: string }) {
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={styles.cabecera}>
-            <View style={styles.identidad}>
-              <Avatar persona={perfil} ampliable size={82} />
-              <View style={styles.datos}>
-                <ThemedText type="price">{perfil.nombreCompleto}</ThemedText>
-                {marca && (
-                  <ThemedText type="smallBold" themeColor="primary">
-                    {marca} · Marca destacada
-                  </ThemedText>
-                )}
-                <ThemedText type="small" themeColor="textSecondary">
-                  {perfil.moto ? describirMoto(perfil.moto) : 'Todavía sin moto'}
-                </ThemedText>
-                <View style={styles.totales}>
-                  <Dato valor={total} etiqueta={total === 1 ? 'publicación' : 'publicaciones'} />
-                  <Dato valor={amigos} etiqueta={amigos === 1 ? 'amigo' : 'amigos'} />
-                </View>
-              </View>
-            </View>
-            {!!perfil.ciudad && (
-              <ThemedText type="small" themeColor="textSecondary">
-                {perfil.ciudad}
-              </ThemedText>
-            )}
-            {!!perfil.bio && <ThemedText>{perfil.bio}</ThemedText>}
-            <View style={styles.acciones}>
+            <ProfileHeader perfil={perfil} amigos={amigos} publicaciones={total}>
               {relacion.tipo === 'amigo' ? (
                 <Button
                   titulo="Amigos"
@@ -150,14 +125,15 @@ function Perfil({ perfil, yo }: { perfil: PerfilPublico; yo: string }) {
                   variante="secundario"
                   compacto
                   onPress={() => setConfirmarAmistad(true)}
+                  style={styles.flex}
                 />
               ) : null}
               {relacion.tipo === 'ninguna' ? (
                 <Button
                   titulo="Agregar amigo"
-                  icono="agregarAmigo"
                   compacto
                   onPress={() => enviarSolicitud(perfil.id)}
+                  style={styles.flex}
                 />
               ) : null}
               {relacion.tipo === 'enviada' ? (
@@ -166,32 +142,45 @@ function Perfil({ perfil, yo }: { perfil: PerfilPublico; yo: string }) {
                   variante="secundario"
                   compacto
                   onPress={() => eliminarSolicitud(relacion.solicitudId)}
+                  style={styles.flex}
                 />
               ) : null}
               {relacion.tipo === 'recibida' ? (
                 <Button
-                  titulo="Aceptar solicitud"
-                  icono="check"
+                  titulo="Confirmar"
                   compacto
                   onPress={() => aceptarSolicitud(relacion.solicitudId)}
+                  style={styles.flex}
+                />
+              ) : null}
+              {relacion.tipo === 'recibida' ? (
+                <Button
+                  titulo="Eliminar"
+                  variante="secundario"
+                  compacto
+                  onPress={() => eliminarSolicitud(relacion.solicitudId)}
+                  style={styles.flex}
                 />
               ) : null}
               <Button
                 titulo="Mensaje"
-                icono="chats"
                 variante="secundario"
                 compacto
                 onPress={mensaje}
+                style={styles.flex}
               />
-            </View>
+            </ProfileHeader>
+            {relacion.tipo === 'recibida' ? (
+              <ThemedText type="caption" themeColor="textSecondary">
+                {primerNombre(perfil)} quiere ser tu amigo.
+              </ThemedText>
+            ) : null}
             {relacion.tipo === 'enviada' ? (
               <ThemedText type="caption" themeColor="textSecondary">
                 Tocá para cancelar la solicitud.
               </ThemedText>
             ) : null}
-            <ThemedText type="defaultBold" style={[styles.titulo, { borderBottomColor: c.border }]}>
-              Publicaciones
-            </ThemedText>
+            <View style={[styles.linea, { backgroundColor: c.border }]} />
           </View>
         }
         ListEmptyComponent={
@@ -231,17 +220,6 @@ function Perfil({ perfil, yo }: { perfil: PerfilPublico; yo: string }) {
   );
 }
 
-function Dato({ valor, etiqueta }: { valor?: number; etiqueta: string }) {
-  return (
-    <View accessible>
-      <ThemedText type="price">{valor ?? '—'}</ThemedText>
-      <ThemedText type="caption" themeColor="textSecondary">
-        {etiqueta}
-      </ThemedText>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   lista: {
     padding: Spacing.three,
@@ -251,13 +229,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   cabecera: { gap: Spacing.three },
-  identidad: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  datos: { flex: 1, gap: Spacing.one },
-  totales: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three, marginTop: Spacing.two },
-  titulo: { borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: Spacing.two },
-  acciones: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-  },
+  flex: { flex: 1 },
+  linea: { height: StyleSheet.hairlineWidth, marginHorizontal: -Spacing.three },
 });

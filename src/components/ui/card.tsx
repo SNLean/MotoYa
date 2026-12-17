@@ -5,18 +5,12 @@ import { useTheme } from '@/hooks/use-theme';
 
 export function Card({ style, ...props }: ViewProps) {
   const c = useTheme();
-  return (
-    <View
-      style={[styles.card, { backgroundColor: c.card, borderColor: c.border }, style]}
-      {...props}
-    />
-  );
+  return <View style={[styles.card, { backgroundColor: c.backgroundElement }, style]} {...props} />;
 }
 
 const styles = StyleSheet.create({
   card: {
     borderRadius: Radius.medium,
-    borderWidth: 1,
     padding: Spacing.three,
     gap: Spacing.two,
   },

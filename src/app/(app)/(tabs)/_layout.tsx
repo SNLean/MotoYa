@@ -1,62 +1,59 @@
+import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { StyleSheet, View, type ColorValue } from 'react-native';
+import { Pressable, StyleSheet, type ColorValue } from 'react-native';
 
-import { BotonMapa, useEstiloBarra } from '@/components/boton-mapa';
-import { Campana } from '@/components/notificaciones';
+import { useEstiloBarra } from '@/components/boton-mapa';
 import { ConfiguracionDePerfil } from '@/components/configuracion-de-perfil';
 import { Logotipo } from '@/components/logotipo';
+import { Campana } from '@/components/notificaciones';
 import { Icon, type NombreIcono } from '@/components/ui/icon';
-import { Fuentes, Radius } from '@/constants/theme';
+import { Fuentes, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useAppStore } from '@/store/app-store';
 
-/** La pestaña activa lleva el ícono sobre una píldora lima, como un cartel. */
+/** La beta oculta Viajes y Parejas, incluidos los enlaces profundos. */
+const BETA = process.env.EXPO_PUBLIC_BETA === 'true';
+
+/** Cinco lugares, todos iguales: la pestaña activa se marca solo con el color de la marca. */
 function iconoTab(nombre: NombreIcono) {
-  return function IconoTab({ color, focused }: { color: ColorValue; focused: boolean }) {
-    return <IconoDePestana nombre={nombre} color={color} activa={focused} />;
+  return function IconoTab({ color }: { color: ColorValue }) {
+    return <Icon nombre={nombre} color={color} size={26} />;
   };
-}
-
-function IconoDePestana({
-  nombre,
-  color,
-  activa,
-}: {
-  nombre: NombreIcono;
-  color: ColorValue;
-  activa: boolean;
-}) {
-  const c = useTheme();
-  return (
-    <View style={[styles.pildora, activa && { backgroundColor: c.accent }]}>
-      <Icon nombre={nombre} color={activa ? c.onAccent : color} size={22} />
-    </View>
-  );
 }
 
 function LogotipoDelMuro() {
   return <Logotipo tamano={24} />;
 }
 
+/** Arriba a la izquierda del muro: crear una historia, una publicación o una ruta. */
+function CrearDesdeElMuro() {
+  const c = useTheme();
+  const router = useRouter();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Crear"
+      onPress={() => router.push('/crear')}
+      style={[styles.accion, styles.crear]}>
+      <Icon nombre="agregar" size={26} color={c.text} />
+    </Pressable>
+  );
+}
+
 export default function TabsLayout() {
   const c = useTheme();
   const tabBarStyle = useEstiloBarra();
-  const miId = useAppStore((s) => s.yo?.id);
-  const solicitudesRecibidas = useAppStore(
-    (s) => s.solicitudes.filter((x) => x.paraId === miId).length,
-  );
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: c.text,
+        tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.textSecondary,
-        // Más alta que la de serie: la píldora de la pestaña activa ocupa más que el ícono solo.
         tabBarStyle,
         tabBarLabelStyle: styles.etiqueta,
-        headerStyle: { backgroundColor: c.card },
+        headerStyle: { backgroundColor: c.background },
         headerTintColor: c.text,
         headerTitleStyle: styles.titulo,
+        headerTitleAlign: 'left',
         headerShadowVisible: false,
       }}>
       <Tabs.Screen
@@ -64,49 +61,26 @@ export default function TabsLayout() {
         options={{
           title: 'Inicio',
           headerTitle: LogotipoDelMuro,
+          headerTitleAlign: 'center',
+          headerLeft: () => <CrearDesdeElMuro />,
           headerRight: () => <Campana />,
           tabBarIcon: iconoTab('inicio'),
         }}
       />
-      <Tabs.Screen name="market" options={{ title: 'Market', headerShown: false, tabBarIcon: iconoTab('market') }} />
-      <Tabs.Protected guard={process.env.EXPO_PUBLIC_BETA !== 'true'}>
-        <Tabs.Screen
-          name="parejas"
-          options={{
-            title: 'Parejas',
-            tabBarIcon: iconoTab('amigos'),
-            tabBarButton: ({ children, style }) => (
-              <View
-                accessible
-                accessibilityLabel="Parejas, próximamente"
-                accessibilityRole="tab"
-                accessibilityState={{ disabled: true }}
-                style={[style, { paddingHorizontal: 0 }]}>
-                {children}
-              </View>
-            ),
-          }}
-        />
-      </Tabs.Protected>
-      <Tabs.Screen name="mapa" options={{ title: 'Mapa', tabBarButton: BotonMapa }} />
-      <Tabs.Protected guard={process.env.EXPO_PUBLIC_BETA !== 'true'}>
-        <Tabs.Screen
-          name="viajes"
-          options={{
-            title: 'Viajes',
-            headerTitle: 'Viajes y envíos',
-            tabBarIcon: iconoTab('moto'),
-          }}
-        />
-      </Tabs.Protected>
+      <Tabs.Screen
+        name="market"
+        options={{ title: 'Market', headerShown: false, tabBarIcon: iconoTab('market') }}
+      />
+      <Tabs.Screen
+        name="mapa"
+        options={{ title: 'Mapa', headerShown: false, tabBarIcon: iconoTab('mapa') }}
+      />
       <Tabs.Screen
         name="chats"
         options={{
           title: 'Chats',
           headerShown: false,
           tabBarIcon: iconoTab('chats'),
-          tabBarBadge: solicitudesRecibidas || undefined,
-          tabBarBadgeStyle: { backgroundColor: c.primary, color: c.onPrimary },
         }}
       />
       <Tabs.Screen
@@ -118,24 +92,37 @@ export default function TabsLayout() {
           tabBarIcon: iconoTab('perfil'),
         }}
       />
+      {/* Viajes se abre desde el muro y desde el perfil; Parejas todavía no está disponible. */}
+      <Tabs.Protected guard={!BETA}>
+        <Tabs.Screen
+          name="viajes"
+          options={{ href: null, title: 'Viajes', headerTitle: 'Viajes y envíos' }}
+        />
+        <Tabs.Screen name="parejas" options={{ href: null, title: 'Parejas' }} />
+      </Tabs.Protected>
     </Tabs>
   );
 }
 
 const styles = StyleSheet.create({
-  pildora: {
-    width: 50,
-    height: 30,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   etiqueta: {
     fontFamily: Fuentes.semibold,
-    fontSize: 12,
+    fontSize: 11,
   },
   titulo: {
     fontFamily: Fuentes.bold,
     fontSize: 22,
+  },
+  acciones: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: Spacing.two,
+  },
+  crear: { marginLeft: Spacing.two },
+  accion: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

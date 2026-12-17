@@ -187,8 +187,10 @@ export function TextoAviso({ aviso }: { aviso: Aviso }) {
 export function Campana() {
   const { lista } = useNotificaciones();
   const c = useTheme();
-  if (!supabase) return null;
-  const pendientes = lista?.some((a) => !a.leida);
+  const miId = useAppStore((s) => s.yo?.id);
+  // Las solicitudes de amistad también esperan en la bandeja.
+  const solicitudes = useAppStore((s) => s.solicitudes.some((x) => x.paraId === miId));
+  const pendientes = solicitudes || lista?.some((a) => !a.leida);
   return (
     <Pressable
       accessibilityRole="button"

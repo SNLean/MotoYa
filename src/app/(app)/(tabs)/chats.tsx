@@ -1,5 +1,5 @@
-import { Link, router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { Link, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -25,7 +25,8 @@ import { conAviso } from '@/lib/avisos';
 import { useAppStore, usePerfil } from '@/store/app-store';
 import type { Id, Mensaje, PerfilPublico } from '@/types/models';
 
-const secciones = { directo: 'Chats', grupo: 'Grupos', amigos: 'Amigos' } as const;
+/** Chats y grupos van juntos en «Mensajes»; las solicitudes recibidas viven en Notificaciones. */
+const secciones = { mensajes: 'Mensajes', amigos: 'Amigos' } as const;
 type Seccion = keyof typeof secciones;
 
 function normalizar(texto: string) {
@@ -45,18 +46,27 @@ function vistaPrevia(mensaje: Mensaje) {
 
 export default function ChatsScreen() {
   const c = useColoresLista();
-  const [seccion, setSeccion] = useState<Seccion>('directo');
+  const { seccion: pedida } = useLocalSearchParams<{ seccion?: string }>();
+  const [seccion, setSeccion] = useState<Seccion>('mensajes');
   const [nuevo, setNuevo] = useState(false);
+  // Desde el perfil se llega directo a «Amigos».
+  useFocusEffect(
+    useCallback(() => {
+      if (pedida !== 'amigos') return;
+      setSeccion(pedida);
+      setNuevo(false);
+      router.setParams({ seccion: undefined });
+    }, [pedida]),
+  );
   const [verArchivo, setVerArchivo] = useState(false);
   const [busqueda, setBusqueda] = useState('');
   const [borrar, setBorrar] = useState<{ id: Id; titulo: string } | null>(null);
   const termino = normalizar(busqueda);
-  const personas = nuevo || seccion === 'amigos';
+  const personas = nuevo || seccion !== 'mensajes';
   const { preferencias, cambiar, listo } = usePreferenciasChat();
   const chats = useAppStore((s) => s.chats);
   const usuarios = useAppStore((s) => s.usuarios);
   const miId = useAppStore((s) => s.yo?.id);
-  const recibidas = useAppStore((s) => s.solicitudes.filter((x) => x.paraId === miId).length);
 
   const filas = useMemo(() => {
     if (!listo) return [];
@@ -104,15 +114,15 @@ export default function ChatsScreen() {
       .sort((a, b) => b.fecha - a.fecha);
   }, [chats, usuarios, miId, preferencias, listo]);
 
-  const contadores = { directo: 0, grupo: 0, amigos: recibidas };
+  const contadores = { mensajes: 0, amigos: 0 };
   let guardados = 0;
   for (const fila of filas) {
-    if (fila.archivado && fila.tipo === seccion) guardados++;
-    if (!fila.archivado && !fila.silenciado && fila.pendientes) contadores[fila.tipo]++;
+    if (fila.archivado) guardados++;
+    if (!fila.archivado && !fila.silenciado && fila.pendientes) contadores.mensajes++;
   }
   const archivo = verArchivo && guardados > 0;
   const visibles = filas.flatMap((fila) => {
-    if (personas || fila.tipo !== seccion || fila.archivado !== archivo) return [];
+    if (personas || fila.archivado !== archivo) return [];
     if (
       !termino ||
       normalizar(fila.titulo).includes(termino) ||
@@ -125,11 +135,7 @@ export default function ChatsScreen() {
     }
     return [];
   });
-  const placeholder = personas
-    ? 'Buscar amigos'
-    : seccion === 'grupo'
-      ? 'Buscar grupos o mensajes'
-      : 'Buscar personas o mensajes';
+  const placeholder = personas ? 'Buscar personas' : 'Buscar chats o mensajes';
 
   function seleccionar(tab: Seccion, crear = false, archivados = false) {
     setSeccion(tab);
@@ -161,9 +167,8 @@ export default function ChatsScreen() {
               accessibilityRole="button"
               accessibilityLabel={nuevo ? 'Cancelar' : 'Nuevo chat'}
               onPress={() => seleccionar(seccion, !nuevo, archivo)}
-              hitSlop={5}
-              style={[styles.nuevo, { backgroundColor: c.primary }]}>
-              <Icon nombre={nuevo ? 'cerrar' : 'editar'} color={c.onPrimary} />
+              style={styles.nuevo}>
+              <Icon nombre={nuevo ? 'cerrar' : 'editar'} color={c.text} size={24} />
             </Pressable>
           </View>
           <View style={[styles.linea, styles.buscar, { backgroundColor: c.backgroundElement }]}>
@@ -206,7 +211,7 @@ export default function ChatsScreen() {
                 {contadores[tab] > 0 && (
                   <ThemedText
                     type="caption"
-                    style={[styles.contador, { color: c.primary, backgroundColor: c.primarySoft }]}>
+                    style={[styles.contador, { color: c.onPrimary, backgroundColor: c.primary }]}>
                     {contadores[tab]}
                   </ThemedText>
                 )}
@@ -220,10 +225,10 @@ export default function ChatsScreen() {
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets>
             <Amigos
-              nuevo={nuevo}
+              vista={nuevo ? 'nuevo' : 'amigos'}
               termino={termino}
               sinResultados={sinResultados}
-              alAbrir={() => seleccionar('directo')}
+              alAbrir={() => seleccionar('mensajes')}
             />
           </ScrollView>
         ) : !listo ? (
@@ -241,23 +246,18 @@ export default function ChatsScreen() {
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => seleccionar(seccion, false, !archivo)}
-                    style={[styles.linea, styles.archivo, { backgroundColor: c.primarySoft }]}>
-                    <Icon nombre={archivo ? 'atras' : 'archivarChat'} color={c.primary} size={19} />
-                    <ThemedText type="smallBold" style={{ color: c.primary }}>
-                      {archivo ? `Volver a ${secciones[seccion]}` : `Archivados (${guardados})`}
+                    style={[styles.linea, styles.archivo]}>
+                    <Icon
+                      nombre={archivo ? 'atras' : 'archivarChat'}
+                      color={c.textSecondary}
+                      size={20}
+                    />
+                    <ThemedText type="smallBold" themeColor="textSecondary">
+                      {archivo ? 'Volver a Mensajes' : `Archivados (${guardados})`}
                     </ThemedText>
                   </Pressable>
                 )}
-                {seccion === 'grupo' && !archivo && (
-                  <View style={styles.grupo}>
-                    <Button
-                      titulo="Crear grupo"
-                      icono="agregar"
-                      variante="secundario"
-                      onPress={() => router.push('/nuevo-grupo')}
-                    />
-                  </View>
-                )}
+                {!archivo && !termino && <AmigosAMano />}
               </>
             }
             renderItem={({ item }) => (
@@ -275,14 +275,11 @@ export default function ChatsScreen() {
                 sinResultados
               ) : (
                 <EmptyState
-                  icono={seccion === 'grupo' ? 'grupo' : 'chats'}
-                  titulo="No hay conversaciones"
-                  descripcion={
-                    seccion === 'grupo'
-                      ? 'Armá un grupo con tus amigos.'
-                      : 'Tocá el lápiz para empezar un chat.'
-                  }
-                />
+                  icono="chats"
+                  titulo="Todavía no hay mensajes"
+                  descripcion="Escribile a un amigo o armá un grupo para la próxima salida.">
+                  <Button titulo="Nuevo mensaje" onPress={() => seleccionar('mensajes', true)} />
+                </EmptyState>
               )
             }
           />
@@ -298,7 +295,8 @@ export default function ChatsScreen() {
           onConfirmar={() => {
             conAviso(cambiar)(borrar.id, {
               // El reloj del dispositivo puede estar adelantado al del servidor.
-              borradoHasta: chats.find((chat) => chat.id === borrar.id)?.mensajes.at(-1)?.enviadoEn ??
+              borradoHasta:
+                chats.find((chat) => chat.id === borrar.id)?.mensajes.at(-1)?.enviadoEn ??
                 new Date(0).toISOString(),
               archivado: false,
             });
@@ -311,25 +309,66 @@ export default function ChatsScreen() {
   );
 }
 
+/** Los amigos, a un toque: abre el chat sin pasar por otra pantalla. */
+function AmigosAMano() {
+  const amigos = useAppStore((s) => s.amigos);
+  const usuarios = useAppStore((s) => s.usuarios);
+  const abrirChat = useAppStore((s) => s.abrirChatDirecto);
+  const [abriendo, setAbriendo] = useState(false);
+  const personas = amigos.flatMap((id) => usuarios[id] ?? []);
+  if (!personas.length) return null;
+  const abrir = conAviso(async (id: Id) => {
+    if (abriendo) return;
+    setAbriendo(true);
+    try {
+      const chat = await abrirChat(id);
+      router.push({ pathname: '/chat/[id]', params: { id: chat } });
+    } finally {
+      setAbriendo(false);
+    }
+  });
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.aMano}>
+      {personas.map((persona) => (
+        <Pressable
+          key={persona.id}
+          accessibilityRole="button"
+          accessibilityLabel={`Escribirle a ${persona.nombreCompleto}`}
+          onPress={() => abrir(persona.id)}
+          style={styles.amigoAMano}>
+          <Avatar persona={persona} size={60} />
+          <ThemedText type="caption" numberOfLines={1}>
+            {persona.nombreCompleto.split(' ')[0]}
+          </ThemedText>
+        </Pressable>
+      ))}
+    </ScrollView>
+  );
+}
+
 function Amigos({
-  nuevo,
+  vista,
   termino,
   sinResultados,
   alAbrir,
 }: {
-  nuevo: boolean;
+  vista: 'nuevo' | 'amigos';
   termino: string;
   sinResultados: React.ReactNode;
   alAbrir: () => void;
 }) {
   const c = useColoresLista();
+  const nuevo = vista === 'nuevo';
   const [abriendo, setAbriendo] = useState<Id>();
   const abrirChat = useAppStore((s) => s.abrirChatDirecto);
   const miId = useAppStore((s) => s.yo?.id);
   const amigos = useAppStore((s) => s.amigos);
   const solicitudes = useAppStore((s) => s.solicitudes);
   const usuarios = useAppStore((s) => s.usuarios);
-  const aceptarSolicitud = conAviso(useAppStore((s) => s.aceptarSolicitud));
   const eliminarSolicitud = conAviso(useAppStore((s) => s.eliminarSolicitud));
   const enviarSolicitud = conAviso(useAppStore((s) => s.enviarSolicitud));
 
@@ -343,7 +382,6 @@ function Amigos({
   const contactos = amigos
     .filter(coincide)
     .sort((a, b) => usuarios[a].nombreCompleto.localeCompare(usuarios[b].nombreCompleto, 'es'));
-  const recibidas = solicitudes.filter((s) => s.paraId === miId && coincide(s.deId));
   const enviadas = solicitudes.filter((s) => s.deId === miId && coincide(s.paraId));
   const conSolicitud = new Set(solicitudes.flatMap((s) => [s.deId, s.paraId]));
   const sugerencias = Object.values(usuarios).filter(
@@ -361,13 +399,8 @@ function Amigos({
     }
   });
 
-  if (
-    termino &&
-    !contactos.length &&
-    (nuevo || !(recibidas.length || enviadas.length || sugerencias.length))
-  ) {
+  if (termino && !contactos.length && (nuevo || !(sugerencias.length + enviadas.length)))
     return sinResultados;
-  }
 
   const lista = contactos.length ? (
     contactos.map((id) => (
@@ -380,12 +413,12 @@ function Amigos({
           accessibilityRole="button"
           accessibilityLabel={`Chatear con ${usuarios[id].nombreCompleto}`}
           disabled={!!abriendo}
-          hitSlop={10}
-          onPress={() => iniciar(id)}>
+          onPress={() => iniciar(id)}
+          style={styles.escribir}>
           {abriendo === id ? (
             <ActivityIndicator color={c.primary} />
           ) : (
-            <Icon nombre="chats" color={c.primary} size={20} />
+            <Icon nombre="privado" color={c.text} size={22} />
           )}
         </Pressable>
       </FilaPersona>
@@ -396,31 +429,32 @@ function Amigos({
     </ThemedText>
   );
 
-  if (nuevo) return <View style={styles.seccion}>{lista}</View>;
+  if (nuevo)
+    return (
+      <View style={styles.seccion}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/nuevo-grupo')}
+          style={[styles.persona, styles.contacto, { borderColor: c.border }]}>
+          <View style={[styles.emblema, { backgroundColor: c.primarySoft }]}>
+            <Icon nombre="grupo" color={c.onPrimarySoft} size={24} />
+          </View>
+          <ThemedText type="defaultBold" style={styles.flex}>
+            Crear un grupo
+          </ThemedText>
+          <Icon nombre="siguiente" color={c.textSecondary} size={18} />
+        </Pressable>
+        {lista}
+      </View>
+    );
   return (
     <View style={styles.seccion}>
-      {recibidas.length ? (
-        <Bloque titulo="Solicitudes de amistad">
-          {recibidas.map((s) => (
-            <FilaPersona key={s.id} id={s.deId} accionesAbajo>
-              <Button titulo="Aceptar" compacto onPress={() => aceptarSolicitud(s.id)} />
-              <Button
-                titulo="Rechazar"
-                variante="secundario"
-                compacto
-                onPress={() => eliminarSolicitud(s.id)}
-              />
-            </FilaPersona>
-          ))}
-        </Bloque>
-      ) : null}
-
       {(!termino || contactos.length > 0) && (
         <Bloque titulo={`Tus amigos (${contactos.length})`}>{lista}</Bloque>
       )}
 
       {enviadas.length ? (
-        <Bloque titulo="Solicitudes enviadas">
+        <Bloque titulo="Solicitudes que enviaste">
           {enviadas.map((s) => (
             <FilaPersona key={s.id} id={s.paraId}>
               <Button
@@ -440,7 +474,7 @@ function Amigos({
             <FilaPersona key={u.id} id={u.id}>
               <Button
                 titulo="Agregar"
-                icono="agregarAmigo"
+                variante="secundario"
                 compacto
                 onPress={() => enviarSolicitud(u.id)}
               />
@@ -456,7 +490,7 @@ function Bloque({ titulo, children }: { titulo: string; children: React.ReactNod
   return (
     <View style={styles.bloque}>
       <ThemedText type="smallBold" themeColor="textSecondary" accessibilityRole="header">
-        {titulo.toUpperCase()}
+        {titulo}
       </ThemedText>
       {children}
     </View>
@@ -467,14 +501,11 @@ function FilaPersona({
   id,
   iniciar,
   deshabilitado,
-  accionesAbajo = false,
   children,
 }: {
   id: Id;
   iniciar?: () => void;
   deshabilitado?: boolean;
-  /** Pone los botones debajo del nombre, para cuando son varios. */
-  accionesAbajo?: boolean;
   children?: React.ReactNode;
 }) {
   const persona = usePerfil(id);
@@ -494,12 +525,7 @@ function FilaPersona({
     </>
   );
   return (
-    <View
-      style={[
-        accionesAbajo ? styles.personaApilada : styles.persona,
-        styles.contacto,
-        { borderColor: c.border },
-      ]}>
+    <View style={[styles.persona, styles.contacto, { borderColor: c.border }]}>
       {iniciar ? (
         <Pressable
           accessibilityRole="button"
@@ -515,9 +541,7 @@ function FilaPersona({
           </Pressable>
         </Link>
       )}
-      {children ? (
-        <View style={[styles.acciones, accionesAbajo && styles.accionesAbajo]}>{children}</View>
-      ) : null}
+      {children ? <View style={styles.acciones}>{children}</View> : null}
     </View>
   );
 }
@@ -534,13 +558,23 @@ const styles = StyleSheet.create({
   ancho: { flex: 1, maxWidth: MaxContentWidth, width: '100%', alignSelf: 'center' },
   cabecera: { paddingHorizontal: 18, paddingTop: 18, gap: 16, paddingBottom: 9 },
   linea: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  titulo: { flex: 1, fontSize: 32, letterSpacing: -1.2 },
+  titulo: { flex: 1, fontSize: 30, letterSpacing: -0.8 },
   nuevo: {
-    width: 42,
-    height: 42,
+    width: 48,
+    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 21,
+    marginRight: -10,
+  },
+  aMano: { paddingHorizontal: 14, paddingVertical: 12, gap: 6 },
+  amigoAMano: { width: 76, alignItems: 'center', gap: 6 },
+  escribir: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  emblema: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   buscar: { borderRadius: 15, paddingHorizontal: 13, minHeight: 46 },
   input: { flex: 1, minHeight: 46, fontFamily: Fuentes.regular, fontSize: 15 },
@@ -560,15 +594,16 @@ const styles = StyleSheet.create({
     borderBottomWidth: 3,
   },
   contador: {
-    minWidth: 19,
-    paddingHorizontal: 4,
+    minWidth: 20,
+    lineHeight: 20,
+    paddingHorizontal: 5,
     borderRadius: 10,
+    fontFamily: Fuentes.bold,
     overflow: 'hidden',
     fontSize: 11,
     textAlign: 'center',
   },
-  archivo: { paddingVertical: 15, paddingHorizontal: 20 },
-  grupo: { padding: 16 },
+  archivo: { minHeight: 48, paddingHorizontal: 20 },
   seccion: { padding: 18, gap: Spacing.three },
   contacto: { paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth },
   bloque: {
@@ -577,9 +612,6 @@ const styles = StyleSheet.create({
   persona: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
-  },
-  personaApilada: {
     gap: Spacing.two,
   },
   personaLink: {
@@ -591,8 +623,5 @@ const styles = StyleSheet.create({
   acciones: {
     flexDirection: 'row',
     gap: Spacing.two,
-  },
-  accionesAbajo: {
-    marginLeft: 62,
   },
 });

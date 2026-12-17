@@ -239,12 +239,7 @@ function Burbuja({
           styles.burbuja,
           esMio
             ? { backgroundColor: c.primary, borderBottomRightRadius: Radius.small / 2 }
-            : {
-                backgroundColor: c.card,
-                borderColor: c.border,
-                borderWidth: 1,
-                borderBottomLeftRadius: Radius.small / 2,
-              },
+            : { backgroundColor: c.backgroundElement, borderBottomLeftRadius: Radius.small / 2 },
         ]}>
         {mostrarAutor && !esMio && (desactivado || autor) ? (
           <ThemedText type="caption" themeColor="primary">
@@ -366,13 +361,15 @@ const styles = StyleSheet.create({
   },
   burbuja: {
     maxWidth: '80%',
-    borderRadius: Radius.large,
-    paddingHorizontal: Spacing.three,
+    borderRadius: 20,
+    paddingHorizontal: 14,
     paddingVertical: Spacing.two,
     gap: Spacing.half,
   },
   hora: {
-    opacity: 0.8,
+    fontSize: 11,
+    lineHeight: 14,
+    opacity: 0.75,
     alignSelf: 'flex-end',
   },
   miniatura: {

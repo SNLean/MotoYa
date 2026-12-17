@@ -46,9 +46,9 @@ export function Button({
   const presion = usePresion();
   const colores: Record<Variante, { fondo: string; texto: string; borde: string }> = {
     primario: { fondo: c.primary, texto: c.onPrimary, borde: c.primary },
-    secundario: { fondo: c.card, texto: c.text, borde: c.border },
+    secundario: { fondo: c.backgroundElement, texto: c.text, borde: c.backgroundElement },
     texto: { fondo: 'transparent', texto: c.primary, borde: 'transparent' },
-    peligro: { fondo: 'transparent', texto: c.danger, borde: c.border },
+    peligro: { fondo: c.backgroundElement, texto: c.danger, borde: c.backgroundElement },
   };
   const { fondo, texto, borde } = colores[variante];
   const inactivo = deshabilitado || cargando;
@@ -86,7 +86,7 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 46,
+    minHeight: 52,
     paddingHorizontal: Spacing.three,
     borderRadius: Radius.medium,
     borderWidth: 1,
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   compacto: {
-    minHeight: 36,
+    minHeight: 44,
   },
   accion: { paddingHorizontal: Spacing.one, minHeight: 44 },
   contenido: {

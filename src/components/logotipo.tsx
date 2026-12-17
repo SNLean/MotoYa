@@ -12,7 +12,7 @@ type Props = Pick<TextProps, 'accessibilityRole'> & {
 };
 
 /**
- * El logotipo: «motoya» en minúscula, todo junto, de un solo color, en Archivo
+ * El logotipo: «MOTOYA» en mayúscula, todo junto, de un solo color, en Archivo
  * semiexpandida (docs/identidad-visual.md). Es texto, no una imagen.
  */
 export function Logotipo({ tamano = 24, color = 'text', style, accessibilityRole }: Props) {
@@ -27,11 +27,11 @@ export function Logotipo({ tamano = 24, color = 'text', style, accessibilityRole
           color: c[color],
           fontSize: tamano,
           lineHeight: tamano * 1.15,
-          letterSpacing: -0.04 * tamano,
+          letterSpacing: 0.02 * tamano,
         },
         style,
       ]}>
-      motoya
+      MOTOYA
     </Text>
   );
 }

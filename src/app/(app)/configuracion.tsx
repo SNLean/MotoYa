@@ -52,7 +52,11 @@ export default function ConfiguracionScreen() {
       : []),
     ...(conGuardados
       ? [
-          { titulo: 'Guardados', icono: 'guardar' as const, abrir: () => router.push('/guardados') },
+          {
+            titulo: 'Guardados',
+            icono: 'guardar' as const,
+            abrir: () => router.push('/guardados'),
+          },
           {
             titulo: 'Tus rutas',
             icono: 'ruta' as const,
@@ -69,9 +73,10 @@ export default function ConfiguracionScreen() {
     ...(supabaseConfigurado
       ? [{ titulo: 'Eliminar cuenta', icono: 'borrar' as const, abrir: () => mostrarBaja(true) }]
       : []),
-  ].filter((o) =>
-    normalizarBusqueda(o.titulo).includes(termino) ||
-    ('palabras' in o && normalizarBusqueda(o.palabras ?? '').includes(termino)),
+  ].filter(
+    (o) =>
+      normalizarBusqueda(o.titulo).includes(termino) ||
+      ('palabras' in o && normalizarBusqueda(o.palabras ?? '').includes(termino)),
   );
 
   async function salir() {
@@ -144,7 +149,7 @@ const styles = StyleSheet.create({
   pagina: { flexGrow: 1, padding: Spacing.three },
   buscar: {
     minHeight: 48,
-    borderRadius: 24,
+    borderRadius: 14,
     paddingHorizontal: Spacing.three,
     flexDirection: 'row',
     alignItems: 'center',
