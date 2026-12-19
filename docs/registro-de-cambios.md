@@ -4,9 +4,15 @@ clase: Índice
 ---
 # Registro de cambios
 
-## 2026-12-18 — Landing promocional
+## 2026-12-19 — Identidad de la comunidad motera
 
-- **Local, sin publicar:** [portada y guías](landing.md) con la identidad azul, fotografías locales, cinco vistas ilustrativas, preguntas y metadatos actualizados. Lanzamiento anunciado sin enlaces de descarga anticipados.
+- La web usa «motera» y «moteros» en portada, guías, términos, metadatos e imagen para compartir. Se renovaron las referencias a los íconos y se agregó `favicon.ico`. Pasaron las 15 pruebas del sitio, lint y tipos.
+- El ícono azul de ADMIN de desarrollo se publicó y se verificó por HTTPS contra el SVG de la landing.
+
+## 2026-12-19 — Landing promocional publicada
+
+- **Publicado en [motosargentina.com](https://motosargentina.com/):** [portada y guías](landing.md) con la identidad azul, fotografías locales, cinco vistas ilustrativas, preguntas y metadatos actualizados. Lanzamiento anunciado sin enlaces de descarga anticipados.
+- [PR #72](https://github.com/SNLean/MotoYa/pull/72) fusionado en `0e75377` con [CI verde](https://github.com/SNLean/MotoYa/actions/runs/50518546018). Los 45 archivos servidos por HTTPS coincidieron con Git, incluida la respuesta 404. Redirección de `www` y portada verificadas.
 - Verificación: 15 pruebas del generador, lint y tipos. En Chrome se comprobó el menú móvil, el cambio de foto y de función, y el ancho de ocho páginas a 320, 390, 768, 820, 1024 y 1440 px sin desborde horizontal.
 
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.

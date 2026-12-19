@@ -4,11 +4,11 @@
     {
       "id": "inicio",
       "ruta": "/",
-      "titulo": "MotoYa: app para motoqueros y motociclistas de Argentina",
-      "descripcion": "Comunidad motoquera argentina. Compartí historias y rutas, navegá con avisos viales, armá grupos y comprá o vendé en el Market. Próximamente en iOS y Android.",
+      "titulo": "MotoYa: app para moteros y motociclistas de Argentina",
+      "descripcion": "Comunidad motera argentina. Compartí historias y rutas, navegá con avisos viales, armá grupos y comprá o vendé en el Market. Próximamente en iOS y Android.",
       "ogTitulo": "MotoYa | Tu mundo en dos ruedas",
-      "ogDescripcion": "Comunidad motoquera argentina. Compartí historias y rutas, navegá con avisos viales, armá grupos y comprá o vendé en el Market. Próximamente en iOS y Android.",
-      "actualizada": "2026-12-18",
+      "ogDescripcion": "Comunidad motera argentina. Compartí historias y rutas, navegá con avisos viales, armá grupos y comprá o vendé en el Market. Próximamente en iOS y Android.",
+      "actualizada": "2026-12-19",
       "datos": [
         {
           "@type": "Organization",
@@ -17,7 +17,7 @@
           "alternateName": "Moto Ya",
           "url": "https://motosargentina.com/",
           "logo": "https://motosargentina.com/apple-touch-icon.png",
-          "description": "La app de la comunidad motoquera argentina.",
+          "description": "La app de la comunidad motera argentina.",
           "areaServed": { "@type": "Country", "name": "Argentina" }
         },
         {
@@ -39,7 +39,7 @@
           "inLanguage": "es-AR",
           "url": "https://motosargentina.com/",
           "image": "https://motosargentina.com/apple-touch-icon.png",
-          "description": "Comunidad motoquera argentina. Compartí historias y rutas, navegá con avisos viales, armá grupos y comprá o vendé en el Market. Próximamente en iOS y Android.",
+          "description": "Comunidad motera argentina. Compartí historias y rutas, navegá con avisos viales, armá grupos y comprá o vendé en el Market. Próximamente en iOS y Android.",
           "countriesSupported": "AR",
           "publisher": { "@id": "https://motosargentina.com/#organizacion" }
         }
@@ -53,7 +53,7 @@
       "descripcion": "Publicá motos y repuestos gratis, filtrá por zona y precio, guardá favoritos y hablá por chat con quien vende. Sin comisión en MotoYa.",
       "ogTitulo": "Market de MotoYa | Motos, repuestos y accesorios",
       "ogDescripcion": "Publicá motos y repuestos gratis, filtrá por zona y precio, guardá favoritos y hablá por chat con quien vende. Sin comisión en MotoYa.",
-      "actualizada": "2026-12-18"
+      "actualizada": "2026-12-19"
     },
     {
       "id": "grupos-para-salir-en-moto",
@@ -103,7 +103,7 @@
       "descripcion": "Las reglas para usar MotoYa: la cuenta, cómo nos tratamos, el Market, el mapa y hasta dónde responde la app.",
       "ogTitulo": "Términos y condiciones de MotoYa",
       "ogDescripcion": "Las reglas para usar MotoYa: la cuenta, el Market y el mapa.",
-      "actualizada": "2026-12-10",
+      "actualizada": "2026-12-19",
       "noIndexar": true
     },
     {
