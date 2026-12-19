@@ -5,10 +5,10 @@
       "id": "inicio",
       "ruta": "/",
       "titulo": "MotoYa: app para motoqueros y motociclistas de Argentina",
-      "descripcion": "La app de la comunidad motoquera argentina: red social de motos, compra y venta de motos y repuestos, grupos para salir a rodar y ruta en moto.",
-      "ogTitulo": "MotoYa: app para motoqueros y motociclistas de Argentina",
-      "ogDescripcion": "Contá por dónde anduviste, comprá y vendé motos y repuestos entre pares, armá grupos para rodar y consultá el mapa.",
-      "actualizada": "2026-12-10",
+      "descripcion": "Comunidad motoquera argentina. Compartí historias y rutas, navegá con avisos viales, armá grupos y comprá o vendé en el Market. Próximamente en iOS y Android.",
+      "ogTitulo": "MotoYa | Tu mundo en dos ruedas",
+      "ogDescripcion": "Comunidad motoquera argentina. Compartí historias y rutas, navegá con avisos viales, armá grupos y comprá o vendé en el Market. Próximamente en iOS y Android.",
+      "actualizada": "2026-12-18",
       "datos": [
         {
           "@type": "Organization",
@@ -39,7 +39,7 @@
           "inLanguage": "es-AR",
           "url": "https://motosargentina.com/",
           "image": "https://motosargentina.com/apple-touch-icon.png",
-          "description": "La app de la comunidad motoquera argentina: red social de motos, compra y venta de motos y repuestos, grupos para salir a rodar y ruta en moto.",
+          "description": "Comunidad motoquera argentina. Compartí historias y rutas, navegá con avisos viales, armá grupos y comprá o vendé en el Market. Próximamente en iOS y Android.",
           "countriesSupported": "AR",
           "publisher": { "@id": "https://motosargentina.com/#organizacion" }
         }
@@ -50,30 +50,30 @@
       "ruta": "/comprar-y-vender-motos/",
       "miga": "Comprar y vender motos",
       "titulo": "Comprar y vender motos usadas y repuestos | MotoYa",
-      "descripcion": "Publicá gratis tu moto, repuestos, cascos o equipo y hablá por chat con quien vende, sin comisión. Y antes de pagar una moto usada, lo que tenés que revisar.",
-      "ogTitulo": "Comprar y vender motos usadas y repuestos entre motoqueros",
-      "ogDescripcion": "El Market de MotoYa es gratis: motos, repuestos, cascos y equipo entre pares, con chat directo y sin comisión.",
-      "actualizada": "2026-12-09"
+      "descripcion": "Publicá motos y repuestos gratis, filtrá por zona y precio, guardá favoritos y hablá por chat con quien vende. Sin comisión en MotoYa.",
+      "ogTitulo": "Market de MotoYa | Motos, repuestos y accesorios",
+      "ogDescripcion": "Publicá motos y repuestos gratis, filtrá por zona y precio, guardá favoritos y hablá por chat con quien vende. Sin comisión en MotoYa.",
+      "actualizada": "2026-12-18"
     },
     {
       "id": "grupos-para-salir-en-moto",
       "ruta": "/grupos-para-salir-en-moto/",
       "miga": "Grupos para salir en moto",
       "titulo": "Grupos para salir en moto y armar rodadas | MotoYa",
-      "descripcion": "Encontrá gente para salir a rodar, armá el grupo y coordiná la hora y el punto de encuentro por chat. Todas las cilindradas, y sin moto también.",
-      "ogTitulo": "Grupos para salir en moto y armar rodadas",
-      "ogDescripcion": "Invitá a la salida desde el muro, sumá amigos y coordiná la rodada en un grupo de chat de MotoYa.",
-      "actualizada": "2026-12-09"
+      "descripcion": "Sumá amigos, compartí tu recorrido y coordiná la rodada en un chat grupal con fotos, videos y audios. Conocé la comunidad de MotoYa.",
+      "ogTitulo": "Grupos y chats para salir en moto | MotoYa",
+      "ogDescripcion": "Sumá amigos, compartí tu recorrido y coordiná la rodada en un chat grupal con fotos, videos y audios. Conocé la comunidad de MotoYa.",
+      "actualizada": "2026-12-18"
     },
     {
       "id": "ruta-en-moto",
       "ruta": "/ruta-en-moto/",
       "miga": "Ruta en moto",
-      "titulo": "Ruta en moto: el camino, el tiempo y la distancia | MotoYa",
-      "descripcion": "Elegí adónde vas y mirá la ruta en moto por las calles, con el tiempo y la distancia. Tu ubicación se usa solo con la app abierta y no se guarda.",
-      "ogTitulo": "Ruta en moto, no la del auto",
-      "ogDescripcion": "El mapa de MotoYa calcula el camino en moto, con el tiempo y la distancia, sobre datos abiertos de OpenStreetMap.",
-      "actualizada": "2026-12-09"
+      "titulo": "Mapa, navegación y rutas en moto | MotoYa",
+      "descripcion": "Planificá y compartí rutas en moto. Navegá con indicaciones, consultá avisos viales y buscá la estación de servicio más cercana con MotoYa.",
+      "ogTitulo": "Mapa, navegación y rutas en moto | MotoYa",
+      "ogDescripcion": "Planificá y compartí rutas en moto. Navegá con indicaciones, consultá avisos viales y buscá la estación de servicio más cercana con MotoYa.",
+      "actualizada": "2026-12-18"
     },
     {
       "id": "eliminar-cuenta",

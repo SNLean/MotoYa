@@ -182,7 +182,8 @@ describe('el sitio armado', () => {
   it('cada enlace interno lleva a algo que existe', () => {
     for (const [archivo, html] of armado) {
       if (!archivo.endsWith('.html')) continue;
-      for (const [, href] of html.matchAll(/href="(\/[^"#]*)(#[^"]*)?"/g)) {
+      for (const [, enlace] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
+        const href = enlace.split(/[?#]/, 1)[0];
         const destino = href.endsWith('/')
           ? join('sitio', href, 'index.html')
           : join('sitio', href);
