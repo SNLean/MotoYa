@@ -10,7 +10,7 @@ La página web que presenta MotoYa y lleva a bajarla de las tiendas. Es un sitio
 
 | Dirección | Qué es |
 | --- | --- |
-| `/` | La portada (abajo). Apunta a «app para motoqueros», «red social de motos» y «comunidad motoquera». |
+| `/` | La portada (abajo). Apunta a «app para moteros», «red social de motos» y «comunidad motera». |
 | `/comprar-y-vender-motos/` | El Market: gratis y sin comisión, cómo funciona y qué revisar antes de pagar una moto usada (informe de dominio, deudas, números de motor y cuadro, verla en persona y la transferencia con el 08). |
 | `/grupos-para-salir-en-moto/` | Invitar desde el muro, sumar amigos y coordinar en un grupo, y cómo armar una rodada. |
 | `/ruta-en-moto/` | Navegación por calles, avisos, estación más cercana, trazado editable y acceso privado a una ruta compartida. |
@@ -44,7 +44,7 @@ La política de privacidad (`/privacidad/`) y los términos y condiciones (`/ter
 
 ## Qué muestra la portada
 
-Rediseño local del 18/12/2026, pendiente de aprobación y publicación. La [portada](../sitio-fuente/paginas/inicio.html) presenta la comunidad argentina con una galería manual. El menú lleva a las guías de Market, grupos y rutas. La demostración de `#funciones` combina cinco secciones desplegables con vistas ilustrativas y datos ficticios. No usa cuentas reales ni solicita GPS.
+Rediseño publicado el 19/12/2026 ([PR #72](https://github.com/SNLean/MotoYa/pull/72)). La [portada](../sitio-fuente/paginas/inicio.html) presenta la comunidad argentina con una galería manual. El menú lleva a las guías de Market, grupos y rutas. La demostración de `#funciones` combina cinco secciones desplegables con vistas ilustrativas y datos ficticios. No usa cuentas reales ni solicita GPS.
 
 `#mapa` explica cómo compartir rutas, `#privacidad` detalla la audiencia de las historias, `#preguntas` incluye MotoYa ADS y recuperación de contraseña. `#descargar` comunica el estado en pruebas y ofrece contacto con soporte.
 
@@ -108,8 +108,8 @@ La primera vez, además, el enlace en `sites-enabled` y el certificado: mientras
 
 La página está pensada para que aparezca cuando alguien busca la app o una comunidad de motos en Argentina (2026-12-09).
 
-- **Palabras elegidas:** «app para motoqueros», «motociclistas», «comunidad motoquera», «red social de motos», «comprar y vender motos y repuestos», «grupos para rodar», «ruta en moto» y «viajes o envíos en moto», además de la marca, MotoYa. Las búsquedas genéricas («motos usadas», «envíos en moto») las dominan Mercado Libre, Uber y Cabify; las de comunidad tienen poca competencia argentina, así que los títulos apuntan ahí. Todo lo que dicen es lo que la app hace: nada de precios, ciudades ni cifras que no estén en [producto.md](producto.md).
-- **Dónde van:** el `<title>` (56 caracteres) y la descripción (151), el `h1` («La app para motoqueros de Argentina»), los títulos de las secciones y tarjetas, la primera pregunta frecuente y el pie.
+- **Palabras elegidas:** «app para moteros», «motociclistas», «comunidad motera», «red social de motos», «comprar y vender motos y repuestos», «grupos para rodar», «ruta en moto» y «viajes o envíos en moto», además de la marca, MotoYa. Las búsquedas genéricas («motos usadas», «envíos en moto») las dominan Mercado Libre, Uber y Cabify; las de comunidad tienen poca competencia argentina, así que los títulos apuntan ahí. Todo lo que dicen es lo que la app hace: nada de precios, ciudades ni cifras que no estén en [producto.md](producto.md).
+- **Dónde van:** título, descripción, presentación «Comunidad motera argentina», guías y preguntas frecuentes. La portada dice «Tu mundo en dos ruedas».
 - **Para compartir:** Open Graph y Twitter con título, descripción, `es_AR` y `share.jpg` con su tamaño y su texto alternativo.
 - **Datos estructurados** (schema.org, en un `<script type="application/ld+json">`, que no se ejecuta y la política de contenido deja pasar): `Organization`, `WebSite`, `MobileApplication` (Android e iOS, red social, Argentina, sin precio porque no está definido) y `FAQPage`. Los tres primeros llevan `alternateName` «Moto Ya», para que Google muestre «MotoYa» como nombre del sitio en vez del dominio y para separar la marca de otros negocios que se llaman igual. La organización también lleva una descripción y `areaServed` Argentina, y la app tiene su `@id` (`#app`), como el sitio y la organización. Faltan, para cuando existan: `sameAs` con los perfiles oficiales en redes, los enlaces a las tiendas y el precio de la app (2026-12-10). Google ya no muestra el `FAQPage` como resultado enriquecido en sitios como este (desde 2023 lo reserva a sitios de gobierno y salud), pero no molesta y se deja. Las preguntas del `FAQPage` tienen que ser **las mismas, palabra por palabra,** que las de la sección `#preguntas`: si se cambia una, se cambian las dos.
 - **`robots.txt`** deja indexar todo y nombra el `sitemap.xml`. Cuando cambie el contenido de la página, se actualiza su `lastmod`.
