@@ -8,6 +8,9 @@ orden: 10
 ---
 # Landing publicada
 
+- [x] Rediseño azul y [guías actualizadas](../landing.md) en local (18/12/2026).
+- [ ] Aprobar la vista previa y publicar la nueva versión. Verificar la portada y la imagen compartida desde el dominio.
+
 La landing promocional de `sitio/` ([landing.md](../landing.md), [decisión 0022](../decisiones/0022-landing-estatica-en-sitio.md)) está publicada en `https://motosargentina.com` desde el 2026-12-09, servida desde la VPS de prueba ([decisión 0023](../decisiones/0023-landing-publicada-en-la-vps.md)).
 
 - [x] **Dónde se sirve:** en `motosargentina.com` ([decisión 0013](../decisiones/0013-dominio-motosargentina-com.md)), con HTTPS, sin registro de accesos y con el `<link rel="canonical">` puesto.

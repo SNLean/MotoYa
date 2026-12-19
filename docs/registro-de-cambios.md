@@ -4,6 +4,11 @@ clase: Índice
 ---
 # Registro de cambios
 
+## 2026-12-18 — Landing promocional
+
+- **Local, sin publicar:** [portada y guías](landing.md) con la identidad azul, fotografías locales, cinco vistas ilustrativas, preguntas y metadatos actualizados. Lanzamiento anunciado sin enlaces de descarga anticipados.
+- Verificación: 15 pruebas del generador, lint y tipos. En Chrome se comprobó el menú móvil, el cambio de foto y de función, y el ancho de ocho páginas a 320, 390, 768, 820, 1024 y 1440 px sin desborde horizontal.
+
 Cada entrega suma una entrada arriba de todo: fecha, qué cambió y, si corresponde, qué documentos o decisiones se actualizaron.
 
 ## 2026-12-17 — Integración de la beta
